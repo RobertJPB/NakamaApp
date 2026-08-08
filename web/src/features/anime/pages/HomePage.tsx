@@ -10,6 +10,14 @@ import { useNavigate, Link } from 'react-router-dom'
 import { api } from '../../../lib/axios'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
 
+const recortarResena = (texto: string, max = 85) => {
+  const limpio = texto.replace(/\s+/g, ' ').trim()
+  if (limpio.length <= max) return limpio
+  const cortado = limpio.slice(0, max)
+  const ultimoEspacio = cortado.lastIndexOf(' ')
+  return (ultimoEspacio > 0 ? cortado.slice(0, ultimoEspacio) : cortado) + '…'
+}
+
 const getTimeAgo = (dateStr: string) => {
   const diff = Date.now() - new Date(dateStr).getTime()
   const minutes = Math.floor(diff / 60000)
@@ -224,7 +232,7 @@ export const HomePage: React.FC = () => {
                       })}
                     </div>
                   </div>
-                  <p className={styles.resenaTexto}>{r.contenido}</p>
+                  <p className={styles.resenaTexto}>{recortarResena(r.contenido)}</p>
                   <span className={styles.resenaHace}>{getTimeAgo(r.creadoEn)}</span>
                 </article>
               ))

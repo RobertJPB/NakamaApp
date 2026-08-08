@@ -38,7 +38,9 @@ export class ObtenerDetalleAnime {
     // Si la traducción en vivo falló, usamos la sinopsis local si existe (para no sobrescribir español con inglés).
     // Ojo: no usar sinopsis locales corruptas (p.ej. error "QUERY LENGTH LIMIT" de MyMemory guardado en la DB).
     const localSinopsisValida =
-      animeLocal?.sinopsis && !/QUERY LENGTH/i.test(animeLocal.sinopsis)
+      animeLocal?.sinopsis &&
+      !/QUERY LENGTH/i.test(animeLocal.sinopsis) &&
+      !/[Written by MAL Rewrite]/i.test(animeLocal.sinopsis)
         ? animeLocal.sinopsis
         : null
     if ((datos as any).traducido === false && localSinopsisValida) {

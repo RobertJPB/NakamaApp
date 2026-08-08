@@ -287,12 +287,14 @@ export const FeedPage: React.FC = () => {
                 return (
                   <article key={entrada.id} className={styles.entrada}>
                     <div className={styles.entradaAvatarWrap}>
-                      <div className={styles.entradaAvatar}>
-                        {entrada.actorAvatar
-                          ? <img src={entrada.actorAvatar} alt={entrada.actorUsername} loading="lazy" />
-                          : <span>{entrada.actorUsername?.[0]?.toUpperCase()}</span>
-                        }
-                      </div>
+                      <Link to={`/perfil/${entrada.actorUsername}`} className={styles.entradaAvatarLink} aria-label={`Perfil de @${entrada.actorUsername}`}>
+                        <div className={styles.entradaAvatar}>
+                          {entrada.actorAvatar
+                            ? <img src={entrada.actorAvatar} alt={entrada.actorUsername} loading="lazy" />
+                            : <span>{entrada.actorUsername?.[0]?.toUpperCase()}</span>
+                          }
+                        </div>
+                      </Link>
                       {entrada.actorMarco && (
                         <img src={entrada.actorMarco} alt="Marco" className={styles.marcoOverlay} />
                       )}

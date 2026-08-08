@@ -1,5 +1,5 @@
 import { IAnimeExternalService } from '../../../application/interfaces/IAnimeExternalService'
-import { mapKitsuToAnime } from './KitsuMapper'
+import { mapKitsuToAnime, limpiarSinopsis } from './KitsuMapper'
 import { Anime } from '../../../domain/entities/Anime'
 import { crearCacheConRespaldoRedis } from '../../services/RedisCache'
 
@@ -325,9 +325,10 @@ export class KitsuService implements IAnimeExternalService {
     ])
 
     if (sinopsisTraducida) {
-      animeMapping.sinopsis = sinopsisTraducida
+      animeMapping.sinopsis = limpiarSinopsis(sinopsisTraducida)
       ;(animeMapping as any).traducido = true // Flag to know if translation succeeded
     } else {
+      animeMapping.sinopsis = limpiarSinopsis(animeMapping.sinopsis)
       ;(animeMapping as any).traducido = false
     }
     // Reemplazar nota de Kitsu por la nota real de MAL si se obtuvo

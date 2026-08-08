@@ -81,6 +81,8 @@ export const AnimePage: React.FC = () => {
     let text = (detalle?.anime?.sinopsis || '').trim();
     // Eliminar notas de fuente como "(Fuente: ...)" o "(Source: ...)"
     text = text.replace(/\(?(Fuente|Source):[^\)]+\)?/gi, '').trim();
+    // Eliminar el footer de MyAnimeList ("[Written by MAL Rewrite]" / "[Escrito por MAL Rewrite]")
+    text = text.replace(/\[(Written by|Escrito por) MAL Rewrite\]/gi, '').trim();
     // Defensa: nunca mostrar mensajes de error de traducción guardados en la DB
     if (/QUERY LENGTH|MAX ALLOWED QUERY/i.test(text) || !text) {
       text = 'Sin sinopsis disponible.';

@@ -1,5 +1,15 @@
 import { Anime } from '../../../domain/entities/Anime'
 
+export function limpiarSinopsis(raw?: string): string | undefined {
+  if (!raw) return undefined
+  return raw
+    .replace(/\[Written by MAL Rewrite\]/gi, '')
+    .replace(/\[Escrito por MAL Rewrite\]/gi, '')
+    .replace(/\uFFFD/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim() || undefined
+}
+
 export function mapKitsuToAnime(kitsuData: any): Partial<Anime> {
   const attrs = kitsuData.attributes || {}
 
@@ -16,7 +26,7 @@ export function mapKitsuToAnime(kitsuData: any): Partial<Anime> {
     tituloRomaji: attrs.titles?.en_jp || undefined,
     imagenUrl: attrs.posterImage?.original || attrs.posterImage?.large || undefined,
     bannerUrl: attrs.coverImage?.original || attrs.coverImage?.large || undefined,
-    sinopsis: attrs.synopsis || attrs.description || undefined,
+    sinopsis: limpiarSinopsis(attrs.synopsis || attrs.description),
     estadoEmision:
       attrs.status === 'finished'
         ? 'Terminado'
