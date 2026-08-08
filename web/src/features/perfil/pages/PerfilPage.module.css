@@ -455,7 +455,7 @@
   }
 
   .contenido {
-    padding: var(--space-4) 0 var(--space-16);
+    padding: var(--space-4) 16px var(--space-16);
   }
 
   .btnPrimarioPequeño {
