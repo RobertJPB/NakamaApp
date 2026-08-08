@@ -3,12 +3,13 @@ import { api }             from '../../../lib/axios'
 import styles              from './ResenaCard.module.css'
 import { Star, StarHalf }  from 'lucide-react'
 import { Link }            from 'react-router-dom'
+import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions'
+import { useAuth } from '../../../hooks/useAuth'
 
-interface ResenaCardProps { resena: any }
+interface ResenaCardProps { resena: any; onDeleted?: (id: string) => void }
 
-export const ResenaCard: React.FC<ResenaCardProps> = ({ resena }) => {
-  const [likes,   setLikes]   = useState<number>(resena.totalLikes ?? 0)
-  const [liked,   setLiked]   = useState(false)
+export const ResenaCard: React.FC<ResenaCardProps> = ({ resena, onDeleted }) => {
+  const { usuario } = useAuth()
   const [spoiler, setSpoiler] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [showVerMas, setShowVerMas] = useState(false)
@@ -19,14 +20,6 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena }) => {
       setShowVerMas(textRef.current.scrollHeight > textRef.current.clientHeight)
     }
   }, [resena.contenido, spoiler])
-
-  const toggleLike = async () => {
-    try {
-      await api.post(`/api/resenas/${resena.id}/like`)
-      setLiked(prev => !prev)
-      setLikes(prev => liked ? prev - 1 : prev + 1)
-    } catch {}
-  }
 
   const estrellas = Math.round((resena.calificacion / 10) * 5)
 
@@ -108,6 +101,17 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena }) => {
             )}
           </p>
         </div>
+
+        <FeedItemInteractions
+          itemId={resena.id}
+          tipo="resena"
+          isOwner={usuario?.username === resena.usuario?.username}
+          initialLikes={resena.totalLikes || 0}
+          initialHasLiked={resena.hasLiked || false}
+          initialCommentsCount={resena.totalComentarios || 0}
+          initialComments={resena.comentarios}
+          onDeleted={(id) => onDeleted?.(id)}
+        />
       </div>
 
       <div className={styles.entradaMedia}>

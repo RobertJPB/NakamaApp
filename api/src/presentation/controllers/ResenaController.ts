@@ -48,7 +48,7 @@ export class ResenaController {
   porUsuario = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { usuarioId } = req.params
-      const result = await container.obtenerResenasPorUsuario.execute(usuarioId)
+      const result = await container.obtenerResenasPorUsuario.execute(usuarioId, req.userId)
       res.json(result)
     } catch (err) {
       next(err)

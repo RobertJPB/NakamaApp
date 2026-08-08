@@ -17,5 +17,8 @@ export interface IResenaRepository {
     page: number,
     limit: number
   ): Promise<{ animeId: string; page: number; limit: number; resenas: any[] }>
-  findByUsuarioPublicas(usuarioId: string): Promise<{ usuarioId: string; resenas: any[] }>
+  findByUsuarioPublicas(
+    usuarioId: string,
+    viewerId?: string
+  ): Promise<{ usuarioId: string; resenas: any[] }>
 }

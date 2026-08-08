@@ -23,7 +23,7 @@ export class ObtenerResenasPorAnime {
 
 export class ObtenerResenasPorUsuario {
   constructor(private readonly resenaRepo: IResenaRepository) {}
-  async execute(usuarioId: string) {
-    return this.resenaRepo.findByUsuarioPublicas(usuarioId)
+  async execute(usuarioId: string, viewerId?: string) {
+    return this.resenaRepo.findByUsuarioPublicas(usuarioId, viewerId)
   }
 }

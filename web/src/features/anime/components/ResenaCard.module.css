@@ -1,5 +1,5 @@
 .entrada {
-  display: flex; gap: var(--space-4); align-items: flex-start;
+  display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start;
   background: transparent;
   padding: var(--space-4); border: none;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -73,8 +73,8 @@
 .entradaFecha { font-size: var(--text-xs); color: var(--color-texto-muted); }
 .editado { font-style: italic; }
 
-.entradaMedia { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
-.entradaThumb { width: 120px; border-radius: var(--radius-sm); overflow: hidden; display: block; }
+.entradaMedia { flex-basis: 100%; flex-shrink: 0; display: flex; flex-direction: row; align-items: center; gap: var(--space-3); }
+.entradaThumb { width: 96px; border-radius: var(--radius-sm); overflow: hidden; display: block; flex-shrink: 0; }
 .entradaThumb img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
 
 .entradaRatingBox { display: flex; flex-direction: row; align-items: center; gap: 8px; }
@@ -146,6 +146,12 @@
   .entradaMeta {
     grid-column: 1 / -1;
     grid-row: 4;
+  }
+  /* FeedItemInteractions: último hijo de entradaContenido (display: contents) */
+  .entradaContenido > :global(.feedItemInteractions),
+  .entradaContenido > div:last-child {
+    grid-column: 1 / -1;
+    grid-row: 5;
   }
   .entradaMedia {
     grid-column: 1 / -1;

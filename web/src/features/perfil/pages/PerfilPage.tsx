@@ -465,7 +465,13 @@ export const PerfilPage: React.FC = () => {
                 )}
               </div>
             ) : (
-              resenas.map((r: any) => <ResenaCard key={r.id} resena={r} />)
+              resenas.map((r: any) => (
+                <ResenaCard
+                  key={r.id}
+                  resena={r}
+                  onDeleted={(id) => setResenas(prev => prev.filter(x => x.id !== id))}
+                />
+              ))
             )}
           </div>
         )}

@@ -40,9 +40,22 @@ export class PrismaResenaRepository implements IResenaRepository {
       skip: (page - 1) * limit,
       take: limit,
       orderBy: { creadoEn: 'desc' },
-      include: { usuario: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
+      include: {
+        usuario: { select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true } },
+        anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
+        reacciones: { take: 0 },
+        comentarios: {
+          include: { usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } } },
+          orderBy: { creadoEn: 'asc' },
+        },
+      },
     })
-    return rows.map(this.mapear)
+    return rows.map((r: any) => ({
+      ...this.mapear(r),
+      hasLiked: false,
+      totalComentarios: r.totalComentarios,
+      comentarios: r.comentarios,
+    }))
   }
 
   async findByUsuario(usuarioId: string, page: number, limit: number): Promise<Resena[]> {
@@ -339,7 +352,8 @@ export class PrismaResenaRepository implements IResenaRepository {
   async findByAnimePaginado(
     animeId: string,
     page: number,
-    limit: number
+    limit: number,
+    viewerId?: string
   ): Promise<{ animeId: string; page: number; limit: number; resenas: any[] }> {
     const resenas = await prisma.resena.findMany({
       where: { animeId, esPublica: true },
@@ -351,12 +365,24 @@ export class PrismaResenaRepository implements IResenaRepository {
         usuario: {
           select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true },
         },
+        reacciones: viewerId ? { where: { usuarioId: viewerId } } : { take: 0 },
+        comentarios: {
+          include: { usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } } },
+          orderBy: { creadoEn: 'asc' },
+        },
       },
     })
-    return { animeId, page, limit, resenas }
+    const enriquecidas = resenas.map((r: any) => ({
+      ...r,
+      hasLiked: r.reacciones.length > 0,
+    }))
+    return { animeId, page, limit, resenas: enriquecidas }
   }
 
-  async findByUsuarioPublicas(usuarioId: string): Promise<{ usuarioId: string; resenas: any[] }> {
+  async findByUsuarioPublicas(
+    usuarioId: string,
+    viewerId?: string
+  ): Promise<{ usuarioId: string; resenas: any[] }> {
     const resenas = await prisma.resena.findMany({
       where: { usuarioId, esPublica: true },
       orderBy: { creadoEn: 'desc' },
@@ -365,8 +391,17 @@ export class PrismaResenaRepository implements IResenaRepository {
         usuario: {
           select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true },
         },
+        reacciones: viewerId ? { where: { usuarioId: viewerId } } : { take: 0 },
+        comentarios: {
+          include: { usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } } },
+          orderBy: { creadoEn: 'asc' },
+        },
       },
     })
-    return { usuarioId, resenas }
+    const enriquecidas = resenas.map((r: any) => ({
+      ...r,
+      hasLiked: r.reacciones.length > 0,
+    }))
+    return { usuarioId, resenas: enriquecidas }
   }
 }
