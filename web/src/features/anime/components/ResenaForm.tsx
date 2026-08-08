@@ -65,7 +65,6 @@ export const ResenaForm: React.FC<ResenaFormProps> = ({ animeId, onCreada }) => 
           maxLength={5000}
           rows={5}
         />
-        <p className={styles.contador}>{contenido.length}/5000</p>
       </div>
 
       <div className={styles.footerRow}>

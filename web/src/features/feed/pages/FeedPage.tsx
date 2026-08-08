@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Layout }   from '../../../components/shared/Layout'
 import { Link }     from 'react-router-dom'
 import { api, getCached } from '../../../lib/axios'
@@ -22,7 +22,16 @@ const TIPO_LABEL: Record<string, { emoji: string; texto: string }> = {
 
 const SpoilerText: React.FC<{ contenido: string, contieneSpoiler: boolean }> = ({ contenido, contieneSpoiler }) => {
   const [mostrar, setMostrar] = useState(false);
-  
+  const [expandido, setExpandido] = useState(false);
+  const [mostrarVerMas, setMostrarVerMas] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (textRef.current && !expandido) {
+      setMostrarVerMas(textRef.current.scrollHeight > textRef.current.clientHeight)
+    }
+  }, [contenido, mostrar, expandido])
+
   if (contieneSpoiler && !mostrar) {
     return (
       <div className={styles.spoilerWrap}>
@@ -33,7 +42,16 @@ const SpoilerText: React.FC<{ contenido: string, contieneSpoiler: boolean }> = (
       </div>
     );
   }
-  return <p className={styles.entradaResena}>{contenido}</p>;
+  return (
+    <>
+      <p ref={textRef} className={`${styles.entradaResena} ${expandido ? styles.expanded : ''}`}>{contenido}</p>
+      {mostrarVerMas && !expandido && (
+        <button className={styles.verMasTextBtn} onClick={() => setExpandido(true)}>
+          Ver más
+        </button>
+      )}
+    </>
+  );
 }
 
 export const FeedPage: React.FC = () => {

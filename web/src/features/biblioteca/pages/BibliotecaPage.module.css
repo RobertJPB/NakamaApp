@@ -396,7 +396,17 @@
   flex-direction: column;
 }
 
+/* Rejilla de animes de una lista: en móvil 2 columnas, en escritorio responsiva */
+.listaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
 @media (max-width: 768px) {
+  .listaGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
   .listHeaderContent {
     flex-direction: column;
     align-items: flex-start;

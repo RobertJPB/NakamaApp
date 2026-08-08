@@ -345,10 +345,20 @@
   background: var(--color-acento-hover);
 }
 
+/* Rejilla de animes de una lista: en móvil 2 columnas, en escritorio responsiva */
+.listaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
 /* ══════════════════════════════════════════
    MÓVIL ≤ 768px
    ══════════════════════════════════════════ */
 @media (max-width: 768px) {
+  .listaGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
   .bannerWrap {
     margin: 0 -16px;
     height: 100px;

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Calendar, Tv, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { api } from '../../../lib/axios'
 import { prefetchAnimeDetalle } from '../../../hooks/useAnime'
 import styles from '../pages/HomePage.module.css'
 
@@ -59,6 +60,23 @@ export const FeaturedCarousel: React.FC = () => {
   // Pre-cargar TODOS los slides al montar para que el primer clic sea instantáneo
   useEffect(() => {
     FEATURED.forEach(item => prefetchAnimeDetalle(String(item.id)))
+  }, [])
+
+  // Puntuaciones reales desde el API (coherentes con la ficha del anime).
+  // Mientras no llegan se muestra la puntuacion de respaldo del slide.
+  const [scores, setScores] = useState<Record<number, string>>({})
+
+  useEffect(() => {
+    FEATURED.forEach(item => {
+      api.get(`/api/animes/${item.id}`)
+        .then(({ data }) => {
+          const s = data?.anime?.calificacionPromedio
+          if (s && Number(s) > 0) {
+            setScores(prev => ({ ...prev, [item.id]: Number(s).toFixed(1) }))
+          }
+        })
+        .catch(() => {})
+    })
   }, [])
 
   // Pre-calentar también el siguiente slide cuando cambia la selección
@@ -144,7 +162,7 @@ export const FeaturedCarousel: React.FC = () => {
                       <Tv size={13} /> {item.episodios}
                     </span>
                     <span className={styles.metaItem}>
-                      <Star className={styles.starYellow} size={13} fill="currentColor" /> {item.puntuacion}
+                      <Star className={styles.starYellow} size={13} fill="currentColor" /> {scores[item.id] ?? item.puntuacion}
                     </span>
                   </div>
 
@@ -153,7 +171,7 @@ export const FeaturedCarousel: React.FC = () => {
                   <div className={styles.cardActions}>
                     <Link
                       to={`/anime/${item.id}`}
-                      state={{ initialAnime: { externalId: item.id, titulo: item.titulo, imagenUrl: item.imagen, calificacionPromedio: Number(item.puntuacion), sinopsis: item.descripcion } }}
+                      state={{ initialAnime: { externalId: item.id, titulo: item.titulo, imagenUrl: item.imagen, calificacionPromedio: scores[item.id] ? Number(scores[item.id]) : Number(item.puntuacion), sinopsis: item.descripcion } }}
                       className={styles.btnPrimary}
                       onMouseEnter={() => prefetchAnimeDetalle(String(item.id))}
                     >
@@ -161,7 +179,7 @@ export const FeaturedCarousel: React.FC = () => {
                     </Link>
                     <Link
                       to={`/anime/${item.id}`}
-                      state={{ initialAnime: { externalId: item.id, titulo: item.titulo, imagenUrl: item.imagen, calificacionPromedio: Number(item.puntuacion), sinopsis: item.descripcion } }}
+                      state={{ initialAnime: { externalId: item.id, titulo: item.titulo, imagenUrl: item.imagen, calificacionPromedio: scores[item.id] ? Number(scores[item.id]) : Number(item.puntuacion), sinopsis: item.descripcion } }}
                       className={styles.btnSecondary}
                       onMouseEnter={() => prefetchAnimeDetalle(String(item.id))}
                     >
