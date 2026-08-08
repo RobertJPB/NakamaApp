@@ -63,20 +63,6 @@
   border-top: 1px solid var(--color-borde-suave);
 }
 
-/* Conector: la línea sale desde la publicación hacia el primer comentario,
-   tangente al borde izquierdo del primer avatar (sin atravesarlo) */
-.commentsSection.hasThread::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0; /* borde izquierdo del avatar */
-  width: 2px;
-  height: calc(var(--space-4) + 34px);
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 2px;
-  pointer-events: none;
-}
-
 .loading, .noComments {
   text-align: center;
   color: var(--color-texto-muted);
@@ -282,21 +268,6 @@
   position: relative;
 }
 
-/* Línea vertical de este comentario: corre tangente al borde izquierdo del avatar
-   (x=0), baja desde debajo de él y atraviesa sus respuestas. No cruza la foto. */
-.commentNode::before {
-  content: '';
-  position: absolute;
-  top: 34px; /* debajo del avatar de 32px, sin atravesar la imagen */
-  bottom: 0;
-  left: 0; /* borde izquierdo del avatar */
-  width: 2px;
-  background: var(--thread-color);
-  border-radius: 2px;
-  pointer-events: none;
-  z-index: 0;
-}
-
 .repliesContainer {
   --thread-indent: 28px;
   position: relative;
@@ -305,29 +276,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-
-/* Codo suave de 90°: sale de la línea del padre (x=0), va en horizontal y
-   curva hacia abajo formando la columna continua de la rama. La columna corre
-   tangente al borde izquierdo de los avatares hijos (nunca por encima de ellos). */
-.repliesContainer::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0; /* línea del padre (mismo borde que su avatar) */
-  width: var(--thread-indent); /* hasta el borde izquierdo del avatar del primer hijo */
-  border-top: 2px solid var(--thread-color, var(--color-borde));
-  border-right: 2px solid var(--thread-color, var(--color-borde));
-  border-top-right-radius: 12px; /* curva suave de 90° */
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Los hijos no dibujan spine propio: la columna de su contenedor padre ya
-   pasa por su avatar, evitando líneas duplicadas. */
-.replyNode::before {
-  display: none;
 }
 
 .replyForm {
