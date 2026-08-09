@@ -132,6 +132,13 @@
   .entradaThumb {
     width: 100%;
   }
+  /* display:block para que el texto fluya alrededor del float y continue abajo */
+  .entradaDetalle {
+    display: block;
+  }
+  .entradaResena {
+    margin-top: 0;
+  }
   .entradaRatingBox {
     flex-direction: column;
     align-items: center;

@@ -97,32 +97,32 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena, onDeleted }) => 
               )}
             </div>
           )}
-        </div>
-
-        <div className={styles.entradaMeta}>
-          {resena.etiquetas && resena.etiquetas.length > 0 && (
-            <div className={styles.etiquetas}>
-              {resena.etiquetas.map((t: string) => <span key={t} className={styles.etiqueta}>{t}</span>)}
-            </div>
-          )}
-          <p className={styles.entradaFecha} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>Publicado el {new Date(resena.creadoEn).toLocaleDateString('es-DO', {
-              year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-            })}</span>
-            {resena.editadoEn && <span className={styles.editado}> (editado)</span>}
-            {resena.fechaVisto && (
-              <span style={{ 
-                background: 'rgba(255, 255, 255, 0.08)', 
-                padding: '2px 6px', 
-                borderRadius: '4px',
-                color: 'var(--color-texto-suave)',
-                fontSize: '11px',
-                border: '1px solid var(--color-borde-suave)'
-              }}>
-                Visto en: {new Date(resena.fechaVisto).toLocaleDateString('es-DO')}
-              </span>
+          {/* Etiquetas y fecha — dentro del body para aprovechar espacio junto a la imagen */}
+          <div className={styles.entradaMeta}>
+            {resena.etiquetas && resena.etiquetas.length > 0 && (
+              <div className={styles.etiquetas}>
+                {resena.etiquetas.map((t: string) => <span key={t} className={styles.etiqueta}>{t}</span>)}
+              </div>
             )}
-          </p>
+            <p className={styles.entradaFecha} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span>Publicado el {new Date(resena.creadoEn).toLocaleDateString('es-DO', {
+                year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+              })}</span>
+              {resena.editadoEn && <span className={styles.editado}> (editado)</span>}
+              {resena.fechaVisto && (
+                <span style={{ 
+                  background: 'rgba(255, 255, 255, 0.08)', 
+                  padding: '2px 6px', 
+                  borderRadius: '4px',
+                  color: 'var(--color-texto-suave)',
+                  fontSize: '11px',
+                  border: '1px solid var(--color-borde-suave)'
+                }}>
+                  Visto en: {new Date(resena.fechaVisto).toLocaleDateString('es-DO')}
+                </span>
+              )}
+            </p>
+          </div>
         </div>
 
         <FeedItemInteractions
