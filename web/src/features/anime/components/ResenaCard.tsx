@@ -24,7 +24,7 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena, onDeleted }) => 
   const estrellas = Math.round((resena.calificacion / 10) * 5)
 
   return (
-    <article className={styles.entrada} data-expanded={expanded ? "true" : "false"}>
+    <article className={styles.entrada}>
       <div className={styles.entradaAvatarWrap}>
         <div className={styles.entradaAvatar}>
           {resena.usuario?.avatarUrl
@@ -52,29 +52,52 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena, onDeleted }) => 
           </p>
         </div>
 
-        {resena.contenido && (
-          <div className={styles.entradaDetalle}>
-            {resena.contieneSpoiler && !spoiler ? (
-              <div className={styles.spoilerWrap}>
-                <p className={styles.spoilerAviso}>⚠ Esta reseña contiene spoilers</p>
-                <button className={styles.spoilerBtn} onClick={() => setSpoiler(true)}>
-                  Mostrar de todas formas
-                </button>
-              </div>
-            ) : (
-              <>
-                <p ref={textRef} className={`${styles.entradaResena} ${expanded ? styles.expanded : ''}`}>
-                  {resena.contenido}
-                </p>
-                {showVerMas && !expanded && (
-                  <button className={styles.verMasTextBtn} onClick={() => setExpanded(true)}>
-                    Ver más
-                  </button>
-                )}
-              </>
+        <div className={styles.entradaBody}>
+          {/* Imagen + rating flotados a la derecha */}
+          <div className={styles.entradaMedia}>
+            {resena.anime?.imagenUrl && (
+              <Link to={`/anime/${resena.anime?.externalId}`} className={styles.entradaThumb}>
+                <img src={resena.anime.imagenUrl} alt={resena.anime.titulo} />
+              </Link>
             )}
+            <div className={styles.entradaRatingBox} style={{ marginTop: '8px' }}>
+              <span className={styles.entradaEstrellas} style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+                {Array.from({ length: 5 }).map((_, i) => {
+                  const val = (resena.calificacion / 10) * 5
+                  if (val >= i + 1) return <Star key={i} size={14} fill="currentColor" strokeWidth={0} />
+                  if (val >= i + 0.5) return <StarHalf key={i} size={14} fill="currentColor" strokeWidth={0} />
+                  return <Star key={i} size={14} fill="#4b5563" strokeWidth={0} />
+                })}
+              </span>
+              <span className={styles.entradaCalificacion}>{resena.calificacion}/10</span>
+            </div>
           </div>
-        )}
+
+          {/* Texto de la reseña — fluye alrededor de la imagen flotada */}
+          {resena.contenido && (
+            <div className={styles.entradaDetalle}>
+              {resena.contieneSpoiler && !spoiler ? (
+                <div className={styles.spoilerWrap}>
+                  <p className={styles.spoilerAviso}>⚠ Esta reseña contiene spoilers</p>
+                  <button className={styles.spoilerBtn} onClick={() => setSpoiler(true)}>
+                    Mostrar de todas formas
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <p ref={textRef} className={`${styles.entradaResena} ${expanded ? styles.expanded : ''}`}>
+                    {resena.contenido}
+                  </p>
+                  {showVerMas && !expanded && (
+                    <button className={styles.verMasTextBtn} onClick={() => setExpanded(true)}>
+                      Ver más
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className={styles.entradaMeta}>
           {resena.etiquetas && resena.etiquetas.length > 0 && (
@@ -112,25 +135,6 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena, onDeleted }) => 
           initialComments={resena.comentarios}
           onDeleted={(id) => onDeleted?.(id)}
         />
-      </div>
-
-      <div className={styles.entradaMedia}>
-        {resena.anime?.imagenUrl && (
-          <Link to={`/anime/${resena.anime?.externalId}`} className={styles.entradaThumb}>
-            <img src={resena.anime.imagenUrl} alt={resena.anime.titulo} />
-          </Link>
-        )}
-        <div className={styles.entradaRatingBox} style={{ marginTop: '8px', justifyContent: 'center' }}>
-          <span className={styles.entradaEstrellas} style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
-            {Array.from({ length: 5 }).map((_, i) => {
-              const val = (resena.calificacion / 10) * 5
-              if (val >= i + 1) return <Star key={i} size={14} fill="currentColor" strokeWidth={0} />
-              if (val >= i + 0.5) return <StarHalf key={i} size={14} fill="currentColor" strokeWidth={0} />
-              return <Star key={i} size={14} fill="#4b5563" strokeWidth={0} /> // Empty star color
-            })}
-          </span>
-          <span className={styles.entradaCalificacion}>{resena.calificacion}/10</span>
-        </div>
       </div>
     </article>
   )
