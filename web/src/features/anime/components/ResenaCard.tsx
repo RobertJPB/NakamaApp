@@ -24,7 +24,7 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena, onDeleted }) => 
   const estrellas = Math.round((resena.calificacion / 10) * 5)
 
   return (
-    <article className={styles.entrada}>
+    <article className={styles.entrada} data-expanded={expanded ? "true" : "false"}>
       <div className={styles.entradaAvatarWrap}>
         <div className={styles.entradaAvatar}>
           {resena.usuario?.avatarUrl

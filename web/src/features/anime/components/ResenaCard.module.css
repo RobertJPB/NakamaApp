@@ -173,5 +173,30 @@
   }
   .entradaRatingBox {
     align-items: center;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .entradaCalificacion {
+    font-size: 12px;
+  }
+
+  /* Cuando la reseña está expandida: texto full-width, imagen baja */
+  .entrada[data-expanded="true"] .entradaDetalle {
+    grid-column: 1 / -1;
+  }
+  .entrada[data-expanded="true"] .entradaMedia {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+    width: auto;
+  }
+  .entrada[data-expanded="true"] .entradaThumb {
+    width: 80px;
+  }
+  .entrada[data-expanded="true"] .entradaRatingBox {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
