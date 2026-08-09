@@ -338,10 +338,40 @@
   }
   .entradaRatingBox {
     align-items: center;
+    flex-direction: column;
+    gap: 2px;
   }
   .menuWrapAbsolute {
     top: -8px;
     right: 0px;
+  }
+
+  /* Cuando el texto está expandido: ocupa ancho completo y media baja debajo */
+  .entrada:has(.expanded) .entradaDetalle {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .entrada:has(.expanded) .entradaMedia {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    width: auto;
+  }
+  .entrada:has(.expanded) .entradaEstado {
+    grid-row: 4;
+  }
+  .entrada:has(.expanded) .entradaFecha {
+    grid-row: 5;
+  }
+  .entrada:has(.expanded) .entradaContenido > :global(.feedItemInteractions),
+  .entrada:has(.expanded) .entradaContenido > div:last-child {
+    grid-row: 6;
+  }
+  .entrada:has(.expanded) .entradaThumb {
+    width: 80px;
+    flex-shrink: 0;
   }
 }
 
