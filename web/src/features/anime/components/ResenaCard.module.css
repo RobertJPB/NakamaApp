@@ -151,7 +151,7 @@
     display: block;
   }
   .entradaResena {
-    margin-top: 0;
+    margin-top: 12px;
   }
   .entradaRatingBox {
     flex-direction: column;

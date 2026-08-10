@@ -261,11 +261,37 @@
 }
 
 .commentNode {
-  --thread-color: rgba(255, 255, 255, 0.18);
+  --thread-color: rgba(255, 255, 255, 0.15);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   position: relative;
+}
+
+/* ─── LÍNEAS ESTILO HILO (YouTube/Reddit) ─── */
+/* 1. Curva que conecta con el avatar del hijo (solo hijos, por tanto dentro de repliesContainer) */
+.repliesContainer > .commentNode::before {
+  content: '';
+  position: absolute;
+  top: -16px; /* Sube para conectar con la línea superior (o padre) */
+  left: calc(var(--thread-indent) * -1 + 15px); /* Alineado al centro del avatar del padre */
+  width: calc(var(--thread-indent) - 20px);
+  height: 32px; /* Hasta el centro del avatar actual (aprox) */
+  border-left: 2px solid var(--thread-color);
+  border-bottom: 2px solid var(--thread-color);
+  border-bottom-left-radius: 12px;
+  pointer-events: none;
+}
+
+/* 2. Línea vertical continua que baja si NO es el último hijo, para conectar los siguientes hermanos */
+.repliesContainer > .commentNode:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 16px; /* Empieza donde termina la curva de arriba */
+  bottom: -24px; /* Baja hasta conectar con el siguiente hijo */
+  left: calc(var(--thread-indent) * -1 + 15px);
+  border-left: 2px solid var(--thread-color);
+  pointer-events: none;
 }
 
 .repliesContainer {
