@@ -660,11 +660,30 @@ export class KitsuService implements IAnimeExternalService {
       if (topAnimeId) {
         try {
           const animeCharsJson: any = await fetch(
-            `https://kitsu.io/api/edge/anime/${topAnimeId}/characters?include=character&page[limit]=8&fields[character]=canonicalName,image`
+            `https://kitsu.io/api/edge/anime/${topAnimeId}/characters?include=character&page[limit]=20&fields[character]=canonicalName,image`
           ).then((r) => r.json())
-          animeChars = (animeCharsJson?.included || []).filter(
+          
+          const mediaChars = animeCharsJson?.data || []
+          const includedChars = animeCharsJson?.included || []
+          
+          // Mapear id de personaje a su rol
+          const roles = new Map<string, string>()
+          mediaChars.forEach((mc: any) => {
+            if (mc.relationships?.character?.data?.id) {
+              roles.set(mc.relationships.character.data.id, mc.attributes?.role || 'supporting')
+            }
+          })
+          
+          const chars = includedChars.filter(
             (inc: any) => inc.type === 'characters' && inc.attributes?.image
           )
+          
+          // Ordenar: 'main' primero
+          animeChars = chars.sort((a: any, b: any) => {
+            const roleA = roles.get(a.id) === 'main' ? 0 : 1
+            const roleB = roles.get(b.id) === 'main' ? 0 : 1
+            return roleA - roleB
+          })
         } catch (err) {
           console.error('Error fetching anime characters:', err)
         }

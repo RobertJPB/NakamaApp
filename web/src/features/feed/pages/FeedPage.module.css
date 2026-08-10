@@ -328,7 +328,7 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     justify-content: flex-start;
     gap: var(--space-2);
   }
@@ -346,32 +346,24 @@
     right: 0px;
   }
 
-  /* Cuando el texto está expandido: ocupa ancho completo y media baja debajo */
+  /* Cuando el texto está expandido: ocupa ancho completo envolviendo la imagen */
   .entrada:has(.expanded) .entradaDetalle {
     grid-column: 1 / -1;
     grid-row: 2;
+    display: block;
   }
+  
+  .entrada:has(.entradaMedia):has(.expanded) .entradaDetalle::before {
+    content: "";
+    float: right;
+    width: 122px; /* 110px de la imagen + 12px de gap */
+    height: 220px; /* Suficiente para la imagen y las estrellas */
+  }
+
   .entrada:has(.expanded) .entradaMedia {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-    width: auto;
-  }
-  .entrada:has(.expanded) .entradaEstado {
-    grid-row: 4;
-  }
-  .entrada:has(.expanded) .entradaFecha {
-    grid-row: 5;
-  }
-  .entrada:has(.expanded) .entradaContenido > :global(.feedItemInteractions),
-  .entrada:has(.expanded) .entradaContenido > div:last-child {
-    grid-row: 6;
-  }
-  .entrada:has(.expanded) .entradaThumb {
-    width: 80px;
-    flex-shrink: 0;
+    grid-column: 3;
+    grid-row: 2;
+    z-index: 2;
   }
 }
 
