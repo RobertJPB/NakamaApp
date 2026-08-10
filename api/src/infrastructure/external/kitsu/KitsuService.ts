@@ -641,26 +641,29 @@ export class KitsuService implements IAnimeExternalService {
       //   1. Personajes por nombre + anime más relevante, en paralelo (ligeros).
       //   2. Solo 8 personajes del anime top (acotado), para que "dragon ball" retorne a Goku.
 
-      const [charsJson, animeJson] = (await Promise.all([
-        fetch(
-          `https://kitsu.io/api/edge/characters?filter[name]=${encodeURIComponent(busqueda)}&page[limit]=15&fields[character]=canonicalName,image`
-        )
-          .then((r) => r.json())
-          .catch(() => null),
-        fetch(
-          `https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(busqueda)}&page[limit]=1&fields[anime]=id`
-        )
-          .then((r) => r.json())
-          .catch(() => null),
-      ])) as [any, any]
+      // Optimizamos las llamadas para no bloquearnos en un Promise.all innecesariamente
+      const charsPromise = fetch(
+        `https://kitsu.io/api/edge/characters?filter[name]=${encodeURIComponent(busqueda)}&page[limit]=15&fields[character]=canonicalName,image`
+      )
+        .then((r) => r.json())
+        .catch(() => null)
+
+      const animePromise = fetch(
+        `https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(busqueda)}&page[limit]=1&fields[anime]=id`
+      )
+        .then((r) => r.json())
+        .catch(() => null)
+
+      const animeJson: any = await animePromise
 
       // Personajes del anime más relevante (acotado, para que "Dragon Ball" retorne a Goku)
       let animeChars: any[] = []
       const topAnimeId = animeJson?.data?.[0]?.id
       if (topAnimeId) {
         try {
+          // El sort=role es VITAL para que vengan los principales en los primeros 20
           const animeCharsJson: any = await fetch(
-            `https://kitsu.io/api/edge/anime/${topAnimeId}/characters?include=character&page[limit]=20&fields[character]=canonicalName,image`
+            `https://kitsu.io/api/edge/anime/${topAnimeId}/anime-characters?include=character&page[limit]=20&fields[character]=canonicalName,image&sort=role`
           ).then((r) => r.json())
           
           const mediaChars = animeCharsJson?.data || []
@@ -688,6 +691,8 @@ export class KitsuService implements IAnimeExternalService {
           console.error('Error fetching anime characters:', err)
         }
       }
+
+      const charsJson: any = await charsPromise
 
       const map = new Map<string, any>()
 
