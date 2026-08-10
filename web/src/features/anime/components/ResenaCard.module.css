@@ -7,6 +7,7 @@
   transition: border-color var(--transition-fast), background var(--transition-fast);
   content-visibility: auto;
   contain-intrinsic-size: auto 120px;
+  position: relative;
 }
 .entrada:hover { border-color: rgba(255, 255, 255, 0.05); background: transparent; }
 
@@ -49,6 +50,16 @@
 }
 
 .entradaDetalle { display: flex; flex-direction: column; gap: var(--space-1); }
+
+.menuWrapAbsolute { position: absolute; top: var(--space-4); right: var(--space-4); }
+.btnMore { background: transparent; border: none; color: var(--color-texto); cursor: pointer; padding: 4px; border-radius: 4px; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+.btnMore:hover { color: var(--color-acento); }
+.dropdown { position: absolute; top: 100%; right: 0; background: var(--color-surface); border: none; border-radius: var(--radius-md); padding: 4px; min-width: 130px; z-index: 50; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.dropdownItem { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--color-texto); font-size: 13px; text-align: left; cursor: pointer;  border-radius: 6px; }
+.dropdownItem:hover { background: var(--color-surface-2); }
+.dropdownDanger { color: #ff4b4b; }
+.dropdownDanger:hover { background: rgba(255, 75, 75, 0.1); }
+
 .entradaResena {
   font-size: var(--text-base); color: var(--color-texto);
   text-align: left;

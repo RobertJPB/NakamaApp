@@ -9,7 +9,7 @@ import { FeedItemInteractions } from '../components/FeedItemInteractions'
 import { NewsSection } from '../components/NewsSection'
 import { SuggestedUsers } from '../components/SuggestedUsers'
 import styles       from './FeedPage.module.css'
-import { Star, StarHalf, MoreHorizontal, Pencil, Trash2, Flag } from 'lucide-react'
+import { Star, StarHalf, MoreHorizontal, Pencil, Trash2, Flag, Lock } from 'lucide-react'
 
 const TIPO_LABEL: Record<string, { emoji: string; texto: string }> = {
   resena:       { emoji: '', texto: 'dejó una reseña de' },
@@ -323,6 +323,11 @@ export const FeedPage: React.FC = () => {
                           <Link to={`/anime/${entrada.externalId}`} className={styles.entradaAnime}>
                             {entrada.animeTitulo}
                           </Link>
+                        )}
+                        {entrada.esPublica === false && (
+                          <span className={styles.badgePrivada} title="Reseña privada">
+                            <Lock size={11} /> Privada
+                          </span>
                         )}
                       </p>
 

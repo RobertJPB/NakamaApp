@@ -5,15 +5,31 @@ import { Star, StarHalf, Lock } from 'lucide-react'
 import { Link }            from 'react-router-dom'
 import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions'
 import { useAuth } from '../../../hooks/useAuth'
+import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { ReviewModal } from './ReviewModal'
 
-interface ResenaCardProps { resena: any; onDeleted?: (id: string) => void }
+interface ResenaCardProps { resena: any; onDeleted?: (id: string) => void; onUpdated?: (resena: any) => void }
 
-export const ResenaCard: React.FC<ResenaCardProps> = ({ resena, onDeleted }) => {
+export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDeleted, onUpdated }) => {
   const { usuario } = useAuth()
+  const [resena, setResena] = useState(resenaInit)
   const [spoiler, setSpoiler] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [showVerMas, setShowVerMas] = useState(false)
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const [modalEditAbierto, setModalEditAbierto] = useState(false)
   const textRef = useRef<HTMLParagraphElement>(null)
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement
+      if (!target.closest(`.${styles.dropdown}`) && !target.closest(`.${styles.btnMore}`)) {
+        setMenuAbierto(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   useEffect(() => {
     if (textRef.current && !expanded) {
@@ -22,6 +38,17 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena, onDeleted }) => 
   }, [resena.contenido, spoiler])
 
   const estrellas = Math.round((resena.calificacion / 10) * 5)
+
+  const handleEliminar = async () => {
+    if (window.confirm('¿Seguro que deseas eliminar esta reseña?')) {
+      try {
+        await api.delete(`/api/resenas/${resena.id}`)
+        onDeleted?.(resena.id)
+      } catch (err) {
+        alert('Error al eliminar reseña')
+      }
+    }
+  }
 
   return (
     <article className={styles.entrada}>
@@ -54,6 +81,24 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena, onDeleted }) => 
             <span className={styles.badgePrivada} title="Reseña privada">
               <Lock size={11} /> Privada
             </span>
+          )}
+          
+          {usuario?.username === resena.usuario?.username && (
+            <div className={styles.menuWrapAbsolute}>
+              <button className={styles.btnMore} onClick={() => setMenuAbierto(!menuAbierto)}>
+                <MoreHorizontal size={18} />
+              </button>
+              {menuAbierto && (
+                <div className={styles.dropdown}>
+                  <button className={styles.dropdownItem} onClick={() => { setModalEditAbierto(true); setMenuAbierto(false); }}>
+                    <Pencil size={14} /> Editar
+                  </button>
+                  <button className={`${styles.dropdownItem} ${styles.dropdownDanger}`} onClick={() => { handleEliminar(); setMenuAbierto(false); }}>
+                    <Trash2 size={14} /> Eliminar
+                  </button>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -141,6 +186,29 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena, onDeleted }) => 
           onDeleted={(id) => onDeleted?.(id)}
         />
       </div>
+
+      {modalEditAbierto && (
+        <ReviewModal
+          resenaToEdit={resena}
+          onClose={() => setModalEditAbierto(false)}
+          onSaved={(res) => {
+            setModalEditAbierto(false)
+            // Actualizar el estado local con los datos actualizados
+            const actualizado = {
+              ...resena,
+              calificacion: res.calificacion ?? resena.calificacion,
+              contenido: res.contenido ?? resena.contenido,
+              etiquetas: res.etiquetas ?? resena.etiquetas,
+              contieneSpoiler: res.contieneSpoiler ?? resena.contieneSpoiler,
+              esPublica: res.esPublica ?? resena.esPublica,
+              fechaVisto: res.fechaVisto ?? resena.fechaVisto,
+              editadoEn: res.editadoEn ?? new Date().toISOString(),
+            }
+            setResena(actualizado)
+            onUpdated?.(actualizado)
+          }}
+        />
+      )}
     </article>
   )
 }

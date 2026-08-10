@@ -58,8 +58,24 @@
 .entradaUsuario:hover { color: var(--color-acento); }
 .entradaUsername { color: var(--color-texto-muted); font-weight: 400; font-size: var(--text-xs); margin-left: 4px; }
 .entradaAccion { color: var(--color-texto-muted); }
-.entradaAnime  { color: var(--color-acento); font-weight: 600; }
+.entradaAnime  { color: var(--color-acento); font-weight: 600; text-decoration: none; }
 .entradaAnime:hover { text-decoration: underline; }
+
+.badgePrivada {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #9ca3af;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 99px;
+  white-space: nowrap;
+  vertical-align: middle;
+  margin-left: 6px;
+}
 
 .entradaDetalle { display: flex; flex-direction: column; gap: var(--space-1); }
 .entradaEstrellas  { color: var(--color-acento); font-size: var(--text-sm); letter-spacing: 1px; }
