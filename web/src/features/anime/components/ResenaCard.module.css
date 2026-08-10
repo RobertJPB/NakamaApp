@@ -206,9 +206,7 @@
   /* Row 5: fecha */
   .entradaFecha { grid-column: 1 / -1; grid-row: 5; flex-wrap: wrap; overflow: visible; }
 
-  /* Cuando hay imagen: detalle, badge, etiquetas y fecha se limitan a col 1-2 */
-  .entrada:has(.entradaMedia) .entradaTexto,
-  .entrada:has(.entradaMedia) .badgePrivada,
+  /* Cuando hay imagen: detalle, etiquetas y fecha se limitan a col 1-2 para no pisar la imagen */
   .entrada:has(.entradaMedia) .entradaDetalle,
   .entrada:has(.entradaMedia) .etiquetasWrap,
   .entrada:has(.entradaMedia) .entradaFecha {
