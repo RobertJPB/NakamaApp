@@ -311,10 +311,6 @@ export const PerfilPage: React.FC = () => {
   // Show skeleton while loading all data (perfil + lista + resenas together)
   if (!perfil) return (
     <Layout>
-      <div className={styles.loadingIndicator}>
-        <div className={styles.spinner} />
-        <span>Cargando perfil...</span>
-      </div>
       <div className={styles.bannerWrap}><div className={styles.bannerDefault} /></div>
       <div className={styles.header}>
         <div className={styles.avatarWrap}>

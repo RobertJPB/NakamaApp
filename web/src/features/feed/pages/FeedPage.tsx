@@ -430,19 +430,12 @@ export const FeedPage: React.FC = () => {
                         </span>
                       )}
 
-                      <p className={styles.entradaFecha} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <p className={styles.entradaFecha}>
                         {new Date(entrada.creadoEn).toLocaleDateString('es-DO', {
                           year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
                         })}
                         {entrada.tipo === 'resena' && entrada.fechaVisto && (
-                          <span style={{ 
-                            background: 'rgba(255, 255, 255, 0.08)', 
-                            padding: '2px 6px', 
-                            borderRadius: '4px',
-                            color: 'var(--color-texto-suave)',
-                            fontSize: '11px',
-                            border: '1px solid var(--color-borde-suave)'
-                          }}>
+                          <span className={styles.badgeVisto}>
                             Visto en: {new Date(entrada.fechaVisto).toLocaleDateString('es-DO')}
                           </span>
                         )}
