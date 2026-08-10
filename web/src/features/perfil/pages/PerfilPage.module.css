@@ -236,7 +236,7 @@
 }
 
 /* Reseñas */
-.resenasWrap { display: flex; flex-direction: column; gap: 0; }
+.resenasWrap { display: flex; flex-direction: column; gap: var(--space-5); }
 
 /* Folder styles (Listas) */
 .folderGrid {

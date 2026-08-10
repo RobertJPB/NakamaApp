@@ -119,20 +119,13 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
         )}
 
         {/* Fecha */}
-        <p className={styles.entradaFecha} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <p className={styles.entradaFecha}>
           <span>Publicado el {new Date(resena.creadoEn).toLocaleDateString('es-DO', {
             year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
           })}</span>
           {resena.editadoEn && <span className={styles.editado}>(editado)</span>}
           {resena.fechaVisto && (
-            <span style={{
-              background: 'rgba(255, 255, 255, 0.08)',
-              padding: '2px 6px',
-              borderRadius: '4px',
-              color: 'var(--color-texto-suave)',
-              fontSize: '11px',
-              border: '1px solid var(--color-borde-suave)'
-            }}>
+            <span className={styles.badgeVisto}>
               Visto en: {new Date(resena.fechaVisto).toLocaleDateString('es-DO')}
             </span>
           )}

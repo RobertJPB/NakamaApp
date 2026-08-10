@@ -7,7 +7,7 @@
   gap: var(--space-4);
   align-items: flex-start;
   background: transparent;
-  padding: var(--space-4) 0;
+  padding: var(--space-5);
   border: none;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 0;
@@ -46,11 +46,10 @@
 .badgePrivada {
   display: inline-flex;
   align-items: center;
-  color: #9ca3af;
-  font-size: 11px;
+  color: var(--color-acento);
+  font-size: 13px;
   vertical-align: middle;
-  margin-left: 4px;
-  opacity: 0.8;
+  margin-left: 6px;
 }
 
 /* ── Texto reseña ── */
@@ -101,8 +100,29 @@
 }
 
 /* ── Fecha ── */
-.entradaFecha { font-size: var(--text-xs); color: var(--color-texto-muted); margin: 0; width: 100%; flex-wrap: wrap; }
+.entradaFecha {
+  font-size: var(--text-xs);
+  color: var(--color-texto-muted);
+  margin: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
 .editado { font-style: italic; color: var(--color-texto-muted); }
+
+.badgeVisto {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--color-texto-suave);
+  font-size: 11px;
+  border: 1px solid var(--color-borde-suave);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 
 /* ── Media (imagen + estrellas) — columna derecha ── */
 .entradaMedia { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
