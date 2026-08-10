@@ -46,17 +46,16 @@
 .badgePrivada {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: rgba(255, 193, 7, 0.12);
-  border: 1px solid rgba(255, 193, 7, 0.25);
+  gap: 6px;
   color: var(--color-acento);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 20px;
-  letter-spacing: 0.02em;
-  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 4px;
   width: fit-content;
+}
+
+.textoPrivada {
+  color: var(--color-texto-muted);
 }
 
 /* ── Texto reseña ── */
@@ -168,7 +167,7 @@
 .dropdownDanger:hover { background: rgba(255, 75, 75, 0.1); }
 
 /* Interacciones fuera del contenido — ocupa el ancho del contenido en desktop */
-.interaccionesWrap { flex: 1; align-self: stretch; display: contents; }
+.interaccionesWrap { display: block; }
 
 /* ══════════════════════════════════════════
    MÓVIL ≤ 768px
@@ -188,21 +187,38 @@
     height: 36px;
   }
   .marcoOverlay { width: 14px; height: 14px; top: -2px; right: -2px; }
-  .entradaContenido { display: contents !important; }
-  .entradaTexto { grid-column: 2 / -1; grid-row: 1; align-self: center; margin: 0; }
-  .entradaDetalle { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; }
-  .etiquetasWrap { grid-column: 1 / -1; grid-row: 3; }
-  .entradaFecha { grid-column: 1 / -1; grid-row: 4; flex-wrap: wrap; overflow: visible; }
-  
+
+  /* entradaContenido se "disuelve" en el grid del padre */
+  .entradaContenido { display: contents; }
+
+  /* Row 1: texto header — col 2 solo (la 3 es la imagen) */
+  .entradaTexto { grid-column: 2; grid-row: 1; align-self: center; margin: 0; }
+
+  /* Badge privado — debajo del header, col 2 */
+  .badgePrivada { grid-column: 2; grid-row: 2; margin-top: 0; }
+
+  /* Row 3: detalle / texto de la reseña */
+  .entradaDetalle { grid-column: 1 / -1; grid-row: 3; margin-top: 4px; }
+
+  /* Row 4: etiquetas */
+  .etiquetasWrap { grid-column: 1 / -1; grid-row: 4; }
+
+  /* Row 5: fecha */
+  .entradaFecha { grid-column: 1 / -1; grid-row: 5; flex-wrap: wrap; overflow: visible; }
+
+  /* Cuando hay imagen: detalle, badge, etiquetas y fecha se limitan a col 1-2 */
+  .entrada:has(.entradaMedia) .entradaTexto,
+  .entrada:has(.entradaMedia) .badgePrivada,
   .entrada:has(.entradaMedia) .entradaDetalle,
   .entrada:has(.entradaMedia) .etiquetasWrap,
   .entrada:has(.entradaMedia) .entradaFecha {
     grid-column: 1 / 3;
   }
-  
+
+  /* La imagen ocupa col 3, desde row 1 hasta el final */
   .entradaMedia {
     grid-column: 3;
-    grid-row: 2 / span 3;
+    grid-row: 1 / span 5;
     width: 100%;
     margin: 0;
     display: flex;
@@ -211,13 +227,13 @@
     justify-content: flex-start;
     gap: var(--space-2);
   }
-  .entradaThumb { width: 110px; }
+  .entradaThumb { width: 100px; }
   .menuWrapAbsolute { top: -4px; right: 0; }
 
   /* Interacciones ocupa todo el ancho del grid */
   .interaccionesWrap {
     display: block;
     grid-column: 1 / -1;
-    grid-row: 5;
+    grid-row: 6;
   }
 }
