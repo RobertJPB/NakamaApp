@@ -46,19 +46,26 @@
 .badgePrivada {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
+  background: rgba(255, 193, 7, 0.12);
+  border: 1px solid rgba(255, 193, 7, 0.25);
   color: var(--color-acento);
-  font-size: 13px;
-  vertical-align: middle;
-  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+  width: fit-content;
 }
 
 /* ── Texto reseña ── */
 .entradaDetalle { display: flex; flex-direction: column; gap: 2px; }
 .entradaResena {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   color: var(--color-texto);
-  margin: 4px 0;
-  line-height: 1.55;
+  margin: 8px 0 4px;
+  line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: break-word;
   display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
@@ -136,9 +143,9 @@
 .entradaCalificacion { font-size: var(--text-xs); color: var(--color-texto-muted); }
 
 /* ── Menú 3 puntos ── */
-.menuWrapAbsolute { position: absolute; top: var(--space-3); right: 0; }
+.menuWrapAbsolute { position: absolute; top: 0; right: 0; }
 .btnMore {
-  background: transparent; border: none; color: var(--color-texto-muted);
+  background: transparent; border: none; color: var(--color-texto);
   cursor: pointer; padding: 4px; border-radius: 4px;
   display: flex; align-items: center; justify-content: center;
 }
