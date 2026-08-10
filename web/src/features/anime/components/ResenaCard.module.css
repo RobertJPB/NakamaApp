@@ -167,7 +167,7 @@
 .dropdownDanger:hover { background: rgba(255, 75, 75, 0.1); }
 
 /* Interacciones fuera del contenido — ocupa el ancho del contenido en desktop */
-.interaccionesWrap { display: block; }
+.interaccionesWrap { display: block; /* HMR force */ }
 
 /* ══════════════════════════════════════════
    MÓVIL ≤ 768px
