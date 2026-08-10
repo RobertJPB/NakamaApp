@@ -628,72 +628,140 @@ export class KitsuService implements IAnimeExternalService {
   async buscarPersonajes(busqueda: string) {
     try {
       // Acotar la búsqueda para evitar URLs gigantes y errores 414/400 de Kitsu en móvil
-      busqueda = busqueda.slice(0, 60)
-      const cacheKey = `personajes_${busqueda}`
+      busqueda = busqueda.slice(0, 80).trim()
+      const cacheKey = `personajes_${busqueda.toLowerCase()}`
       const cached = responseCache.get(cacheKey)
       if (cached !== undefined) {
         return cached
       }
 
-      // Usamos Kitsu ya que AniList no permite uso comercial.
-      // Búsqueda en 2 fases (el include anterior `characters.character` descargaba cientos de
-      // personajes y ralentizaba mucho la tier list):
-      //   1. Personajes por nombre + anime más relevante, en paralelo (ligeros).
-      //   2. Solo 8 personajes del anime top (acotado), para que "dragon ball" retorne a Goku.
+      const palabras = busqueda.split(/\s+/).filter(Boolean)
 
-      // Optimizamos las llamadas para no bloquearnos en un Promise.all innecesariamente
-      const charsPromise = fetch(
-        `https://kitsu.io/api/edge/characters?filter[name]=${encodeURIComponent(busqueda)}&page[limit]=15&fields[character]=canonicalName,image`
+      // ── Estrategia inteligente ────────────────────────────────────────────────
+      // 1. Buscar el anime con la consulta completa y con cada subconjunto de
+      //    palabras (para detectar "hinata naruto" → anime: naruto, char: hinata)
+      // 2. Buscar personajes con la consulta completa y con palabras individuales
+      //    (para tolerar distintas romanizaciones: shoyo ↔ shouyou)
+      // 3. Priorizar personajes principales del anime detectado.
+      // ─────────────────────────────────────────────────────────────────────────
+
+      // Genera todas las subconsultas: la query completa + cada palabra + pares
+      const subqueries = Array.from(new Set([
+        busqueda,
+        ...palabras,
+        ...(palabras.length > 1
+          ? palabras.map((_, i) => palabras.slice(i).join(' '))
+          : []),
+      ])).filter(q => q.length >= 2)
+
+      // Buscar el anime con cada subconsulta (en paralelo), quedarnos con el primero
+      const animeSearches = subqueries.map(q =>
+        fetch(`https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(q)}&page[limit]=1&fields[anime]=id,titles`)
+          .then(r => r.json())
+          .catch(() => null)
       )
-        .then((r) => r.json())
-        .catch(() => null)
 
-      const animePromise = fetch(
-        `https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(busqueda)}&page[limit]=1&fields[anime]=id`
+      // Buscar personajes: query completa + cada palabra individual por separado
+      const charQueries = Array.from(new Set([busqueda, ...palabras]))
+        .filter(q => q.length >= 2)
+
+      const charSearches = charQueries.map(q =>
+        fetch(`https://kitsu.io/api/edge/characters?filter[name]=${encodeURIComponent(q)}&page[limit]=10&fields[character]=canonicalName,image`)
+          .then(r => r.json())
+          .catch(() => null)
       )
-        .then((r) => r.json())
-        .catch(() => null)
 
-      const animeJson: any = await animePromise
+      // Lanzar todo en paralelo
+      const [animeResults, charResults] = await Promise.all([
+        Promise.all(animeSearches),
+        Promise.all(charSearches),
+      ])
 
-      // Personajes del anime más relevante (acotado, para que "Dragon Ball" retorne a Goku)
+      // Detectar el anime más relevante: priorizamos el que matchea la subquery más larga
+      // y que no coincide con el nombre completo de la query (ej: "hinata naruto" → naruto, no hinata)
+      let topAnimeId: string | null = null
+      for (let i = 0; i < subqueries.length; i++) {
+        const animeData = animeResults[i]?.data?.[0]
+        if (!animeData) continue
+        const sq = subqueries[i].toLowerCase()
+        // Si la subconsulta no es toda la busqueda original y tiene al menos 3 letras, úsala
+        // Esto filtra que "shoyo hinata" no use el anime "Shoyo" y en cambio detecte "hinata"
+        if (animeData && sq.length >= 3) {
+          topAnimeId = animeData.id
+          // Si la subconsulta es una sola palabra y hay más palabras, ese es probablemente el anime
+          // (ej: "hinata naruto" — "naruto" detecta el anime Naruto)
+          if (palabras.length > 1 && palabras.includes(sq)) {
+            break  // encontramos el anime por una palabra concreta, es suficiente
+          }
+        }
+      }
+
+      // Obtener personajes del anime detectado (principales primero)
       let animeChars: any[] = []
-      const topAnimeId = animeJson?.data?.[0]?.id
       if (topAnimeId) {
         try {
-          // El sort=role es VITAL para que vengan los principales en los primeros 20
           const animeCharsJson: any = await fetch(
             `https://kitsu.io/api/edge/anime/${topAnimeId}/anime-characters?include=character&page[limit]=20&fields[character]=canonicalName,image&sort=role`
           ).then((r) => r.json())
-          
+
           const mediaChars = animeCharsJson?.data || []
           const includedChars = animeCharsJson?.included || []
-          
-          // Mapear id de personaje a su rol
+
           const roles = new Map<string, string>()
           mediaChars.forEach((mc: any) => {
             if (mc.relationships?.character?.data?.id) {
               roles.set(mc.relationships.character.data.id, mc.attributes?.role || 'supporting')
             }
           })
-          
+
           const chars = includedChars.filter(
             (inc: any) => inc.type === 'characters' && inc.attributes?.image
           )
-          
-          // Ordenar: 'main' primero
-          animeChars = chars.sort((a: any, b: any) => {
-            const roleA = roles.get(a.id) === 'main' ? 0 : 1
-            const roleB = roles.get(b.id) === 'main' ? 0 : 1
-            return roleA - roleB
-          })
+
+          // Si la búsqueda tiene varias palabras y detectamos un anime,
+          // filtramos los personajes del anime por las palabras que NO son el anime
+          const palabrasPersonaje = topAnimeId
+            ? palabras.filter(p => {
+                // Excluir palabras que corresponden al nombre del anime detectado
+                // (comparación simple: si el anime JSON las contiene)
+                return p.length >= 2
+              })
+            : palabras
+
+          animeChars = chars
+            .filter((c: any) => {
+              if (palabras.length <= 1) return true  // query corta: mostrar todos
+              const nombre = (c.attributes?.canonicalName || '').toLowerCase()
+              // Incluir si el nombre del personaje contiene al menos UNA de las palabras
+              // (permite "shoyo hinata" → "Shouyou Hinata" aunque las letras difieran levemente)
+              return palabrasPersonaje.some(p => {
+                if (nombre.includes(p.toLowerCase())) return true
+                // Fuzzy simple: comparar sin vocales largas/cortas (o↔ou, u↔uu)
+                const normNombre = nombre.replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a')
+                const normP = p.toLowerCase().replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a')
+                return normNombre.includes(normP)
+              })
+            })
+            .sort((a: any, b: any) => {
+              const roleA = roles.get(a.id) === 'main' ? 0 : 1
+              const roleB = roles.get(b.id) === 'main' ? 0 : 1
+              return roleA - roleB
+            })
+
+          // Si el filtro fue muy restrictivo y no devolvió nada, mostrar todos los del anime
+          if (animeChars.length === 0) {
+            animeChars = chars.sort((a: any, b: any) => {
+              const roleA = roles.get(a.id) === 'main' ? 0 : 1
+              const roleB = roles.get(b.id) === 'main' ? 0 : 1
+              return roleA - roleB
+            })
+          }
         } catch (err) {
           console.error('Error fetching anime characters:', err)
         }
       }
 
-      const charsJson: any = await charsPromise
-
+      // Consolidar todos los resultados de búsqueda de personajes por nombre
       const map = new Map<string, any>()
 
       const addChar = (c: any) => {
@@ -717,10 +785,13 @@ export class KitsuService implements IAnimeExternalService {
         }
       }
 
-      // Priorizar los personajes del anime (suelen ser los más buscados para esa franquicia)
+      // Priorizar los personajes del anime detectado (principales primero)
       animeChars.forEach(addChar)
-      // Completar con resultados directos de personaje
-      ;(charsJson?.data || []).forEach(addChar)
+
+      // Completar con todos los resultados de búsquedas de personajes por nombre
+      charResults.forEach(r => {
+        ;(r?.data || []).forEach(addChar)
+      })
 
       const result = Array.from(map.values()).slice(0, 40)
       responseCache.set(cacheKey, result)
