@@ -73,7 +73,13 @@
 .commentsList {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
+}
+
+/* Separador sutil entre comentarios raíz */
+.commentsList > .commentNode:not(:last-child) {
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .comment {
@@ -269,19 +275,7 @@
 }
 
 /* ─── H I L O S  (thread lines) estilo YouTube/Reddit ─── */
-/* Línea vertical que baja desde el avatar hacia el siguiente comentario (nivel raíz) */
-.commentsList > .commentNode:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: 15px;             /* centro del avatar de 32px */
-  top: 32px;              /* justo debajo del avatar */
-  bottom: -20px;          /* baja hasta cubrir el gap entre comentarios */
-  width: 2px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 1px;
-  pointer-events: none;
-  z-index: 0;
-}
+/* Sin línea entre comentarios raíz — solo se usan en las respuestas anidadas */
 
 /* ─── LÍNEAS ESTILO HILO (YouTube/Reddit) ─── */
 /* 1. Curva que conecta con el avatar del hijo (solo hijos, por tanto dentro de repliesContainer) */

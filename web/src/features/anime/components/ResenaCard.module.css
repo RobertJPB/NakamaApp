@@ -120,8 +120,10 @@
   color: var(--color-texto-suave);
   font-size: 11px;
   border: 1px solid var(--color-borde-suave);
-  white-space: nowrap;
+  white-space: normal;
   flex-shrink: 0;
+  min-width: 0;
+  word-break: break-word;
 }
 
 /* ── Media (imagen + estrellas) — columna derecha ── */
@@ -168,8 +170,9 @@
   .entrada {
     display: grid;
     grid-template-columns: 36px 1fr 110px;
-    gap: var(--space-2) 10px;
-    padding: var(--space-3) 0;
+    gap: var(--space-2) 12px;
+    padding: var(--space-4) 0;
+    align-items: start;
   }
   .entradaAvatarWrap {
     grid-column: 1;
@@ -178,14 +181,15 @@
     height: 36px;
   }
   .marcoOverlay { width: 14px; height: 14px; top: -2px; right: -2px; }
-  .entradaContenido { display: contents; }
+  .entradaContenido { display: contents !important; }
   .entradaTexto { grid-column: 2 / -1; grid-row: 1; align-self: center; margin: 0; }
   .entradaDetalle { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; }
   .etiquetasWrap { grid-column: 1 / -1; grid-row: 3; }
-  .entradaFecha { grid-column: 1 / -1; grid-row: 4; }
+  .entradaFecha { grid-column: 1 / -1; grid-row: 4; flex-wrap: wrap; overflow: visible; }
   
   .entrada:has(.entradaMedia) .entradaDetalle,
-  .entrada:has(.entradaMedia) .etiquetasWrap {
+  .entrada:has(.entradaMedia) .etiquetasWrap,
+  .entrada:has(.entradaMedia) .entradaFecha {
     grid-column: 1 / 3;
   }
   
