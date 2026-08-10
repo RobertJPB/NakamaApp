@@ -12,6 +12,7 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: any) => void }
   const [hoverCalif, setHoverCalif] = useState(0)
   const [contenido, setContenido] = useState('')
   const [spoiler, setSpoiler] = useState(false)
+  const [esPublica, setEsPublica] = useState(true)
   
   const [buscando, setBuscando] = useState(false)
   const [enviando, setEnviando] = useState(false)
@@ -52,7 +53,7 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: any) => void }
         calificacion,
         contenido,
         contieneSpoiler: spoiler,
-        esPublica: true
+        esPublica
       })
       if (onReviewPosted) onReviewPosted(res.data)
       
@@ -62,6 +63,7 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: any) => void }
       setCalificacion(0)
       setContenido('')
       setSpoiler(false)
+      setEsPublica(true)
     } catch (err) {
       console.error(err)
     } finally {
@@ -153,6 +155,10 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: any) => void }
             <label className={styles.spoilerToggle}>
               <input type="checkbox" checked={spoiler} onChange={e => setSpoiler(e.target.checked)} />
               <span>Contiene spoilers</span>
+            </label>
+            <label className={styles.spoilerToggle}>
+              <input type="checkbox" checked={!esPublica} onChange={e => setEsPublica(!e.target.checked)} />
+              <span>Privada</span>
             </label>
             
             <button 

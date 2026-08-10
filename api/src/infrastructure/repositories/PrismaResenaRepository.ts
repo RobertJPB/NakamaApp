@@ -383,8 +383,13 @@ export class PrismaResenaRepository implements IResenaRepository {
     usuarioId: string,
     viewerId?: string
   ): Promise<{ usuarioId: string; resenas: any[] }> {
+    // El dueño del perfil ve todas sus reseñas (públicas + privadas)
+    // Cualquier otro solo ve las públicas
+    const esElPropioUsuario = viewerId === usuarioId
+    const wherePublica = esElPropioUsuario ? {} : { esPublica: true }
+
     const resenas = await prisma.resena.findMany({
-      where: { usuarioId, esPublica: true },
+      where: { usuarioId, ...wherePublica },
       orderBy: { creadoEn: 'desc' },
       include: {
         anime: { select: { titulo: true, externalId: true, imagenUrl: true } },

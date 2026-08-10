@@ -28,17 +28,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
   async findMany(tipo?: string, page = 1, limit = 20): Promise<Comunidad[]> {
     const baseWhere: any = tipo ? { tipo: tipo as any } : {}
     const rows = await prisma.comunidad.findMany({
-      where: {
-        ...baseWhere,
-        creador: {
-          isNot: {
-            OR: [
-              { username: { contains: 'maria teresa', mode: 'insensitive' } },
-              { nombreDisplay: { contains: 'maria teresa', mode: 'insensitive' } }
-            ]
-          }
-        }
-      },
+      where: baseWhere,
       skip: (page - 1) * limit,
       take: limit,
       orderBy: { totalMiembros: 'desc' },
@@ -127,14 +117,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
           { nombre: { contains: q, mode: 'insensitive' } },
           { descripcion: { contains: q, mode: 'insensitive' } },
         ],
-        creador: {
-          isNot: {
-            OR: [
-              { username: { contains: 'maria teresa', mode: 'insensitive' } },
-              { nombreDisplay: { contains: 'maria teresa', mode: 'insensitive' } }
-            ]
-          }
-        }
+
       },
       take: 50,
       include: {

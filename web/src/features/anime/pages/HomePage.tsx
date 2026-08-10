@@ -59,11 +59,7 @@ export const HomePage: React.FC = () => {
     api.get('/api/resenas/recientes')
       .then(res => {
         const data = Array.isArray(res.data) ? res.data : []
-        const filtradas = data.filter((r: any) => {
-          const u = r.usuario?.username?.toLowerCase() || ''
-          const n = r.usuario?.nombreDisplay?.toLowerCase() || ''
-          return !u.includes('maria teresa') && !n.includes('maria teresa')
-        })
+        const filtradas = data
         setResenasRecientes(filtradas)
       })
       .catch(err => console.error('Error al cargar reseñas recientes:', err))

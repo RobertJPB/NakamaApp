@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { api }             from '../../../lib/axios'
 import styles              from './ResenaCard.module.css'
-import { Star, StarHalf }  from 'lucide-react'
+import { Star, StarHalf, Lock } from 'lucide-react'
 import { Link }            from 'react-router-dom'
 import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions'
 import { useAuth } from '../../../hooks/useAuth'
@@ -50,6 +50,11 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena, onDeleted }) => 
               </Link>
             )}
           </p>
+          {resena.esPublica === false && (
+            <span className={styles.badgePrivada} title="Reseña privada">
+              <Lock size={11} /> Privada
+            </span>
+          )}
         </div>
 
         <div className={styles.entradaBody}>

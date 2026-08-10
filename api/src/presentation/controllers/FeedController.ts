@@ -14,13 +14,8 @@ export class FeedController {
         cursor,
         limit,
       })
-      
-      // Filtrar contenido de usuarios vetados
-      resultado = resultado.filter((item: any) => {
-        const username = item.actorUsername?.toLowerCase() || ''
-        const nombre = item.actorNombre?.toLowerCase() || ''
-        return !username.includes('maria teresa') && !nombre.includes('maria teresa')
-      })
+
+
 
       res.json(resultado)
     } catch (err) {

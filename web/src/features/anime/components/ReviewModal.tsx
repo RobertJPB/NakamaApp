@@ -37,6 +37,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
   const [fechaVisto, setFechaVisto] = useState(resenaToEdit?.fechaVisto ? resenaToEdit.fechaVisto.split('T')[0] : '')
   const [tagsInput, setTagsInput] = useState(resenaToEdit?.etiquetas ? resenaToEdit.etiquetas.join(', ') : '')
   const [contieneSpoiler, setContieneSpoiler] = useState(resenaToEdit?.contieneSpoiler || false)
+  const [esPublica, setEsPublica] = useState(resenaToEdit?.esPublica !== false)
   
   // Comentario State
   const [tema, setTema] = useState('')
@@ -91,6 +92,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
           calificacion, 
           contenido, 
           contieneSpoiler,
+          esPublica,
           fechaVisto: fechaVisto ? new Date(fechaVisto).toISOString() : undefined,
           etiquetas
         })
@@ -100,7 +102,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
           calificacion, 
           contenido, 
           contieneSpoiler, 
-          esPublica: true,
+          esPublica,
           fechaVisto: fechaVisto ? new Date(fechaVisto).toISOString() : undefined,
           etiquetas
         })
@@ -306,6 +308,14 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
             )}
             {paso === 'compose' && selectedAnime && (
               <div className={styles.footer}>
+                <label className={styles.privacyToggle}>
+                  <input
+                    type="checkbox"
+                    checked={!esPublica}
+                    onChange={e => setEsPublica(!e.target.checked)}
+                  />
+                  <span>Privada</span>
+                </label>
                 <button className={styles.saveBtn} onClick={enviarResena} disabled={enviando}>
                   {enviando ? 'Guardando...' : 'Guardar Reseña'}
                 </button>
