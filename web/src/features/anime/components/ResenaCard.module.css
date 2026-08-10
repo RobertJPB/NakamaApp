@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════
-   RESENA CARD — misma estructura que el feed
+   RESENA CARD — misma estructura y tamaño que el feed
    ══════════════════════════════════════════ */
 
 .entrada {
@@ -7,14 +7,14 @@
   gap: var(--space-4);
   align-items: flex-start;
   background: transparent;
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-4) 0;
   border: none;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 0;
   transition: border-color var(--transition-fast), background var(--transition-fast);
   position: relative;
 }
-.entrada:hover { border-color: rgba(255, 255, 255, 0.05); background: transparent; }
+.entrada:hover { background: transparent; }
 
 /* ── Avatar ── */
 .entradaAvatarWrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
@@ -35,7 +35,8 @@
 
 /* ── Contenido ── */
 .entradaContenido { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-.entradaTexto  { font-size: var(--text-sm); line-height: 1.5; color: var(--color-texto-suave); margin: 0; }
+
+.entradaTexto { font-size: var(--text-sm); line-height: 1.5; color: var(--color-texto-suave); margin: 0; }
 .entradaUsuario { color: var(--color-texto); font-weight: 700; text-decoration: none; }
 .entradaUsuario:hover { color: var(--color-acento); }
 .entradaAccion { color: var(--color-texto-muted); }
@@ -45,25 +46,20 @@
 .badgePrivada {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.15);
   color: #9ca3af;
   font-size: 11px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 99px;
-  white-space: nowrap;
   vertical-align: middle;
-  margin-left: 6px;
+  margin-left: 4px;
+  opacity: 0.8;
 }
 
-/* ── Detalle / texto ── */
-.entradaDetalle { display: flex; flex-direction: column; gap: var(--space-1); }
+/* ── Texto reseña ── */
+.entradaDetalle { display: flex; flex-direction: column; gap: 2px; }
 .entradaResena {
-  font-size: var(--text-base); color: var(--color-texto);
-  margin: var(--space-2) 0;
-  line-height: 1.6;
+  font-size: var(--text-sm);
+  color: var(--color-texto);
+  margin: 4px 0;
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: break-word;
   display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
@@ -76,8 +72,8 @@
 
 .verMasTextBtn {
   background: none; border: none; color: #ffc107;
-  font-size: 13px; cursor: pointer; padding: 0;
-  margin-top: -6px; font-weight: 600; text-align: left;
+  font-size: 12px; cursor: pointer; padding: 0;
+  margin-top: -4px; font-weight: 600; text-align: left; align-self: flex-start;
 }
 .verMasTextBtn:hover { text-decoration: underline; }
 
@@ -86,9 +82,9 @@
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
-  padding: var(--space-4);
-  display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
-  margin: var(--space-2) 0;
+  padding: var(--space-3);
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  margin: 4px 0;
 }
 .spoilerAviso { font-size: var(--text-xs); color: var(--color-texto-muted); }
 .spoilerBtn {
@@ -97,17 +93,18 @@
 }
 
 /* ── Etiquetas ── */
-.etiquetasWrap { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.etiquetasWrap { display: flex; flex-wrap: wrap; gap: 4px; }
 .etiqueta {
-  font-size: var(--text-xs); background: rgba(255,255,255,0.1);
-  padding: 2px 6px; border-radius: var(--radius-sm); color: var(--color-texto-suave);
+  font-size: 11px; background: rgba(255,255,255,0.08);
+  padding: 1px 6px; border-radius: var(--radius-sm);
+  color: var(--color-texto-suave); border: 1px solid var(--color-borde-suave);
 }
 
 /* ── Fecha ── */
-.entradaFecha { font-size: var(--text-xs); color: var(--color-texto-muted); margin: 0; }
+.entradaFecha { font-size: var(--text-xs); color: var(--color-texto-muted); margin: 0; width: 100%; flex-wrap: wrap; }
 .editado { font-style: italic; color: var(--color-texto-muted); }
 
-/* ── Media (imagen + estrellas) — a la derecha ── */
+/* ── Media (imagen + estrellas) — columna derecha ── */
 .entradaMedia { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
 .entradaThumb { width: 120px; border-radius: var(--radius-sm); overflow: hidden; display: block; }
 .entradaThumb img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
@@ -117,12 +114,11 @@
 .entradaCalificacion { font-size: var(--text-xs); color: var(--color-texto-muted); }
 
 /* ── Menú 3 puntos ── */
-.menuWrapAbsolute { position: absolute; top: var(--space-4); right: var(--space-4); }
+.menuWrapAbsolute { position: absolute; top: var(--space-3); right: 0; }
 .btnMore {
-  background: transparent; border: none; color: var(--color-texto);
+  background: transparent; border: none; color: var(--color-texto-muted);
   cursor: pointer; padding: 4px; border-radius: 4px;
   display: flex; align-items: center; justify-content: center;
-  -webkit-tap-highlight-color: transparent;
 }
 .btnMore:hover { color: var(--color-acento); }
 .dropdown {
@@ -142,6 +138,9 @@
 .dropdownDanger { color: #ff4b4b; }
 .dropdownDanger:hover { background: rgba(255, 75, 75, 0.1); }
 
+/* Interacciones fuera del contenido — ocupa el ancho del contenido en desktop */
+.interaccionesWrap { flex: 1; align-self: stretch; display: contents; }
+
 /* ══════════════════════════════════════════
    MÓVIL ≤ 768px
    ══════════════════════════════════════════ */
@@ -149,8 +148,8 @@
   .entrada {
     display: grid;
     grid-template-columns: 36px 1fr 110px;
-    gap: var(--space-2) 12px;
-    padding: var(--space-4) 0;
+    gap: var(--space-2) 10px;
+    padding: var(--space-3) 0;
   }
   .entradaAvatarWrap {
     grid-column: 1;
@@ -158,26 +157,16 @@
     width: 36px;
     height: 36px;
   }
-  .marcoOverlay {
-    width: 14px;
-    height: 14px;
-    top: -2px;
-    right: -2px;
-  }
-  .entradaContenido {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  .entradaMedia {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-    width: 110px;
-  }
-  .entradaThumb {
-    width: 110px;
-  }
-  .menuWrapAbsolute {
-    top: -8px;
-    right: 0px;
+  .marcoOverlay { width: 14px; height: 14px; top: -2px; right: -2px; }
+  .entradaContenido { grid-column: 2; grid-row: 1 / span 2; }
+  .entradaMedia { grid-column: 3; grid-row: 1 / span 2; width: 110px; }
+  .entradaThumb { width: 110px; }
+  .menuWrapAbsolute { top: -4px; right: 0; }
+
+  /* Interacciones ocupa todo el ancho del grid */
+  .interaccionesWrap {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 }

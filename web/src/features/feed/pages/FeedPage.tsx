@@ -326,7 +326,7 @@ export const FeedPage: React.FC = () => {
                         )}
                         {entrada.esPublica === false && (
                           <span className={styles.badgePrivada} title="Reseña privada">
-                            <Lock size={11} /> Privada
+                            <Lock size={11} />
                           </span>
                         )}
                       </p>

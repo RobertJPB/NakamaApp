@@ -73,7 +73,7 @@
 .commentsList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 20px;
 }
 
 .comment {
@@ -114,7 +114,7 @@
 .commentBody {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
   background: transparent;
   padding: 0;
   flex: 1;
@@ -261,11 +261,26 @@
 }
 
 .commentNode {
-  --thread-color: rgba(255, 255, 255, 0.15);
+  --thread-color: rgba(255, 255, 255, 0.12);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   position: relative;
+}
+
+/* ─── H I L O S  (thread lines) estilo YouTube/Reddit ─── */
+/* Línea vertical que baja desde el avatar hacia el siguiente comentario (nivel raíz) */
+.commentsList > .commentNode:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 15px;             /* centro del avatar de 32px */
+  top: 32px;              /* justo debajo del avatar */
+  bottom: -20px;          /* baja hasta cubrir el gap entre comentarios */
+  width: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 0;
 }
 
 /* ─── LÍNEAS ESTILO HILO (YouTube/Reddit) ─── */

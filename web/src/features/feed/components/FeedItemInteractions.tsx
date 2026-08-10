@@ -280,7 +280,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   }
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} feedItemInteractions`}>
       <div className={styles.actionBar}>
         <button 
           className={`${styles.actionBtn} ${hasLiked ? styles.liked : ''}`} 

@@ -81,7 +81,7 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
           )}
           {resena.esPublica === false && (
             <span className={styles.badgePrivada} title="Reseña privada">
-              <Lock size={11} /> Privada
+              <Lock size={11} />
             </span>
           )}
         </p>
@@ -138,17 +138,6 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
           )}
         </p>
 
-        {/* Interacciones (likes / comentarios) */}
-        <FeedItemInteractions
-          itemId={resena.id}
-          tipo="resena"
-          isOwner={isOwner}
-          initialLikes={resena.totalLikes || 0}
-          initialHasLiked={resena.hasLiked || false}
-          initialCommentsCount={resena.totalComentarios || 0}
-          initialComments={resena.comentarios}
-          onDeleted={(id) => onDeleted?.(id)}
-        />
       </div>
 
       {/* Imagen del anime + estrellas (a la derecha, fuera del contenido) */}
@@ -174,6 +163,20 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
           )}
         </div>
       )}
+
+      {/* Interacciones (likes/comentarios) — fuera del contenido para expandirse en móvil */}
+      <div className={styles.interaccionesWrap}>
+        <FeedItemInteractions
+          itemId={resena.id}
+          tipo="resena"
+          isOwner={isOwner}
+          initialLikes={resena.totalLikes || 0}
+          initialHasLiked={resena.hasLiked || false}
+          initialCommentsCount={resena.totalComentarios || 0}
+          initialComments={resena.comentarios}
+          onDeleted={(id) => onDeleted?.(id)}
+        />
+      </div>
 
       {/* Menú 3 puntos (solo para el dueño) */}
       {isOwner && (
