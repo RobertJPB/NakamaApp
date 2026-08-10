@@ -78,6 +78,7 @@
 .entradaResena.expanded {
   -webkit-line-clamp: unset;
   display: block;
+  overflow: visible;
 }
 
 .verMasTextBtn {

@@ -62,6 +62,7 @@
 .entradaResena.expanded {
   -webkit-line-clamp: unset;
   display: block;
+  overflow: visible;
 }
 
 .verMasTextBtn {
@@ -87,7 +88,7 @@
 .entradaFecha { font-size: var(--text-xs); color: var(--color-texto-muted); }
 .editado { font-style: italic; }
 
-.entradaMedia { flex-basis: 100%; flex-shrink: 0; display: flex; flex-direction: row; align-items: center; gap: var(--space-3); }
+.entradaMedia { flex-basis: 100%; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
 .entradaThumb { width: 96px; border-radius: var(--radius-sm); overflow: hidden; display: block; flex-shrink: 0; }
 .entradaThumb img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
 
