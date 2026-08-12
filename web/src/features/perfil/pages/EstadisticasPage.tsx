@@ -7,9 +7,14 @@ import styles from './EstadisticasPage.module.css'
 
 export const EstadisticasPage: React.FC = () => {
   const { username } = useParams<{ username: string }>()
+  const [tipoFiltro, setTipoFiltro] = useState<'todos' | 'anio' | 'mes'>('todos')
+  const [anioSeleccionado, setAnioSeleccionado] = useState('2026')
+  const [mesSeleccionado, setMesSeleccionado] = useState('2026-08')
+  
   const [estadisticas, setEstadisticas] = useState<any>(null)
   const [cargando, setCargando] = useState(true)
-  const [periodo, setPeriodo] = useState('Todos')
+
+  const periodo = tipoFiltro === 'todos' ? 'Todos' : tipoFiltro === 'anio' ? anioSeleccionado : mesSeleccionado
 
   useEffect(() => {
     const fetchEstadisticas = async () => {
@@ -79,27 +84,31 @@ export const EstadisticasPage: React.FC = () => {
         <p className={styles.subtitle}>Estadísticas de tu perfil</p>
       </div>
 
-      <div className={styles.controls}>
-        <select 
-          className={styles.yearSelect}
-          value={periodo} 
-          onChange={(e) => setPeriodo(e.target.value)}
-        >
-          <option value="Todos">Todo el tiempo</option>
-          <optgroup label="Por Año">
-            <option value="2026">Todo 2026</option>
-            <option value="2025">Todo 2025</option>
-            <option value="2024">Todo 2024</option>
-          </optgroup>
-          <optgroup label="Por Mes (2026)">
+      <div className={styles.controlsWrap}>
+        <div className={styles.filterTabs}>
+          <button className={`${styles.filterTab} ${tipoFiltro === 'todos' ? styles.activeTab : ''}`} onClick={() => setTipoFiltro('todos')}>Todo el tiempo</button>
+          <button className={`${styles.filterTab} ${tipoFiltro === 'anio' ? styles.activeTab : ''}`} onClick={() => setTipoFiltro('anio')}>Por Año</button>
+          <button className={`${styles.filterTab} ${tipoFiltro === 'mes' ? styles.activeTab : ''}`} onClick={() => setTipoFiltro('mes')}>Por Mes</button>
+        </div>
+        
+        {tipoFiltro === 'anio' && (
+          <select className={styles.yearSelect} value={anioSeleccionado} onChange={e => setAnioSeleccionado(e.target.value)}>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+          </select>
+        )}
+
+        {tipoFiltro === 'mes' && (
+          <select className={styles.yearSelect} value={mesSeleccionado} onChange={e => setMesSeleccionado(e.target.value)}>
             <option value="2026-08">Agosto 2026</option>
             <option value="2026-07">Julio 2026</option>
             <option value="2026-06">Junio 2026</option>
             <option value="2026-05">Mayo 2026</option>
             <option value="2026-04">Abril 2026</option>
             <option value="2026-03">Marzo 2026</option>
-          </optgroup>
-        </select>
+          </select>
+        )}
       </div>
 
       <div className={styles.grid}>
