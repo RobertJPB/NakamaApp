@@ -128,23 +128,33 @@ export const EstadisticasPage: React.FC = () => {
         </div>
 
         {/* Géneros */}
-        <div className={styles.card}>
-          <h2 className={styles.cardTitle}>Tus Géneros Top</h2>
-          <div className={styles.genreList}>
-            {estadisticas.generosTop?.length > 0 ? (
-              estadisticas.generosTop.map((g: any, i: number) => (
-                <div key={g.genero} className={styles.genreItem}>
-                  <span>{g.genero}</span>
-                  <span className={styles.genreCount}>{g.cantidad}</span>
-                </div>
-              ))
-            ) : (
-              <div className={styles.emptyState}>
-                <Inbox size={24} opacity={0.5} />
-                <p>Aún no hay suficientes datos registrados en este período.</p>
+        <div className={styles.card} style={{ display: 'flex', flexDirection: 'column' }}>
+          <h2 className={styles.cardTitle}>Tu Género Favorito</h2>
+          {estadisticas.generosTop?.length > 0 ? (
+            <>
+              <div style={{ marginBottom: '1rem', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                <p style={{ fontSize: '2rem', fontWeight: 800, margin: 0, color: 'var(--color-acento)' }}>
+                  {estadisticas.generosTop[0].genero}
+                </p>
+                <p style={{ fontSize: '0.8rem', color: 'var(--color-texto-suave)', marginTop: '4px' }}>
+                  Con {estadisticas.generosTop[0].cantidad} animes en tu lista
+                </p>
               </div>
-            )}
-          </div>
+              <div className={styles.genreList}>
+                {estadisticas.generosTop.slice(1).map((g: any) => (
+                  <div key={g.genero} className={styles.genreItem}>
+                    <span>{g.genero}</span>
+                    <span className={styles.genreCount}>{g.cantidad}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className={styles.emptyState}>
+              <Inbox size={24} opacity={0.5} />
+              <p>Aún no hay suficientes datos registrados en este período.</p>
+            </div>
+          )}
         </div>
 
         {/* Mejores Puntuados */}
