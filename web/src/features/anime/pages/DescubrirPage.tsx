@@ -48,19 +48,23 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
 
   if (!Array.isArray(animes) || animes.length === 0) return null;
   
-  // Usaremos un tamaño uniforme: 7 columnas en PC grande, 5 en mediano, 3 en móvil
-  let columnas = 3;
-  if (windowWidth >= 1600) columnas = 7;
-  else if (windowWidth >= 1280) columnas = 6;
-  else if (windowWidth >= 1024) columnas = 5;
-  else if (windowWidth >= 768) columnas = 4;
-  else columnas = 3;
+  const isMobile = windowWidth < 768;
+  let limite = animes.length;
 
+  if (!isMobile) {
+    let columnas = 3;
+    if (windowWidth >= 1600) columnas = 7;
+    else if (windowWidth >= 1280) columnas = 6;
+    else if (windowWidth >= 1024) columnas = 5;
+    else if (windowWidth >= 768) columnas = 4;
+
+    const maxFilasCompletas = Math.floor(animes.length / columnas);
+    const filasAMostrar = Math.min(2, Math.max(1, maxFilasCompletas));
+    limite = filasAMostrar * columnas;
+  } else {
+    limite = 15; // Mostrar suficientes para scrollear en móvil
+  }
   
-  // Calculamos cuántas filas enteras podemos llenar como máximo (hasta 2 filas)
-  const maxFilasCompletas = Math.floor(animes.length / columnas);
-  const filasAMostrar = Math.min(2, maxFilasCompletas);
-  const limite = filasAMostrar * columnas;
   const items = animes.slice(0, limite);
   const containerClass = styles['layout' + layout];
   

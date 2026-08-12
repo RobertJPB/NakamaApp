@@ -319,6 +319,7 @@
   margin: 0 0 var(--space-1) 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-shadow: 0 2px 4px rgba(0,0,0,0.8);
@@ -398,9 +399,32 @@
     gap: 8px; /* Un poco mas juntos */
   }
 
-  .grid, .layoutgrid {
+  .grid {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 12px;
+  }
+
+  .layoutgrid {
+    display: flex !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding-bottom: 12px;
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    /* Reset parent container margins if needed, but flex + padding is enough */
+  }
+
+  .layoutgrid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .layoutgrid .categoriaItem {
+    flex: 0 0 130px;
+    width: 130px !important;
+    scroll-snap-align: start;
   }
   
   .searchGrande {

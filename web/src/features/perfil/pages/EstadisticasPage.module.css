@@ -238,12 +238,81 @@
   .container {
     padding: var(--space-4);
   }
-  .grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
+  
+  .backBtn {
+    display: none; /* Ocultar en móvil según solicitud */
   }
+
+  .header {
+    margin-bottom: var(--space-4);
+  }
+
+  .title {
+    font-size: 1.8rem;
+  }
+
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: 
+      "completados generos"
+      "mejores generos"
+      "mejores peores";
+    gap: var(--space-3);
+  }
+
   .card {
-    padding: var(--space-4);
+    padding: var(--space-3);
+  }
+
+  .card:nth-child(1) { grid-area: completados; }
+  .card:nth-child(2) { grid-area: generos; }
+  .card:nth-child(3) { grid-area: mejores; }
+  .card:nth-child(4) { grid-area: peores; }
+
+  .cardTitle {
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--space-3);
+  }
+
+  .statHuge {
+    font-size: 2.5rem;
+  }
+
+  .genreItem {
+    font-size: 0.85rem;
+  }
+  
+  .genreItem:nth-child(1) {
+    font-size: 0.95rem;
+  }
+  
+  .genreItem:nth-child(2) {
+    font-size: 0.9rem;
+  }
+
+  .animeItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .animeThumb {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .animeTitle {
+    font-size: 0.8rem;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }
 .loading {
