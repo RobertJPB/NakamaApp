@@ -681,7 +681,7 @@ export class KitsuService implements IAnimeExternalService {
       // y que no coincide con el nombre completo de la query (ej: "hinata naruto" → naruto, no hinata)
       let topAnimeId: string | null = null
       for (let i = 0; i < subqueries.length; i++) {
-        const animeData = animeResults[i]?.data?.[0]
+        const animeData = (animeResults[i] as any)?.data?.[0]
         if (!animeData) continue
         const sq = subqueries[i].toLowerCase()
         // Si la subconsulta no es toda la busqueda original y tiene al menos 3 letras, úsala
@@ -789,7 +789,7 @@ export class KitsuService implements IAnimeExternalService {
       animeChars.forEach(addChar)
 
       // Completar con todos los resultados de búsquedas de personajes por nombre
-      charResults.forEach(r => {
+      charResults.forEach((r: any) => {
         ;(r?.data || []).forEach(addChar)
       })
 
