@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../../../lib/axios'
-import { ArrowLeft, Star } from 'lucide-react'
+import { ArrowLeft, Star, Inbox } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import styles from './EstadisticasPage.module.css'
 
@@ -111,7 +111,10 @@ export const EstadisticasPage: React.FC = () => {
                 </div>
               ))
             ) : (
-              <p>No hay suficientes datos.</p>
+              <div className={styles.emptyState}>
+                <Inbox size={24} opacity={0.5} />
+                <p>Aún no hay suficientes datos registrados en este período.</p>
+              </div>
             )}
           </div>
         </div>
@@ -134,7 +137,10 @@ export const EstadisticasPage: React.FC = () => {
                 </Link>
               ))
             ) : (
-              <p>No has valorado animes en este período.</p>
+              <div className={styles.emptyState}>
+                <Inbox size={24} opacity={0.5} />
+                <p>No se encontraron animes valorados en este lapso de tiempo.</p>
+              </div>
             )}
           </div>
         </div>
@@ -157,7 +163,10 @@ export const EstadisticasPage: React.FC = () => {
                 </Link>
               ))
             ) : (
-              <p>No has valorado animes en este período.</p>
+              <div className={styles.emptyState}>
+                <Inbox size={24} opacity={0.5} />
+                <p>No se encontraron animes valorados en este lapso de tiempo.</p>
+              </div>
             )}
           </div>
         </div>
