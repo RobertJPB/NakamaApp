@@ -1,11 +1,12 @@
 export interface EstadisticasUsuario {
-  totalVistos: number;
-  generosFavoritos: Array<{ nombre: string, count: number }>;
+  animesVistos: number;
+  totalEnLista: number;
+  generosTop: Array<{ genero: string, cantidad: number }>;
   notaMedia: number;
   mejoresPuntuados: any[];
   peoresPuntuados: any[];
 }
 
 export interface IEstadisticasRepository {
-  obtenerPorUsuarioYAnio(usuarioId: string, anio?: number): Promise<EstadisticasUsuario>;
+  obtenerPorUsuarioYAnio(usuarioId: string, periodo?: string): Promise<EstadisticasUsuario>;
 }

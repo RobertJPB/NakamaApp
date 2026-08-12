@@ -4,42 +4,63 @@ import { IEstadisticasRepository, EstadisticasUsuario } from '../../domain/repos
 export class PrismaEstadisticasRepository implements IEstadisticasRepository {
   constructor(private prisma: PrismaClient) {}
 
-  async obtenerPorUsuarioYAnio(usuarioId: string, anio?: number): Promise<EstadisticasUsuario> {
-    // Definir los filtros de fecha si se pasa un año
+  async obtenerPorUsuarioYAnio(usuarioId: string, periodo?: string): Promise<EstadisticasUsuario> {
+    // Definir los filtros de fecha si se pasa un periodo (YYYY-MM)
     let fechaInicio: Date | undefined;
     let fechaFin: Date | undefined;
     
-    if (anio) {
-      fechaInicio = new Date(`${anio}-01-01T00:00:00.000Z`);
-      fechaFin = new Date(`${anio}-12-31T23:59:59.999Z`);
+    if (periodo) {
+      if (periodo.includes('-')) {
+        // Formato YYYY-MM
+        const [yearStr, monthStr] = periodo.split('-');
+        const year = parseInt(yearStr, 10);
+        const month = parseInt(monthStr, 10);
+        
+        fechaInicio = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0));
+        fechaFin = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
+      } else {
+        // Formato YYYY
+        fechaInicio = new Date(`${periodo}-01-01T00:00:00.000Z`);
+        fechaFin = new Date(`${periodo}-12-31T23:59:59.999Z`);
+      }
     }
 
     const whereResena = {
       usuarioId,
-      ...(anio ? { creadoEn: { gte: fechaInicio, lte: fechaFin } } : {})
+      ...(periodo ? { creadoEn: { gte: fechaInicio, lte: fechaFin } } : {})
     };
 
     const whereLista = {
       usuarioId,
-      estados: { has: 'Completado' },
-      ...(anio ? { actualizadoEn: { gte: fechaInicio, lte: fechaFin } } : {})
+      estados: { hasSome: ['Completado', 'Terminado', 'Completed'] },
+      ...(periodo ? { actualizadoEn: { gte: fechaInicio, lte: fechaFin } } : {})
     };
 
     // 1. Total Animes Vistos (Contar los marcados como Completado en ese año)
-    const totalVistos = await this.prisma.listaUsuario.count({
+    const animesVistos = await this.prisma.listaUsuario.count({
       where: whereLista
     });
 
+    const totalEnLista = await this.prisma.listaUsuario.count({
+      where: {
+        usuarioId,
+        ...(periodo ? { actualizadoEn: { gte: fechaInicio, lte: fechaFin } } : {})
+      }
+    });
+
     // 2. Géneros favoritos
-    // Para los géneros, buscaremos los animes que tiene en la lista como Completados
+    // Para los géneros, buscaremos los animes que tiene en la lista
     const listas = await this.prisma.listaUsuario.findMany({
-      where: whereLista,
+      where: {
+        usuarioId,
+        ...(periodo ? { actualizadoEn: { gte: fechaInicio, lte: fechaFin } } : {})
+      },
       select: { animeId: true }
     });
 
     const animeIds = listas.map(l => l.animeId);
 
-    // Si no hay animes completados este año, quizás podamos usar las reseñas creadas
+    // Si no hay animes en lista este año, quizás podamos usar las reseñas creadas
     if (animeIds.length === 0) {
       const resenasParaGeneros = await this.prisma.resena.findMany({
         where: whereResena,
@@ -48,7 +69,7 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
       animeIds.push(...resenasParaGeneros.map(r => r.animeId));
     }
 
-    let generosFavoritos: Array<{nombre: string, count: number}> = [];
+    let generosTop: Array<{genero: string, cantidad: number}> = [];
     if (animeIds.length > 0) {
       const animesConGeneros = await this.prisma.anime.findMany({
         where: { id: { in: animeIds } },
@@ -62,9 +83,9 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
         }
       }
 
-      generosFavoritos = Object.entries(conteoGeneros)
-        .map(([nombre, count]) => ({ nombre, count }))
-        .sort((a, b) => b.count - a.count)
+      generosTop = Object.entries(conteoGeneros)
+        .map(([genero, cantidad]) => ({ genero, cantidad }))
+        .sort((a, b) => b.cantidad - a.cantidad)
         .slice(0, 3);
     }
 
@@ -73,14 +94,14 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
       where: whereResena,
       orderBy: { calificacion: 'desc' },
       take: 5,
-      include: { anime: { select: { id: true, titulo: true, imagenUrl: true } } }
+      include: { anime: { select: { id: true, titulo: true, imagenUrl: true, externalId: true } } }
     });
 
     const peoresPuntuados = await this.prisma.resena.findMany({
       where: whereResena,
       orderBy: { calificacion: 'asc' },
       take: 5,
-      include: { anime: { select: { id: true, titulo: true, imagenUrl: true } } }
+      include: { anime: { select: { id: true, titulo: true, imagenUrl: true, externalId: true } } }
     });
 
     // 4. Nota Media
@@ -92,8 +113,9 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
     const notaMedia = avgData._avg.calificacion || 0;
 
     return {
-      totalVistos,
-      generosFavoritos,
+      animesVistos,
+      totalEnLista,
+      generosTop,
       notaMedia: Number(notaMedia.toFixed(1)),
       mejoresPuntuados,
       peoresPuntuados

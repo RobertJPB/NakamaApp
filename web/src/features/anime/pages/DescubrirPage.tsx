@@ -114,6 +114,7 @@ export const DescubrirPage: React.FC = () => {
   const [demografia, setDemografia] = useState('')
   const [anio,       setAnio]       = useState('')
   const [page,       setPage]       = useState(1)
+  const [verTodos,   setVerTodos]   = useState(false)
   const [animes,   setAnimes]   = useState<any[]>([])
   const [cargando, setCargando] = useState(false)
   const [cargandoCategorias, setCargandoCategorias] = useState(false)
@@ -141,7 +142,7 @@ export const DescubrirPage: React.FC = () => {
 
   // Cargar categorías principales si no hay búsqueda activa
   useEffect(() => {
-    if (query.trim() || genero || tipo || temporada || demografia) return;
+    if (query.trim() || genero || tipo || temporada || demografia || verTodos) return;
 
     // Each category fetches and renders independently as soon as it arrives
     const fetchAndSet = (url: string, setter: (d: any[]) => void) => {
@@ -171,11 +172,11 @@ export const DescubrirPage: React.FC = () => {
     fetchAndSet('/api/animes/populares?genero=Mecha',   setMecha)
 
     setCargandoCategorias(false)
-  }, [query, genero, tipo, temporada])
+  }, [query, genero, tipo, temporada, demografia, verTodos])
 
   // Aplicar filtros locales
   useEffect(() => {
-    if (!genero && !tipo && !temporada && !demografia && !anio) return
+    if (!genero && !tipo && !temporada && !demografia && !anio && !verTodos) return
     setCargando(true)
     const params = new URLSearchParams()
     if (genero)    params.set('genero',    genero)
@@ -190,18 +191,18 @@ export const DescubrirPage: React.FC = () => {
     api.get(`/api/animes/populares?${params.toString()}`)
       .then(({ data }) => setAnimes(Array.isArray(data) ? data : data.animes ?? []))
       .finally(() => setCargando(false))
-  }, [genero, tipo, temporada, demografia, anio, page])
+  }, [genero, tipo, temporada, demografia, anio, page, verTodos])
 
   const [mostrarFiltros, setMostrarFiltros] = useState(false)
 
-  const handleSetGenero = (v: string) => { setGenero(v); setPage(1) }
-  const handleSetTipo = (v: string) => { setTipo(v); setPage(1) }
-  const handleSetTemporada = (v: string) => { setTemporada(v); setPage(1) }
-  const handleSetDemografia = (v: string) => { setDemografia(v); setPage(1) }
-  const handleSetAnio = (v: string) => { setAnio(v); setPage(1) }
+  const handleSetGenero = (v: string) => { setGenero(v); setPage(1); setVerTodos(false); }
+  const handleSetTipo = (v: string) => { setTipo(v); setPage(1); setVerTodos(false); }
+  const handleSetTemporada = (v: string) => { setTemporada(v); setPage(1); setVerTodos(false); }
+  const handleSetDemografia = (v: string) => { setDemografia(v); setPage(1); setVerTodos(false); }
+  const handleSetAnio = (v: string) => { setAnio(v); setPage(1); setVerTodos(false); }
 
-  const limpiarFiltros = () => { setGenero(''); setTipo(''); setTemporada(''); setDemografia(''); setAnio(''); setPage(1); }
-  const hayFiltros = genero || tipo || temporada || demografia || anio
+  const limpiarFiltros = () => { setGenero(''); setTipo(''); setTemporada(''); setDemografia(''); setAnio(''); setPage(1); setVerTodos(false); setQuery(''); }
+  const hayFiltros = genero || tipo || temporada || demografia || anio || verTodos
   const mostrar = query.trim() ? resultados : animes
 
   return (
@@ -350,7 +351,7 @@ export const DescubrirPage: React.FC = () => {
               // Vista de Categorías (Netflix style)
               <div className={styles.categoriasWrap}>
                 <Categoria layout="grid" titulo="Recomendado para ti"   animes={recomendados} onVerMas={() => handleSetGenero('Action')} />
-                <Categoria layout="grid" titulo="Animes Populares"    animes={populares} onVerMas={() => { setQuery(' '); setPage(1); }} />
+                <Categoria layout="grid" titulo="Animes Populares"    animes={populares} onVerMas={() => { setVerTodos(true); setPage(1); }} />
                 <Categoria layout="grid" titulo="Acción"                animes={accion}    onVerMas={() => handleSetGenero('Action')} />
                 <Categoria layout="grid" titulo="Comedia"               animes={comedia}   onVerMas={() => handleSetGenero('Comedy')} />
                 <Categoria layout="grid" titulo="Fantasía"              animes={fantasia}  onVerMas={() => handleSetGenero('Fantasy')} />

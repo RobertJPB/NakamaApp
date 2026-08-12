@@ -10,10 +10,9 @@ export class EstadisticasController {
   getEstadisticasUsuario = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { username } = req.params 
-      const anioStr = req.query.year as string
-      const anio = anioStr ? parseInt(anioStr, 10) : undefined
+      const periodo = req.query.period as string
 
-      const estadisticas = await this.obtenerEstadisticasUsuario.ejecutar(username, anio)
+      const estadisticas = await this.obtenerEstadisticasUsuario.ejecutar(username, periodo)
       res.json(estadisticas)
     } catch (error: any) {
       console.error("Estadisticas Error:", error);

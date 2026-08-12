@@ -9,14 +9,14 @@ export const EstadisticasPage: React.FC = () => {
   const { username } = useParams<{ username: string }>()
   const [estadisticas, setEstadisticas] = useState<any>(null)
   const [cargando, setCargando] = useState(true)
-  const [anio, setAnio] = useState<string>(new Date().getFullYear().toString())
+  const [periodo, setPeriodo] = useState('Todos')
 
   useEffect(() => {
     const fetchEstadisticas = async () => {
       setCargando(true)
       try {
         const usernameLimpio = username?.replace('@', '')
-        const query = anio && anio !== 'Todos' ? `?year=${anio}` : ''
+        const query = periodo && periodo !== 'Todos' ? `?period=${periodo}` : ''
         const res = await api.get(`/api/usuarios/${usernameLimpio}/estadisticas${query}`)
         setEstadisticas(res.data)
       } catch (error: any) {
@@ -26,7 +26,7 @@ export const EstadisticasPage: React.FC = () => {
       }
     }
     fetchEstadisticas()
-  }, [username, anio])
+  }, [username, periodo])
 
   if (cargando && !estadisticas) {
     return (
@@ -82,21 +82,40 @@ export const EstadisticasPage: React.FC = () => {
       <div className={styles.controls}>
         <select 
           className={styles.yearSelect}
-          value={anio} 
-          onChange={(e) => setAnio(e.target.value)}
+          value={periodo} 
+          onChange={(e) => setPeriodo(e.target.value)}
         >
-          <option value="Todos">Todos los años</option>
-          <option value="2026">2026</option>
-          <option value="2025">2025</option>
-          <option value="2024">2024</option>
+          <option value="Todos">Todo el tiempo</option>
+          <optgroup label="Por Año">
+            <option value="2026">Todo 2026</option>
+            <option value="2025">Todo 2025</option>
+            <option value="2024">Todo 2024</option>
+          </optgroup>
+          <optgroup label="Por Mes (2026)">
+            <option value="2026-08">Agosto 2026</option>
+            <option value="2026-07">Julio 2026</option>
+            <option value="2026-06">Junio 2026</option>
+            <option value="2026-05">Mayo 2026</option>
+            <option value="2026-04">Abril 2026</option>
+            <option value="2026-03">Marzo 2026</option>
+          </optgroup>
         </select>
       </div>
 
       <div className={styles.grid}>
-        {/* Animes Vistos */}
-        <div className={styles.card}>
-          <h2 className={styles.cardTitle}>Animes Completados</h2>
-          <p className={styles.statHuge}>{estadisticas.animesVistos}</p>
+        {/* Animes Vistos y Episodios */}
+        <div className={styles.card} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <h2 className={styles.cardTitle}>Actividad</h2>
+          <div style={{ display: 'flex', gap: '2rem', marginTop: 'var(--space-2)' }}>
+            <div>
+              <p className={styles.statHuge}>{estadisticas.animesVistos}</p>
+              <p style={{ fontSize: '0.75rem', color: 'var(--color-texto-suave)', marginTop: '4px' }}>Completados</p>
+            </div>
+            <div>
+              <p className={styles.statHuge}>{estadisticas.totalEnLista}</p>
+              <p style={{ fontSize: '0.75rem', color: 'var(--color-texto-suave)', marginTop: '4px' }}>Guardados</p>
+            </div>
+          </div>
         </div>
 
         {/* Géneros */}

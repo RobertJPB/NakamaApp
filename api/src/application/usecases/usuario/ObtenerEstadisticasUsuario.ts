@@ -8,12 +8,12 @@ export class ObtenerEstadisticasUsuario {
     private usuarioRepo: IUsuarioRepository
   ) {}
 
-  async ejecutar(username: string, anio?: number): Promise<EstadisticasUsuario> {
+  async ejecutar(username: string, periodo?: string): Promise<EstadisticasUsuario> {
     const usuario = await this.usuarioRepo.findByUsername(username)
     if (!usuario) {
       throw new AppError('Usuario no encontrado', 404)
     }
 
-    return await this.estadisticasRepo.obtenerPorUsuarioYAnio(usuario.id, anio)
+    return await this.estadisticasRepo.obtenerPorUsuarioYAnio(usuario.id, periodo)
   }
 }
