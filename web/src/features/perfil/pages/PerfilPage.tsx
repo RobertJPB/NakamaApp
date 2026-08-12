@@ -10,7 +10,7 @@ import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions
 import { FollowListModal } from '../components/FollowListModal'
 import { CrearListaModal } from '../../biblioteca/components/CrearListaModal'
 import { EditarListaModal } from '../../biblioteca/components/EditarListaModal'
-import { Heart, Clock, Eye, CheckSquare, Layers, PlusCircle, ArrowLeft, Folder, Trash2, X, Settings } from 'lucide-react'
+import { Heart, Clock, Eye, CheckSquare, Layers, PlusCircle, ArrowLeft, Folder, Trash2, X, Settings, BarChart2 } from 'lucide-react'
 import styles           from './PerfilPage.module.css'
 
 type Tab = 'resenas' | 'listas' | 'actividad' | 'medallas'
@@ -364,8 +364,8 @@ export const PerfilPage: React.FC = () => {
               {esMiPerfil && (
                 <Link to="/perfil/editar" className={`${styles.btnAction} ${styles.btnActionOutlined}`} style={{ textDecoration: 'none', padding: '4px 12px', fontSize: '12px', minWidth: 'auto' }}>Editar perfil</Link>
               )}
-              <Link to={`/perfil/${perfil.username}/estadisticas`} className={styles.btnAction} style={{ textDecoration: 'none', padding: '4px 12px', fontSize: '12px', minWidth: 'auto', background: 'var(--color-primary)', color: 'black' }}>
-                Estadísticas 📊
+              <Link to={`/perfil/${perfil.username}/estadisticas`} className={`${styles.btnAction} ${styles.btnActionOutlined} ${styles.btnEstadisticasDesktop}`} style={{ textDecoration: 'none', padding: '4px 12px', fontSize: '12px', minWidth: 'auto', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <BarChart2 size={14} /> Estadísticas
               </Link>
             </div>
             <p className={styles.username}>@{perfil.username}</p>

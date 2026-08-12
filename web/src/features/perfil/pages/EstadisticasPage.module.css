@@ -77,162 +77,172 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
   width: 100%;
   max-width: 1200px;
 }
 
 .card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 1.5rem;
-  padding: 2rem;
-  backdrop-filter: blur(10px);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.3s ease, border-color 0.3s ease;
   animation: fadeInUp 0.8s ease forwards;
   opacity: 0;
 }
 
-.card:nth-child(1) { animation-delay: 0.1s; }
-.card:nth-child(2) { animation-delay: 0.2s; }
-.card:nth-child(3) { animation-delay: 0.3s; }
-.card:nth-child(4) { animation-delay: 0.4s; }
-
 .card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  border-color: rgba(255, 193, 7, 0.3);
+  border-color: var(--color-border-hover);
 }
 
 .cardTitle {
-  font-size: 1rem;
+  font-size: 0.9rem;
   text-transform: uppercase;
-  letter-spacing: 2px;
-  color: #ffc107;
+  letter-spacing: 1px;
+  color: var(--color-texto-secundario);
   font-weight: 700;
-  margin: 0 0 1.5rem 0;
+  margin: 0 0 var(--space-4) 0;
 }
 
 /* Tarjeta Total Vistos */
 .statHuge {
-  font-size: 5rem;
-  font-weight: 900;
+  font-size: 4rem;
+  font-weight: 800;
   margin: 0;
   line-height: 1;
-  background: linear-gradient(135deg, #fff, #a4b0be);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-texto-principal);
 }
 
 /* Tarjeta Géneros */
 .genreList {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-3);
 }
 
 .genreItem {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 1.25rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 
 .genreItem:nth-child(1) {
-  font-size: 1.75rem;
-  color: #ff007f;
+  font-size: 1.15rem;
+  color: var(--color-texto-principal);
 }
 
 .genreItem:nth-child(2) {
-  font-size: 1.5rem;
-  color: #ffc107;
+  font-size: 1.05rem;
+  color: var(--color-texto-principal);
 }
 
 .genreCount {
-  font-size: 1rem;
-  color: #747d8c;
-  background: rgba(255, 255, 255, 0.1);
-  padding: 0.25rem 0.75rem;
-  border-radius: 1rem;
+  font-size: 0.85rem;
+  color: var(--color-texto-muted);
+  background: var(--color-surface-2);
+  padding: 2px 8px;
+  border-radius: 12px;
 }
 
 /* Top Animes */
 .animeList {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-3);
 }
 
 .animeItem {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  background: rgba(0, 0, 0, 0.3);
-  padding: 0.5rem;
-  border-radius: 0.75rem;
+  gap: var(--space-3);
+  background: var(--color-surface-2);
+  padding: var(--space-2);
+  border-radius: 8px;
 }
 
 .animeThumb {
-  width: 3rem;
-  height: 4rem;
+  width: 40px;
+  height: 56px;
   object-fit: cover;
-  border-radius: 0.5rem;
+  border-radius: 4px;
 }
 
 .animeInfo {
   flex: 1;
+  min-width: 0;
 }
 
 .animeTitle {
   font-weight: 600;
-  margin: 0 0 0.25rem 0;
-  font-size: 0.95rem;
+  margin: 0 0 4px 0;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .animeScore {
-  color: #ffc107;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-texto-muted);
+  font-weight: 600;
   font-size: 0.85rem;
 }
 
+.starYellow {
+  color: #ffc107;
+}
+
 .backBtn {
-  position: absolute;
-  top: 2rem;
-  left: 2rem;
-  z-index: 10;
-  display: flex;
+  align-self: flex-start;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  color: #a4b0be;
+  gap: 8px;
+  color: var(--color-texto-secundario);
   text-decoration: none;
   font-weight: 600;
-  padding: 0.5rem 1rem;
-  border-radius: 2rem;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border);
   transition: all 0.2s ease;
+  margin-bottom: var(--space-6);
 }
 
 .backBtn:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.2);
+  color: var(--color-texto-principal);
+  background: var(--color-surface-2);
 }
 
+@media (max-width: 768px) {
+  .container {
+    padding: var(--space-4);
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+  .card {
+    padding: var(--space-4);
+  }
+}
 .loading {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  color: #ffc107;
+  color: var(--color-texto-principal);
   font-size: 1.5rem;
   font-weight: 700;
-  background: #000;
+  background: var(--color-bg-base);
 }
 
 @keyframes fadeInDown {
