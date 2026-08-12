@@ -18,8 +18,9 @@ export const EstadisticasPage: React.FC = () => {
         const query = anio === 'all' ? '' : `?year=${anio}`
         const res = await api.get(`/api/usuarios/${usernameLimpio}/estadisticas${query}`)
         setEstadisticas(res.data)
-      } catch (error) {
+      } catch (error: any) {
         console.error('Error cargando estadísticas', error)
+        setEstadisticas({ errorServer: error.response?.data?.error || error.message || 'Error desconocido' })
       } finally {
         setCargando(false)
       }
@@ -31,8 +32,17 @@ export const EstadisticasPage: React.FC = () => {
     return <div className={styles.loading}>Cargando tu Nakama Wrapped...</div>
   }
 
-  if (!estadisticas) {
-    return <div className={styles.loading}>Error al cargar estadísticas.</div>
+  if (!estadisticas || estadisticas.errorServer) {
+    return (
+      <div className={styles.loading}>
+        <p>Error al cargar estadísticas.</p>
+        {estadisticas?.errorServer && (
+          <p style={{ color: '#ff6b6b', fontSize: '1rem', marginTop: '1rem' }}>
+            Detalle: {estadisticas.errorServer}
+          </p>
+        )}
+      </div>
+    )
   }
 
   return (

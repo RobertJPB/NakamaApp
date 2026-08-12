@@ -14,7 +14,8 @@ import {
   Table2,
   Menu,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  BarChart2
 } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { useAuth } from '../../hooks/useAuth'
@@ -90,8 +91,11 @@ export const Sidebar: React.FC = () => {
 
         <div className={styles.menuDivider} />
 
-        <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') ? styles.menuLinkActive : ''}`} title="Perfil">
+        <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} title="Perfil">
           <User className={styles.menuIcon} size={18} />
+        </Link>
+        <Link to={usuario?.username ? `/perfil/${usuario.username}/estadisticas` : '/auth'} className={`${styles.menuLink} ${isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} title="Estadísticas">
+          <BarChart2 className={styles.menuIcon} size={18} />
         </Link>
         <Link to="/configuracion" className={`${styles.menuLink} ${isActive('/configuracion') ? styles.menuLinkActive : ''}`} title="Configuración">
           <Settings className={styles.menuIcon} size={18} />

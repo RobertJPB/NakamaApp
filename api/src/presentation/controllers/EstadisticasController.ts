@@ -15,8 +15,9 @@ export class EstadisticasController {
 
       const estadisticas = await this.obtenerEstadisticasUsuario.ejecutar(username, anio)
       res.json(estadisticas)
-    } catch (error) {
-      next(error)
+    } catch (error: any) {
+      console.error("Estadisticas Error:", error);
+      res.status(500).json({ error: error.message || 'Error desconocido', stack: error.stack })
     }
   }
 }

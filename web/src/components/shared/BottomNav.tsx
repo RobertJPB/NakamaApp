@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Home, Compass, MessageSquare, Users, User } from 'lucide-react'
+import { Home, Compass, MessageSquare, Users, User, BarChart2 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import styles from './BottomNav.module.css'
 
@@ -55,6 +55,14 @@ export const BottomNav: React.FC = () => {
           <Users size={22} strokeWidth={isActive('/comunidades') ? 2.5 : 1.8} />
         </div>
         <span className={styles.label}>Comunidades</span>
+      </Link>
+
+      {/* Estadísticas */}
+      <Link to={usuario?.username ? `/perfil/${usuario.username}/estadisticas` : '/auth'} className={`${styles.navItem} ${isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.active : ''}`}>
+        <div className={styles.iconWrap}>
+          <BarChart2 size={22} strokeWidth={isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? 2.5 : 1.8} />
+        </div>
+        <span className={styles.label}>Stats</span>
       </Link>
 
       {/* Perfil */}
