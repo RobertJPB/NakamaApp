@@ -361,6 +361,7 @@ export const PerfilPage: React.FC = () => {
           <div className={styles.namesRow}>
             <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <h1 className={styles.nombre}>{perfil.nombreDisplay || perfil.username}</h1>
+              <Link to={`/perfil/${perfil.username}/estadisticas`} className={`${styles.btnAction} ${styles.btnActionSolid}`} style={{ textDecoration: 'none', padding: '4px 12px', fontSize: '12px', minWidth: 'auto', background: 'linear-gradient(90deg, #ffc107, #ff007f)', border: 'none', color: '#fff', fontWeight: 'bold' }}>Estadísticas 📊</Link>
               {esMiPerfil && (
                 <Link to="/perfil/editar" className={`${styles.btnAction} ${styles.btnActionOutlined}`} style={{ textDecoration: 'none', padding: '4px 12px', fontSize: '12px', minWidth: 'auto' }}>Editar perfil</Link>
               )}

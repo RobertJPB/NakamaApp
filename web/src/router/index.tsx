@@ -6,6 +6,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary'
 const HomePage         = lazy(() => import('../features/anime/pages/HomePage').then(m => ({ default: m.HomePage })))
 const AnimePage        = lazy(() => import('../features/anime/pages/AnimePage').then(m => ({ default: m.AnimePage })))
 const PerfilPage       = lazy(() => import('../features/perfil/pages/PerfilPage').then(m => ({ default: m.PerfilPage })))
+const EstadisticasPage = lazy(() => import('../features/perfil/pages/EstadisticasPage').then(m => ({ default: m.EstadisticasPage })))
 const RankingPage      = lazy(() => import('../features/ranking/pages/RankingPage').then(m => ({ default: m.RankingPage })))
 const AuthPage         = lazy(() => import('../features/auth/pages/AuthPage').then(m => ({ default: m.AuthPage })))
 const DescubrirPage    = lazy(() => import('../features/anime/pages/DescubrirPage').then(m => ({ default: m.DescubrirPage })))
@@ -72,6 +73,7 @@ export const AppRouter: React.FC = () => (
           <Route path="/ranking"             element={<RankingPage />} />
           <Route path="/anime/:id"           element={<AnimePage />} />
           <Route path="/perfil/:username"    element={<PerfilPage />} />
+          <Route path="/perfil/:username/estadisticas" element={<EstadisticasPage />} />
           <Route path="/comunidades"         element={<ComunidadPage />} />
           <Route path="/comunidades/:id"     element={<ComunidadPage />} />
           <Route path="/colecciones"         element={<ColeccionesPage />} />

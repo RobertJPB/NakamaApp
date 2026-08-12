@@ -11,6 +11,7 @@ import { PrismaBibliotecaRepository } from './repositories/PrismaBibliotecaRepos
 import { PrismaNoticiaRepository } from './repositories/PrismaNoticiaRepository'
 import { PrismaPlantillaRepository } from './repositories/PrismaPlantillaRepository'
 import { PrismaResenaPersonajeRepository } from './repositories/PrismaResenaPersonajeRepository'
+import { PrismaEstadisticasRepository } from './repositories/PrismaEstadisticasRepository'
 import { RedisFeedCache } from './cache/RedisFeedCache'
 
 // Servicios
@@ -18,6 +19,7 @@ import { KitsuService } from './external/kitsu/KitsuService'
 import { prisma } from './database/prisma/client'
 
 // Casos de uso (Application)
+import { ObtenerEstadisticasUsuario } from '../application/usecases/usuario/ObtenerEstadisticasUsuario'
 import { BuscarAnimes } from '../application/usecases/anime/BuscarAnimes'
 import { ObtenerDetalleAnime } from '../application/usecases/anime/ObtenerDetalleAnime'
 import { RegistrarUsuario } from '../application/usecases/usuario/RegistrarUsuario'
@@ -92,6 +94,7 @@ const bibliotecaRepo = new PrismaBibliotecaRepository()
 const noticiaRepo = new PrismaNoticiaRepository()
 const plantillaRepo = new PrismaPlantillaRepository()
 const resenaPersonajeRepo = new PrismaResenaPersonajeRepository()
+const estadisticasRepo = new PrismaEstadisticasRepository(prisma)
 const feedCache = new RedisFeedCache()
 
 // Servicios instanciados
@@ -107,6 +110,7 @@ export const container = {
   noticiaRepo,
   plantillaRepo,
   usuarioRepo,
+  estadisticasRepo,
 
   // Servicios
   animeService,
@@ -119,6 +123,7 @@ export const container = {
   registrarUsuario: new RegistrarUsuario(usuarioRepo),
   actualizarPerfil: new ActualizarPerfil(usuarioRepo),
   toggleSeguir: new ToggleSeguir(usuarioRepo),
+  obtenerEstadisticasUsuario: new ObtenerEstadisticasUsuario(estadisticasRepo, usuarioRepo),
 
   // Biblioteca
   agregarALista: new AgregarALista(listaRepo),
