@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Search, Sliders, Bell, Menu, X, Library, Table2, Settings, Trophy, LogOut } from 'lucide-react'
+import { Search, Sliders, Bell, Menu, X, Library, Table2, Settings, Trophy, LogOut, BarChart2 } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotificaciones } from '../../hooks/useNotificaciones'
@@ -324,6 +324,11 @@ export const Header: React.FC = () => {
                 <Link to="/ranking" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
                   <Trophy size={18} /> Ranking
                 </Link>
+                {estaAutenticado && (
+                  <Link to={`/perfil/${usuario?.username}/estadisticas`} className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
+                    <BarChart2 size={18} /> Estadísticas
+                  </Link>
+                )}
                 <div className={styles.dropdownDivider} style={{ margin: '8px 0', backgroundColor: 'rgba(255,255,255,0.05)', height: '1px' }} />
                 <Link to="/configuracion" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
                   <Settings size={18} /> Configuración

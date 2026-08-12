@@ -57,13 +57,7 @@ export const BottomNav: React.FC = () => {
         <span className={styles.label}>Comunidades</span>
       </Link>
 
-      {/* Estadísticas */}
-      <Link to={usuario?.username ? `/perfil/${usuario.username}/estadisticas` : '/auth'} className={`${styles.navItem} ${isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.active : ''}`}>
-        <div className={styles.iconWrap}>
-          <BarChart2 size={22} strokeWidth={isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? 2.5 : 1.8} />
-        </div>
-        <span className={styles.label}>Stats</span>
-      </Link>
+
 
       {/* Perfil */}
       <Link to={perfilPath} className={`${styles.navItem} ${(isActive('/perfil') || isActive('/auth')) ? styles.active : ''}`}>
