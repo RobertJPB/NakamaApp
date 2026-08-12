@@ -88,14 +88,14 @@ export const Sidebar: React.FC = () => {
         <Link to="/ranking" onMouseEnter={() => prefetch('/ranking')} className={`${styles.menuLink} ${isActive('/ranking') ? styles.menuLinkActive : ''}`} title="Ranking">
           <Trophy className={styles.menuIcon} size={18} />
         </Link>
+        <Link to={usuario?.username ? `/perfil/${usuario.username}/estadisticas` : '/auth'} className={`${styles.menuLink} ${isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} title="Estadísticas">
+          <BarChart2 className={styles.menuIcon} size={18} />
+        </Link>
 
         <div className={styles.menuDivider} />
 
         <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} title="Perfil">
           <User className={styles.menuIcon} size={18} />
-        </Link>
-        <Link to={usuario?.username ? `/perfil/${usuario.username}/estadisticas` : '/auth'} className={`${styles.menuLink} ${isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} title="Estadísticas">
-          <BarChart2 className={styles.menuIcon} size={18} />
         </Link>
         <Link to="/configuracion" className={`${styles.menuLink} ${isActive('/configuracion') ? styles.menuLinkActive : ''}`} title="Configuración">
           <Settings className={styles.menuIcon} size={18} />

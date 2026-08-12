@@ -211,7 +211,7 @@ export const HomePage: React.FC = () => {
             ) : resenasRecientes.length === 0 ? (
               <p style={{ color: 'var(--color-texto-muted)', fontSize: 'var(--text-sm)' }}>No hay reseñas aún.</p>
             ) : (
-              resenasRecientes.slice(0, 6).map(r => (
+              (window.innerWidth <= 768 ? resenasRecientes.slice(0, 3) : resenasRecientes.slice(0, 6)).map(r => (
                 <article key={r.id} className={styles.resenaCard}>
                   <div className={styles.resenaHeader}>
                     <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaAvatar} style={{ textDecoration: 'none' }}>
