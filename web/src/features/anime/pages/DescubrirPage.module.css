@@ -405,7 +405,9 @@
   }
 
   .layoutgrid {
-    display: flex !important;
+    display: grid !important;
+    grid-template-rows: repeat(2, 1fr);
+    grid-auto-flow: column;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     gap: 12px;
@@ -414,7 +416,22 @@
     padding-right: var(--space-4);
     scrollbar-width: none;
     -ms-overflow-style: none;
-    /* Reset parent container margins if needed, but flex + padding is enough */
+  }
+
+  .categoriaContenedor {
+    position: relative;
+  }
+
+  .categoriaContenedor::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: 100%;
+    background: linear-gradient(to left, #0d0d0d, transparent);
+    pointer-events: none;
+    z-index: 2;
   }
 
   .layoutgrid::-webkit-scrollbar {
@@ -428,8 +445,8 @@
   }
   
   .searchGrande {
-    padding: var(--space-3) 30px 12px 42px; /* Aumentado padding-left a 42px para separar el texto de la lupa */
-    font-size: 13px; /* Letra más pequeña para que quepa el texto completo */
+    padding: var(--space-3) 30px 12px 42px;
+    font-size: 13px;
     height: 44px;
   }
   
@@ -447,4 +464,5 @@
     padding: var(--space-3);
   }
 }
+
 

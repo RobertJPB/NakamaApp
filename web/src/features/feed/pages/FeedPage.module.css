@@ -88,11 +88,12 @@
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: break-word;
-  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 5; line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
 }
 
 .entradaResena.expanded {
   -webkit-line-clamp: unset;
+  line-clamp: unset;
   display: block;
   overflow: visible;
 }

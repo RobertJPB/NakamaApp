@@ -258,9 +258,9 @@
   color: var(--color-texto);
 }
 
-.commentDeleteBtn {
-  /* margin-left: auto; removed to keep icons together */
-}
+/* .commentDeleteBtn {
+  margin-left: auto; removed to keep icons together
+} */
 
 .commentDeleteBtn:hover {
   color: #ff4757;
