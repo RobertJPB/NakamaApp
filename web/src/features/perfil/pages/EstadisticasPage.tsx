@@ -29,7 +29,7 @@ export const EstadisticasPage: React.FC = () => {
   }, [username, anio])
 
   if (cargando && !estadisticas) {
-    return <div className={styles.loading}>Cargando tu Nakama Wrapped...</div>
+    return <div className={styles.loading}>Cargando estadísticas...</div>
   }
 
   if (!estadisticas || estadisticas.errorServer) {
@@ -37,7 +37,7 @@ export const EstadisticasPage: React.FC = () => {
       <div className={styles.loading}>
         <p>Error al cargar estadísticas.</p>
         {estadisticas?.errorServer && (
-          <p style={{ color: '#ff6b6b', fontSize: '1rem', marginTop: '1rem' }}>
+          <p style={{ color: 'var(--color-danger)', fontSize: '1rem', marginTop: '1rem' }}>
             Detalle: {estadisticas.errorServer}
           </p>
         )}
@@ -50,13 +50,13 @@ export const EstadisticasPage: React.FC = () => {
       <div className={styles.bgCircle1} />
       <div className={styles.bgCircle2} />
 
-      <Link to={`/@${username}`} className={styles.backBtn}>
+      <Link to={`/perfil/${username}`} className={styles.backBtn}>
         <ArrowLeft size={20} /> Volver al Perfil
       </Link>
 
       <div className={styles.header}>
-        <h1 className={styles.title}>Nakama Wrapped</h1>
-        <p className={styles.subtitle}>Tus estadísticas de anime</p>
+        <h1 className={styles.title}>Estadísticas</h1>
+        <p className={styles.subtitle}>Estadísticas de tu perfil</p>
       </div>
 
       <div className={styles.controls}>

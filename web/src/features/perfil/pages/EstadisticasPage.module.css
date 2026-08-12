@@ -1,7 +1,7 @@
 .container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #12002b 0%, #000000 100%);
-  color: #fff;
+  background: var(--color-bg-base);
+  color: var(--color-texto-principal);
   font-family: var(--font-base);
   padding: 2rem;
   display: flex;
@@ -11,29 +11,13 @@
   overflow: hidden;
 }
 
-/* Decoraciones de fondo */
+/* Decoraciones de fondo (eliminadas para estética más sobria) */
 .bgCircle1 {
-  position: absolute;
-  top: -10%;
-  left: -10%;
-  width: 50vw;
-  height: 50vw;
-  background: radial-gradient(circle, rgba(255, 193, 7, 0.15) 0%, transparent 70%);
-  border-radius: 50%;
-  z-index: 0;
-  pointer-events: none;
+  display: none;
 }
 
 .bgCircle2 {
-  position: absolute;
-  bottom: -20%;
-  right: -10%;
-  width: 60vw;
-  height: 60vw;
-  background: radial-gradient(circle, rgba(255, 0, 128, 0.15) 0%, transparent 70%);
-  border-radius: 50%;
-  z-index: 0;
-  pointer-events: none;
+  display: none;
 }
 
 .header {
@@ -45,19 +29,15 @@
 }
 
 .title {
-  font-size: 3.5rem;
-  font-weight: 900;
-  background: linear-gradient(90deg, #ffc107, #ff007f);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--color-texto-principal);
   margin: 0 0 0.5rem 0;
-  letter-spacing: -1px;
 }
 
 .subtitle {
-  font-size: 1.25rem;
-  color: #a4b0be;
+  font-size: 1rem;
+  color: var(--color-texto-secundario);
   margin: 0;
 }
 
