@@ -12,6 +12,7 @@ interface FeedItemInteractionsProps {
   initialHasLiked: boolean
   initialCommentsCount: number
   initialComments?: any[]
+  hasMoreComments?: boolean
   onDeleted: (id: string) => void
 }
 
@@ -26,6 +27,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   initialHasLiked,
   initialCommentsCount,
   initialComments,
+  hasMoreComments,
   onDeleted
 }) => {
   const { usuario } = useAuth()
@@ -52,14 +54,8 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Pre-fetch comments to make opening them instant
-  useEffect(() => {
-    if (initialCommentsCount > 0 && (!initialComments || initialComments.length === 0)) {
-      api.get(`/api/feed/${tipo}/${itemId}/comentarios`)
-        .then(res => setComments(res.data))
-        .catch(() => {})
-    }
-  }, [itemId, tipo, initialCommentsCount, initialComments])
+  // Los comentarios iniciales (máx 3 raíces) vienen ya en el payload del feed
+  // No hacemos pre-fetch; solo cargamos el resto si el usuario expande
 
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
   const [replyText, setReplyText] = useState('')
@@ -100,12 +96,12 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   }
 
   const toggleComments = () => {
-    // Si vamos a abrir la sección y no tenemos los comentarios cargados, hacemos fetch en background
-    if (!showComments && comments.length === 0 && initialCommentsCount > 0) {
+    // Si vamos a abrir y aún hay más comentarios que los 3 del preview, cargar todos
+    if (!showComments && hasMoreComments) {
       setLoadingComments(true)
-      api.get(`/api/feed/${tipo}/${itemId}/comentarios`)
+      api.get(`/api/feed/${tipo}/${itemId}/comentarios/todos?page=1&limit=50`)
         .then(res => {
-          setComments(res.data)
+          setComments(res.data.comentarios)
         })
         .catch(err => {
           console.error(err)
@@ -114,7 +110,6 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
           setLoadingComments(false)
         })
     }
-    // Mostramos la caja de comentarios de forma instantánea
     setShowComments(!showComments)
   }
 
@@ -301,12 +296,12 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
           <div className={styles.commentsList}>
             {commentTree.slice(0, 2).map(c => renderCommentNode(c))}
           </div>
-          {commentTree.length > 2 && (
+          {hasMoreComments && (
             <button 
               onClick={toggleComments}
               style={{ background: 'none', border: 'none', color: 'var(--color-texto-muted)', fontSize: '13px', cursor: 'pointer', marginTop: '8px', padding: 0 }}
             >
-              Ver {commentTree.length - 2} comentarios más...
+              Ver todos los comentarios ({initialCommentsCount})...
             </button>
           )}
         </div>

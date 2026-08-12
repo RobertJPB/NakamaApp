@@ -1,5 +1,6 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
+import { IFeedCache } from '../../../domain/cache/IFeedCache'
 import { Calificacion } from '../../../domain/value-objects/Calificacion'
 import { AppError } from '../../../presentation/middlewares/error.middleware'
 import { invalidateDetalleAnimeCache } from '../anime/ObtenerDetalleAnime'
@@ -16,7 +17,10 @@ export interface CrearResenaInput {
 }
 
 export class CrearResena implements IUseCase<CrearResenaInput, any> {
-  constructor(private readonly resenaRepo: IResenaRepository) {}
+  constructor(
+    private readonly resenaRepo: IResenaRepository,
+    private readonly feedCache: IFeedCache
+  ) {}
 
   async execute(input: CrearResenaInput) {
     const calificacion = new Calificacion(input.calificacion)
@@ -24,7 +28,7 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
     const existente = await this.resenaRepo.findByUsuarioYAnime(input.usuarioId, input.animeId)
     if (existente) throw new AppError('Ya tienes una reseña para este anime', 409)
 
-    const result = await this.resenaRepo.upsert({
+    const resenaGuardada = await this.resenaRepo.upsert({
       usuarioId: input.usuarioId,
       animeId: input.animeId,
       calificacion: calificacion.value,
@@ -38,6 +42,7 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
     // Invalidate the cache for this anime so the new review appears immediately
     invalidateDetalleAnimeCache(input.animeId)
 
-    return result
+    await this.feedCache.invalidate(input.usuarioId)
+    return resenaGuardada
   }
 }

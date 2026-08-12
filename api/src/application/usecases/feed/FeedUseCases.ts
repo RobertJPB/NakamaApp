@@ -1,7 +1,12 @@
 import { IFeedRepository } from '../../../domain/repositories/IFeedRepository'
+import { IFeedCache } from '../../../domain/cache/IFeedCache'
+import { AppError } from '../../../presentation/middlewares/error.middleware'
 
 export class CrearPublicacionFeed {
-  constructor(private readonly feedRepo: IFeedRepository) {}
+  constructor(
+    private readonly feedRepo: IFeedRepository,
+    private readonly feedCache: IFeedCache
+  ) {}
   async execute(dto: {
     usuarioId: string
     contenido?: string
@@ -11,7 +16,13 @@ export class CrearPublicacionFeed {
     opciones?: string[]
     imagenUrl?: string
   }) {
-    return this.feedRepo.crearPublicacion(dto)
+    if (dto.opciones) {
+      if (dto.opciones.length < 2) throw new AppError('Encuesta necesita al menos 2 opciones', 400)
+    }
+
+    const result = await this.feedRepo.crearPublicacion(dto)
+    await this.feedCache.invalidate(dto.usuarioId)
+    return result
   }
 }
 
@@ -60,5 +71,12 @@ export class EliminarComentario {
   constructor(private readonly feedRepo: IFeedRepository) {}
   async execute(tipo: string, id: string, comentarioId: string, usuarioId: string) {
     await this.feedRepo.eliminarComentario(tipo, id, comentarioId, usuarioId)
+  }
+}
+
+export class ObtenerComentariosPaginados {
+  constructor(private readonly feedRepo: IFeedRepository) {}
+  async execute(tipo: string, id: string, page: number, limit: number) {
+    return this.feedRepo.obtenerComentariosPaginados(tipo, id, page, limit)
   }
 }

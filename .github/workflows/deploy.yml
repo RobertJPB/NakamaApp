@@ -33,5 +33,19 @@ jobs:
       - name: Type check Web
         run: cd web && pnpm exec tsc --noEmit
 
+      - name: Lint API
+        run: cd api && pnpm lint
+
+      - name: Test API
+        run: cd api && pnpm test
+        env:
+          # env.ts usa z.string().url() → strings vacíos fallan la validación en el import.
+          # Estos valores pasan Zod pero nunca se usan (los repositorios son mocks de vitest).
+          NODE_ENV: test
+          DATABASE_URL: postgresql://test:test@localhost:5432/test
+          DIRECT_URL: postgresql://test:test@localhost:5432/test
+          SUPABASE_URL: https://test.supabase.co
+          SUPABASE_ANON_KEY: test-anon-key
+
   # ── Vercel se encarga del deploy automáticamente ──────────
   # (integración nativa GitHub → Vercel, no requiere secrets en CI)

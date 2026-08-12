@@ -5,6 +5,7 @@ import { api }    from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
 import { useAuthStore } from '../../../store/authStore'
 import styles from './ConfiguracionPage.module.css'
+import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
 
 const COLORES_BANNER = [
   // Oscuros
@@ -59,6 +60,7 @@ export const ConfiguracionPage: React.FC = () => {
   })
 
   // Para preview local de las imágenes
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [previewAvatar, setPreviewAvatar] = useState<string | null>(null)
   const [previewBanner, setPreviewBanner] = useState<string | null>(null)
   const avatarRef = useRef<HTMLInputElement>(null)
@@ -89,17 +91,12 @@ export const ConfiguracionPage: React.FC = () => {
   const handleFile = (
     e: React.ChangeEvent<HTMLInputElement>,
     setPreview: (v: string) => void,
-    field: 'avatarUrl' | 'bannerUrl'
+    setFile: (v: File | null) => void
   ) => {
     const file = e.target.files?.[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = (ev) => {
-      const url = ev.target?.result as string
-      setPreview(url)
-      setForm(f => ({ ...f, [field]: url }))
-    }
-    reader.readAsDataURL(file)
+    setFile(file)
+    setPreview(URL.createObjectURL(file))
   }
 
   const guardar = async (e: React.FormEvent) => {
@@ -118,7 +115,18 @@ export const ConfiguracionPage: React.FC = () => {
     setError('')
     setExito(false)
     try {
-      const { data } = await api.put('/api/usuarios/me', form)
+      let finalAvatarUrl = form.avatarUrl
+      if (avatarFile && usuarioAuth?.id) {
+        const path = buildStoragePath(usuarioAuth.id, 'avatar', avatarFile)
+        finalAvatarUrl = await uploadToStorage('avatares', path, avatarFile)
+      }
+
+      const formPayload = {
+        ...form,
+        avatarUrl: finalAvatarUrl
+      }
+
+      const { data } = await api.put('/api/usuarios/me', formPayload)
       setExito(true)
       // Re-sync store
       if (usuarioAuth) {
@@ -215,7 +223,7 @@ export const ConfiguracionPage: React.FC = () => {
                   accept="image/*"
                   ref={avatarRef}
                   className={styles.fileHidden}
-                  onChange={e => handleFile(e, setPreviewAvatar, 'avatarUrl')}
+                  onChange={e => handleFile(e, setPreviewAvatar, setAvatarFile)}
                 />
                 <div className={styles.avatarInfo}>
                   <p className={styles.avatarTip}>Haz clic en el avatar para cambiarlo</p>

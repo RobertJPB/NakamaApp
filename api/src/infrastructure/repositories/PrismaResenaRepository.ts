@@ -194,6 +194,8 @@ export class PrismaResenaRepository implements IResenaRepository {
         anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
         reacciones: { where: { usuarioId } },
         comentarios: {
+          where: { padreId: null },
+          take: 3,
           include: { usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } } },
           orderBy: { creadoEn: 'asc' },
         },
@@ -229,6 +231,8 @@ export class PrismaResenaRepository implements IResenaRepository {
           }
         },
         comentarios: {
+          where: { padreId: null },
+          take: 3,
           include: { usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } } },
           orderBy: { creadoEn: 'asc' },
         },
@@ -254,6 +258,7 @@ export class PrismaResenaRepository implements IResenaRepository {
       totalLikes: r.totalLikes,
       totalComentarios: r.totalComentarios,
       hasLiked: r.reacciones.length > 0,
+      hasMoreComments: r.totalComentarios > 3,
       comentarios: r.comentarios,
     }))
 
@@ -303,6 +308,7 @@ export class PrismaResenaRepository implements IResenaRepository {
       totalLikes: p.totalLikes,
       totalComentarios: p.totalComentarios,
       hasLiked: p.reacciones.length > 0,
+      hasMoreComments: p.totalComentarios > 3,
       comentarios: p.comentarios,
     }))
 

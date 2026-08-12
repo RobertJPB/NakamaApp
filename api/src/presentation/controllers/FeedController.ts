@@ -89,6 +89,18 @@ export class FeedController {
     }
   }
 
+  getComentariosTodos = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      const { tipo, id } = req.params
+      const page = Number(req.query.page) || 1
+      const limit = Number(req.query.limit) || 20
+      const resultado = await container.obtenerComentariosPaginados.execute(tipo, id, page, limit)
+      res.json(resultado)
+    } catch (err) {
+      next(err)
+    }
+  }
+
   postComment = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new AppError('No autenticado', 401)

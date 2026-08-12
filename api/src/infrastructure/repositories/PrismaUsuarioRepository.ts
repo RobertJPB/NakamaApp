@@ -267,6 +267,8 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
         },
         reacciones: viewerId ? { where: { usuarioId: viewerId } } : false,
         comentarios: {
+          where: { padreId: null },
+          take: 3,
           include: {
             usuario: {
               select: {
@@ -303,6 +305,8 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
         anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
         reacciones: viewerId ? { where: { usuarioId: viewerId } } : false,
         comentarios: {
+          where: { padreId: null },
+          take: 3,
           include: {
             usuario: {
               select: {

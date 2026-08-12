@@ -1,38 +1,46 @@
 import React, { useState } from 'react'
 import { X, Image as ImageIcon } from 'lucide-react'
 import styles from './CrearListaModal.module.css'
+import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
 
 interface CrearListaModalProps {
   onClose: () => void
   onCrear: (datos: { nombre: string; descripcion?: string; imagenUrl?: string }) => void
+  userId?: string
 }
 
-export const CrearListaModal: React.FC<CrearListaModalProps> = ({ onClose, onCrear }) => {
+export const CrearListaModal: React.FC<CrearListaModalProps> = ({ onClose, onCrear, userId }) => {
   const [nombre, setNombre] = useState('')
   const [descripcion, setDescripcion] = useState('')
-  const [imagenUrl, setImagenUrl] = useState('')
+  const [imagenFile, setImagenFile] = useState<File | null>(null)
+  const [imagenPreview, setImagenPreview] = useState<string | null>(null)
+  const [subiendo, setSubiendo] = useState(false)
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) {
-      setImagenUrl('')
-      return
-    }
-    const reader = new FileReader()
-    reader.onload = (ev) => {
-      setImagenUrl(ev.target?.result as string)
-    }
-    reader.readAsDataURL(file)
+    if (!file) { setImagenFile(null); setImagenPreview(null); return }
+    setImagenFile(file)
+    setImagenPreview(URL.createObjectURL(file))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!nombre.trim()) return
-    onCrear({
-      nombre: nombre.trim(),
-      descripcion: descripcion.trim() || undefined,
-      imagenUrl: imagenUrl.trim() || undefined,
-    })
+    setSubiendo(true)
+    try {
+      let imagenUrl: string | undefined
+      if (imagenFile && userId) {
+        const path = buildStoragePath(userId, 'lista', imagenFile)
+        imagenUrl = await uploadToStorage('listas', path, imagenFile)
+      }
+      onCrear({
+        nombre: nombre.trim(),
+        descripcion: descripcion.trim() || undefined,
+        imagenUrl,
+      })
+    } finally {
+      setSubiendo(false)
+    }
   }
 
   return (

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { X, Image as ImageIcon, Lock, Unlock } from 'lucide-react'
 import styles from './CrearListaModal.module.css'
+import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
 
 interface EditarListaModalProps {
   lista: {
@@ -12,36 +13,43 @@ interface EditarListaModalProps {
   }
   onClose: () => void
   onEditar: (columnaId: string, datos: { nombre?: string; descripcion?: string; imagenUrl?: string; esPrivada?: boolean }) => void
+  userId?: string
 }
 
-export const EditarListaModal: React.FC<EditarListaModalProps> = ({ lista, onClose, onEditar }) => {
+export const EditarListaModal: React.FC<EditarListaModalProps> = ({ lista, onClose, onEditar, userId }) => {
   const [nombre, setNombre] = useState(lista.nombre || '')
   const [descripcion, setDescripcion] = useState(lista.descripcion || '')
-  const [imagenUrl, setImagenUrl] = useState(lista.imagenUrl || '')
+  const [imagenFile, setImagenFile] = useState<File | null>(null)
+  const [imagenPreview, setImagenPreview] = useState<string | null>(lista.imagenUrl || null)
   const [esPrivada, setEsPrivada] = useState(lista.esPrivada || false)
+  const [subiendo, setSubiendo] = useState(false)
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) {
-      setImagenUrl('')
-      return
-    }
-    const reader = new FileReader()
-    reader.onload = (ev) => {
-      setImagenUrl(ev.target?.result as string)
-    }
-    reader.readAsDataURL(file)
+    if (!file) { setImagenFile(null); return }
+    setImagenFile(file)
+    setImagenPreview(URL.createObjectURL(file))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!nombre.trim()) return
-    onEditar(lista.id, {
-      nombre: nombre.trim(),
-      descripcion: descripcion.trim() || undefined,
-      imagenUrl: imagenUrl.trim() || undefined,
-      esPrivada,
-    })
+    setSubiendo(true)
+    try {
+      let imagenUrl: string | undefined = lista.imagenUrl
+      if (imagenFile && userId) {
+        const path = buildStoragePath(userId, 'lista', imagenFile)
+        imagenUrl = await uploadToStorage('listas', path, imagenFile)
+      }
+      onEditar(lista.id, {
+        nombre: nombre.trim(),
+        descripcion: descripcion.trim() || undefined,
+        imagenUrl,
+        esPrivada,
+      })
+    } finally {
+      setSubiendo(false)
+    }
   }
 
   return (

@@ -25,4 +25,10 @@ export interface IFeedRepository {
     comentarioId: string,
     usuarioId: string
   ): Promise<void>
+  obtenerComentariosPaginados(
+    tipo: string,
+    id: string,
+    page: number,
+    limit: number
+  ): Promise<{ comentarios: any[]; total: number; hasMore: boolean }>
 }

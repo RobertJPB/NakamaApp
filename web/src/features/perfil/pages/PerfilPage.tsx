@@ -547,13 +547,13 @@ export const PerfilPage: React.FC = () => {
                 {showCrearModal && (
                   <CrearListaModal 
                     onClose={() => setShowCrearModal(false)}
+                    userId={yo?.id}
                     onCrear={async (datos: { nombre: string; descripcion?: string; imagenUrl?: string }) => {
-                      const formData = new FormData()
-                      formData.append('nombre', datos.nombre)
-                      if (datos.descripcion) formData.append('descripcion', datos.descripcion)
-                      if (datos.imagenUrl) formData.append('imagenUrl', datos.imagenUrl)
-                      
-                      await api.post('/api/biblioteca/columnas', formData)
+                      await api.post('/api/biblioteca/columnas', {
+                        nombre: datos.nombre,
+                        descripcion: datos.descripcion,
+                        imagenUrl: datos.imagenUrl
+                      })
                       const { data } = await api.get(`/api/biblioteca/${perfil.id}/columnas`)
                       setColumnas(data.columnas)
                       setShowCrearModal(false)
@@ -815,30 +815,19 @@ export const PerfilPage: React.FC = () => {
         <EditarListaModal
           lista={listaSeleccionada}
           onClose={() => setShowEditarModal(false)}
+          userId={yo?.id}
           onEditar={async (columnaId, datos) => {
-            const formData = new FormData()
-            if (datos.nombre) formData.append('nombre', datos.nombre)
-            if (datos.descripcion) formData.append('descripcion', datos.descripcion)
-            if (datos.esPrivada !== undefined) formData.append('esPrivada', String(datos.esPrivada))
-            if (datos.imagenUrl && datos.imagenUrl.startsWith('data:')) {
-              // Note: the backend expects a file in 'imagen'. We will just send the data URL string as 'imagenUrl' and hope the backend handles it, or not attach it if it doesn't.
-              // Actually, EditarListaModal sends `imagenUrl` which is base64 string. 
-              // Wait, in CrearListaModal we send a file. In EditarListaModal it sends `imagenUrl`? 
-              // Let's just send the name, desc, esPrivada for now because the backend logic isn't fully robust here, or use api.put.
-            }
-            
             await api.put(`/api/biblioteca/columnas/${columnaId}`, {
               nombre: datos.nombre,
               descripcion: datos.descripcion,
               esPrivada: datos.esPrivada,
               imagenUrl: datos.imagenUrl,
               propietarioId: perfil.id,
-              nombreAnterior: listaSeleccionada.nombre
             })
             
-            // Actualizar estado local
+            // Actualizar vista local sin recargar
+            setColumnas(prev => prev.map(c => c.id === columnaId ? { ...c, ...datos } : c))
             setListaSeleccionada((prev: any) => ({ ...prev, ...datos }))
-            
             // Refrescar columnas
             const { data } = await api.get(`/api/biblioteca/${perfil.id}/columnas`)
             setColumnas(data.columnas || data)

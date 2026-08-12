@@ -450,6 +450,7 @@ export const FeedPage: React.FC = () => {
                           initialHasLiked={entrada.hasLiked || false}
                           initialCommentsCount={entrada.totalComentarios || 0}
                           initialComments={entrada.comentarios}
+                          hasMoreComments={entrada.hasMoreComments || false}
                           onDeleted={(id) => setFeed(prev => prev.filter(e => e.id !== id))}
                         />
                       )}

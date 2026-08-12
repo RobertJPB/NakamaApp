@@ -1,6 +1,8 @@
 import React, { useState, useCallback } from 'react'
 import { Image as ImageIcon, MessageSquare, BarChart2, Star, X } from 'lucide-react'
 import styles from './NuevaPublicacion.module.css'
+import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
+import { useAuth } from '../../../hooks/useAuth'
 
 interface Props { 
   onPublicar: (datos: { tipo: string; titulo?: string; contenido?: string; imagenUrl?: string; opciones?: string[]; resenaId?: string; seccion?: string }) => Promise<void> 
@@ -9,13 +11,15 @@ interface Props {
 }
 
 export const NuevaPublicacion: React.FC<Props> = ({ onPublicar, usuarioAvatar, seccionActiva }) => {
+  const { usuario } = useAuth()
   const [abierto, setAbierto] = useState(false)
   const [tipo, setTipo] = useState<'texto' | 'encuesta' | 'resena'>('texto')
   const [seccion, setSeccion] = useState<string>(seccionActiva || 'Debate')
   
   const [titulo, setTitulo] = useState('')
   const [contenido, setContenido] = useState('')
-  const [imagenUrl, setImagenUrl] = useState('')
+  const [imagenFile, setImagenFile] = useState<File | null>(null)
+  const [imagenPreview, setImagenPreview] = useState<string | null>(null)
   const [opciones, setOpciones] = useState<string[]>(['', ''])
   
   const [enviando, setEnviando] = useState(false)
@@ -24,14 +28,14 @@ export const NuevaPublicacion: React.FC<Props> = ({ onPublicar, usuarioAvatar, s
 
   const loadFile = (file: File) => {
     if (!file.type.startsWith('image/')) return
-    const reader = new FileReader()
-    reader.onload = (ev) => setImagenUrl(ev.target?.result as string)
-    reader.readAsDataURL(file)
+    // Usamos object URL para el preview (sin base64 pesado)
+    setImagenFile(file)
+    setImagenPreview(URL.createObjectURL(file))
   }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) { setImagenUrl(''); return }
+    if (!file) { setImagenFile(null); setImagenPreview(null); return }
     loadFile(file)
   }
 
@@ -68,9 +72,14 @@ export const NuevaPublicacion: React.FC<Props> = ({ onPublicar, usuarioAvatar, s
     
     setEnviando(true)
     try {
+      let imagenUrl: string | undefined
+      if (imagenFile && usuario?.id) {
+        const path = buildStoragePath(usuario.id, 'post', imagenFile)
+        imagenUrl = await uploadToStorage('publicaciones', path, imagenFile)
+      }
       await onPublicar({ tipo, titulo, contenido, imagenUrl, opciones: opciones.filter(o => o.trim() !== ''), seccion })
       setAbierto(false)
-      setTitulo(''); setContenido(''); setImagenUrl(''); setOpciones(['', ''])
+      setTitulo(''); setContenido(''); setImagenFile(null); setImagenPreview(null); setOpciones(['', ''])
     } catch { 
       setError('Error al publicar. Intenta de nuevo.') 
     } finally { 
@@ -179,10 +188,10 @@ export const NuevaPublicacion: React.FC<Props> = ({ onPublicar, usuarioAvatar, s
 
       {error && <p className={styles.error}>{error}</p>}
       
-      {imagenUrl && (
+      {imagenPreview && (
         <div className={styles.previewAreaSmall}>
-          <img src={imagenUrl} alt="Preview" className={styles.imagePreviewSmall} />
-          <button className={styles.btnRemoveImageSmall} onClick={() => setImagenUrl('')}><X size={14}/></button>
+          <img src={imagenPreview} alt="Preview" className={styles.imagePreviewSmall} />
+          <button className={styles.btnRemoveImageSmall} onClick={() => { setImagenFile(null); setImagenPreview(null) }}><X size={14}/></button>
         </div>
       )}
 

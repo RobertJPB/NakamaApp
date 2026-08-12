@@ -10,6 +10,8 @@ import { PrismaNotificacionRepository } from './repositories/PrismaNotificacionR
 import { PrismaBibliotecaRepository } from './repositories/PrismaBibliotecaRepository'
 import { PrismaNoticiaRepository } from './repositories/PrismaNoticiaRepository'
 import { PrismaPlantillaRepository } from './repositories/PrismaPlantillaRepository'
+import { PrismaResenaPersonajeRepository } from './repositories/PrismaResenaPersonajeRepository'
+import { RedisFeedCache } from './cache/RedisFeedCache'
 
 // Servicios
 import { KitsuService } from './external/kitsu/KitsuService'
@@ -56,6 +58,7 @@ import {
   ObtenerComentarios,
   CrearComentario,
   EliminarComentario,
+  ObtenerComentariosPaginados,
 } from '../application/usecases/feed/FeedUseCases'
 import { BuscarColecciones } from '../application/usecases/coleccion/BuscarColecciones'
 import {
@@ -88,6 +91,8 @@ const notificacionRepo = new PrismaNotificacionRepository()
 const bibliotecaRepo = new PrismaBibliotecaRepository()
 const noticiaRepo = new PrismaNoticiaRepository()
 const plantillaRepo = new PrismaPlantillaRepository()
+const resenaPersonajeRepo = new PrismaResenaPersonajeRepository()
+const feedCache = new RedisFeedCache()
 
 // Servicios instanciados
 const animeService = new KitsuService()
@@ -130,7 +135,7 @@ export const container = {
   toggleFavoritoBiblioteca: new ToggleFavoritoBiblioteca(bibliotecaRepo),
 
   // Reseñas
-  crearResena: new CrearResena(resenaRepo),
+  crearResena: new CrearResena(resenaRepo, feedCache),
   editarResena: new EditarResena(resenaRepo),
   eliminarResena: new EliminarResena(resenaRepo),
   toggleLikeResena: new ToggleLikeResena(resenaRepo),
@@ -138,19 +143,20 @@ export const container = {
   buscarResenas: new BuscarResenas(resenaRepo),
   obtenerResenasPorAnime: new ObtenerResenasPorAnime(resenaRepo),
   obtenerResenasPorUsuario: new ObtenerResenasPorUsuario(resenaRepo),
-  crearResenaPersonaje: new CrearResenaPersonaje(),
+  crearResenaPersonaje: new CrearResenaPersonaje(resenaPersonajeRepo),
 
   // Ranking
   obtenerRanking: new ObtenerRanking(animeRepo),
-  // Feed
-  obtenerFeed: new ObtenerFeed(usuarioRepo, resenaRepo),
-  crearPublicacionFeed: new CrearPublicacionFeed(feedRepo),
+  // Feed general
+  obtenerFeed: new ObtenerFeed(usuarioRepo, resenaRepo, feedCache),
+  crearPublicacionFeed: new CrearPublicacionFeed(feedRepo, feedCache),
   eliminarPublicacionFeed: new EliminarPublicacionFeed(feedRepo),
   eliminarFeedResena: new EliminarFeedResena(feedRepo),
   toggleLikePublicacion: new ToggleLikePublicacion(feedRepo),
   obtenerComentarios: new ObtenerComentarios(feedRepo),
   crearComentario: new CrearComentario(feedRepo),
   eliminarComentario: new EliminarComentario(feedRepo),
+  obtenerComentariosPaginados: new ObtenerComentariosPaginados(feedRepo),
 
   // Comunidad
   buscarComunidades: new BuscarComunidades(comunidadRepo),

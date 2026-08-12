@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { Image as ImageIcon, X } from 'lucide-react'
 import { api } from '../../../lib/axios'
 import styles from './CrearComunidadModal.module.css'
+import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
+import { useAuth } from '../../../hooks/useAuth'
 
 interface Props {
   onClose: () => void
@@ -10,28 +12,37 @@ interface Props {
 }
 
 export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comunidadToEdit }) => {
+  const { usuario } = useAuth()
   const [nombre, setNombre] = useState(comunidadToEdit?.nombre || '')
   const [descripcion, setDescripcion] = useState(comunidadToEdit?.descripcion || '')
   const [tipo, setTipo] = useState(comunidadToEdit?.tipo || 'anime')
-  const [imagenUrl, setImagenUrl] = useState(comunidadToEdit?.imagenUrl || '')
-  const [bannerUrl, setBannerUrl] = useState(comunidadToEdit?.bannerUrl || '')
+  const [imagenFile, setImagenFile] = useState<File | null>(null)
+  const [bannerFile, setBannerFile] = useState<File | null>(null)
+  const [imagenPreview, setImagenPreview] = useState<string | null>(comunidadToEdit?.imagenUrl || null)
+  const [bannerPreview, setBannerPreview] = useState<string | null>(comunidadToEdit?.bannerUrl || null)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = (ev) => setImagenUrl(ev.target?.result as string)
-    reader.readAsDataURL(file)
+    if (!file) {
+      setImagenFile(null)
+      setImagenPreview(null)
+      return
+    }
+    setImagenFile(file)
+    setImagenPreview(URL.createObjectURL(file))
   }
 
   const handleBannerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = (ev) => setBannerUrl(ev.target?.result as string)
-    reader.readAsDataURL(file)
+    if (!file) {
+      setBannerFile(null)
+      setBannerPreview(null)
+      return
+    }
+    setBannerFile(file)
+    setBannerPreview(URL.createObjectURL(file))
   }
 
   const handleCrear = async () => {
@@ -42,22 +53,35 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
     setEnviando(true)
     setError('')
     try {
+      let finalImagenUrl = comunidadToEdit?.imagenUrl || ''
+      let finalBannerUrl = comunidadToEdit?.bannerUrl || ''
+
+      if (imagenFile && usuario?.id) {
+        const path = buildStoragePath(usuario.id, 'comunidad-avatar', imagenFile)
+        finalImagenUrl = await uploadToStorage('comunidades', path, imagenFile)
+      } else if (!imagenPreview) {
+        finalImagenUrl = ''
+      }
+
+      if (bannerFile && usuario?.id) {
+        const path = buildStoragePath(usuario.id, 'comunidad-banner', bannerFile)
+        finalBannerUrl = await uploadToStorage('comunidades', path, bannerFile)
+      } else if (!bannerPreview) {
+        finalBannerUrl = ''
+      }
+
+      const payload = {
+        nombre,
+        descripcion,
+        tipo,
+        imagenUrl: finalImagenUrl,
+        bannerUrl: finalBannerUrl
+      }
+
       if (comunidadToEdit) {
-        await api.put(`/api/comunidades/${comunidadToEdit.id}`, {
-          nombre,
-          descripcion,
-          tipo,
-          imagenUrl,
-          bannerUrl
-        })
+        await api.put(`/api/comunidades/${comunidadToEdit.id}`, payload)
       } else {
-        await api.post('/api/comunidades', {
-          nombre,
-          descripcion,
-          tipo,
-          imagenUrl,
-          bannerUrl
-        })
+        await api.post('/api/comunidades', payload)
       }
       onCreated()
       onClose()
@@ -125,7 +149,7 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
           <div className={styles.field}>
             <label>Avatar / Ícono de la comunidad</label>
             <div className={styles.imageInputWrapper}>
-              {!imagenUrl ? (
+              {!imagenPreview ? (
                 <label className={styles.uploadArea}>
                   <ImageIcon size={24} />
                   <span>Subir avatar (círculo)</span>
@@ -133,8 +157,8 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
                 </label>
               ) : (
                 <div className={styles.previewArea}>
-                  <img src={imagenUrl} alt="Avatar de la comunidad" className={styles.imagePreview} />
-                  <button className={styles.btnRemoveImage} onClick={() => setImagenUrl('')}><X size={16}/></button>
+                  <img src={imagenPreview} alt="Avatar de la comunidad" className={styles.imagePreview} />
+                  <button className={styles.btnRemoveImage} onClick={() => { setImagenFile(null); setImagenPreview(null) }}><X size={16}/></button>
                 </div>
               )}
             </div>
@@ -143,7 +167,7 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
           <div className={styles.field}>
             <label>Fondo de Portada (Banner)</label>
             <div className={styles.imageInputWrapper}>
-              {!bannerUrl ? (
+              {!bannerPreview ? (
                 <label className={styles.uploadArea}>
                   <ImageIcon size={24} />
                   <span>Subir portada (rectangular)</span>
@@ -151,8 +175,8 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
                 </label>
               ) : (
                 <div className={styles.previewArea}>
-                  <img src={bannerUrl} alt="Portada de la comunidad" className={styles.imagePreviewBanner} />
-                  <button className={styles.btnRemoveImage} onClick={() => setBannerUrl('')}><X size={16}/></button>
+                  <img src={bannerPreview} alt="Portada de la comunidad" className={styles.imagePreviewBanner} />
+                  <button className={styles.btnRemoveImage} onClick={() => { setBannerFile(null); setBannerPreview(null) }}><X size={16}/></button>
                 </div>
               )}
             </div>

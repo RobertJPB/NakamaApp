@@ -167,4 +167,29 @@ export class PrismaFeedRepository implements IFeedRepository {
       })
     }
   }
+
+  async obtenerComentariosPaginados(
+    tipo: string,
+    id: string,
+    page: number,
+    limit: number
+  ): Promise<{ comentarios: any[]; total: number; hasMore: boolean }> {
+    const filter = tipo === 'resena' ? { resenaId: id } : { publicacionId: id }
+    const skip = (page - 1) * limit
+
+    const [comentarios, total] = await prisma.$transaction([
+      prisma.comentario.findMany({
+        where: filter,
+        include: {
+          usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } },
+        },
+        orderBy: { creadoEn: 'asc' },
+        skip,
+        take: limit,
+      }),
+      prisma.comentario.count({ where: filter }),
+    ])
+
+    return { comentarios, total, hasMore: skip + comentarios.length < total }
+  }
 }
