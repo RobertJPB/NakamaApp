@@ -151,64 +151,70 @@ export const EstadisticasPage: React.FC = () => {
           </div>
         </div>
 
-        <div className={styles.statsGrid}>
-          {/* Columna Izquierda */}
-          <div className={styles.col}>
-            <div className={styles.spotifyCard} style={{ background: 'linear-gradient(135deg, #743ad5, #d53a9d)', borderColor: 'transparent', boxShadow: '0 8px 24px rgba(213,58,157,0.2)' }}>
-              <div className={styles.cardHeader} style={{ color: 'rgba(255,255,255,0.8)' }}>
-                <span>Animes vistos</span>
-              </div>
-              <div className={styles.cardValue}>{estadisticas.animesVistos || 0}</div>
+        <div className={styles.bentoGrid}>
+          {/* Favorito (2x2) */}
+          <div className={`${styles.bentoCard} ${styles.cardFavorito}`}>
+            <div className={styles.cardHeader}>
+              <span>Anime favorito</span>
+              <ChevronRight size={16} />
             </div>
+            {mejorPuntuado ? (
+              <>
+                <div className={styles.cardValueMedium}>
+                  {mejorPuntuado.anime.titulo}
+                </div>
+                <img src={mejorPuntuado.anime.imagenUrl} className={styles.cardImageSquare} alt={mejorPuntuado.anime.titulo} />
+              </>
+            ) : (
+              <div className={styles.cardEmptyStateSquare}></div>
+            )}
+          </div>
 
-            <div className={styles.spotifyCard} style={{ background: 'linear-gradient(135deg, #11998e, #38ef7d)', borderColor: 'transparent', boxShadow: '0 8px 24px rgba(56,239,125,0.2)' }}>
-              <div className={styles.cardHeader} style={{ color: 'rgba(255,255,255,0.8)' }}>
-                <span>Animes guardados</span>
-              </div>
-              <div className={styles.cardValue}>{estadisticas.totalEnLista || 0}</div>
+          {/* Vistos (1x1 o 2x1) */}
+          <div className={`${styles.bentoCard} ${styles.cardVistos}`}>
+            <div className={styles.cardHeader}>
+              <span>Animes vistos</span>
+              <ChevronRight size={16} />
             </div>
+            <div className={styles.cardValue}>{estadisticas.animesVistos || 0}</div>
+          </div>
 
-            <div className={styles.spotifyCard} style={{ background: 'linear-gradient(135deg, #2c3e50, #3498db)', borderColor: 'transparent' }}>
-              <div className={styles.cardHeader} style={{ color: 'rgba(255,255,255,0.8)' }}>
-                <span>Menos favorito</span>
-              </div>
-              {peorPuntuado ? (
-                <>
-                  <div className={styles.cardValueMedium}>
-                    {peorPuntuado.anime.titulo}
-                  </div>
-                  <img src={peorPuntuado.anime.imagenUrl} className={styles.cardImageCircle} alt={peorPuntuado.anime.titulo} />
-                </>
-              ) : (
-                <div className={styles.cardEmptyStateCircle}></div>
-              )}
+          {/* Guardados (1x1 o 2x1) */}
+          <div className={`${styles.bentoCard} ${styles.cardGuardados}`}>
+            <div className={styles.cardHeader}>
+              <span>En biblioteca</span>
+              <ChevronRight size={16} />
+            </div>
+            <div className={styles.cardValue}>{estadisticas.totalEnLista || 0}</div>
+          </div>
+
+          {/* Género Favorito (2x1) */}
+          <div className={`${styles.bentoCard} ${styles.cardGenero}`}>
+            <div className={styles.cardHeader}>
+              <span>Género Favorito</span>
+              <ChevronRight size={16} />
+            </div>
+            <div className={styles.cardValueMedium} style={{ fontSize: '1.8rem', color: 'var(--color-acento)' }}>
+              {primerGenero || 'Desconocido'}
             </div>
           </div>
 
-          {/* Columna Derecha */}
-          <div className={styles.col}>
-            <div className={styles.spotifyCard} style={{ background: 'linear-gradient(135deg, #f12711, #f5af19)', borderColor: 'transparent', boxShadow: '0 8px 24px rgba(241,39,17,0.2)' }}>
-              <div className={styles.cardHeader} style={{ color: 'rgba(255,255,255,0.8)' }}>
-                <span>Género Favorito</span>
-              </div>
-              <div className={styles.cardValueMedium} style={{ fontSize: '1.8rem' }}>{primerGenero || 'Desconocido'}</div>
+          {/* Menos Favorito (2x1) */}
+          <div className={`${styles.bentoCard} ${styles.cardMenosFavorito}`}>
+            <div className={styles.cardHeader}>
+              <span>Menos favorito</span>
+              <ChevronRight size={16} />
             </div>
-
-            <div className={styles.spotifyCard} style={{ background: 'linear-gradient(135deg, #8E2DE2, #4A00E0)', borderColor: 'transparent', boxShadow: '0 8px 24px rgba(142,45,226,0.2)' }}>
-              <div className={styles.cardHeader} style={{ color: 'rgba(255,255,255,0.8)' }}>
-                <span>Anime favorito</span>
+            {peorPuntuado ? (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', height: '100%' }}>
+                <div className={styles.cardValueMedium} style={{ margin: 0, maxWidth: '60%' }}>
+                  {peorPuntuado.anime.titulo}
+                </div>
+                <img src={peorPuntuado.anime.imagenUrl} className={styles.cardImageCircle} alt={peorPuntuado.anime.titulo} />
               </div>
-              {mejorPuntuado ? (
-                <>
-                  <div className={styles.cardValueMedium}>
-                    {mejorPuntuado.anime.titulo}
-                  </div>
-                  <img src={mejorPuntuado.anime.imagenUrl} className={styles.cardImageSquare} alt={mejorPuntuado.anime.titulo} />
-                </>
-              ) : (
-                <div className={styles.cardEmptyStateSquare}></div>
-              )}
-            </div>
+            ) : (
+              <div className={styles.cardEmptyStateCircle}></div>
+            )}
           </div>
         </div>
       </div>

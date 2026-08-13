@@ -95,7 +95,7 @@
   color: white;
 }
 
-.statsGrid {
+.bentoGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
@@ -104,39 +104,56 @@
 }
 
 @media (min-width: 768px) {
-  .statsGrid {
+  .bentoGrid {
     max-width: 800px;
     gap: 16px;
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
-.col {
+.bentoCard {
+  background: var(--color-surface-2);
+  border-radius: 24px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  cursor: pointer;
+  border: 1px solid var(--color-borde-suave);
+  position: relative;
+  overflow: hidden;
+}
+
+.bentoCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-acento);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.cardFavorito {
+  grid-column: span 2;
+  grid-row: span 2;
+  border: 2px solid var(--color-acento);
+  background: linear-gradient(to bottom right, var(--color-surface-2), rgba(255, 184, 0, 0.05));
+}
+
+.cardVistos, .cardGuardados {
+  grid-column: span 1;
+}
+
+.cardGenero {
+  grid-column: span 2;
+  background: linear-gradient(135deg, var(--color-surface-2) 0%, rgba(255, 255, 255, 0.05) 100%);
+}
+
+.cardMenosFavorito {
+  grid-column: span 2;
 }
 
 @media (min-width: 768px) {
-  .col {
-    gap: 16px;
+  .cardVistos, .cardGuardados {
+    grid-column: span 2;
   }
-}
-
-.spotifyCard {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.2s, background 0.2s, border-color 0.2s;
-  cursor: pointer;
-}
-
-.spotifyCard:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.1);
-  transform: translateY(-2px);
 }
 
 .cardHeader {
@@ -171,28 +188,29 @@
 
 .cardImageSquare {
   width: 100%;
-  aspect-ratio: 1/1;
+  height: 200px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 12px;
   margin-top: auto;
   background-color: #2a2a2a;
 }
 
 .cardImageCircle {
-  width: 100%;
-  aspect-ratio: 1/1;
+  width: 80px;
+  height: 80px;
   object-fit: cover;
   border-radius: 50%;
   margin-top: auto;
   background-color: #2a2a2a;
+  align-self: flex-end;
 }
 
 
 
 .cardEmptyStateSquare {
   width: 100%;
-  aspect-ratio: 1/1;
-  border-radius: 8px;
+  height: 200px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px dashed rgba(255, 255, 255, 0.1);
   display: flex;
@@ -200,13 +218,13 @@
   justify-content: center;
   margin-top: auto;
   color: rgba(255, 255, 255, 0.2);
-  font-size: 4rem;
+  font-size: 2rem;
   font-weight: 900;
 }
 
 .cardEmptyStateCircle {
-  width: 100%;
-  aspect-ratio: 1/1;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.03);
   border: 1px dashed rgba(255, 255, 255, 0.1);
@@ -215,8 +233,9 @@
   justify-content: center;
   margin-top: auto;
   color: rgba(255, 255, 255, 0.2);
-  font-size: 4rem;
+  font-size: 2rem;
   font-weight: 900;
+  align-self: flex-end;
 }
 
 .loading {
