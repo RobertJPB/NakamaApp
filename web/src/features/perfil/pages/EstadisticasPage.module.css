@@ -137,7 +137,7 @@
 }
 
 .bentoCard {
-  background: var(--color-surface-2);
+  background: #050505;
   border-radius: 12px;
   padding: 16px;
   display: flex;
@@ -179,7 +179,7 @@
   height: 100%;
 }
 
-.cardVistos, .cardGuardados {
+.cardVistos, .cardGuardados, .cardNotaMedia {
   grid-column: span 1;
 }
 
@@ -192,7 +192,7 @@
 }
 
 @media (min-width: 768px) {
-  .cardVistos, .cardGuardados {
+  .cardVistos, .cardGuardados, .cardNotaMedia {
     grid-column: span 2;
   }
   .cardFavorito {

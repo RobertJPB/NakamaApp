@@ -65,7 +65,13 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
     limite = 15; // Mostrar suficientes para scrollear en móvil
   }
   
-  const items = animes.slice(0, limite);
+  let items = [];
+  if (isMobile) {
+    items = [...animes, ...animes, ...animes, ...animes].slice(0, 40); // Bucle simulado
+  } else {
+    items = animes.slice(0, limite);
+  }
+  
   const containerClass = styles['layout' + layout];
   
   return (
@@ -78,7 +84,7 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
         {items.map((anime, i) => {
           return (
             <div 
-              key={anime.id ?? anime.externalId} 
+              key={`${anime.id ?? anime.externalId}-${i}`} 
               className={styles.categoriaItem}
               onClick={() => navigate(`/anime/${anime.externalId}`, { state: { initialAnime: anime } })}
             >

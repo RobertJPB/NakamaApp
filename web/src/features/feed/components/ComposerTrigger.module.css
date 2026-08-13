@@ -57,3 +57,13 @@
   font-weight: 500;
   cursor: text;
 }
+
+@media (max-width: 768px) {
+  .container {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    margin: 0 -16px;
+    padding: 20px 16px;
+  }
+}
