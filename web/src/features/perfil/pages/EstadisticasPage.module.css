@@ -1,365 +1,229 @@
 .container {
   min-height: 100vh;
-  background: var(--color-bg-base);
-  color: var(--color-texto-principal);
+  background-color: #121212;
+  color: #ffffff;
   font-family: var(--font-base);
-  padding: 2rem;
+  padding: 1rem 1rem 4rem 1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  position: relative;
-  overflow: hidden;
 }
 
-/* Decoraciones de fondo (eliminadas para estética más sobria) */
-.bgCircle1 {
-  display: none;
-}
-
-.bgCircle2 {
-  display: none;
-}
-
-.header {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  margin-bottom: 3rem;
-  animation: fadeInDown 0.8s ease forwards;
-}
-
-.title {
-  font-size: 2.5rem;
-  font-weight: 800;
-  color: var(--color-texto-principal);
-  margin: 0 0 0.5rem 0;
-}
-
-.subtitle {
-  font-size: 1rem;
-  color: var(--color-texto-secundario);
-  margin: 0;
-}
-
-.controlsWrap {
-  position: relative;
-  z-index: 1;
+.topBar {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
-  margin-bottom: 3rem;
-}
-
-.filterTabs {
-  display: flex;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 20px;
-  padding: 4px;
-}
-
-.filterTab {
-  background: transparent;
-  border: none;
-  color: var(--color-texto-suave);
-  padding: 8px 16px;
-  border-radius: 16px;
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.activeTab {
-  background: var(--color-acento);
-  color: #111;
-}
-
-.yearSelect {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: white;
-  padding: 0.75rem 1.5rem;
-  border-radius: 2rem;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  backdrop-filter: blur(10px);
-  transition: all 0.2s ease;
-}
-
-.yearSelect:hover, .yearSelect:focus {
-  border-color: #ffc107;
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.yearSelect option {
-  background: #1e272e;
-  color: white;
-}
-
-.grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--space-4);
-  width: 100%;
-  max-width: 1200px;
-}
-
-.card {
-  background: var(--color-surface-1);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.3s ease, border-color 0.3s ease;
-  animation: fadeInUp 0.8s ease forwards;
-  opacity: 0;
-}
-
-.card:hover {
-  border-color: var(--color-border-hover);
-}
-
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  color: var(--color-texto-muted);
-  font-size: 0.9rem;
-  text-align: center;
-  padding: var(--space-4) 0;
-  height: 100%;
-}
-
-.cardTitle {
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--color-texto-secundario);
-  font-weight: 700;
-  margin: 0 0 var(--space-4) 0;
-}
-
-/* Tarjeta Total Vistos */
-.statHuge {
-  font-size: 4rem;
-  font-weight: 800;
-  margin: 0;
-  line-height: 1;
-  color: var(--color-texto-principal);
-}
-
-/* Tarjeta Géneros */
-.genreList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.genreItem {
-  display: flex;
   justify-content: space-between;
-  align-items: center;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.genreItem:nth-child(1) {
-  font-size: 1.15rem;
-  color: var(--color-texto-principal);
-}
-
-.genreItem:nth-child(2) {
-  font-size: 1.05rem;
-  color: var(--color-texto-principal);
-}
-
-.genreCount {
-  font-size: 0.85rem;
-  color: var(--color-texto-muted);
-  background: rgba(0, 0, 0, 0.25);
-  padding: 2px 8px;
-  border-radius: 12px;
-}
-
-/* Top Animes */
-.animeList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.animeItem {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  background: rgba(0, 0, 0, 0.25);
-  padding: var(--space-2);
-  border-radius: 8px;
-}
-
-.animeThumb {
-  width: 40px;
-  height: 56px;
-  object-fit: cover;
-  border-radius: 4px;
-}
-
-.animeInfo {
-  flex: 1;
-  min-width: 0;
-}
-
-.animeTitle {
-  font-weight: 600;
-  margin: 0 0 4px 0;
-  font-size: 0.9rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.animeScore {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--color-texto-muted);
-  font-weight: 600;
-  font-size: 0.85rem;
-}
-
-.starYellow {
-  color: #ffc107;
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 24px;
 }
 
 .backBtn {
-  align-self: flex-start;
-  display: inline-flex;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--color-texto-secundario);
+  justify-content: center;
   text-decoration: none;
-  font-weight: 600;
-  padding: 8px 16px;
-  border-radius: 20px;
-  background: var(--color-surface-1);
-  border: 1px solid var(--color-border);
-  transition: all 0.2s ease;
-  margin-bottom: var(--space-6);
 }
 
-.backBtn:hover {
-  color: var(--color-texto-principal);
-  background: var(--color-surface-2);
+.topBarTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
 }
 
-@media (max-width: 768px) {
-  .container {
-    padding: var(--space-4);
-  }
-  
-  .backBtn {
-    display: none; /* Ocultar en móvil según solicitud */
-  }
+.headerSection {
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 24px;
+}
 
-  .header {
-    margin-bottom: var(--space-4);
-  }
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-  .title {
-    font-size: 1.8rem;
-  }
+.titleWrap {
+  display: flex;
+  align-items: center;
+}
 
-  .grid {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
+.sleekSelectTitle {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 2rem;
+  font-weight: 800;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  margin: 0;
+}
 
-  .card {
-    padding: var(--space-4);
-  }
+.sleekSelectTitle option {
+  background: #1e1e1e;
+  font-size: 1rem;
+}
 
-  .cardTitle {
-    font-size: 0.85rem;
-    margin-bottom: var(--space-3);
-  }
+.subtitleWrap {
+  margin-top: 4px;
+}
 
-  .statHuge {
-    font-size: 2rem;
-  }
+.sleekSelectSub {
+  background: transparent;
+  border: none;
+  color: #a4b0be;
+  font-size: 1rem;
+  font-weight: 400;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  margin: 0;
+}
 
-  .genreItem {
-    font-size: 0.9rem;
-  }
-  
-  .genreItem:nth-child(1) {
-    font-size: 1rem;
-  }
-  
-  .genreItem:nth-child(2) {
-    font-size: 0.95rem;
-  }
+.sleekSelectSub option {
+  background: #1e1e1e;
+}
 
-  .animeList {
-    flex-direction: row;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 8px;
-    gap: 12px;
-  }
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 600px;
+}
 
-  .animeItem {
-    flex: 0 0 130px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-    padding: var(--space-2);
-    scroll-snap-align: start;
-  }
-
-  .animeThumb {
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-    border-radius: 4px;
-  }
-
-  .animeTitle {
-    font-size: 0.8rem;
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+@media (min-width: 768px) {
+  .statsGrid {
+    max-width: 800px;
+    gap: 16px;
   }
 }
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .col {
+    gap: 16px;
+  }
+}
+
+.spotifyCard {
+  background-color: #1e1e1e;
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.2s;
+  cursor: pointer;
+}
+
+.spotifyCard:hover {
+  background-color: #2a2a2a;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #a4b0be;
+  font-size: 0.8rem;
+  margin-bottom: 8px;
+}
+
+.cardValue {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 8px;
+  line-height: 1.1;
+}
+
+.cardValueMedium {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 16px;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cardImageSquare {
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-top: auto;
+  background-color: #2a2a2a;
+}
+
+.cardImageCircle {
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-top: auto;
+  background-color: #2a2a2a;
+}
+
+.cardGradientBox {
+  width: 100%;
+  aspect-ratio: 1/1;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #a29bfe, #fd79a8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  color: white;
+  font-size: 5rem;
+  font-weight: 900;
+}
+
+.cardGradientCircle {
+  width: 100%;
+  aspect-ratio: 1/1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffeaa7, #ff7675);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  color: white;
+  font-size: 5rem;
+  font-weight: 900;
+}
+
 .loading {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  color: var(--color-texto-principal);
-  font-size: 1.5rem;
+  color: #ffffff;
+  font-size: 1.2rem;
   font-weight: 700;
-  background: var(--color-bg-base);
+  background: #121212;
 }
 
-@keyframes fadeInDown {
-  from { opacity: 0; transform: translateY(-30px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
 }
