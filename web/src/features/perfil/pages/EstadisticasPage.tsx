@@ -5,6 +5,30 @@ import { ArrowLeft, ChevronRight, Eye, Library, Star, ThumbsDown, Tag } from 'lu
 import { Layout } from '../../../components/shared/Layout'
 import styles from './EstadisticasPage.module.css'
 
+const traducirGenero = (genero: string) => {
+  const mapa: Record<string, string> = {
+    'Action': 'Acción',
+    'Adventure': 'Aventura',
+    'Comedy': 'Comedia',
+    'Drama': 'Drama',
+    'Fantasy': 'Fantasía',
+    'Sci-Fi': 'Ciencia Ficción',
+    'Slice of Life': 'Recuentos de la vida',
+    'Romance': 'Romance',
+    'Sports': 'Deportes',
+    'Supernatural': 'Sobrenatural',
+    'Psychological': 'Psicológico',
+    'Thriller': 'Suspenso',
+    'Mystery': 'Misterio',
+    'Horror': 'Terror',
+    'Mecha': 'Mecha',
+    'Music': 'Música',
+    'Mahou Shoujo': 'Chicas Mágicas',
+    'Ecchi': 'Ecchi'
+  }
+  return mapa[genero] || genero
+}
+
 export const EstadisticasPage: React.FC = () => {
   const { username } = useParams<{ username: string }>()
   const [tipoFiltro, setTipoFiltro] = useState<'todos' | 'anio' | 'mes'>('todos')
@@ -97,23 +121,32 @@ export const EstadisticasPage: React.FC = () => {
             </div>
           </div>
           
-          <div className={styles.timeFilterWrap}>
-            <div className={styles.timeFilterButton}>
-              <select 
-                className={styles.timeFilterSelect} 
-                value={tipoFiltro} 
-                onChange={e => setTipoFiltro(e.target.value as any)}
+          <div className={styles.timeFiltersWrap}>
+            <div className={styles.timeFilterTabs}>
+              <button 
+                className={`${styles.filterTab} ${tipoFiltro === 'todos' ? styles.filterTabActive : ''}`}
+                onClick={() => setTipoFiltro('todos')}
               >
-                <option value="todos">Todo el tiempo</option>
-                <option value="anio">Este año</option>
-                <option value="mes">Este mes</option>
-              </select>
+                Todo el tiempo
+              </button>
+              <button 
+                className={`${styles.filterTab} ${tipoFiltro === 'anio' ? styles.filterTabActive : ''}`}
+                onClick={() => setTipoFiltro('anio')}
+              >
+                Este año
+              </button>
+              <button 
+                className={`${styles.filterTab} ${tipoFiltro === 'mes' ? styles.filterTabActive : ''}`}
+                onClick={() => setTipoFiltro('mes')}
+              >
+                Este mes
+              </button>
             </div>
 
             {(tipoFiltro === 'anio' || tipoFiltro === 'mes') && (
-              <div className={styles.timeFilterButton}>
+              <div className={styles.timeFilterSelectWrap}>
                 <select 
-                  className={styles.timeFilterSelect}
+                  className={styles.timeFilterSelectStyled}
                   value={tipoFiltro === 'anio' ? anioSeleccionado : mesSeleccionado}
                   onChange={e => tipoFiltro === 'anio' ? setAnioSeleccionado(e.target.value) : setMesSeleccionado(e.target.value)}
                 >
@@ -144,7 +177,7 @@ export const EstadisticasPage: React.FC = () => {
           <div className={`${styles.bentoCard} ${styles.cardFavorito}`}>
             <div className={styles.cardHeader}>
               <div className={styles.headerTitleWrap}>
-                <Star size={16} className={styles.headerIcon} />
+                <Star size={18} className={styles.headerIcon} style={{ color: '#eab308' }} />
                 <span>Anime favorito</span>
               </div>
             </div>
@@ -164,7 +197,7 @@ export const EstadisticasPage: React.FC = () => {
           <div className={`${styles.bentoCard} ${styles.cardVistos}`}>
             <div className={styles.cardHeader}>
               <div className={styles.headerTitleWrap}>
-                <Eye size={16} className={styles.headerIcon} />
+                <Eye size={18} className={styles.headerIcon} style={{ color: '#3b82f6' }} />
                 <span>Animes vistos</span>
               </div>
             </div>
@@ -175,7 +208,7 @@ export const EstadisticasPage: React.FC = () => {
           <div className={`${styles.bentoCard} ${styles.cardGuardados}`}>
             <div className={styles.cardHeader}>
               <div className={styles.headerTitleWrap}>
-                <Library size={16} className={styles.headerIcon} />
+                <Library size={18} className={styles.headerIcon} style={{ color: '#a855f7' }} />
                 <span>En biblioteca</span>
               </div>
             </div>
@@ -186,12 +219,12 @@ export const EstadisticasPage: React.FC = () => {
           <div className={`${styles.bentoCard} ${styles.cardGenero}`}>
             <div className={styles.cardHeader}>
               <div className={styles.headerTitleWrap}>
-                <Tag size={16} className={styles.headerIcon} />
+                <Tag size={18} className={styles.headerIcon} style={{ color: '#f97316' }} />
                 <span>Género Favorito</span>
               </div>
             </div>
-            <div className={styles.cardValueMedium} style={{ fontSize: '1.8rem', color: 'var(--color-acento)' }}>
-              {primerGenero || 'Desconocido'}
+            <div className={styles.cardValueMedium} style={{ fontSize: '1.8rem', color: '#f97316' }}>
+              {primerGenero ? traducirGenero(primerGenero) : 'Desconocido'}
             </div>
           </div>
 
@@ -199,7 +232,7 @@ export const EstadisticasPage: React.FC = () => {
           <div className={`${styles.bentoCard} ${styles.cardMenosFavorito}`}>
             <div className={styles.cardHeader}>
               <div className={styles.headerTitleWrap}>
-                <ThumbsDown size={16} className={styles.headerIcon} />
+                <ThumbsDown size={18} className={styles.headerIcon} style={{ color: '#ef4444' }} />
                 <span>Menos favorito</span>
               </div>
             </div>

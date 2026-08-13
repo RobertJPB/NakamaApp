@@ -59,38 +59,63 @@
   margin: 0;
 }
 
-.timeFilterWrap {
+.timeFiltersWrap {
   display: flex;
+  flex-direction: column;
   gap: 12px;
-  align-items: center;
+  align-items: flex-start;
   margin-top: 16px;
 }
 
-.timeFilterButton {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  padding: 6px 16px;
+.timeFilterTabs {
   display: flex;
-  align-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: background 0.2s;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
+  flex-wrap: wrap;
 }
 
-.timeFilterButton:hover {
-  background: rgba(255, 255, 255, 0.2);
+.filterTab {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-texto-suave);
+  background: transparent;
+  border: none;
+  transition: all 0.2s;
 }
 
-.timeFilterSelect {
+.filterTab:hover {
+  color: var(--color-texto);
+}
+
+.filterTabActive {
+  background: var(--color-surface-2);
+  color: var(--color-texto);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.timeFilterSelectWrap {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 2px 8px;
+}
+
+.timeFilterSelectStyled {
   background: transparent;
   border: none;
   color: #fff;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 13px;
   outline: none;
   cursor: pointer;
+  padding: 6px;
 }
 
-.timeFilterSelect option {
+.timeFilterSelectStyled option {
   background: #1e1e1e;
   color: white;
 }
@@ -112,8 +137,8 @@
 }
 
 .bentoCard {
-  background: #0b0d12;
-  border-radius: 4px;
+  background: var(--color-surface-2);
+  border-radius: 12px;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -126,7 +151,7 @@
 
 @media (min-width: 768px) {
   .bentoCard {
-    border-radius: 6px;
+    border-radius: 16px;
     padding: 24px;
   }
 }
@@ -140,8 +165,7 @@
 .cardFavorito {
   grid-column: span 2;
   grid-row: span 1;
-  border: 1px solid var(--color-acento);
-  background: linear-gradient(135deg, #111 0%, rgba(255, 184, 0, 0.1) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   flex-direction: column;
 }
@@ -161,7 +185,6 @@
 
 .cardGenero {
   grid-column: span 2;
-  background: linear-gradient(to top right, #050505 0%, rgba(255, 184, 0, 0.03) 100%);
 }
 
 .cardMenosFavorito {
@@ -243,7 +266,7 @@
   width: 80px;
   height: 80px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 8px;
   margin-top: 0;
   background-color: #2a2a2a;
 }
@@ -252,7 +275,7 @@
   .cardImageSquare {
     width: 100%;
     height: 200px;
-    border-radius: 6px;
+    border-radius: 12px;
     margin-top: auto;
   }
 }
@@ -261,7 +284,7 @@
   width: 60px;
   height: 60px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 8px;
   margin-top: 0;
   background-color: #2a2a2a;
   align-self: center;
@@ -271,7 +294,7 @@
   .cardImageCircle {
     width: 80px;
     height: 80px;
-    border-radius: 6px;
+    border-radius: 12px;
     margin-top: auto;
     align-self: flex-end;
   }
