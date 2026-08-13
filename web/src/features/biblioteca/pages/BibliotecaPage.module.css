@@ -59,16 +59,16 @@
 
 .folderGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   align-items: start;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding-bottom: var(--space-4);
 }
 
 .folderCard {
   background: #1f2124;
   border-radius: var(--radius-lg);
-  padding: var(--space-4) var(--space-3);
+  padding: var(--space-3);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -225,6 +225,7 @@
   line-height: 1.2;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

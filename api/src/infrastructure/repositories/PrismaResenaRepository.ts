@@ -322,7 +322,10 @@ export class PrismaResenaRepository implements IResenaRepository {
 
   async findRecientes(limit: number): Promise<any[]> {
     return prisma.resena.findMany({
-      where: { esPublica: true },
+      where: { 
+        esPublica: true,
+        usuario: { username: { not: 'materesadls' } }
+      },
       orderBy: { creadoEn: 'desc' },
       take: limit,
       include: {

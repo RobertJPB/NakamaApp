@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../../../lib/axios'
-import { ArrowLeft, ChevronRight, HelpCircle, Share2 } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Share2 } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import styles from './EstadisticasPage.module.css'
 
@@ -106,7 +106,6 @@ export const EstadisticasPage: React.FC = () => {
           <div className={styles.headerRow}>
             <div className={styles.titleWrap}>
               <h1 className={styles.mainTitle}>Estadísticas</h1>
-              <HelpCircle size={18} color="#a4b0be" style={{ marginLeft: 8 }} />
             </div>
           </div>
           
