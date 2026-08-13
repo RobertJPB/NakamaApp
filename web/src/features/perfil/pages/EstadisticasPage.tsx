@@ -154,26 +154,23 @@ export const EstadisticasPage: React.FC = () => {
         <div className={styles.statsGrid}>
           {/* Columna Izquierda */}
           <div className={styles.col}>
-            <div className={styles.spotifyCard}>
-              <div className={styles.cardHeader}>
+            <div className={styles.spotifyCard} style={{ background: 'linear-gradient(135deg, #743ad5, #d53a9d)', borderColor: 'transparent', boxShadow: '0 8px 24px rgba(213,58,157,0.2)' }}>
+              <div className={styles.cardHeader} style={{ color: 'rgba(255,255,255,0.8)' }}>
                 <span>Animes vistos</span>
-                <ChevronRight size={16} />
               </div>
               <div className={styles.cardValue}>{estadisticas.animesVistos || 0}</div>
             </div>
 
-            <div className={styles.spotifyCard}>
-              <div className={styles.cardHeader}>
+            <div className={styles.spotifyCard} style={{ background: 'linear-gradient(135deg, #11998e, #38ef7d)', borderColor: 'transparent', boxShadow: '0 8px 24px rgba(56,239,125,0.2)' }}>
+              <div className={styles.cardHeader} style={{ color: 'rgba(255,255,255,0.8)' }}>
                 <span>Animes guardados</span>
-                <ChevronRight size={16} />
               </div>
               <div className={styles.cardValue}>{estadisticas.totalEnLista || 0}</div>
             </div>
 
-            <div className={styles.spotifyCard}>
-              <div className={styles.cardHeader}>
+            <div className={styles.spotifyCard} style={{ background: 'linear-gradient(135deg, #2c3e50, #3498db)', borderColor: 'transparent' }}>
+              <div className={styles.cardHeader} style={{ color: 'rgba(255,255,255,0.8)' }}>
                 <span>Menos favorito</span>
-                <ChevronRight size={16} />
               </div>
               {peorPuntuado ? (
                 <>
@@ -190,18 +187,16 @@ export const EstadisticasPage: React.FC = () => {
 
           {/* Columna Derecha */}
           <div className={styles.col}>
-            <div className={styles.spotifyCard}>
-              <div className={styles.cardHeader}>
+            <div className={styles.spotifyCard} style={{ background: 'linear-gradient(135deg, #f12711, #f5af19)', borderColor: 'transparent', boxShadow: '0 8px 24px rgba(241,39,17,0.2)' }}>
+              <div className={styles.cardHeader} style={{ color: 'rgba(255,255,255,0.8)' }}>
                 <span>Género Favorito</span>
-                <ChevronRight size={16} />
               </div>
-              <div className={styles.cardValueMedium}>{primerGenero || 'Desconocido'}</div>
+              <div className={styles.cardValueMedium} style={{ fontSize: '1.8rem' }}>{primerGenero || 'Desconocido'}</div>
             </div>
 
-            <div className={styles.spotifyCard}>
-              <div className={styles.cardHeader}>
+            <div className={styles.spotifyCard} style={{ background: 'linear-gradient(135deg, #8E2DE2, #4A00E0)', borderColor: 'transparent', boxShadow: '0 8px 24px rgba(142,45,226,0.2)' }}>
+              <div className={styles.cardHeader} style={{ color: 'rgba(255,255,255,0.8)' }}>
                 <span>Anime favorito</span>
-                <ChevronRight size={16} />
               </div>
               {mejorPuntuado ? (
                 <>
