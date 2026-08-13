@@ -400,8 +400,9 @@
   }
 
   .grid {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 12px;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 24px;
+    padding: 0 16px;
   }
 
   .layoutgrid {
