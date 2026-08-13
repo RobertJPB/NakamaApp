@@ -87,8 +87,16 @@ export const EstadisticasPage: React.FC = () => {
         <div className={styles.headerSection}>
           <div className={styles.headerRow}>
             <div className={styles.titleWrap}>
+              <h1 className={styles.mainTitle}>Estadísticas</h1>
+              <HelpCircle size={18} color="#a4b0be" style={{ marginLeft: 8 }} />
+            </div>
+            <Share2 size={24} color="#ffffff" />
+          </div>
+          
+          <div className={styles.timeFilterWrap}>
+            <div className={styles.timeFilterButton}>
               <select 
-                className={styles.sleekSelectTitle} 
+                className={styles.timeFilterSelect} 
                 value={tipoFiltro} 
                 onChange={e => setTipoFiltro(e.target.value as any)}
               >
@@ -96,37 +104,35 @@ export const EstadisticasPage: React.FC = () => {
                 <option value="anio">Este año</option>
                 <option value="mes">Este mes</option>
               </select>
-              <HelpCircle size={18} color="#a4b0be" style={{ marginLeft: 8 }} />
             </div>
-            <Share2 size={24} color="#ffffff" />
+
+            {(tipoFiltro === 'anio' || tipoFiltro === 'mes') && (
+              <div className={styles.timeFilterButton}>
+                <select 
+                  className={styles.timeFilterSelect}
+                  value={tipoFiltro === 'anio' ? anioSeleccionado : mesSeleccionado}
+                  onChange={e => tipoFiltro === 'anio' ? setAnioSeleccionado(e.target.value) : setMesSeleccionado(e.target.value)}
+                >
+                  {tipoFiltro === 'anio' ? (
+                    <>
+                      <option value="2026">2026</option>
+                      <option value="2025">2025</option>
+                      <option value="2024">2024</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="2026-08">Agosto 2026</option>
+                      <option value="2026-07">Julio 2026</option>
+                      <option value="2026-06">Junio 2026</option>
+                      <option value="2026-05">Mayo 2026</option>
+                      <option value="2026-04">Abril 2026</option>
+                      <option value="2026-03">Marzo 2026</option>
+                    </>
+                  )}
+                </select>
+              </div>
+            )}
           </div>
-          
-          {(tipoFiltro === 'anio' || tipoFiltro === 'mes') && (
-            <div className={styles.subtitleWrap}>
-              <select 
-                className={styles.sleekSelectSub}
-                value={tipoFiltro === 'anio' ? anioSeleccionado : mesSeleccionado}
-                onChange={e => tipoFiltro === 'anio' ? setAnioSeleccionado(e.target.value) : setMesSeleccionado(e.target.value)}
-              >
-                {tipoFiltro === 'anio' ? (
-                  <>
-                    <option value="2026">2026</option>
-                    <option value="2025">2025</option>
-                    <option value="2024">2024</option>
-                  </>
-                ) : (
-                  <>
-                    <option value="2026-08">Agosto 2026</option>
-                    <option value="2026-07">Julio 2026</option>
-                    <option value="2026-06">Junio 2026</option>
-                    <option value="2026-05">Mayo 2026</option>
-                    <option value="2026-04">Abril 2026</option>
-                    <option value="2026-03">Marzo 2026</option>
-                  </>
-                )}
-              </select>
-            </div>
-          )}
         </div>
 
         <div className={styles.statsGrid}>
@@ -137,7 +143,7 @@ export const EstadisticasPage: React.FC = () => {
                 <span>Animes vistos</span>
                 <ChevronRight size={16} />
               </div>
-              <div className={styles.cardValue}>{estadisticas.animesVistos}</div>
+              <div className={styles.cardValue}>{estadisticas.animesVistos || 0}</div>
             </div>
 
             <div className={styles.spotifyCard}>
@@ -145,50 +151,56 @@ export const EstadisticasPage: React.FC = () => {
                 <span>Animes guardados</span>
                 <ChevronRight size={16} />
               </div>
-              <div className={styles.cardValue}>{estadisticas.totalEnLista}</div>
+              <div className={styles.cardValue}>{estadisticas.totalEnLista || 0}</div>
             </div>
 
-            {peorPuntuado && (
-              <div className={styles.spotifyCard}>
-                <div className={styles.cardHeader}>
-                  <span>Menos favorito</span>
-                  <ChevronRight size={16} />
-                </div>
-                <div className={styles.cardValueMedium}>
-                  {peorPuntuado.anime.titulo}
-                </div>
-                <img src={peorPuntuado.anime.imagenUrl} className={styles.cardImageCircle} alt={peorPuntuado.anime.titulo} />
+            <div className={styles.spotifyCard}>
+              <div className={styles.cardHeader}>
+                <span>Menos favorito</span>
+                <ChevronRight size={16} />
               </div>
-            )}
+              {peorPuntuado ? (
+                <>
+                  <div className={styles.cardValueMedium}>
+                    {peorPuntuado.anime.titulo}
+                  </div>
+                  <img src={peorPuntuado.anime.imagenUrl} className={styles.cardImageCircle} alt={peorPuntuado.anime.titulo} />
+                </>
+              ) : (
+                <div className={styles.cardEmptyStateCircle}>?</div>
+              )}
+            </div>
           </div>
 
           {/* Columna Derecha */}
           <div className={styles.col}>
-            {primerGenero && (
-              <div className={styles.spotifyCard}>
-                <div className={styles.cardHeader}>
-                  <span>Género principal</span>
-                  <ChevronRight size={16} />
-                </div>
-                <div className={styles.cardValueMedium}>{primerGenero}</div>
-                <div className={styles.cardGradientBox}>
-                  ?
-                </div>
+            <div className={styles.spotifyCard}>
+              <div className={styles.cardHeader}>
+                <span>Género principal</span>
+                <ChevronRight size={16} />
               </div>
-            )}
+              <div className={styles.cardValueMedium}>{primerGenero || 'Desconocido'}</div>
+              <div className={styles.cardGradientBox}>
+                ?
+              </div>
+            </div>
 
-            {mejorPuntuado && (
-              <div className={styles.spotifyCard}>
-                <div className={styles.cardHeader}>
-                  <span>Anime favorito</span>
-                  <ChevronRight size={16} />
-                </div>
-                <div className={styles.cardValueMedium}>
-                  {mejorPuntuado.anime.titulo}
-                </div>
-                <img src={mejorPuntuado.anime.imagenUrl} className={styles.cardImageSquare} alt={mejorPuntuado.anime.titulo} />
+            <div className={styles.spotifyCard}>
+              <div className={styles.cardHeader}>
+                <span>Anime favorito</span>
+                <ChevronRight size={16} />
               </div>
-            )}
+              {mejorPuntuado ? (
+                <>
+                  <div className={styles.cardValueMedium}>
+                    {mejorPuntuado.anime.titulo}
+                  </div>
+                  <img src={mejorPuntuado.anime.imagenUrl} className={styles.cardImageSquare} alt={mejorPuntuado.anime.titulo} />
+                </>
+              ) : (
+                <div className={styles.cardEmptyStateSquare}>?</div>
+              )}
+            </div>
           </div>
         </div>
       </div>

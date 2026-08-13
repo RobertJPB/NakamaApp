@@ -757,8 +757,11 @@
   .mobileMenuLink:nth-child(3) { animation-delay: 0.10s; }
   .mobileMenuLink:nth-child(4) { animation-delay: 0.15s; }
   .mobileMenuLink:nth-child(5) { animation-delay: 0.20s; }
-  .mobileMenuLink:nth-child(7) { animation-delay: 0.25s; }
-  .mobileMenuLink:nth-child(8) { animation-delay: 0.30s; }
+  .mobileMenuLink:nth-child(6) { animation-delay: 0.25s; }
+  .mobileMenuLink:nth-child(7) { animation-delay: 0.30s; }
+  .mobileMenuLink:nth-child(8) { animation-delay: 0.35s; }
+  .mobileMenuLink:nth-child(9) { animation-delay: 0.40s; }
+  .mobileMenuLink:nth-child(10) { animation-delay: 0.45s; }
 
   @keyframes slideInItem {
     from { opacity: 0; transform: translateX(-20px); }

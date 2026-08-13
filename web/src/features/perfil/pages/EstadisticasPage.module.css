@@ -52,45 +52,47 @@
   align-items: center;
 }
 
-.sleekSelectTitle {
-  background: transparent;
-  border: none;
-  color: #ffffff;
-  font-size: 2rem;
+.mainTitle {
+  font-size: 2.2rem;
   font-weight: 800;
-  cursor: pointer;
-  outline: none;
-  appearance: none;
-  -webkit-appearance: none;
-  padding: 0;
+  color: #ffffff;
   margin: 0;
 }
 
-.sleekSelectTitle option {
-  background: #1e1e1e;
-  font-size: 1rem;
+.timeFilterWrap {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 16px;
 }
 
-.subtitleWrap {
-  margin-top: 4px;
+.timeFilterButton {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: background 0.2s;
 }
 
-.sleekSelectSub {
+.timeFilterButton:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.timeFilterSelect {
   background: transparent;
   border: none;
-  color: #a4b0be;
-  font-size: 1rem;
-  font-weight: 400;
-  cursor: pointer;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
   outline: none;
-  appearance: none;
-  -webkit-appearance: none;
-  padding: 0;
-  margin: 0;
+  cursor: pointer;
 }
 
-.sleekSelectSub option {
+.timeFilterSelect option {
   background: #1e1e1e;
+  color: white;
 }
 
 .statsGrid {
@@ -207,6 +209,34 @@
   margin-top: auto;
   color: white;
   font-size: 5rem;
+  font-weight: 900;
+}
+
+.cardEmptyStateSquare {
+  width: 100%;
+  aspect-ratio: 1/1;
+  border-radius: 8px;
+  background: #2a2a2a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  color: #666;
+  font-size: 4rem;
+  font-weight: 900;
+}
+
+.cardEmptyStateCircle {
+  width: 100%;
+  aspect-ratio: 1/1;
+  border-radius: 50%;
+  background: #2a2a2a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  color: #666;
+  font-size: 4rem;
   font-weight: 900;
 }
 
