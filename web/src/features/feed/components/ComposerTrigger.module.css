@@ -61,10 +61,11 @@
 @media (max-width: 768px) {
   .container {
     border-radius: 0;
-    margin: 0 -16px;
-    width: calc(100% + 32px);
+    margin-left: -16px;
+    margin-right: -16px;
     padding: 16px 20px;
     border-left: none;
     border-right: none;
+    align-self: stretch;
   }
 }
