@@ -60,12 +60,10 @@
 
 @media (max-width: 768px) {
   .container {
-    border-radius: 0;
-    margin-left: -16px;
-    margin-right: -16px;
+    border-radius: 24px;
+    margin-left: 0;
+    margin-right: 0;
     padding: 16px 20px;
-    border-left: none;
-    border-right: none;
     align-self: stretch;
   }
 }

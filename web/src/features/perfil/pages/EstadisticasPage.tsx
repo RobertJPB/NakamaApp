@@ -82,11 +82,14 @@ export const EstadisticasPage: React.FC = () => {
   }, [estadisticasMensuales])
 
   const formatearMes = (mesString: string) => {
-    if (!mesString.includes('-')) return mesString;
+    if (!mesString.includes('-')) return { mes: mesString, anio: '' };
     const [y, m] = mesString.split('-');
     const date = new Date(parseInt(y), parseInt(m) - 1, 1);
-    const stringMes = date.toLocaleString('es-ES', { month: 'long', year: 'numeric' });
-    return stringMes.charAt(0).toUpperCase() + stringMes.slice(1);
+    const nombreMes = date.toLocaleString('es-ES', { month: 'long' });
+    return {
+      mes: nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1),
+      anio: y
+    };
   }
 
   return (
@@ -116,10 +119,12 @@ export const EstadisticasPage: React.FC = () => {
               
               if (estadisticas.animesVistos === 0 && !mejorPuntuado) return null;
 
+              const fecha = formatearMes(item.mes);
+
               return (
                 <div key={item.mes} className={styles.monthSection}>
-                  <div className={styles.monthHeader}>
-                    <h3 className={styles.monthTitle}>{formatearMes(item.mes)}</h3>
+                  <div className={styles.monthMassiveWatermark}>
+                    {fecha.mes.toUpperCase()}
                   </div>
 
                   <div className={styles.bentoGrid}>
