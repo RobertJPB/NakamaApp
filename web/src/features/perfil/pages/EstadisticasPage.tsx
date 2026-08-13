@@ -13,6 +13,7 @@ export const EstadisticasPage: React.FC = () => {
   
   const [estadisticas, setEstadisticas] = useState<any>(null)
   const [cargando, setCargando] = useState(true)
+  const [fallbackGenero, setFallbackGenero] = useState<string | null>(null)
 
   const periodo = tipoFiltro === 'todos' ? 'Todos' : tipoFiltro === 'anio' ? anioSeleccionado : mesSeleccionado
 
@@ -32,6 +33,23 @@ export const EstadisticasPage: React.FC = () => {
     }
     fetchEstadisticas()
   }, [username, periodo])
+
+  useEffect(() => {
+    if (estadisticas && !estadisticas.generosTop?.length) {
+      const topAnime = estadisticas.mejoresPuntuados?.[0]?.anime;
+      if (topAnime?.externalId) {
+        fetch(`https://kitsu.io/api/edge/anime/${topAnime.externalId}/categories`)
+          .then(res => res.json())
+          .then(data => {
+            const firstCat = data?.data?.[0]?.attributes?.title;
+            if (firstCat) setFallbackGenero(firstCat);
+          })
+          .catch(() => {});
+      }
+    } else {
+      setFallbackGenero(null);
+    }
+  }, [estadisticas]);
 
   if (cargando && !estadisticas) {
     return (
@@ -69,7 +87,7 @@ export const EstadisticasPage: React.FC = () => {
     )
   }
 
-  const primerGenero = estadisticas.generosTop?.[0]?.genero
+  const primerGenero = estadisticas.generosTop?.[0]?.genero || fallbackGenero
   const mejorPuntuado = estadisticas.mejoresPuntuados?.[0]
   const peorPuntuado = estadisticas.peoresPuntuados?.[0]
 
@@ -90,7 +108,6 @@ export const EstadisticasPage: React.FC = () => {
               <h1 className={styles.mainTitle}>Estadísticas</h1>
               <HelpCircle size={18} color="#a4b0be" style={{ marginLeft: 8 }} />
             </div>
-            <Share2 size={24} color="#ffffff" />
           </div>
           
           <div className={styles.timeFilterWrap}>
@@ -181,7 +198,7 @@ export const EstadisticasPage: React.FC = () => {
               </div>
               <div className={styles.cardValueMedium}>{primerGenero || 'Desconocido'}</div>
               <div className={styles.cardGradientBox}>
-                ?
+                {primerGenero ? primerGenero.charAt(0).toUpperCase() : '?'}
               </div>
             </div>
 

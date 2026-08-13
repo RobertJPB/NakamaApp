@@ -123,17 +123,20 @@
 }
 
 .spotifyCard {
-  background-color: #1e1e1e;
-  border-radius: 8px;
-  padding: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  transition: background-color 0.2s;
+  transition: transform 0.2s, background 0.2s, border-color 0.2s;
   cursor: pointer;
 }
 
 .spotifyCard:hover {
-  background-color: #2a2a2a;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
 }
 
 .cardHeader {
@@ -187,15 +190,16 @@
 .cardGradientBox {
   width: 100%;
   aspect-ratio: 1/1;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #a29bfe, #fd79a8);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.15), rgba(255, 193, 7, 0.7));
   display: flex;
   align-items: center;
   justify-content: center;
   margin-top: auto;
-  color: white;
+  color: #fff;
   font-size: 5rem;
   font-weight: 900;
+  box-shadow: 0 4px 16px rgba(255, 193, 7, 0.1);
 }
 
 .cardGradientCircle {
@@ -215,13 +219,14 @@
 .cardEmptyStateSquare {
   width: 100%;
   aspect-ratio: 1/1;
-  border-radius: 8px;
-  background: #2a2a2a;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-top: auto;
-  color: #666;
+  color: rgba(255, 255, 255, 0.2);
   font-size: 4rem;
   font-weight: 900;
 }
@@ -230,12 +235,13 @@
   width: 100%;
   aspect-ratio: 1/1;
   border-radius: 50%;
-  background: #2a2a2a;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-top: auto;
-  color: #666;
+  color: rgba(255, 255, 255, 0.2);
   font-size: 4rem;
   font-weight: 900;
 }
