@@ -38,10 +38,10 @@ export const EstadisticasPage: React.FC = () => {
     if (estadisticas && !estadisticas.generosTop?.length) {
       const topAnime = estadisticas.mejoresPuntuados?.[0]?.anime;
       if (topAnime?.externalId) {
-        fetch(`https://kitsu.io/api/edge/anime/${topAnime.externalId}/categories`)
+        fetch(`https://kitsu.io/api/edge/anime/${topAnime.externalId}/genres`)
           .then(res => res.json())
           .then(data => {
-            const firstCat = data?.data?.[0]?.attributes?.title;
+            const firstCat = data?.data?.[0]?.attributes?.name;
             if (firstCat) setFallbackGenero(firstCat);
           })
           .catch(() => {});
@@ -184,7 +184,7 @@ export const EstadisticasPage: React.FC = () => {
                   <img src={peorPuntuado.anime.imagenUrl} className={styles.cardImageCircle} alt={peorPuntuado.anime.titulo} />
                 </>
               ) : (
-                <div className={styles.cardEmptyStateCircle}>?</div>
+                <div className={styles.cardEmptyStateCircle}></div>
               )}
             </div>
           </div>
@@ -193,13 +193,10 @@ export const EstadisticasPage: React.FC = () => {
           <div className={styles.col}>
             <div className={styles.spotifyCard}>
               <div className={styles.cardHeader}>
-                <span>Género principal</span>
+                <span>Género Favorito</span>
                 <ChevronRight size={16} />
               </div>
               <div className={styles.cardValueMedium}>{primerGenero || 'Desconocido'}</div>
-              <div className={styles.cardGradientBox}>
-                {primerGenero ? primerGenero.charAt(0).toUpperCase() : '?'}
-              </div>
             </div>
 
             <div className={styles.spotifyCard}>
@@ -215,7 +212,7 @@ export const EstadisticasPage: React.FC = () => {
                   <img src={mejorPuntuado.anime.imagenUrl} className={styles.cardImageSquare} alt={mejorPuntuado.anime.titulo} />
                 </>
               ) : (
-                <div className={styles.cardEmptyStateSquare}>?</div>
+                <div className={styles.cardEmptyStateSquare}></div>
               )}
             </div>
           </div>
