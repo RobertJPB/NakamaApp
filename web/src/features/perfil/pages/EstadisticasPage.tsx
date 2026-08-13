@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../../../lib/axios'
-import { ArrowLeft, ChevronRight, Share2 } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Eye, Library, Star, ThumbsDown, Tag } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import styles from './EstadisticasPage.module.css'
 
@@ -140,11 +140,13 @@ export const EstadisticasPage: React.FC = () => {
         </div>
 
         <div className={styles.bentoGrid}>
-          {/* Favorito (2x2) */}
+          {/* Favorito */}
           <div className={`${styles.bentoCard} ${styles.cardFavorito}`}>
             <div className={styles.cardHeader}>
-              <span>Anime favorito</span>
-              <ChevronRight size={16} />
+              <div className={styles.headerTitleWrap}>
+                <Star size={16} className={styles.headerIcon} />
+                <span>Anime favorito</span>
+              </div>
             </div>
             {mejorPuntuado ? (
               <div className={styles.favoritoContent}>
@@ -158,40 +160,48 @@ export const EstadisticasPage: React.FC = () => {
             )}
           </div>
 
-          {/* Vistos (1x1 o 2x1) */}
+          {/* Vistos */}
           <div className={`${styles.bentoCard} ${styles.cardVistos}`}>
             <div className={styles.cardHeader}>
-              <span>Animes vistos</span>
-              <ChevronRight size={16} />
+              <div className={styles.headerTitleWrap}>
+                <Eye size={16} className={styles.headerIcon} />
+                <span>Animes vistos</span>
+              </div>
             </div>
             <div className={styles.cardValue}>{estadisticas.animesVistos || 0}</div>
           </div>
 
-          {/* Guardados (1x1 o 2x1) */}
+          {/* Guardados */}
           <div className={`${styles.bentoCard} ${styles.cardGuardados}`}>
             <div className={styles.cardHeader}>
-              <span>En biblioteca</span>
-              <ChevronRight size={16} />
+              <div className={styles.headerTitleWrap}>
+                <Library size={16} className={styles.headerIcon} />
+                <span>En biblioteca</span>
+              </div>
             </div>
             <div className={styles.cardValue}>{estadisticas.totalEnLista || 0}</div>
           </div>
 
-          {/* Género Favorito (2x1) */}
+          {/* Género Favorito */}
           <div className={`${styles.bentoCard} ${styles.cardGenero}`}>
             <div className={styles.cardHeader}>
-              <span>Género Favorito</span>
-              <ChevronRight size={16} />
+              <div className={styles.headerTitleWrap}>
+                <Tag size={16} className={styles.headerIcon} />
+                <span>Género Favorito</span>
+              </div>
             </div>
             <div className={styles.cardValueMedium} style={{ fontSize: '1.8rem', color: 'var(--color-acento)' }}>
               {primerGenero || 'Desconocido'}
             </div>
           </div>
 
-          {/* Menos Favorito (2x1) */}
+          {/* Menos Favorito */}
           <div className={`${styles.bentoCard} ${styles.cardMenosFavorito}`}>
             <div className={styles.cardHeader}>
-              <span>Menos favorito</span>
-              <ChevronRight size={16} />
+              <div className={styles.headerTitleWrap}>
+                <ThumbsDown size={16} className={styles.headerIcon} />
+                <span>Menos favorito</span>
+              </div>
             </div>
             {peorPuntuado ? (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', height: '100%' }}>

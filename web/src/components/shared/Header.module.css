@@ -216,17 +216,24 @@
 .notifDropdown {
   position: absolute;
   top: calc(100% + 15px);
-  right: 0;
+  right: -60px;
   width: 320px;
   background: #0b0d12;
   border: 1px solid var(--color-borde);
-  border-radius: 4px;
+  border-radius: 8px;
   box-shadow: 0 10px 40px rgba(0,0,0,0.5);
   overflow: hidden;
   z-index: 100;
   display: flex;
   flex-direction: column;
   max-height: 400px;
+  animation: notifFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top center;
+}
+
+@keyframes notifFadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .notifHeader {
@@ -637,8 +644,8 @@
 
   /* Dropdown notificaciones: posición ajustada para móvil */
   .notifDropdown {
-    right: -10px;
-    width: min(280px, 85vw);
+    right: -50px;
+    width: min(300px, 90vw);
   }
   .notifAvatar {
     width: 30px;
