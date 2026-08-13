@@ -113,8 +113,8 @@
 
 .bentoCard {
   background: var(--color-surface-2);
-  border-radius: 24px;
-  padding: 24px;
+  border-radius: 16px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
@@ -122,6 +122,13 @@
   border: 1px solid var(--color-borde-suave);
   position: relative;
   overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .bentoCard {
+    border-radius: 24px;
+    padding: 24px;
+  }
 }
 
 .bentoCard:hover {
@@ -132,9 +139,20 @@
 
 .cardFavorito {
   grid-column: span 2;
-  grid-row: span 2;
+  grid-row: span 1;
   border: 2px solid var(--color-acento);
   background: linear-gradient(to bottom right, var(--color-surface-2), rgba(255, 184, 0, 0.05));
+  display: flex;
+  flex-direction: column;
+}
+
+.favoritoContent {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 100%;
 }
 
 .cardVistos, .cardGuardados {
@@ -154,6 +172,14 @@
   .cardVistos, .cardGuardados {
     grid-column: span 2;
   }
+  .cardFavorito {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .favoritoContent {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .cardHeader {
@@ -166,18 +192,25 @@
 }
 
 .cardValue {
-  font-size: 2.5rem;
+  font-size: 1.8rem;
   font-weight: 800;
   color: #ffffff;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   line-height: 1.1;
 }
 
+@media (min-width: 768px) {
+  .cardValue {
+    font-size: 2.5rem;
+    margin-bottom: 8px;
+  }
+}
+
 .cardValueMedium {
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 800;
   color: #ffffff;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
   line-height: 1.2;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -186,56 +219,99 @@
   overflow: hidden;
 }
 
-.cardImageSquare {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-  border-radius: 12px;
-  margin-top: auto;
-  background-color: #2a2a2a;
+@media (min-width: 768px) {
+  .cardValueMedium {
+    font-size: 1.25rem;
+    margin-bottom: 16px;
+  }
 }
 
-.cardImageCircle {
+.cardImageSquare {
   width: 80px;
   height: 80px;
   object-fit: cover;
-  border-radius: 50%;
-  margin-top: auto;
+  border-radius: 8px;
+  margin-top: 0;
   background-color: #2a2a2a;
-  align-self: flex-end;
+}
+
+@media (min-width: 768px) {
+  .cardImageSquare {
+    width: 100%;
+    height: 200px;
+    border-radius: 12px;
+    margin-top: auto;
+  }
+}
+
+.cardImageCircle {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-top: 0;
+  background-color: #2a2a2a;
+  align-self: center;
+}
+
+@media (min-width: 768px) {
+  .cardImageCircle {
+    width: 80px;
+    height: 80px;
+    margin-top: auto;
+    align-self: flex-end;
+  }
 }
 
 
 
 .cardEmptyStateSquare {
-  width: 100%;
-  height: 200px;
-  border-radius: 12px;
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px dashed rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: auto;
   color: rgba(255, 255, 255, 0.2);
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: 900;
 }
 
+@media (min-width: 768px) {
+  .cardEmptyStateSquare {
+    width: 100%;
+    height: 200px;
+    border-radius: 12px;
+    font-size: 2rem;
+    margin-top: auto;
+  }
+}
+
 .cardEmptyStateCircle {
-  width: 80px;
-  height: 80px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.03);
   border: 1px dashed rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: auto;
   color: rgba(255, 255, 255, 0.2);
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: 900;
-  align-self: flex-end;
+  align-self: center;
+}
+
+@media (min-width: 768px) {
+  .cardEmptyStateCircle {
+    width: 80px;
+    height: 80px;
+    font-size: 2rem;
+    margin-top: auto;
+    align-self: flex-end;
+  }
 }
 
 .loading {

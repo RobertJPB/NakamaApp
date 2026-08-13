@@ -55,13 +55,7 @@ export const EstadisticasPage: React.FC = () => {
     return (
       <Layout>
         <div className={styles.container}>
-          <div className={styles.topBar}>
-            <Link to={`/perfil/${username}`} className={styles.backBtn}>
-              <ArrowLeft size={24} />
-            </Link>
-            <span className={styles.topBarTitle}>Estadísticas de reproducción</span>
-            <div style={{ width: 24 }} />
-          </div>
+
           <div className={styles.statsGrid}>
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className={styles.spotifyCard} style={{ minHeight: '200px', animation: 'pulse 1.5s infinite ease-in-out', backgroundColor: '#1a1a1a' }} />
@@ -94,13 +88,7 @@ export const EstadisticasPage: React.FC = () => {
   return (
     <Layout>
       <div className={styles.container}>
-        <div className={styles.topBar}>
-          <Link to={`/perfil/${username}`} className={styles.backBtn}>
-            <ArrowLeft size={24} />
-          </Link>
-          <span className={styles.topBarTitle}>Estadísticas de reproducción</span>
-          <div style={{ width: 24 }} />
-        </div>
+
 
         <div className={styles.headerSection}>
           <div className={styles.headerRow}>
@@ -159,12 +147,12 @@ export const EstadisticasPage: React.FC = () => {
               <ChevronRight size={16} />
             </div>
             {mejorPuntuado ? (
-              <>
-                <div className={styles.cardValueMedium}>
+              <div className={styles.favoritoContent}>
+                <div className={styles.cardValueMedium} style={{ margin: 0 }}>
                   {mejorPuntuado.anime.titulo}
                 </div>
                 <img src={mejorPuntuado.anime.imagenUrl} className={styles.cardImageSquare} alt={mejorPuntuado.anime.titulo} />
-              </>
+              </div>
             ) : (
               <div className={styles.cardEmptyStateSquare}></div>
             )}

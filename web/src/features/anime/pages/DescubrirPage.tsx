@@ -229,7 +229,7 @@ export const DescubrirPage: React.FC = () => {
               className={`${styles.toggleFiltrosBtn} ${mostrarFiltros || hayFiltros ? styles.toggleActivo : ''}`}
               onClick={() => setMostrarFiltros(!mostrarFiltros)}
             >
-              Filtros {hayFiltros ? '(Activos)' : ''}
+              Filtros
             </button>
           </div>
           
