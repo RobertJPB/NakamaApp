@@ -3,6 +3,8 @@ import { api } from '../../../lib/axios'
 import { X, Search, Image as ImageIcon } from 'lucide-react'
 import styles from './ReviewModal.module.css'
 import { useBusqueda } from '../../../hooks/useAnime'
+import { useAuth } from '../../../hooks/useAuth'
+import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
 
 interface ReviewModalProps {
   animeIdInicial?: string
@@ -13,6 +15,7 @@ interface ReviewModalProps {
 }
 
 export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeInicial, resenaToEdit, onClose, onSaved }) => {
+  const { usuario } = useAuth()
   const [tab, setTab] = useState<'resena' | 'comentario' | 'encuesta'>('resena')
   const [paso, setPaso] = useState<'search' | 'compose'>((animeIdInicial || resenaToEdit) ? 'compose' : 'search')
   
@@ -42,19 +45,19 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
   // Comentario State
   const [tema, setTema] = useState('')
   const [soloAmigos, setSoloAmigos] = useState(false)
-  const [imagenUrl, setImagenUrl] = useState('')
+  const [imagenFile, setImagenFile] = useState<File | null>(null)
+  const [imagenPreview, setImagenPreview] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const loadFile = (file: File) => {
     if (!file.type.startsWith('image/')) return
-    const reader = new FileReader()
-    reader.onload = (ev) => setImagenUrl(ev.target?.result as string)
-    reader.readAsDataURL(file)
+    setImagenFile(file)
+    setImagenPreview(URL.createObjectURL(file))
   }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) { setImagenUrl(''); return }
+    if (!file) { setImagenFile(null); setImagenPreview(null); return }
     loadFile(file)
   }
 
@@ -114,18 +117,24 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
   }
 
   const enviarComentario = async () => {
-    if (!contenido.trim() && !imagenUrl) { setError('El contenido o la imagen no pueden estar vacíos'); return }
+    if (!contenido.trim() && !imagenFile) { setError('El contenido o la imagen no pueden estar vacíos'); return }
     setEnviando(true); setError('')
     try {
+      let finalImageUrl: string | undefined = undefined
+      if (imagenFile && usuario?.id) {
+        const path = buildStoragePath(usuario.id, 'post', imagenFile)
+        finalImageUrl = await uploadToStorage('publicaciones', path, imagenFile)
+      }
+
       const res = await api.post('/api/feed', { 
         contenido, 
         tema, 
         soloAmigos,
-        imagenUrl
+        imagenUrl: finalImageUrl
       })
       onSaved({ ...res.data, esResena: false })
     } catch (e: any) {
-      setError(e.response?.data?.error ?? 'Error al publicar comentario')
+      setError(e.response?.data?.error ?? e.message ?? 'Error al publicar comentario')
     } finally { setEnviando(false) }
   }
 
@@ -349,11 +358,11 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
                   rows={8}
                 />
 
-                {imagenUrl && (
+                {imagenPreview && (
                   <div style={{ position: 'relative', marginTop: 12, borderRadius: 8, overflow: 'hidden' }}>
-                    <img src={imagenUrl} alt="Preview" style={{ width: '100%', maxHeight: 300, objectFit: 'cover' }} />
+                    <img src={imagenPreview} alt="Preview" style={{ width: '100%', maxHeight: 300, objectFit: 'cover' }} />
                     <button 
-                      onClick={() => setImagenUrl('')}
+                      onClick={() => { setImagenFile(null); setImagenPreview(null); }}
                       style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(0,0,0,0.7)', border: 'none', borderRadius: '50%', color: '#fff', padding: 4, cursor: 'pointer' }}
                     >
                       <X size={16} />
