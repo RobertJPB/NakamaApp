@@ -120,6 +120,37 @@
   color: white;
 }
 
+.timelineWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding-bottom: 60px;
+}
+
+.monthSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.monthHeader {
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  position: sticky;
+  top: 80px;
+  background: var(--color-surface);
+  z-index: 10;
+}
+
+.monthTitle {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-texto);
+  text-transform: capitalize;
+  margin: 0;
+}
+
 .bentoGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -137,7 +168,7 @@
 }
 
 .bentoCard {
-  background: #050505;
+  background: #151618;
   border-radius: 12px;
   padding: 16px;
   display: flex;
