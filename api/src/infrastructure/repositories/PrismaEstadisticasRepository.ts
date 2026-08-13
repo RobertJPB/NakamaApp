@@ -58,7 +58,7 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
       select: { animeId: true }
     });
 
-    const animeIds = listas.map(l => l.animeId);
+    const animeIds: string[] = listas.map((l: { animeId: string }) => l.animeId);
 
     // Si no hay animes en lista este año, quizás podamos usar las reseñas creadas
     if (animeIds.length === 0) {
@@ -66,7 +66,7 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
         where: whereResena,
         select: { animeId: true }
       });
-      animeIds.push(...resenasParaGeneros.map(r => r.animeId));
+      animeIds.push(...resenasParaGeneros.map((r: { animeId: string }) => r.animeId));
     }
 
     let generosTop: Array<{genero: string, cantidad: number}> = [];
