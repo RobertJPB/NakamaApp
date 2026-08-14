@@ -68,11 +68,38 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
   
   let items = [];
   if (isMobile && layout === 'slider') {
-    // Para dar la sensación de bucle infinito nativo sin saltos JS, duplicamos muchas veces
-    items = Array(15).fill(animes).flat();
+    items = [...animes, ...animes, ...animes, ...animes];
   } else {
     items = animes.slice(0, limite);
   }
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isMobile && layout === 'slider' && scrollRef.current) {
+      const el = scrollRef.current;
+      setTimeout(() => {
+        if (el && el.scrollWidth > 0) {
+          el.scrollLeft = el.scrollWidth / 4;
+        }
+      }, 100);
+    }
+  }, [isMobile, layout, items.length]);
+
+  const handleScroll = () => {
+    if (!isMobile || layout !== 'slider' || !scrollRef.current) return;
+    const el = scrollRef.current;
+    if (el.scrollWidth === 0) return;
+
+    const blockWidth = el.scrollWidth / 4;
+    
+    // Bucle infinito: si llegamos al 3er bloque, volvemos al 2do. Si llegamos al 1er bloque, volvemos al 2do.
+    if (el.scrollLeft >= blockWidth * 2) {
+      el.scrollLeft -= blockWidth;
+    } else if (el.scrollLeft <= 5) {
+      el.scrollLeft += blockWidth;
+    }
+  };
 
 
 
@@ -85,7 +112,12 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
         <h3 className={styles.categoriaTitulo}>{titulo}</h3>
         {onVerMas && <button className={styles.verMasBtn} onClick={onVerMas}>Ver más</button>}
       </div>
-      <div className={`${styles.categoriaContenido} ${containerClass}`}>
+      <div className={styles.sliderWrapper}>
+        <div 
+          className={`${styles.categoriaContenido} ${containerClass}`}
+          ref={scrollRef}
+          onScroll={handleScroll}
+        >
         {items.map((anime, i) => {
           return (
             <div 
@@ -106,6 +138,7 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
             </div>
           )
         })}
+        </div>
       </div>
     </div>
   )

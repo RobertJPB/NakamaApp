@@ -66,21 +66,26 @@ export const EstadisticasPage: React.FC = () => {
   }, [username])
 
   useEffect(() => {
-    if (estadisticasMensuales.length > 0) {
-      const monthWithData = estadisticasMensuales.find(m => m.data && (m.data.mejoresPuntuados?.[0]?.anime || m.data.ultimoAnime));
-      
-      if (monthWithData) {
-        const topAnime = monthWithData.data.mejoresPuntuados?.[0]?.anime || monthWithData.data.ultimoAnime;
-        if (topAnime?.externalId) {
-          api.get(`/api/anime/${topAnime.externalId}`).then(r => {
-            if (r.data.generos?.length) {
-              setFallbackGenero(r.data.generos[0]);
-            }
-          }).catch(() => {});
+    const fetchFallback = async () => {
+      try {
+        const usernameLimpio = username?.replace('@', '');
+        const r = await api.get(`/api/usuarios/${usernameLimpio}/estadisticas`);
+        if (r.data.generosTop && r.data.generosTop.length > 0) {
+          setFallbackGenero(r.data.generosTop[0].genero);
+        } else if (r.data.ultimoAnime?.externalId) {
+          const r2 = await api.get(`/api/anime/${r.data.ultimoAnime.externalId}`);
+          if (r2.data.generos && r2.data.generos.length > 0) {
+            setFallbackGenero(r2.data.generos[0]);
+          }
         }
+      } catch (e) {
+        console.error("Error fetching fallback", e);
       }
+    };
+    if (username) {
+      fetchFallback();
     }
-  }, [estadisticasMensuales])
+  }, [username]);
 
   const formatearMes = (mesString: string) => {
     if (!mesString.includes('-')) return { mes: mesString, anio: '' };

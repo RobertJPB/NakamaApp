@@ -424,11 +424,12 @@
     -ms-overflow-style: none;
   }
 
-  .categoriaContenedor {
+  .sliderWrapper {
     position: relative;
+    width: 100%;
   }
 
-  .categoriaContenedor::after {
+  .sliderWrapper::after {
     content: '';
     position: absolute;
     top: 0;
