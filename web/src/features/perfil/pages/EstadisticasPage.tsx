@@ -115,7 +115,7 @@ export const EstadisticasPage: React.FC = () => {
               const estadisticas = item.data;
               const mejorPuntuado = estadisticas?.mejoresPuntuados?.[0];
               const peorPuntuado = estadisticas?.peoresPuntuados?.[0];
-              const primerGenero = estadisticas?.generosTop?.[0]?.genero || (index === 0 ? fallbackGenero : null);
+              const primerGenero = estadisticas?.generosTop?.[0]?.genero || fallbackGenero;
               
               if (estadisticas.animesVistos === 0 && !mejorPuntuado) return null;
 
@@ -185,7 +185,7 @@ export const EstadisticasPage: React.FC = () => {
                         </div>
                       </div>
                       <div className={styles.cardValueMedium} style={{ fontSize: '1.8rem', color: '#ec4899' }}>
-                        {primerGenero ? traducirGenero(primerGenero) : 'Desconocido'}
+                        {primerGenero ? traducirGenero(primerGenero) : 'Ninguno'}
                       </div>
                     </div>
 
