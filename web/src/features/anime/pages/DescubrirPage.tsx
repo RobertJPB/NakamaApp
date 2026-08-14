@@ -48,7 +48,6 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
 
   const isMobile = windowWidth < 768;
 
-
   let limite = animes.length;
 
   if (!isMobile) {
@@ -61,51 +60,40 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
     const maxFilasCompletas = Math.floor(animes.length / columnas);
     const filasAMostrar = Math.min(2, Math.max(1, maxFilasCompletas));
     limite = filasAMostrar * columnas;
-  } else {
-    limite = animes.length;
-  }
-  
-  let items = [];
-  if (isMobile && layout === 'slider') {
-    items = [...animes, ...animes, ...animes, ...animes];
-  } else {
-    items = animes.slice(0, limite);
   }
 
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [emblaRef] = useEmblaCarousel({ loop: true, dragFree: true, active: isMobile });
 
-  useEffect(() => {
-    if (isMobile && layout === 'slider' && scrollRef.current) {
-      const el = scrollRef.current;
-      setTimeout(() => {
-        if (el && el.scrollWidth > 0) {
-          el.scrollLeft = el.scrollWidth / 4;
-        }
-      }, 100);
-    }
-  }, [isMobile, layout, items.length]);
-
-  const handleScroll = () => {
-    if (!isMobile || layout !== 'slider' || !scrollRef.current) return;
-    const el = scrollRef.current;
-    if (el.scrollWidth === 0) return;
-
-    const blockWidth = el.scrollWidth / 4;
-    
-    // Bucle infinito: si llegamos al 3er bloque, volvemos al 2do. Si llegamos al 1er bloque, volvemos al 2do.
-    if (el.scrollLeft >= blockWidth * 2) {
-      el.scrollLeft -= blockWidth;
-    } else if (el.scrollLeft <= 5) {
-      el.scrollLeft += blockWidth;
-    }
-  };
-
-
-
-  
   const containerClass = styles['layout' + layout];
   
   if (!Array.isArray(animes) || animes.length === 0) return null;
+
+  // En móvil, agrupamos de a 3 para simular el grid horizontal de 3 filas
+  let mobileColumns = [];
+  if (isMobile) {
+    for (let i = 0; i < animes.length; i += 3) {
+      mobileColumns.push(animes.slice(i, i + 3));
+    }
+  }
+
+  const renderCard = (anime: any, i: number) => (
+    <div 
+      key={`${anime.id ?? anime.externalId}-${i}`} 
+      className={styles.categoriaItem}
+      onClick={() => navigate(`/anime/${anime.externalId}`, { state: { initialAnime: anime } })}
+    >
+      <div className={styles.categoriaPoster}>
+        <img src={anime.imagenUrl} alt={anime.titulo} loading="lazy" />
+        <div className={styles.categoriaOverlay}>
+          <h4 className={styles.categoriaAnimeTitulo}>{anime.titulo}</h4>
+          <div className={styles.categoriaMeta}>
+            {anime.calificacionPromedio && <span className={styles.catRating}>★ {Number(anime.calificacionPromedio).toFixed(1)}</span>}
+            {anime.anio && <span>{anime.anio}</span>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className={styles.categoriaContenedor}>
@@ -113,34 +101,26 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
         <h3 className={styles.categoriaTitulo}>{titulo}</h3>
         {onVerMas && <button className={styles.verMasBtn} onClick={onVerMas}>Ver más</button>}
       </div>
-      <div className={styles.sliderWrapper}>
-        <div 
-          className={`${styles.categoriaContenido} ${containerClass}`}
-          ref={scrollRef}
-          onScroll={handleScroll}
-        >
-        {items.map((anime, i) => {
-          return (
-            <div 
-              key={`${anime.id ?? anime.externalId}-${i}`} 
-              className={styles.categoriaItem}
-              onClick={() => navigate(`/anime/${anime.externalId}`, { state: { initialAnime: anime } })}
-            >
-              <div className={styles.categoriaPoster}>
-                <img src={anime.imagenUrl} alt={anime.titulo} loading="lazy" />
-                <div className={styles.categoriaOverlay}>
-                  <h4 className={styles.categoriaAnimeTitulo}>{anime.titulo}</h4>
-                  <div className={styles.categoriaMeta}>
-                    {anime.calificacionPromedio && <span className={styles.catRating}>★ {Number(anime.calificacionPromedio).toFixed(1)}</span>}
-                    {anime.anio && <span>{anime.anio}</span>}
-                  </div>
+      
+      {isMobile ? (
+        <div className={styles.sliderWrapper}>
+          <div className={styles.embla} ref={emblaRef}>
+            <div className={styles.emblaContainer}>
+              {mobileColumns.map((col, colIndex) => (
+                <div key={colIndex} className={styles.emblaSlide}>
+                  {col.map((anime, i) => renderCard(anime, i))}
                 </div>
-              </div>
+              ))}
             </div>
-          )
-        })}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className={styles.sliderWrapper}>
+          <div className={`${styles.categoriaContenido} ${containerClass}`}>
+            {animes.slice(0, limite).map((anime, i) => renderCard(anime, i))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

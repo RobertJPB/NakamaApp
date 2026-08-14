@@ -412,18 +412,6 @@
     padding: 0 16px;
   }
 
-  .layoutgrid {
-    display: grid !important;
-    grid-template-rows: repeat(3, 1fr);
-    grid-auto-flow: column;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: 12px;
-    padding: 12px var(--space-4);
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
   .sliderWrapper {
     position: relative;
     width: 100%;
@@ -441,14 +429,29 @@
     z-index: 2;
   }
 
-  .layoutgrid::-webkit-scrollbar {
-    display: none;
+  /* EMBLA CAROUSEL STYLES */
+  .embla {
+    overflow: hidden;
+    width: 100%;
+    padding: 12px var(--space-4);
+  }
+  
+  .emblaContainer {
+    display: flex;
+    touch-action: pan-y pinch-zoom;
   }
 
-  .layoutgrid .categoriaItem {
+  .emblaSlide {
     flex: 0 0 110px;
-    width: 110px !important;
-    scroll-snap-align: start;
+    min-width: 0;
+    margin-right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .emblaSlide .categoriaItem {
+    width: 110px;
   }
   
   .searchGrande {
