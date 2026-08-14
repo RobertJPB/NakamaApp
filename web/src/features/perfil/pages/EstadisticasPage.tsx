@@ -98,7 +98,7 @@ export const EstadisticasPage: React.FC = () => {
         <div className={styles.headerSection}>
           <div className={styles.headerRow}>
             <div className={styles.titleWrap}>
-              <h1 className={styles.mainTitle}>Progreso de Estadísticas</h1>
+              <h1 className={styles.mainTitle}>Estadísticas</h1>
             </div>
           </div>
         </div>

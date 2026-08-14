@@ -3,7 +3,7 @@
   background-color: #0a0a0c;
   color: #ffffff;
   font-family: var(--font-base);
-  padding: 1rem 1rem 4rem 1rem;
+  padding: 0.5rem 1rem 4rem 1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -40,7 +40,7 @@
 .timelineWrap {
   display: flex;
   flex-direction: column;
-  gap: 80px;
+  gap: 40px;
   padding-bottom: 60px;
   width: 100%;
   align-items: center;
@@ -52,7 +52,7 @@
   position: relative;
   width: 100%;
   max-width: 600px;
-  padding-top: 40px;
+  padding-top: 24px;
 }
 
 @media (min-width: 768px) {
@@ -100,8 +100,8 @@
 
 .bentoCard {
   background: #15161a;
-  border-radius: 16px;
-  padding: 24px;
+  border-radius: 12px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   transition: transform 0.2s, box-shadow 0.2s;
@@ -119,14 +119,13 @@
 
 @media (min-width: 768px) {
   .bentoCard {
-    border-radius: 20px;
-    padding: 32px;
+    border-radius: 16px;
+    padding: 24px;
   }
 }
 
 .cardFavorito {
   --hover-color: #eab308;
-  border-left: 8px solid #eab308;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -134,27 +133,22 @@
 
 .cardVistos {
   --hover-color: #3b82f6;
-  border-left: 8px solid #3b82f6;
 }
 
 .cardGuardados {
   --hover-color: #10b981;
-  border-left: 8px solid #10b981;
 }
 
 .cardNotaMedia {
   --hover-color: #8b5cf6;
-  border-left: 8px solid #8b5cf6;
 }
 
 .cardGenero {
   --hover-color: #ec4899;
-  border-left: 8px solid #ec4899;
 }
 
 .cardMenosFavorito {
   --hover-color: #ef4444;
-  border-left: 8px solid #ef4444;
 }
 
 .favoritoContent {
@@ -166,7 +160,7 @@
 }
 
 .favoritoContent .cardValueMedium {
-  font-size: 1.8rem;
+  font-size: 1.4rem;
   line-height: 1.1;
   font-weight: 900;
   text-transform: uppercase;
@@ -189,7 +183,7 @@
     align-items: center;
   }
   .favoritoContent .cardValueMedium {
-    font-size: 3rem;
+    font-size: 2.2rem;
   }
 }
 
@@ -216,7 +210,7 @@
 }
 
 .cardValue {
-  font-size: 3.5rem;
+  font-size: 2.5rem;
   font-weight: 900;
   color: #ffffff;
   margin-bottom: 4px;
@@ -226,27 +220,27 @@
 
 @media (min-width: 768px) {
   .cardValue {
-    font-size: 4.5rem;
+    font-size: 3.5rem;
   }
 }
 
 .cardValueMedium {
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   font-weight: 900;
   color: #ffffff;
   margin-bottom: 8px;
   line-height: 1.1;
   text-transform: uppercase;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 @media (min-width: 768px) {
   .cardValueMedium {
-    font-size: 1.8rem;
+    font-size: 1.4rem;
     margin-bottom: 16px;
   }
 }
