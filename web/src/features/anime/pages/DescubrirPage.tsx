@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import { Layout }    from '../../../components/shared/Layout'
@@ -35,7 +35,7 @@ const DEMOGRAFIAS = [
   { valor: 'Kids', label: 'Infantil' },
 ]
 
-const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: string, animes: any[], layout?: 'grid', onVerMas?: () => void }) => {
+const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: string, animes: any[], layout?: 'grid' | 'slider', onVerMas?: () => void }) => {
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   useEffect(() => {
@@ -49,6 +49,8 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
   if (!Array.isArray(animes) || animes.length === 0) return null;
   
   const isMobile = windowWidth < 768;
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   let limite = animes.length;
 
   if (!isMobile) {
@@ -62,15 +64,41 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
     const filasAMostrar = Math.min(2, Math.max(1, maxFilasCompletas));
     limite = filasAMostrar * columnas;
   } else {
-    limite = 15; // Mostrar suficientes para scrollear en móvil
+    limite = animes.length;
   }
   
   let items = [];
-  if (isMobile) {
-    items = [...animes, ...animes, ...animes, ...animes].slice(0, 40); // Bucle simulado
+  if (isMobile && layout === 'slider') {
+    items = [...animes, ...animes, ...animes, ...animes];
   } else {
     items = animes.slice(0, limite);
   }
+
+  useEffect(() => {
+    if (isMobile && layout === 'slider' && scrollRef.current) {
+      // Iniciar en el segundo set para permitir scroll infinito en ambas direcciones
+      const el = scrollRef.current;
+      setTimeout(() => {
+        if (el.scrollWidth > 0) {
+          el.scrollLeft = el.scrollWidth / 4;
+        }
+      }, 100);
+    }
+  }, [isMobile, layout, items.length]);
+
+  const handleScroll = () => {
+    if (!isMobile || layout !== 'slider' || !scrollRef.current) return;
+    const el = scrollRef.current;
+    if (el.scrollWidth === 0) return;
+
+    const singleSetWidth = el.scrollWidth / 4;
+    
+    if (el.scrollLeft <= 5) {
+      el.scrollLeft = singleSetWidth * 2;
+    } else if (el.scrollLeft >= singleSetWidth * 3) {
+      el.scrollLeft = singleSetWidth;
+    }
+  };
   
   const containerClass = styles['layout' + layout];
   
@@ -80,7 +108,11 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
         <h3 className={styles.categoriaTitulo}>{titulo}</h3>
         {onVerMas && <button className={styles.verMasBtn} onClick={onVerMas}>Ver más</button>}
       </div>
-      <div className={`${styles.categoriaContenido} ${containerClass}`}>
+      <div 
+        className={`${styles.categoriaContenido} ${containerClass}`}
+        ref={scrollRef}
+        onScroll={handleScroll}
+      >
         {items.map((anime, i) => {
           return (
             <div 

@@ -234,7 +234,7 @@
 }
 
 .verMasBtn:hover {
-  background: var(--color-acento-soft);
+  opacity: 0.8;
 }
 
 .categoriaContenido {
