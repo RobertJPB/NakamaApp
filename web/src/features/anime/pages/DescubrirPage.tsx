@@ -48,7 +48,6 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
 
   const isMobile = windowWidth < 768;
 
-  if (!Array.isArray(animes) || animes.length === 0) return null;
 
   let limite = animes.length;
 
@@ -106,6 +105,8 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
   
   const containerClass = styles['layout' + layout];
   
+  if (!Array.isArray(animes) || animes.length === 0) return null;
+
   return (
     <div className={styles.categoriaContenedor}>
       <div className={styles.categoriaHeader}>

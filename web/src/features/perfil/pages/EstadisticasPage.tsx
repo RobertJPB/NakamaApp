@@ -87,6 +87,27 @@ export const EstadisticasPage: React.FC = () => {
     }
   }, [username]);
 
+  // Si falló lo global, escudriñamos los datos mensuales
+  useEffect(() => {
+    if (!fallbackGenero && estadisticasMensuales.length > 0) {
+      const getScavengedGenre = async () => {
+        const monthWithData = estadisticasMensuales.find(m => m.data && (m.data.mejoresPuntuados?.[0]?.anime || m.data.ultimoAnime));
+        if (monthWithData) {
+          const topAnime = monthWithData.data.mejoresPuntuados?.[0]?.anime || monthWithData.data.ultimoAnime;
+          if (topAnime?.externalId) {
+            try {
+              const r = await api.get(`/api/anime/${topAnime.externalId}`);
+              if (r.data.generos && r.data.generos.length > 0) {
+                setFallbackGenero(r.data.generos[0]);
+              }
+            } catch (e) {}
+          }
+        }
+      };
+      getScavengedGenre();
+    }
+  }, [estadisticasMensuales, fallbackGenero]);
+
   const formatearMes = (mesString: string) => {
     if (!mesString.includes('-')) return { mes: mesString, anio: '' };
     const [y, m] = mesString.split('-');
