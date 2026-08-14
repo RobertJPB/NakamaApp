@@ -5,6 +5,7 @@ import { Layout }    from '../../../components/shared/Layout'
 import { AnimeCard } from '../../../components/ui/AnimeCard'
 import { api, getCached } from '../../../lib/axios'
 import { useBusqueda } from '../../../hooks/useAnime'
+import useEmblaCarousel from 'embla-carousel-react'
 import styles        from './DescubrirPage.module.css'
 
 const GENEROS = [
