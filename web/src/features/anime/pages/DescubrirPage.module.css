@@ -225,16 +225,21 @@
   color: var(--color-acento);
   font-weight: 600;
   text-decoration: none;
-  background: none;
+  background: transparent;
   border: none;
   cursor: pointer;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);
-  transition: background var(--transition-fast);
+  transition: opacity var(--transition-fast);
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
 }
 
-.verMasBtn:hover {
+.verMasBtn:hover, .verMasBtn:active {
   opacity: 0.8;
+  background: transparent;
+  box-shadow: none;
 }
 
 .categoriaContenido {

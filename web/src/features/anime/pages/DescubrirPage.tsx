@@ -94,9 +94,9 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
     const singleSetWidth = el.scrollWidth / 4;
     
     if (el.scrollLeft <= 5) {
-      el.scrollLeft = singleSetWidth * 2;
-    } else if (el.scrollLeft >= singleSetWidth * 3) {
-      el.scrollLeft = singleSetWidth;
+      el.scrollLeft += singleSetWidth * 2;
+    } else if (el.scrollLeft >= singleSetWidth * 3 - 5) {
+      el.scrollLeft -= singleSetWidth * 2;
     }
   };
   

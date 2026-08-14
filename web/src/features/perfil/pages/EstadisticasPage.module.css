@@ -109,12 +109,12 @@
   border: 2px solid #2a2a30;
   position: relative;
   overflow: hidden;
-  box-shadow: 6px 6px 0px var(--hover-color, rgba(0,0,0,0.5));
+  box-shadow: 3px 3px 0px var(--hover-color, rgba(0,0,0,0.5));
 }
 
 .bentoCard:hover {
-  transform: translate(-4px, -4px);
-  box-shadow: 10px 10px 0px var(--hover-color, #eab308);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px var(--hover-color, #eab308);
 }
 
 @media (min-width: 768px) {
