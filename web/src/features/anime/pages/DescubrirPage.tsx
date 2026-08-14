@@ -46,10 +46,21 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
 
   const navigate = useNavigate();
 
-  if (!Array.isArray(animes) || animes.length === 0) return null;
-  
   const isMobile = windowWidth < 768;
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isMobile && layout === 'slider' && scrollRef.current && animes?.length > 0) {
+      const el = scrollRef.current;
+      setTimeout(() => {
+        if (el && el.scrollWidth > 0) {
+          el.scrollLeft = el.scrollWidth / 4;
+        }
+      }, 100);
+    }
+  }, [isMobile, layout, animes?.length]);
+
+  if (!Array.isArray(animes) || animes.length === 0) return null;
 
   let limite = animes.length;
 
@@ -74,17 +85,6 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
     items = animes.slice(0, limite);
   }
 
-  useEffect(() => {
-    if (isMobile && layout === 'slider' && scrollRef.current) {
-      // Iniciar en el segundo set para permitir scroll infinito en ambas direcciones
-      const el = scrollRef.current;
-      setTimeout(() => {
-        if (el.scrollWidth > 0) {
-          el.scrollLeft = el.scrollWidth / 4;
-        }
-      }, 100);
-    }
-  }, [isMobile, layout, items.length]);
 
   const handleScroll = () => {
     if (!isMobile || layout !== 'slider' || !scrollRef.current) return;
