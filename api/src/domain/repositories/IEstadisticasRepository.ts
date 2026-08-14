@@ -5,6 +5,7 @@ export interface EstadisticasUsuario {
   notaMedia: number;
   mejoresPuntuados: any[];
   peoresPuntuados: any[];
+  ultimoAnime?: any;
 }
 
 export interface IEstadisticasRepository {

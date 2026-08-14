@@ -67,9 +67,10 @@ export const EstadisticasPage: React.FC = () => {
 
   useEffect(() => {
     if (estadisticasMensuales.length > 0) {
-      const estadisticas = estadisticasMensuales[0].data;
-      if (estadisticas && !estadisticas.generosTop?.length) {
-        const topAnime = estadisticas.mejoresPuntuados?.[0]?.anime;
+      const monthWithData = estadisticasMensuales.find(m => m.data && (m.data.mejoresPuntuados?.[0]?.anime || m.data.ultimoAnime));
+      
+      if (monthWithData) {
+        const topAnime = monthWithData.data.mejoresPuntuados?.[0]?.anime || monthWithData.data.ultimoAnime;
         if (topAnime?.externalId) {
           api.get(`/api/anime/${topAnime.externalId}`).then(r => {
             if (r.data.generos?.length) {

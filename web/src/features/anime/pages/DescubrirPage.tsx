@@ -47,18 +47,6 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
   const navigate = useNavigate();
 
   const isMobile = windowWidth < 768;
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (isMobile && layout === 'slider' && scrollRef.current && animes?.length > 0) {
-      const el = scrollRef.current;
-      setTimeout(() => {
-        if (el && el.scrollWidth > 0) {
-          el.scrollLeft = el.scrollWidth / 4;
-        }
-      }, 100);
-    }
-  }, [isMobile, layout, animes?.length]);
 
   if (!Array.isArray(animes) || animes.length === 0) return null;
 
@@ -80,25 +68,14 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
   
   let items = [];
   if (isMobile && layout === 'slider') {
-    items = [...animes, ...animes, ...animes, ...animes];
+    // Para dar la sensación de bucle infinito nativo sin saltos JS, duplicamos muchas veces
+    items = Array(15).fill(animes).flat();
   } else {
     items = animes.slice(0, limite);
   }
 
 
-  const handleScroll = () => {
-    if (!isMobile || layout !== 'slider' || !scrollRef.current) return;
-    const el = scrollRef.current;
-    if (el.scrollWidth === 0) return;
 
-    const singleSetWidth = el.scrollWidth / 4;
-    
-    if (el.scrollLeft <= 5) {
-      el.scrollLeft += singleSetWidth * 2;
-    } else if (el.scrollLeft >= singleSetWidth * 3 - 5) {
-      el.scrollLeft -= singleSetWidth * 2;
-    }
-  };
   
   const containerClass = styles['layout' + layout];
   
@@ -108,11 +85,7 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
         <h3 className={styles.categoriaTitulo}>{titulo}</h3>
         {onVerMas && <button className={styles.verMasBtn} onClick={onVerMas}>Ver más</button>}
       </div>
-      <div 
-        className={`${styles.categoriaContenido} ${containerClass}`}
-        ref={scrollRef}
-        onScroll={handleScroll}
-      >
+      <div className={`${styles.categoriaContenido} ${containerClass}`}>
         {items.map((anime, i) => {
           return (
             <div 

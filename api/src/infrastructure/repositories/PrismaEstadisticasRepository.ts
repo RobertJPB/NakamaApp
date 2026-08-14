@@ -112,13 +112,24 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
 
     const notaMedia = avgData._avg.calificacion || 0;
 
+    // 5. Último anime visto (para fallback)
+    const ultimoAnimeObj = await this.prisma.listaUsuario.findFirst({
+      where: {
+        usuarioId,
+        ...(periodo ? { actualizadoEn: { gte: fechaInicio, lte: fechaFin } } : {})
+      },
+      orderBy: { actualizadoEn: 'desc' },
+      include: { anime: { select: { id: true, titulo: true, imagenUrl: true, externalId: true } } }
+    });
+
     return {
       animesVistos,
       totalEnLista,
       generosTop,
       notaMedia: Number(notaMedia.toFixed(1)),
       mejoresPuntuados,
-      peoresPuntuados
+      peoresPuntuados,
+      ultimoAnime: ultimoAnimeObj?.anime || null
     };
   }
 }
