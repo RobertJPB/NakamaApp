@@ -69,11 +69,14 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
   
   if (!Array.isArray(animes) || animes.length === 0) return null;
 
-  // En móvil, agrupamos de a 3 para simular el grid horizontal de 3 filas
+  // En móvil, truncamos a un múltiplo de 3 para simular el grid horizontal sin dejar huecos vacíos
   let mobileColumns = [];
   if (isMobile) {
-    for (let i = 0; i < animes.length; i += 3) {
-      mobileColumns.push(animes.slice(i, i + 3));
+    const validLength = Math.floor(animes.length / 3) * 3;
+    const validAnimes = animes.slice(0, validLength);
+    
+    for (let i = 0; i < validAnimes.length; i += 3) {
+      mobileColumns.push(validAnimes.slice(i, i + 3));
     }
   }
 
