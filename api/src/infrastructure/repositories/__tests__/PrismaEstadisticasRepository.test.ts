@@ -7,6 +7,7 @@ vi.mock('@prisma/client', () => {
     listaUsuario: {
       count: vi.fn(),
       findMany: vi.fn(),
+      findFirst: vi.fn(),
     },
     resena: {
       findMany: vi.fn(),
