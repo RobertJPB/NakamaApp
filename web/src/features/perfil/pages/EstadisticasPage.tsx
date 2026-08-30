@@ -137,7 +137,7 @@ export const EstadisticasPage: React.FC = () => {
             {estadisticasMensuales[0].data.errorServer}
           </div>
         ) : (
-          <div className={styles.timelineWrap}>
+          <div className={`${styles.timelineWrap}`}>
             {estadisticasMensuales.map((item, index) => {
               const estadisticas = item.data;
               const mejorPuntuado = estadisticas?.mejoresPuntuados?.[0];
