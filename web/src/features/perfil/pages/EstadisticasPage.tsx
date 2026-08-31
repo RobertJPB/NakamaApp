@@ -35,6 +35,17 @@ export const EstadisticasPage: React.FC = () => {
   const [estadisticasMensuales, setEstadisticasMensuales] = useState<{mes: string, data: any}[]>([])
   const [cargando, setCargando] = useState(true)
   const [fallbackGenero, setFallbackGenero] = useState<string | null>(null)
+  const [activePopover, setActivePopover] = useState<{ mes: string, tipo: string } | null>(null)
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (!(e.target as Element).closest(`.${styles.bentoCard}`)) {
+        setActivePopover(null);
+      }
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     const fetchEstadisticas = async () => {
@@ -178,7 +189,11 @@ export const EstadisticasPage: React.FC = () => {
                       )}
                     </div>
 
-                    <div className={`${styles.bentoCard} ${styles.cardVistos}`} style={{ gridColumn: 'span 1' }}>
+                    <div 
+                      className={`${styles.bentoCard} ${styles.cardVistos}`} 
+                      style={{ gridColumn: 'span 1', position: 'relative', cursor: 'pointer' }}
+                      onClick={() => setActivePopover(activePopover?.mes === item.mes && activePopover?.tipo === 'vistos' ? null : { mes: item.mes, tipo: 'vistos' })}
+                    >
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
                           <Eye size={18} className={styles.headerIcon} style={{ color: '#3b82f6' }} />
@@ -186,9 +201,27 @@ export const EstadisticasPage: React.FC = () => {
                         </div>
                       </div>
                       <div className={styles.cardValue}>{estadisticas.animesVistos || 0}</div>
+
+                      {activePopover?.mes === item.mes && activePopover?.tipo === 'vistos' && (
+                        <div className={styles.popoverList}>
+                          {estadisticas.animesVistosList?.map((listado: any) => (
+                            <Link to={`/anime/${listado.anime.id}`} key={listado.anime.id} className={styles.popoverItem}>
+                              <img src={listado.anime.imagenUrl} alt="" className={styles.popoverImage} />
+                              <span className={styles.popoverTitle}>{listado.anime.titulo}</span>
+                            </Link>
+                          ))}
+                          {(!estadisticas.animesVistosList || estadisticas.animesVistosList.length === 0) && (
+                            <div className={styles.popoverEmpty}>No hay animes recientes</div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
-                    <div className={`${styles.bentoCard} ${styles.cardGuardados}`} style={{ gridColumn: 'span 1' }}>
+                    <div 
+                      className={`${styles.bentoCard} ${styles.cardGuardados}`} 
+                      style={{ gridColumn: 'span 1', position: 'relative', cursor: 'pointer' }}
+                      onClick={() => setActivePopover(activePopover?.mes === item.mes && activePopover?.tipo === 'guardados' ? null : { mes: item.mes, tipo: 'guardados' })}
+                    >
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
                           <Bookmark size={18} className={styles.headerIcon} style={{ color: '#10b981' }} />
@@ -196,6 +229,20 @@ export const EstadisticasPage: React.FC = () => {
                         </div>
                       </div>
                       <div className={styles.cardValue}>{estadisticas.totalEnLista || 0}</div>
+
+                      {activePopover?.mes === item.mes && activePopover?.tipo === 'guardados' && (
+                        <div className={styles.popoverList}>
+                          {estadisticas.guardadosList?.map((listado: any) => (
+                            <Link to={`/anime/${listado.anime.id}`} key={listado.anime.id} className={styles.popoverItem}>
+                              <img src={listado.anime.imagenUrl} alt="" className={styles.popoverImage} />
+                              <span className={styles.popoverTitle}>{listado.anime.titulo}</span>
+                            </Link>
+                          ))}
+                          {(!estadisticas.guardadosList || estadisticas.guardadosList.length === 0) && (
+                            <div className={styles.popoverEmpty}>No hay animes recientes</div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className={`${styles.bentoCard} ${styles.cardNotaMedia}`} style={{ gridColumn: 'span 1' }}>

@@ -41,11 +41,28 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
       where: whereLista
     });
 
+    const animesVistosList = await this.prisma.listaUsuario.findMany({
+      where: whereLista,
+      orderBy: { actualizadoEn: 'desc' },
+      take: 5,
+      include: { anime: { select: { id: true, titulo: true, imagenUrl: true } } }
+    });
+
     const totalEnLista = await this.prisma.listaUsuario.count({
       where: {
         usuarioId,
         ...(periodo ? { actualizadoEn: { gte: fechaInicio, lte: fechaFin } } : {})
       }
+    });
+
+    const guardadosList = await this.prisma.listaUsuario.findMany({
+      where: {
+        usuarioId,
+        ...(periodo ? { actualizadoEn: { gte: fechaInicio, lte: fechaFin } } : {})
+      },
+      orderBy: { actualizadoEn: 'desc' },
+      take: 5,
+      include: { anime: { select: { id: true, titulo: true, imagenUrl: true } } }
     });
 
     // 2. Géneros favoritos
@@ -124,7 +141,9 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
 
     return {
       animesVistos,
+      animesVistosList,
       totalEnLista,
+      guardadosList,
       generosTop,
       notaMedia: Number(notaMedia.toFixed(1)),
       mejoresPuntuados,

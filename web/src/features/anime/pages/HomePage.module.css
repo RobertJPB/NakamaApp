@@ -514,7 +514,7 @@
   width: 65%;
   max-width: 920px;
   height: 100%;
-  border-radius: 8px;
+  border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
   cursor: pointer;
@@ -1099,8 +1099,9 @@
 .rankNumber {
   font-size: 14px;
   font-weight: 800;
-  color: #747d8c;
-  width: 20px;
+  color: #ffffff;
+  width: 24px;
+  text-align: center;
 }
 
 .rankDetails {
@@ -1146,19 +1147,19 @@
 
 .rank1 {
   color: #ffd700;
-  font-size: 15px;
+  font-size: 22px;
   text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
 }
 
 .rank2 {
   color: #c0c0c0;
-  font-size: 15px;
+  font-size: 20px;
   text-shadow: 0 0 8px rgba(192, 192, 192, 0.4);
 }
 
 .rank3 {
   color: #cd7f32;
-  font-size: 15px;
+  font-size: 18px;
   text-shadow: 0 0 8px rgba(205, 127, 50, 0.4);
 }
 
@@ -1336,7 +1337,7 @@
     width: 100%;
     max-width: 100%;
     position: absolute;
-    border-radius: 12px;
+    border-radius: 6px;
   }
 
   /* Animaciones tipo "swipe" para móvil */

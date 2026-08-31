@@ -33,23 +33,23 @@
   margin: 0;
 }
 .btnCrearPremium {
-  background: var(--color-acento);
-  color: #1f2124;
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-acento) 0%, #ffdf60 100%);
+  color: #000;
+  padding: 10px 24px;
+  border-radius: 100px;
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 800;
   border: none;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all var(--transition-base);
   display: flex;
   align-items: center;
   gap: 8px;
+  box-shadow: 0 4px 15px rgba(255, 193, 7, 0.2);
 }
 .btnCrearPremium:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(245, 168, 0, 0.3);
-  opacity: 0.95;
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4);
 }
 
 .filtros { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
@@ -61,26 +61,93 @@
 .filtro:hover { background: var(--color-surface-2); }
 .filtroActivo { background: var(--color-surface-2); color: var(--color-texto); border-color: var(--color-borde-suave); }
 
-/* Grid de comunidades */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: var(--space-6); margin-top: var(--space-4); }
+/* Grid de comunidades (Masonry) */
+.grid { 
+  column-count: 3;
+  column-gap: var(--space-6); 
+  margin-top: var(--space-6); 
+}
+
+@media (max-width: 1024px) {
+  .grid { column-count: 2; }
+}
+@media (max-width: 600px) {
+  .grid { column-count: 1; }
+}
 
 .comunidadCard {
-  background: transparent; border-radius: var(--radius-lg);
-  border: 1px solid var(--color-borde-suave);
-  transition: all var(--transition-base); display: flex; flex-direction: column; align-items: stretch; text-decoration: none; overflow: hidden; min-width: 0;
+  background: rgba(20, 20, 25, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all var(--transition-base); 
+  display: flex; 
+  flex-direction: column; 
+  align-items: stretch; 
+  text-decoration: none; 
+  overflow: hidden; 
+  break-inside: avoid;
+  margin-bottom: var(--space-6);
+  position: relative;
 }
-.comunidadCard:hover { transform: translateY(-4px); border-color: var(--color-texto-suave); }
+.comunidadCard:hover { 
+  transform: translateY(-4px); 
+  border-color: rgba(255, 193, 7, 0.4); 
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 193, 7, 0.1);
+}
 
 .cardBanner { display: block; position: relative; aspect-ratio: 21/9; width: 100%; overflow: hidden; margin-bottom: 0; }
-.cardBanner img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
-.cardBannerDefault { width: 100%; height: 100%; background: var(--color-surface-2); }
-.comunidadCard:hover .cardBanner img { transform: scale(1.05); }
+.cardBanner img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.cardBannerDefault { width: 100%; height: 100%; background: linear-gradient(135deg, var(--color-surface-2), var(--color-surface-3)); }
+.comunidadCard:hover .cardBanner img { transform: scale(1.08); }
+
+.bannerGradient {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(to top, rgba(20, 20, 25, 0.95), transparent);
+  pointer-events: none;
+}
+
+.cardTag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  color: #ffc107;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 100px;
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
 
 .cardInfo { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
 .cardNombre { font-size: var(--text-lg); font-weight: 800; color: var(--color-texto); margin: 0; line-height: 1.2; letter-spacing: -0.2px; overflow-wrap: break-word; }
 .cardDesc { font-size: 0.92rem; color: var(--color-texto-suave); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; line-height: 1.5; }
-.cardMeta   { display: flex; align-items: center; gap: var(--space-2); }
-.cardMiembros { font-size: var(--text-xs); color: var(--color-texto-muted); display: flex; align-items: center; }
+.cardMeta   { display: flex; align-items: center; gap: var(--space-3); margin-top: 2px; }
+
+.avatarGroup {
+  display: flex;
+  align-items: center;
+}
+.miniAvatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #141419;
+  margin-left: -6px;
+  position: relative;
+}
+.miniAvatar:first-child { margin-left: 0; }
+
+.cardMiembros { font-size: 11px; font-weight: 600; color: var(--color-texto-muted); display: flex; align-items: center; }
 
 .clickableMiembros { cursor: pointer; transition: opacity 0.2s; display: flex; align-items: center; }
 .clickableMiembros:hover { opacity: 0.8; text-decoration: underline; text-underline-offset: 4px; }

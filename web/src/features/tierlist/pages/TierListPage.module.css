@@ -639,14 +639,19 @@
     gap: 16px;
   }
   .page {
-    padding: var(--space-2) 16px var(--space-6);
+    padding: var(--space-2) 8px var(--space-6);
     zoom: 1;
   }
+  .tierBoard {
+    padding: 8px;
+    gap: 8px;
+  }
   .tierRow {
-    min-height: 80px;
+    min-height: 65px;
   }
   .tierLabel {
-    width: 60px;
+    width: 50px;
+    font-size: 20px;
   }
   .tierLabel textarea {
     font-size: var(--text-base);
