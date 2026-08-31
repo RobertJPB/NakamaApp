@@ -72,7 +72,6 @@
 }
 
 .navItem.active .iconWrap {
-  background: rgba(255, 193, 7, 0.12);
   transform: translateY(-1px);
 }
 
