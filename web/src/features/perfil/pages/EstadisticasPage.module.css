@@ -113,17 +113,30 @@
   position: relative;
 }
 
-.bentoCard::after {
+.cardFavorito::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  bottom: 50%;
+  left: 30px;
+  border-top: 2px solid var(--hover-color, rgba(0,0,0,0.5));
+  border-right: 2px solid var(--hover-color, rgba(0,0,0,0.5));
+  border-top-right-radius: 14px;
+  pointer-events: none;
+  transition: all 0.2s;
+}
+
+.cardMenosFavorito::after {
   content: '';
   position: absolute;
   top: 50%;
-  right: -2px;
+  right: 30px;
   bottom: -2px;
-  left: 30px;
-  border-right: 2px solid var(--hover-color, rgba(0,0,0,0.5));
+  left: -2px;
   border-bottom: 2px solid var(--hover-color, rgba(0,0,0,0.5));
-  border-bottom-right-radius: 14px;
-  border-bottom-left-radius: 0;
+  border-left: 2px solid var(--hover-color, rgba(0,0,0,0.5));
+  border-bottom-left-radius: 14px;
   pointer-events: none;
   transition: all 0.2s;
 }
@@ -132,15 +145,26 @@
   transform: translate(-2px, -2px);
 }
 
-.bentoCard:hover::after {
+.cardFavorito:hover::after {
+  border-top-width: 4px;
   border-right-width: 4px;
-  border-bottom-width: 4px;
+  top: -4px;
   right: -4px;
-  bottom: -4px;
+  bottom: calc(50% - 2px);
   left: 28px;
   border-color: var(--hover-color, #eab308);
-  border-bottom-right-radius: 16px;
-  border-bottom-left-radius: 0;
+  border-top-right-radius: 16px;
+}
+
+.cardMenosFavorito:hover::after {
+  border-bottom-width: 4px;
+  border-left-width: 4px;
+  top: calc(50% - 2px);
+  right: 28px;
+  bottom: -4px;
+  left: -4px;
+  border-color: var(--hover-color, #ef4444);
+  border-bottom-left-radius: 16px;
 }
 
 @media (min-width: 768px) {
