@@ -700,7 +700,7 @@ export class KitsuService implements IAnimeExternalService {
       let animeChars: any[] = []
       if (topAnimeId) {
         try {
-          const fetchPage = (offset: number) => fetch(
+          const fetchPage = (offset: number): Promise<any> => fetch(
             `https://kitsu.io/api/edge/anime/${topAnimeId}/anime-characters?include=character&page[limit]=20&page[offset]=${offset}&fields[character]=canonicalName,image&sort=role`
           ).then((r) => r.json()).catch(() => null)
 
