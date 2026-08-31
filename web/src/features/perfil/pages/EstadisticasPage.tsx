@@ -158,8 +158,8 @@ export const EstadisticasPage: React.FC = () => {
                     {fecha.mes.toUpperCase()}
                   </div>
 
-                  <div className={styles.bentoGrid}>
-                    <div className={`${styles.bentoCard} ${styles.cardFavorito}`}>
+                  <div className={styles.bentoGrid} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                    <div className={`${styles.bentoCard} ${styles.cardFavorito}`} style={{ gridColumn: 'span 2' }}>
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
                           <Star size={18} className={styles.headerIcon} style={{ color: '#eab308' }} fill="#eab308" />
@@ -178,7 +178,7 @@ export const EstadisticasPage: React.FC = () => {
                       )}
                     </div>
 
-                    <div className={`${styles.bentoCard} ${styles.cardVistos}`}>
+                    <div className={`${styles.bentoCard} ${styles.cardVistos}`} style={{ gridColumn: 'span 1' }}>
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
                           <Eye size={18} className={styles.headerIcon} style={{ color: '#3b82f6' }} />
@@ -188,7 +188,7 @@ export const EstadisticasPage: React.FC = () => {
                       <div className={styles.cardValue}>{estadisticas.animesVistos || 0}</div>
                     </div>
 
-                    <div className={`${styles.bentoCard} ${styles.cardGuardados}`}>
+                    <div className={`${styles.bentoCard} ${styles.cardGuardados}`} style={{ gridColumn: 'span 1' }}>
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
                           <Bookmark size={18} className={styles.headerIcon} style={{ color: '#10b981' }} />
@@ -198,7 +198,7 @@ export const EstadisticasPage: React.FC = () => {
                       <div className={styles.cardValue}>{estadisticas.totalEnLista || 0}</div>
                     </div>
 
-                    <div className={`${styles.bentoCard} ${styles.cardNotaMedia}`}>
+                    <div className={`${styles.bentoCard} ${styles.cardNotaMedia}`} style={{ gridColumn: 'span 1' }}>
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
                           <TrendingUp size={18} className={styles.headerIcon} style={{ color: '#8b5cf6' }} />
@@ -208,7 +208,7 @@ export const EstadisticasPage: React.FC = () => {
                       <div className={styles.cardValue}>{estadisticas.notaMedia ? estadisticas.notaMedia.toFixed(1) : '-'}</div>
                     </div>
 
-                    <div className={`${styles.bentoCard} ${styles.cardGenero}`}>
+                    <div className={`${styles.bentoCard} ${styles.cardGenero}`} style={{ gridColumn: 'span 1' }}>
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
                           <Sparkles size={18} className={styles.headerIcon} style={{ color: '#ec4899' }} />
@@ -220,7 +220,7 @@ export const EstadisticasPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className={`${styles.bentoCard} ${styles.cardMenosFavorito}`}>
+                    <div className={`${styles.bentoCard} ${styles.cardMenosFavorito}`} style={{ gridColumn: 'span 2' }}>
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
                           <ThumbsDown size={18} className={styles.headerIcon} style={{ color: '#ef4444' }} />
