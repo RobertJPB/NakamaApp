@@ -14,6 +14,7 @@ export interface CrearResenaInput {
   esPublica: boolean
   fechaVisto?: Date | string
   etiquetas?: string[]
+  animeExternalId?: string
 }
 
 export class CrearResena implements IUseCase<CrearResenaInput, any> {
@@ -40,7 +41,12 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
     })
 
     // Invalidate the cache for this anime so the new review appears immediately
-    invalidateDetalleAnimeCache(input.animeId)
+    if (input.animeExternalId) {
+      invalidateDetalleAnimeCache(input.animeExternalId)
+    } else {
+      // Fallback en caso de que se pase el externalId directamente en animeId (por legacy)
+      invalidateDetalleAnimeCache(input.animeId)
+    }
 
     await this.feedCache.invalidate(input.usuarioId)
     return resenaGuardada

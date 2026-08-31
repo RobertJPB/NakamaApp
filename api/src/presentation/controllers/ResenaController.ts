@@ -60,11 +60,16 @@ export class ResenaController {
       if (!req.userId) throw new AppError('No autenticado', 401)
 
       let animeIdEnDb = req.body.animeId
+      let externalId = req.body.animeId
       // Si el frontend envía un ID de Kitsu (string), debemos asegurar que el anime exista
       if (animeIdEnDb && !animeIdEnDb.includes('-')) {
         // Si no es un UUID, asume que es externalId
         const { anime } = await container.obtenerDetalleAnime.execute(String(animeIdEnDb))
         animeIdEnDb = anime.id
+        externalId = anime.externalId
+      } else if (animeIdEnDb) {
+        const anime = await container.animeRepo.findById(animeIdEnDb)
+        if (anime) externalId = anime.externalId
       }
 
       const resena = await container.crearResena.execute({
@@ -76,6 +81,7 @@ export class ResenaController {
         esPublica: req.body.esPublica ?? true,
         fechaVisto: req.body.fechaVisto,
         etiquetas: req.body.etiquetas,
+        animeExternalId: externalId,
       })
       res.status(201).json(resena)
     } catch (err) {
@@ -103,7 +109,14 @@ export class ResenaController {
   eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new AppError('No autenticado', 401)
+      const resena = await container.resenaRepo.findById(req.params.id)
       await container.eliminarResena.execute({ resenaId: req.params.id, usuarioId: req.userId })
+      
+      if (resena?.animeId) {
+        const anime = await container.animeRepo.findById(resena.animeId)
+        if (anime) container.obtenerDetalleAnime.invalidateCache?.(anime.externalId) || require('../../application/usecases/anime/ObtenerDetalleAnime').invalidateDetalleAnimeCache(anime.externalId)
+      }
+
       res.json({ mensaje: 'Reseña eliminada correctamente' })
     } catch (err) {
       next(err)
@@ -122,6 +135,12 @@ export class ResenaController {
         esPublica: req.body.esPublica,
         etiquetas: req.body.etiquetas,
       })
+
+      if (resena?.animeId) {
+        const anime = await container.animeRepo.findById(resena.animeId)
+        if (anime) require('../../application/usecases/anime/ObtenerDetalleAnime').invalidateDetalleAnimeCache(anime.externalId)
+      }
+
       res.json(resena)
     } catch (err) {
       next(err)

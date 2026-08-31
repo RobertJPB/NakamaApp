@@ -111,6 +111,7 @@ export const container = {
   plantillaRepo,
   usuarioRepo,
   estadisticasRepo,
+  resenaRepo,
 
   // Servicios
   animeService,
