@@ -639,15 +639,20 @@
     gap: 16px;
   }
   .page {
-    padding: var(--space-2) 8px var(--space-6);
+    padding: var(--space-2) 0 var(--space-6);
+    margin: 0 -16px;
     zoom: 1;
   }
   .tierBoard {
-    padding: 8px;
-    gap: 8px;
+    padding: 0;
+    gap: 4px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
   }
   .tierRow {
-    min-height: 65px;
+    min-height: 60px;
+    border-radius: 4px;
   }
   .tierLabel {
     width: 50px;
@@ -662,5 +667,22 @@
   }
   .tierRowControls {
     width: 32px;
+  }
+  .plantillasGrid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    padding: 0 8px;
+  }
+  .plantillaPortada {
+    height: 90px;
+  }
+  .plantillaInfo {
+    padding: 10px;
+  }
+  .plantillaName {
+    font-size: 13px;
+  }
+  .plantillaAuthor {
+    font-size: 11px;
   }
 }

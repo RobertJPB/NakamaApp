@@ -4,8 +4,8 @@
   gap: 15px;
   background-color: #1a1d24;
   border: 1px solid rgba(255,255,255,0.05);
-  border-radius: 8px;
-  padding: 16px 24px;
+  border-radius: 12px;
+  padding: 20px 24px;
   cursor: text;
   transition: border-color 0.2s, background-color 0.2s;
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
@@ -53,7 +53,7 @@
 .inputBox {
   flex: 1;
   color: #747d8c;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 500;
   cursor: text;
 }
@@ -61,9 +61,9 @@
 @media (max-width: 768px) {
   .container {
     border-radius: 12px;
-    margin-left: -8px;
-    margin-right: -8px;
-    padding: 12px 16px;
+    margin-left: -12px;
+    margin-right: -12px;
+    padding: 16px 20px;
     align-self: stretch;
   }
   .avatar {

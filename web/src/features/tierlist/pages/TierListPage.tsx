@@ -312,7 +312,6 @@ export const TierListPage: React.FC = () => {
         <div className={styles.header}>
           <div>
             <h1 className={styles.title}>Creador de Tier Lists</h1>
-            <p className={styles.subtitle}>Arma tu lista de favoritos y descárgala para compartir.</p>
           </div>
         </div>
 
