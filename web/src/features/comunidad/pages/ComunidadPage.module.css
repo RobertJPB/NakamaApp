@@ -45,11 +45,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 4px 15px rgba(255, 193, 7, 0.2);
 }
 .btnCrearPremium:hover {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4);
 }
 
 .filtros { display: flex; gap: var(--space-2); margin-top: var(--space-2); }

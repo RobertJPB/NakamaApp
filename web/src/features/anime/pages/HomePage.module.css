@@ -1154,13 +1154,11 @@
 .rank2 {
   color: #c0c0c0;
   font-size: 20px;
-  text-shadow: 0 0 8px rgba(192, 192, 192, 0.4);
 }
 
 .rank3 {
   color: #cd7f32;
   font-size: 18px;
-  text-shadow: 0 0 8px rgba(205, 127, 50, 0.4);
 }
 
 .starEmpty {

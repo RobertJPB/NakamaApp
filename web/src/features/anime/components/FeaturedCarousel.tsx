@@ -33,7 +33,7 @@ const FEATURED = [
     episodios: '24 eps',
     genero: 'Acción · Oscuro',
     puntuacion: '8.8',
-    imagen: 'https://static0.colliderimages.com/wordpress/wp-content/uploads/2023/10/jujutsu-kaisen-poster.jpg?q=50&fit=crop&w=1232&h=693&dpr=1.5',
+    imagen: 'https://occ-0-2218-2219.1.nflxso.net/dnm/api/v6/6AYY37jfdO6hpXcMjf9Yu5cnmO0/AAAABUHRWOEqgAdWRO6tUSdqdxkQ0IDqlHzRrQb4tF52NBKrY-f35Mx8tzKw-rvNxD0328EoZyQeSPTyftt1tSVANAS_ndlbiOHw1H31.jpg?r=cd8',
     color: 'rgba(18, 70, 160, 0.4)',
     slug: 'jujutsu-kaisen',
   },
