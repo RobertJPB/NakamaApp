@@ -108,7 +108,7 @@ export const TierListPage: React.FC = () => {
           imagenUrl: c.imagenUrl,
           esPersonaje: true
         }))
-        setPersonajesRes(list.slice(0, 50))
+        setPersonajesRes(list.slice(0, 100))
       }
 
       const animeReq = api.get(`/api/animes?busqueda=${encodeURIComponent(val)}&limit=6`)
