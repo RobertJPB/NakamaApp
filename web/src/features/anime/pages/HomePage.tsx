@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Star, Trophy, MessageCircle } from 'lucide-react'
+import { Star, Trophy, MessageCircle, Sparkles } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import { NewsSection } from '../../feed/components/NewsSection'
 import { FeaturedCarousel } from '../../anime/components/FeaturedCarousel'
@@ -156,8 +156,8 @@ export const HomePage: React.FC = () => {
             <section className={styles.resenasSection} style={{ marginTop: '24px' }}>
               <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}>
-                  <MessageCircle size={18} style={{ marginRight: 8, verticalAlign: 'middle', color: '#ffc107' }} />
-                  Reseñas Recientes
+                  <Sparkles size={18} style={{ marginRight: 8, verticalAlign: 'middle', color: '#ffc107' }} />
+                  Actividad de la Comunidad
                 </h2>
                 <Link to="/feed" className={styles.rankingViewMore}>Ver todas</Link>
               </div>
@@ -169,23 +169,30 @@ export const HomePage: React.FC = () => {
                 ) : (
                   (window.innerWidth <= 768 ? resenasRecientes.slice(0, 3) : resenasRecientes.slice(0, 6)).map(r => (
                     <article key={r.id} className={styles.resenaCard}>
-                      <div className={styles.resenaHeader}>
-                        <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaAvatar} style={{ textDecoration: 'none' }}>
-                          {r.usuario.avatarUrl ? <img src={r.usuario.avatarUrl} alt="" loading="lazy" decoding="async" style={{width:'100%', height:'100%', objectFit:'cover', borderRadius:'50%'}} /> : r.usuario.username.charAt(0).toUpperCase()}
-                        </Link>
-                        <div className={styles.resenaUserInfo}>
-                          <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaUsuario} style={{ textDecoration: 'none' }}>{r.usuario.username}</Link>
-                          <Link to={`/anime/${r.anime.externalId}`} className={styles.resenaAnime} style={{ textDecoration: 'none' }}>{r.anime.titulo}</Link>
+                      <div className={styles.resenaContent}>
+                        <div className={styles.resenaHeader}>
+                          <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaAvatar} style={{ textDecoration: 'none' }}>
+                            {r.usuario.avatarUrl ? <img src={r.usuario.avatarUrl} alt="" loading="lazy" decoding="async" style={{width:'100%', height:'100%', objectFit:'cover', borderRadius:'50%'}} /> : r.usuario.username.charAt(0).toUpperCase()}
+                          </Link>
+                          <div className={styles.resenaUserInfo}>
+                            <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaUsuario} style={{ textDecoration: 'none' }}>{r.usuario.username}</Link>
+                            <Link to={`/anime/${r.anime.externalId}`} className={styles.resenaAnime} style={{ textDecoration: 'none' }}>{r.anime.titulo}</Link>
+                          </div>
                         </div>
-                        <div className={styles.resenaStars}>
+                        <div className={styles.resenaStarsTop}>
                           {Array.from({ length: 5 }).map((_, i) => {
                             const estrellas = Math.round(((r.calificacion ?? 0) / 10) * 5);
                             return <Star key={i} size={12} className={i < estrellas ? styles.starYellow : styles.starEmpty} fill={i < estrellas ? '#ffc107' : 'none'} />
                           })}
                         </div>
+                        <p className={styles.resenaTexto}>{recortarResena(r.contenido)}</p>
+                        <span className={styles.resenaHace}>{getTimeAgo(r.creadoEn)}</span>
                       </div>
-                      <p className={styles.resenaTexto}>{recortarResena(r.contenido)}</p>
-                      <span className={styles.resenaHace}>{getTimeAgo(r.creadoEn)}</span>
+                      {r.anime?.imagenUrl && (
+                        <Link to={`/anime/${r.anime.externalId}`} className={styles.resenaPoster}>
+                          <img src={r.anime.imagenUrl} alt={r.anime.titulo} loading="lazy" decoding="async" />
+                        </Link>
+                      )}
                     </article>
                   ))
                 )}
