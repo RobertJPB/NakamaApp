@@ -1099,7 +1099,7 @@
 .rankNumber {
   font-size: 14px;
   font-weight: 800;
-  color: #ffc107;
+  color: #747d8c;
   width: 20px;
 }
 
@@ -1144,9 +1144,22 @@
   opacity: 0.8;
 }
 
-.rankTop3 {
-  color: #ffc107;
+.rank1 {
+  color: #ffd700;
   font-size: 15px;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+}
+
+.rank2 {
+  color: #c0c0c0;
+  font-size: 15px;
+  text-shadow: 0 0 8px rgba(192, 192, 192, 0.4);
+}
+
+.rank3 {
+  color: #cd7f32;
+  font-size: 15px;
+  text-shadow: 0 0 8px rgba(205, 127, 50, 0.4);
 }
 
 .starEmpty {
