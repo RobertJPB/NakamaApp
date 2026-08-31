@@ -36,8 +36,8 @@
 /* ── Contenido ── */
 .entradaContenido { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 
-.entradaTexto { font-size: var(--text-sm); line-height: 1.5; color: var(--color-texto-suave); margin: 0; }
-.entradaUsuario { color: var(--color-texto); font-weight: 700; text-decoration: none; }
+.entradaTexto { font-size: 13px; line-height: 1.4; color: var(--color-texto-suave); margin: 0; }
+.entradaUsuario { color: var(--color-texto); font-size: 14px; font-weight: 700; text-decoration: none; }
 .entradaUsuario:hover { color: var(--color-acento); }
 .entradaAccion { color: var(--color-texto-muted); }
 .entradaAnime  { color: var(--color-acento); font-weight: 600; text-decoration: none; }
@@ -61,10 +61,10 @@
 /* ── Texto reseña ── */
 .entradaDetalle { display: flex; flex-direction: column; gap: 2px; }
 .entradaResena {
-  font-size: var(--text-base);
+  font-size: 13px;
   color: var(--color-texto);
-  margin: 8px 0 4px;
-  line-height: 1.6;
+  margin: 4px 0 2px;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: break-word;
   display: -webkit-box; -webkit-line-clamp: 5; line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
@@ -134,8 +134,8 @@
 }
 
 /* ── Media (imagen + estrellas) — columna derecha ── */
-.entradaMedia { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
-.entradaThumb { width: 120px; border-radius: var(--radius-sm); overflow: hidden; display: block; }
+.entradaMedia { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+.entradaThumb { width: 90px; border-radius: var(--radius-sm); overflow: hidden; display: block; }
 .entradaThumb img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
 
 .entradaRatingBox { display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -176,16 +176,16 @@
 @media (max-width: 768px) {
   .entrada {
     display: grid;
-    grid-template-columns: 36px 1fr 110px;
-    gap: var(--space-2) 12px;
+    grid-template-columns: 32px 1fr 80px;
+    gap: var(--space-2) 10px;
     padding: var(--space-4) 0;
     align-items: start;
   }
   .entradaAvatarWrap {
     grid-column: 1;
     grid-row: 1;
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
   }
   .marcoOverlay { width: 14px; height: 14px; top: -2px; right: -2px; }
 
@@ -224,10 +224,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    gap: var(--space-2);
+    gap: var(--space-1);
   }
-  .entradaThumb { width: 100px; }
-  .menuWrapAbsolute { top: -4px; right: 0; }
+  .entradaThumb { width: 72px; }
+  .menuWrapAbsolute { top: -4px; right: -8px; }
 
   /* Interacciones ocupa todo el ancho del grid */
   .interaccionesWrap {

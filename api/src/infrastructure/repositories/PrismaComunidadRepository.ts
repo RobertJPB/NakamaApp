@@ -17,6 +17,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
       totalMiembros: raw.totalMiembros,
       creadoPor: raw.creadoPor ?? undefined,
       creadoEn: raw.creadoEn,
+      miembrosAvatares: raw.miembros?.map((m: any) => m.usuario?.avatarUrl).filter(Boolean) || [],
     }
   }
 
@@ -32,8 +33,14 @@ export class PrismaComunidadRepository implements IComunidadRepository {
       skip: (page - 1) * limit,
       take: limit,
       orderBy: { totalMiembros: 'desc' },
+      include: {
+        miembros: {
+          take: 3,
+          include: { usuario: { select: { avatarUrl: true } } }
+        }
+      }
     })
-    return rows.map(this.mapear)
+    return rows.map((r: any) => this.mapear(r))
   }
 
   async create(data: Partial<Comunidad>): Promise<Comunidad> {

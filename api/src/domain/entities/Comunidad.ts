@@ -13,4 +13,5 @@ export interface Comunidad {
   totalMiembros: number
   creadoPor?: string
   creadoEn: Date
+  miembrosAvatares?: string[]
 }

@@ -93,16 +93,23 @@ const ListaComunidades: React.FC = () => {
                   ? <img src={c.bannerUrl} alt="" />
                   : <div className={styles.cardBannerDefault} />
                 }
-                {c.tipo && <span className={styles.cardTag}>{c.tipo}</span>}
                 <div className={styles.bannerGradient} />
               </div>
               <div className={styles.cardInfo}>
                 <h3 className={styles.cardNombre}>{c.nombre}</h3>
                 <div className={styles.cardMeta}>
                   <div className={styles.avatarGroup}>
-                    <div className={styles.miniAvatar} style={{ background: 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)' }} />
-                    <div className={styles.miniAvatar} style={{ background: 'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)' }} />
-                    <div className={styles.miniAvatar} style={{ background: 'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)' }} />
+                    {c.miembrosAvatares && c.miembrosAvatares.length > 0 ? (
+                      c.miembrosAvatares.slice(0, 3).map((avatar: string, index: number) => (
+                        <img key={index} src={avatar} className={styles.miniAvatarImg} alt="Miembro" />
+                      ))
+                    ) : (
+                      <>
+                        <div className={styles.miniAvatar} style={{ background: 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)' }} />
+                        <div className={styles.miniAvatar} style={{ background: 'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)' }} />
+                        <div className={styles.miniAvatar} style={{ background: 'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)' }} />
+                      </>
+                    )}
                   </div>
                   <span className={styles.cardMiembros}>
                     {c.totalMiembros} miembros

@@ -61,9 +61,13 @@
 @media (max-width: 768px) {
   .container {
     border-radius: 12px;
-    margin-left: 0;
-    margin-right: 0;
-    padding: 16px 20px;
+    margin-left: -8px;
+    margin-right: -8px;
+    padding: 12px 16px;
     align-self: stretch;
+  }
+  .avatar {
+    width: 44px;
+    height: 44px;
   }
 }

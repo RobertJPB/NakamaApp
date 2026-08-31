@@ -35,17 +35,9 @@ export const EstadisticasPage: React.FC = () => {
   const [estadisticasMensuales, setEstadisticasMensuales] = useState<{mes: string, data: any}[]>([])
   const [cargando, setCargando] = useState(true)
   const [fallbackGenero, setFallbackGenero] = useState<string | null>(null)
-  const [activePopover, setActivePopover] = useState<{ mes: string, tipo: string } | null>(null)
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (!(e.target as Element).closest(`.${styles.bentoCard}`)) {
-        setActivePopover(null);
-      }
-    };
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
-  }, []);
+  
+  // Estado para la pantalla detallada (modal a pantalla completa)
+  const [detallePantalla, setDetallePantalla] = useState<{titulo: string, listado: any[]} | null>(null)
 
   useEffect(() => {
     const fetchEstadisticas = async () => {
@@ -191,8 +183,8 @@ export const EstadisticasPage: React.FC = () => {
 
                     <div 
                       className={`${styles.bentoCard} ${styles.cardVistos}`} 
-                      style={{ gridColumn: 'span 1', position: 'relative', cursor: 'pointer' }}
-                      onClick={() => setActivePopover(activePopover?.mes === item.mes && activePopover?.tipo === 'vistos' ? null : { mes: item.mes, tipo: 'vistos' })}
+                      style={{ gridColumn: 'span 1', cursor: 'pointer' }}
+                      onClick={() => setDetallePantalla({ titulo: `Animes Vistos en ${fecha.mes}`, listado: estadisticas.animesVistosList || [] })}
                     >
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
@@ -201,26 +193,12 @@ export const EstadisticasPage: React.FC = () => {
                         </div>
                       </div>
                       <div className={styles.cardValue}>{estadisticas.animesVistos || 0}</div>
-
-                      {activePopover?.mes === item.mes && activePopover?.tipo === 'vistos' && (
-                        <div className={styles.popoverList}>
-                          {estadisticas.animesVistosList?.map((listado: any) => (
-                            <Link to={`/anime/${listado.anime.id}`} key={listado.anime.id} className={styles.popoverItem}>
-                              <img src={listado.anime.imagenUrl} alt="" className={styles.popoverImage} />
-                              <span className={styles.popoverTitle}>{listado.anime.titulo}</span>
-                            </Link>
-                          ))}
-                          {(!estadisticas.animesVistosList || estadisticas.animesVistosList.length === 0) && (
-                            <div className={styles.popoverEmpty}>No hay animes recientes</div>
-                          )}
-                        </div>
-                      )}
                     </div>
 
                     <div 
                       className={`${styles.bentoCard} ${styles.cardGuardados}`} 
-                      style={{ gridColumn: 'span 1', position: 'relative', cursor: 'pointer' }}
-                      onClick={() => setActivePopover(activePopover?.mes === item.mes && activePopover?.tipo === 'guardados' ? null : { mes: item.mes, tipo: 'guardados' })}
+                      style={{ gridColumn: 'span 1', cursor: 'pointer' }}
+                      onClick={() => setDetallePantalla({ titulo: `Guardados en ${fecha.mes}`, listado: estadisticas.guardadosList || [] })}
                     >
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
@@ -229,20 +207,6 @@ export const EstadisticasPage: React.FC = () => {
                         </div>
                       </div>
                       <div className={styles.cardValue}>{estadisticas.totalEnLista || 0}</div>
-
-                      {activePopover?.mes === item.mes && activePopover?.tipo === 'guardados' && (
-                        <div className={styles.popoverList}>
-                          {estadisticas.guardadosList?.map((listado: any) => (
-                            <Link to={`/anime/${listado.anime.id}`} key={listado.anime.id} className={styles.popoverItem}>
-                              <img src={listado.anime.imagenUrl} alt="" className={styles.popoverImage} />
-                              <span className={styles.popoverTitle}>{listado.anime.titulo}</span>
-                            </Link>
-                          ))}
-                          {(!estadisticas.guardadosList || estadisticas.guardadosList.length === 0) && (
-                            <div className={styles.popoverEmpty}>No hay animes recientes</div>
-                          )}
-                        </div>
-                      )}
                     </div>
 
                     <div className={`${styles.bentoCard} ${styles.cardNotaMedia}`} style={{ gridColumn: 'span 1' }}>
@@ -292,6 +256,32 @@ export const EstadisticasPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Modal Pantalla Completa para Listados */}
+      {detallePantalla && (
+        <div className={styles.fullScreenOverlay}>
+          <div className={styles.fullScreenHeader}>
+            <button className={styles.backButton} onClick={() => setDetallePantalla(null)}>
+              ← Volver
+            </button>
+            <h2 className={styles.fullScreenTitle}>{detallePantalla.titulo}</h2>
+          </div>
+          <div className={styles.fullScreenContent}>
+            {detallePantalla.listado.length === 0 ? (
+              <div style={{ textAlign: 'center', marginTop: '40px', color: '#888' }}>No hay animes para mostrar.</div>
+            ) : (
+              <div className={styles.detalleGrid}>
+                {detallePantalla.listado.map((item: any) => (
+                  <Link to={`/anime/${item.anime.id}`} key={item.anime.id} className={styles.detalleItemCard}>
+                    <img src={item.anime.imagenUrl} alt={item.anime.titulo} className={styles.detalleItemImage} />
+                    <span className={styles.detalleItemTitle}>{item.anime.titulo}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </Layout>
   )
 }
