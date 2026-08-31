@@ -76,17 +76,6 @@ export const HomePage: React.FC = () => {
             
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>¡Popular esta semana!</h2>
-              <div className={styles.tabs}>
-                {(['hoy', 'semana', 'mes'] as const).map(tab => (
-                  <button
-                    key={tab}
-                    className={`${styles.tab} ${tabActivo === tab ? styles.tabActivo : ''}`}
-                    onClick={() => setTabActivo(tab)}
-                  >
-                    {tab === 'hoy' ? 'Hoy' : tab === 'semana' ? 'Semana' : 'Mes'}
-                  </button>
-                ))}
-              </div>
             </div>
 
 

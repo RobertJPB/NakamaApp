@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import { api } from '../../../lib/axios'
-import { Download, Search, X, User, Tv, Save, Check, Share2 } from 'lucide-react'
+import { Download, Search, X, User, Tv, Save, Check, Share2, MoreVertical, Trash2 } from 'lucide-react'
 import styles from './TierListPage.module.css'
 import html2canvas from 'html2canvas'
 import { useAuth } from '../../../hooks/useAuth'
@@ -49,6 +49,7 @@ export const TierListPage: React.FC = () => {
   const [nombrePlantilla, setNombrePlantilla] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [titulo, setTitulo] = useState('')
+  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null)
 
   const boardRef = useRef<HTMLDivElement>(null)
 
@@ -261,6 +262,21 @@ export const TierListPage: React.FC = () => {
     }
   }
 
+  const handleEliminarPlantilla = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (!window.confirm('¿Seguro que deseas eliminar esta plantilla?')) {
+      setOpenDropdownId(null)
+      return
+    }
+    try {
+      await api.delete(`/api/plantillas/${id}`)
+      setPlantillas(prev => prev.filter(p => p.id !== id))
+    } catch (err) {
+      alert('Error al eliminar la plantilla')
+    }
+    setOpenDropdownId(null)
+  }
+
   const cargarPlantilla = (datosStr: string | any, nombrePlantilla: string) => {
     try {
       // Soporte para la nueva estructura con coverImage
@@ -385,6 +401,23 @@ export const TierListPage: React.FC = () => {
 
                     return (
                       <div key={p.id} className={styles.plantillaCard} onClick={() => cargarPlantilla(p.datos, p.nombre)}>
+                        {usuario && usuario.id === p.usuarioId && (
+                          <div className={styles.plantillaOptions}>
+                            <button 
+                              className={styles.btnOptions} 
+                              onClick={(e) => { e.stopPropagation(); setOpenDropdownId(openDropdownId === p.id ? null : p.id) }}
+                            >
+                              <MoreVertical size={16} />
+                            </button>
+                            {openDropdownId === p.id && (
+                              <div className={styles.dropdownMenu}>
+                                <button className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`} onClick={(e) => handleEliminarPlantilla(p.id, e)}>
+                                  <Trash2 size={14} /> Eliminar
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
                         <div className={styles.plantillaPortada}>
                           {imagenDestacada ? (
                             <img 

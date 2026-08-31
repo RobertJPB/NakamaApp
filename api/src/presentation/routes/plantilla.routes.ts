@@ -8,5 +8,6 @@ const ctrl = new PlantillaController(container.plantillaRepo)
 
 router.get('/', ctrl.listar)
 router.post('/', authMiddleware, ctrl.crear)
+router.delete('/:id', authMiddleware, ctrl.eliminar)
 
 export default router

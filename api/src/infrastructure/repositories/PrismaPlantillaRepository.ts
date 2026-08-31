@@ -36,4 +36,13 @@ export class PrismaPlantillaRepository implements IPlantillaRepository {
       },
     })
   }
+
+  async eliminar(id: string, usuarioId: string): Promise<void> {
+    await prisma.plantillaTierList.deleteMany({
+      where: {
+        id,
+        usuarioId,
+      },
+    })
+  }
 }

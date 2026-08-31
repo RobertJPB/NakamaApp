@@ -490,6 +490,7 @@
   overflow: hidden;
   cursor: pointer;
   transition: all 0.2s;
+  position: relative;
 }
 
 .plantillaCard:hover {
@@ -547,6 +548,76 @@
   font-size: 13px;
   color: var(--color-texto-suave);
   margin-top: 4px;
+}
+
+/* ── Options / Dropdown ── */
+.plantillaOptions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+}
+
+.btnOptions {
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s;
+  backdrop-filter: blur(4px);
+}
+
+.btnOptions:hover {
+  background: rgba(0, 0, 0, 0.9);
+  color: var(--color-acento);
+}
+
+.dropdownMenu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  min-width: 120px;
+}
+
+.dropdownItem {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+  cursor: pointer;
+  border-radius: 4px;
+  text-align: left;
+  transition: background 0.2s;
+}
+
+.dropdownItem:hover {
+  background: var(--color-surface-3);
+}
+
+.dropdownItemDanger {
+  color: #ff4757;
+}
+
+.dropdownItemDanger:hover {
+  background: rgba(255, 71, 87, 0.1);
 }
 
 @media (max-width: 900px) {

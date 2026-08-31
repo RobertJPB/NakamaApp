@@ -33,4 +33,21 @@ export class PlantillaController {
       next(err)
     }
   }
+
+  eliminar = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params
+      const usuarioId = (req as any).userId
+
+      if (!usuarioId) {
+        return res.status(401).json({ error: 'No autorizado' })
+      }
+
+      await this.plantillaRepo.eliminar(id, usuarioId)
+
+      res.status(204).send()
+    } catch (err) {
+      next(err)
+    }
+  }
 }
