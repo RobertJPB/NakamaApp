@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Layout }    from '../../../components/shared/Layout'
 import { useNavigate } from 'react-router-dom'
 import { api, getCached } from '../../../lib/axios'
-import { Star, Eye, Heart } from 'lucide-react'
+import { Star, Eye, Heart, ChevronDown } from 'lucide-react'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
 import styles        from './RankingPage.module.css'
 
@@ -107,22 +107,25 @@ export const RankingPage: React.FC = () => {
               {tab === 'gustados'  && 'Los animes con más likes de la comunidad'}
             </p>
           </div>
-          <div className={styles.toggles}>
-            {(Object.entries(TAB_CONFIG) as [Tab, typeof TAB_CONFIG[Tab]][]).map(([key, c]) => (
-              <button
-                key={key}
-                className={`${styles.toggle} ${tab === key ? styles.toggleActivo : ''}`}
-                onClick={() => {
-                  setTab(key as Tab)
-                  if (!getCached(c.endpoint, { limit: 100 })) {
-                    setCargando(true)
-                  }
-                }}
-              >
-                <span className={styles.tabIcon}>{c.icon}</span>
-                {c.label}
-              </button>
-            ))}
+          <div className={styles.selectContainer}>
+            <select
+              className={styles.selectToggle}
+              value={tab}
+              onChange={(e) => {
+                const key = e.target.value as Tab
+                setTab(key)
+                if (!getCached(TAB_CONFIG[key].endpoint, { limit: 100 })) {
+                  setCargando(true)
+                }
+              }}
+            >
+              {(Object.entries(TAB_CONFIG) as [Tab, typeof TAB_CONFIG[Tab]][]).map(([key, c]) => (
+                <option key={key} value={key}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className={styles.selectChevron} size={18} />
           </div>
         </div>
 

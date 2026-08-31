@@ -405,6 +405,9 @@
 }
 
 @media (max-width: 768px) {
+  .wrap {
+    padding-top: var(--space-4);
+  }
   .listaGrid {
     grid-template-columns: repeat(2, 1fr);
   }
