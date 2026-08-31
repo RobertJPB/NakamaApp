@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { ObtenerFeed } from '../application/usecases/feed/ObtenerFeed'
 import { IUsuarioRepository } from '../domain/repositories/IUsuarioRepository'
 import { IResenaRepository } from '../domain/repositories/IResenaRepository'

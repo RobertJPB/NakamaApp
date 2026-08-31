@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { CrearResena } from '../application/usecases/resena/CrearResena'
 import { IResenaRepository } from '../domain/repositories/IResenaRepository'
 import { IFeedCache } from '../domain/cache/IFeedCache'
