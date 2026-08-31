@@ -1179,7 +1179,6 @@
 .resenasGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: 160px;
   gap: 16px;
 }
 
@@ -1191,12 +1190,9 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  height: 160px;
-  max-height: 160px;
+  min-height: 140px;
   overflow: hidden;
   transition: border-color 0.2s, background 0.2s;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 160px;
 }
 
 .resenaCard:hover {
@@ -1251,13 +1247,6 @@
   color: #ced6e0;
   line-height: 1.5;
   margin: 0;
-  flex: 1;
-  min-height: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .resenaHace {
