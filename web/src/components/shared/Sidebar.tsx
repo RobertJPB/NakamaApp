@@ -4,7 +4,7 @@ import {
   Home,
   Compass,
   MessageSquare,
-  Award,
+  Trophy,
   User,
   Settings,
   BookMarked,
@@ -86,7 +86,7 @@ export const Sidebar: React.FC = () => {
           <Table2 className={styles.menuIcon} size={18} />
         </Link>
         <Link to="/ranking" onMouseEnter={() => prefetch('/ranking')} className={`${styles.menuLink} ${isActive('/ranking') ? styles.menuLinkActive : ''}`} title="Ranking">
-          <Award className={styles.menuIcon} size={18} />
+          <Trophy className={styles.menuIcon} size={18} />
         </Link>
 
         <div className={styles.menuDivider} />

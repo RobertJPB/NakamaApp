@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Award, MessageCircle, Sparkles } from 'lucide-react'
+import { Trophy, MessageCircle, Sparkles } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import { NewsSection } from '../../feed/components/NewsSection'
 import { FeaturedCarousel } from '../../anime/components/FeaturedCarousel'
@@ -201,7 +201,7 @@ export const HomePage: React.FC = () => {
           {/* TOP 10 RANKING — full list */}
           <aside className={styles.rankingsSidebar}>
             <h3 className={styles.sidebarTitle}>
-              <Award className={styles.trophyIcon} size={16} /> Mejor Valorados
+              <Trophy className={styles.trophyIcon} size={16} /> Mejor Valorados
             </h3>
             <div className={styles.rankingList}>
               {cargandoRanking ? (
