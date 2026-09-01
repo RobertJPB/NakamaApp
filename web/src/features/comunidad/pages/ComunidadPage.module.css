@@ -164,7 +164,7 @@
 
 .topActions { display: flex; justify-content: flex-start; margin-bottom: calc(-1 * var(--space-4)); }
 
-.detalleBanner { position: relative; height: 250px; border-radius: var(--radius-lg); overflow: hidden; }
+.detalleBanner { position: relative; height: 320px; border-radius: var(--radius-lg); overflow: hidden; }
 .bannerImg     { width: 100%; height: 100%; object-fit: cover; }
 .bannerDefault { width: 100%; height: 100%; background: linear-gradient(135deg, var(--color-surface), var(--color-surface-2)); }
 .bannerOverlay { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 30%, rgba(10,10,10,0.8)); }
@@ -317,7 +317,7 @@
 @media (max-width: 900px) {
   .detalleLayout { grid-template-columns: 1fr; }
   .detalleSidebar { display: none; }
-  .detalleBanner { height: 125px; }
+  .detalleBanner { height: 180px; }
   
   .detalleHeader {
     flex-direction: row;

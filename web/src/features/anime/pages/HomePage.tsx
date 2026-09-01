@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Star, Trophy, MessageCircle, Sparkles } from 'lucide-react'
+import { Award, MessageCircle, Sparkles } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import { NewsSection } from '../../feed/components/NewsSection'
 import { FeaturedCarousel } from '../../anime/components/FeaturedCarousel'
@@ -116,8 +116,7 @@ export const HomePage: React.FC = () => {
                       </div>
                       <div className={styles.cardInfo}>
                         <p className={styles.cardName}>{anime.titulo}</p>
-                        <div className={styles.cardRating}>
-                          <Star className={styles.starYellow} size={13} fill="currentColor" />
+                          <span className={styles.starYellow}>★</span>
                           <span className={styles.ratingText}>
                             {anime.calificacionPromedio ? Number(anime.calificacionPromedio).toFixed(1) : '—'}
                           </span>
@@ -180,10 +179,9 @@ export const HomePage: React.FC = () => {
                           </div>
                         </div>
                         <div className={styles.resenaStarsTop}>
-                          {Array.from({ length: 5 }).map((_, i) => {
-                            const estrellas = Math.round(((r.calificacion ?? 0) / 10) * 5);
-                            return <Star key={i} size={12} className={i < estrellas ? styles.starYellow : styles.starEmpty} fill={i < estrellas ? '#ffc107' : 'none'} />
-                          })}
+                          <span style={{ color: '#ffc107', fontSize: '12px', letterSpacing: '1px' }}>
+                            {'★'.repeat(Math.round(((r.calificacion ?? 0) / 10) * 5))}{'☆'.repeat(5 - Math.round(((r.calificacion ?? 0) / 10) * 5))}
+                          </span>
                         </div>
                         <p className={styles.resenaTexto}>{recortarResena(r.contenido)}</p>
                         <span className={styles.resenaHace}>{getTimeAgo(r.creadoEn)}</span>
@@ -204,7 +202,7 @@ export const HomePage: React.FC = () => {
           {/* TOP 10 RANKING — full list */}
           <aside className={styles.rankingsSidebar}>
             <h3 className={styles.sidebarTitle}>
-              <Trophy className={styles.trophyIcon} size={16} fill="currentColor" /> Mejor Valorados
+              <Award className={styles.trophyIcon} size={16} /> Mejor Valorados
             </h3>
             <div className={styles.rankingList}>
               {cargandoRanking ? (
@@ -224,7 +222,7 @@ export const HomePage: React.FC = () => {
                     <p className={styles.rankGenre}>{[tipoAnimeLabel(anime.tipo), anime.anio].filter(Boolean).join(' · ')}</p>
                   </div>
                   <span className={styles.rankScore}>
-                    <Star className={styles.starYellow} size={11} fill="currentColor" /> {Number(anime.calificacionPromedio).toFixed(1)}
+                    <span className={styles.starYellow}>★</span> {Number(anime.calificacionPromedio).toFixed(1)}
                   </span>
                 </div>
               ))}
