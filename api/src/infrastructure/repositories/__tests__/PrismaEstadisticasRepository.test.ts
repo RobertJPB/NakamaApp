@@ -36,10 +36,13 @@ describe('PrismaEstadisticasRepository', () => {
     ;(prisma.listaUsuario.count as ReturnType<typeof vi.fn>).mockResolvedValueOnce(15) // totalEnLista
 
     // Mock listas (Branch 1: User has lists)
-    ;(prisma.listaUsuario.findMany as ReturnType<typeof vi.fn>).mockResolvedValueOnce([
-      { animeId: 'anime-1' },
-      { animeId: 'anime-2' }
-    ])
+    ;(prisma.listaUsuario.findMany as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce([]) // animesVistosList
+      .mockResolvedValueOnce([]) // guardadosList
+      .mockResolvedValueOnce([
+        { animeId: 'anime-1' },
+        { animeId: 'anime-2' }
+      ])
 
     // Mock animesConGeneros
     ;(prisma.anime.findMany as ReturnType<typeof vi.fn>).mockResolvedValueOnce([
@@ -81,7 +84,10 @@ describe('PrismaEstadisticasRepository', () => {
     ;(prisma.listaUsuario.count as ReturnType<typeof vi.fn>).mockResolvedValue(0)
 
     // Mock listas (Branch 2: Lista vacía)
-    ;(prisma.listaUsuario.findMany as ReturnType<typeof vi.fn>).mockResolvedValueOnce([])
+    ;(prisma.listaUsuario.findMany as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce([]) // animesVistosList
+      .mockResolvedValueOnce([]) // guardadosList
+      .mockResolvedValueOnce([]) // listas
 
     // Mock fallback reseñas para géneros
     ;(prisma.resena.findMany as ReturnType<typeof vi.fn>).mockResolvedValueOnce([
