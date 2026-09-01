@@ -666,7 +666,7 @@ export class KitsuService implements IAnimeExternalService {
         .filter(q => q.length >= 2)
 
       const charSearches = charQueries.map(q =>
-        fetch(`https://kitsu.io/api/edge/characters?filter[name]=${encodeURIComponent(q)}&page[limit]=10&fields[character]=canonicalName,image`)
+        fetch(`https://kitsu.io/api/edge/characters?filter[name]=${encodeURIComponent(q)}&page[limit]=20&fields[character]=canonicalName,image`)
           .then(r => r.json())
           .catch(() => null)
       )
@@ -797,7 +797,7 @@ export class KitsuService implements IAnimeExternalService {
         ;(r?.data || []).forEach(addChar)
       })
 
-      const result = Array.from(map.values()).slice(0, 40)
+      const result = Array.from(map.values()).slice(0, 80)
       responseCache.set(cacheKey, result)
       return result
     } catch (e) {

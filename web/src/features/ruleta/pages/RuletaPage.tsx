@@ -43,8 +43,9 @@ export const RuletaPage: React.FC = () => {
   React.useEffect(() => {
     if (modo === 'todos') {
       setCargandoAniList(true)
-      // Pedimos 3 páginas de populares en paralelo para tener un buen pool de 63 animes
-      const paginas = [1, 2, 3, Math.ceil(Math.random() * 10) + 3]
+      // Pedimos 6 páginas de populares en paralelo para tener ~126 animes variados
+      const randomStart = Math.ceil(Math.random() * 20) + 1
+      const paginas = [1, 2, 3, 4, randomStart, randomStart + 1]
       const params: any = { perPage: 21 }
       if (generoAbierto && generoSeleccionado) {
         params.genero = generoSeleccionado
@@ -57,8 +58,10 @@ export const RuletaPage: React.FC = () => {
           animeId: a.externalId,
           anime: { titulo: a.titulo, imagenUrl: a.imagenUrl, tipo: a.tipo, anio: a.anio, generos: a.generos }
         }))
-        // Eliminar duplicados
-        const unicos = todos.filter((a, i, arr) => arr.findIndex(b => b.animeId === a.animeId) === i)
+        // Eliminar duplicados y mezclar aleatoriamente
+        const unicos = todos
+          .filter((a, i, arr) => arr.findIndex(b => b.animeId === a.animeId) === i)
+          .sort(() => Math.random() - 0.5)
         setAnimesAniList(unicos)
       }).finally(() => setCargandoAniList(false))
     }
