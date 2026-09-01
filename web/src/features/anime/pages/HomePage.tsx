@@ -121,7 +121,6 @@ export const HomePage: React.FC = () => {
                             {anime.calificacionPromedio ? Number(anime.calificacionPromedio).toFixed(1) : '—'}
                           </span>
                         </div>
-                      </div>
                     </Link>
                   ))
               }
