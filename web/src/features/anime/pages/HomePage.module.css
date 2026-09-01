@@ -1207,7 +1207,8 @@
   flex-shrink: 0;
   border-radius: 4px;
   overflow: hidden;
-  display: flex;
+  display: block;
+  height: 100%;
 }
 
 .resenaPoster img {
