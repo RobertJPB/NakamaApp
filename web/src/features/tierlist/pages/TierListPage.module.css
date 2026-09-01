@@ -639,12 +639,12 @@
     gap: 16px;
   }
   .page {
-    padding: var(--space-2) 0 var(--space-6);
-    margin: 0 -16px;
+    padding: var(--space-2) 8px var(--space-6);
     zoom: 1;
   }
   .tierBoard {
     padding: 0;
+    margin: 0 -24px;
     gap: 4px;
     border: none;
     border-radius: 0;
@@ -671,7 +671,6 @@
   .plantillasGrid {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 8px;
-    padding: 0 8px;
   }
   .plantillaPortada {
     height: 90px;
