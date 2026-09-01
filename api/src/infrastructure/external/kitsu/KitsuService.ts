@@ -680,6 +680,7 @@ export class KitsuService implements IAnimeExternalService {
       // Detectar el anime más relevante: priorizamos el que matchea la subquery más larga
       // y que no coincide con el nombre completo de la query (ej: "hinata naruto" → naruto, no hinata)
       let topAnimeId: string | null = null
+      let topAnimeTitles: string = ''
       for (let i = 0; i < subqueries.length; i++) {
         const animeData = (animeResults[i] as any)?.data?.[0]
         if (!animeData) continue
@@ -688,6 +689,7 @@ export class KitsuService implements IAnimeExternalService {
         // Esto filtra que "shoyo hinata" no use el anime "Shoyo" y en cambio detecte "hinata"
         if (animeData && sq.length >= 3) {
           topAnimeId = animeData.id
+          topAnimeTitles = Object.values(animeData.attributes?.titles || {}).join(' ').toLowerCase()
           // Si la subconsulta es una sola palabra y hay más palabras, ese es probablemente el anime
           // (ej: "hinata naruto" — "naruto" detecta el anime Naruto)
           if (palabras.length > 1 && palabras.includes(sq)) {
@@ -695,6 +697,12 @@ export class KitsuService implements IAnimeExternalService {
           }
         }
       }
+
+      // Detectar si la query completa es solo el nombre del anime (sin palabras de personaje)
+      // Ej: "mob psycho" → todas las palabras están en el título del anime → mostrar todos los personajes
+      const busquedaEsAnime = topAnimeId !== null && palabras.every(p =>
+        topAnimeTitles.includes(p.toLowerCase()) || busqueda.toLowerCase().split(' ').every(w => topAnimeTitles.includes(w))
+      )
 
       // Obtener personajes del anime detectado (principales primero)
       let animeChars: any[] = []
@@ -734,10 +742,12 @@ export class KitsuService implements IAnimeExternalService {
 
           animeChars = chars
             .filter((c: any) => {
+              // Si la búsqueda es el nombre del anime (sin palabras extra de personaje),
+              // mostrar TODOS los personajes del anime sin filtrar por nombre
+              if (busquedaEsAnime) return true
               if (palabras.length <= 1) return true  // query corta: mostrar todos
               const nombre = (c.attributes?.canonicalName || '').toLowerCase()
               // Incluir si el nombre del personaje contiene al menos UNA de las palabras
-              // (permite "shoyo hinata" → "Shouyou Hinata" aunque las letras difieran levemente)
               return palabrasPersonaje.some(p => {
                 if (nombre.includes(p.toLowerCase())) return true
                 // Fuzzy simple: comparar sin vocales largas/cortas (o↔ou, u↔uu)
