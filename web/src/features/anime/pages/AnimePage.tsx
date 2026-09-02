@@ -10,6 +10,7 @@ import { BotonLista }      from '../components/BotonLista'
 import { useBiblioteca }   from '../../../hooks/useBiblioteca'
 import styles              from './AnimePage.module.css'
 import { tipoAnimeLabel, traducirGenero } from '../../../lib/animeLabels'
+import { translateToSpanish } from '../../../lib/translate'
 import { Eye, Heart, Clock, Star, Share2, Users, Edit3, ChevronLeft, ChevronRight } from 'lucide-react'
 
 export const AnimePage: React.FC = () => {
@@ -28,6 +29,7 @@ export const AnimePage: React.FC = () => {
   const [tab, setTab] = useState<'info' | 'resenas'>('info')
   const [showLeftScroll, setShowLeftScroll] = useState(false)
   const [sinopsisExpandida, setSinopsisExpandida] = useState(false)
+  const [sinopsisTraducida, setSinopsisTraducida] = useState<string | null>(null)
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false)
   const [personajeSeleccionado, setPersonajeSeleccionado] = useState<any>(null)
   const [esMovil, setEsMovil] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 768)
@@ -41,6 +43,16 @@ export const AnimePage: React.FC = () => {
       }, 500)
     }
   }, [cargando, detalle?.anime, location.hash])
+
+  // Traducir sinopsis en el navegador si viene en inglés
+  useEffect(() => {
+    const sinopsis = detalle?.anime?.sinopsis
+    if (!sinopsis) return
+    setSinopsisTraducida(null)
+    translateToSpanish(sinopsis).then(translated => {
+      if (translated && translated !== sinopsis) setSinopsisTraducida(translated)
+    })
+  }, [detalle?.anime?.sinopsis])
 
   useEffect(() => {
     if (detalle?.anime?.stats) {
@@ -87,7 +99,8 @@ export const AnimePage: React.FC = () => {
   }
 
   const renderSinopsis = (): string => {
-    let text = (detalle?.anime?.sinopsis || '').trim();
+    // Usar traducción del navegador si está disponible; si no, usar la de la BD
+    let text = (sinopsisTraducida || detalle?.anime?.sinopsis || '').trim();
     // Eliminar notas de fuente como "(Fuente: ...)" o "(Source: ...)"
     text = text.replace(/\(?(Fuente|Source):[^\)]+\)?/gi, '').trim();
     // Eliminar el footer de MyAnimeList ("[Written by MAL Rewrite]" / "[Escrito por MAL Rewrite]")
