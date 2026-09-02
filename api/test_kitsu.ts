@@ -4,9 +4,9 @@ import { KitsuService } from './src/infrastructure/external/kitsu/KitsuService'
 async function run() {
   const service = new KitsuService();
   
-  // Monkey patch console to intercept inside KitsuService if needed, or just let it print
-  const res = await service.buscarPersonajes('jujutsu kaisen')
-  console.log('Result count:', res.length)
-  console.log(res.map(c => c.nombre).slice(0, 10))
+  const res = await service.obtenerDetalle('43367') // Frieren
+  console.log('Title:', res.titulo)
+  console.log('Synopsis:', res.sinopsis)
+  console.log('Translated?', (res as any).traducido)
 }
 run().catch(console.error)
