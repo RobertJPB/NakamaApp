@@ -99,7 +99,8 @@ export class AnimeController {
 
   clearSynopsis = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      await container.prisma.anime.updateMany({ data: { sinopsis: null } })
+      const { prisma } = require('../../infrastructure/database/prismaClient')
+      await prisma.anime.updateMany({ data: { sinopsis: null } })
       res.json({ message: 'Sinopsis limpiadas exitosamente en la base de datos de producción.' })
     } catch (err) {
       next(err)
