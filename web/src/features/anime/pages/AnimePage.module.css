@@ -374,7 +374,7 @@
   }
 
   .container {
-    padding: 115px 16px 20px 16px; /* Push content back down */
+    padding: 115px 8px 20px 8px; /* Push content back down */
   }
 
   .layoutGrid { 
@@ -466,10 +466,10 @@
   .castGrid {
     -webkit-overflow-scrolling: touch;
     width: auto;
-    margin-left: -16px;
-    margin-right: -16px;
-    padding-left: 16px;
-    padding-right: 16px;
+    margin-left: -8px;
+    margin-right: -8px;
+    padding-left: 8px;
+    padding-right: 8px;
     padding-bottom: 15px;
   }
   
