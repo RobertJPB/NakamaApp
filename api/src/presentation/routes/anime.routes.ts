@@ -5,6 +5,7 @@ import { limiterProxyImagen } from '../middlewares/rateLimit'
 const router = Router()
 const ctrl = new AnimeController()
 
+router.get('/admin/clear-synopsis', ctrl.clearSynopsis) // Temporary route to clear prod db
 router.get('/', ctrl.buscar)
 router.get('/populares', ctrl.populares)
 router.get('/personajes', ctrl.personajes)
