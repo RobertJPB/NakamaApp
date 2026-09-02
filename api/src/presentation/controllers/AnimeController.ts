@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import { container } from '../../infrastructure/container'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
-import { prisma } from '../../infrastructure/database/prismaClient'
+import { prisma } from '../../infrastructure/database/prisma/client'
 
 export class AnimeController {
   buscar = async (req: Request, res: Response, next: NextFunction) => {
