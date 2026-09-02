@@ -13,6 +13,7 @@ interface FeedItemInteractionsProps {
   initialCommentsCount: number
   initialComments?: any[]
   hasMoreComments?: boolean
+  hideCommentPreview?: boolean
   onDeleted: (id: string) => void
 }
 
@@ -28,6 +29,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   initialCommentsCount,
   initialComments,
   hasMoreComments,
+  hideCommentPreview = false,
   onDeleted
 }) => {
   const { usuario } = useAuth()
@@ -291,7 +293,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
         </button>
       </div>
 
-      {!showComments && commentTree.length > 0 && (
+      {!showComments && !hideCommentPreview && commentTree.length > 0 && (
         <div className={`${styles.commentsSection} ${styles.hasThread}`} style={{ borderTop: 'none', paddingTop: '12px', marginTop: '4px' }}>
           <div className={styles.commentsList}>
             {commentTree.slice(0, 2).map(c => renderCommentNode(c))}

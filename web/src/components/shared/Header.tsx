@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Search, Sliders, Bell, Menu, X, Library, Table2, Settings, Award, LogOut, BarChart2 } from 'lucide-react'
+import { Search, Sliders, Bell, Menu, X, Library, Table2, Settings, Trophy, LogOut, BarChart2 } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotificaciones } from '../../hooks/useNotificaciones'
@@ -322,7 +322,7 @@ export const Header: React.FC = () => {
                   <RuletaIcon size={18} /> Ruleta
                 </Link>
                 <Link to="/ranking" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
-                  <Award size={18} /> Ranking
+                  <Trophy size={18} /> Ranking
                 </Link>
                 {estaAutenticado && (
                   <Link to={`/perfil/${usuario?.username}/estadisticas`} className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>

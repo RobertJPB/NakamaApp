@@ -141,6 +141,7 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
             initialHasLiked={resena.hasLiked || false}
             initialCommentsCount={resena.totalComentarios || 0}
             initialComments={resena.comentarios}
+            hideCommentPreview={true}
             onDeleted={(id) => onDeleted?.(id)}
           />
         </div>

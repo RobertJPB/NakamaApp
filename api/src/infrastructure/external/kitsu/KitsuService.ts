@@ -56,12 +56,17 @@ export async function translateText(text: string): Promise<string | null> {
   const validar = (t: string | undefined): t is string =>
     !!t && !esErrorTraduccion(t) && !t.startsWith('QUERY')
 
+  const headers = { 
+    'Content-Type': 'application/x-www-form-urlencoded',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36'
+  }
+
   try {
     const res = await fetch(
       `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers,
         body: 'q=' + encodeURIComponent(text),
       }
     )
@@ -82,7 +87,8 @@ export async function translateText(text: string): Promise<string | null> {
   // Fallback a clients5 (solo GET soportado usualmente)
   try {
     const res = await fetch(
-      `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=es&q=${encodeURIComponent(text.substring(0, 1500))}`
+      `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=es&q=${encodeURIComponent(text.substring(0, 1500))}`,
+      { headers: { 'User-Agent': headers['User-Agent'] } }
     )
     if (res.ok) {
       const data = (await res.json()) as any
@@ -104,7 +110,7 @@ export async function translateText(text: string): Promise<string | null> {
     let success = true
     for (const chunk of chunks) {
       const res = await fetch(
-        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|es`
+        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|es&de=support@nakama.com`
       )
       if (!res.ok) {
         success = false
@@ -483,7 +489,12 @@ export class KitsuService implements IAnimeExternalService {
       personajes,
     }
 
-    responseCache.set(cacheKey, result)
+    if ((animeMapping as any).traducido === false) {
+      responseCache.set(cacheKey, result, { ttl: 1000 * 60 * 5 }) // Reintentar la traducción en 5 mins
+    } else {
+      responseCache.set(cacheKey, result)
+    }
+
     return result
   }
 
