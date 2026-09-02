@@ -435,7 +435,7 @@ export const AnimePage: React.FC = () => {
             <div className={styles.reviewsGrid}>
               {(anime.resenas ?? []).length === 0
                 ? <p className={styles.vacio}>Aún no hay reseñas para este anime.</p>
-                : (anime.resenas ?? []).map((r: any) => <ResenaCard key={r.id} resena={r} />)
+                : (anime.resenas ?? []).map((r: any) => <ResenaCard key={r.id} resena={r} hideAnimeContext={true} />)
               }
             </div>
           </div>

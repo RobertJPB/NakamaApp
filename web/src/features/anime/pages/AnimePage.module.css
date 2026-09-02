@@ -368,15 +368,10 @@
     margin-top: -85px; /* Pull background up behind the header */
     margin-left: -16px;
     margin-right: -16px;
-    zoom: 1; /* Disable the 0.9 zoom on mobile to avoid black bars on the sides */
-  }
-
-  .backdrop {
-    top: 0;
-    height: 480px;
   }
 
   .container {
+    zoom: 0.9;
     padding: 115px 16px 20px 16px; /* Push content back down, keep side padding */
   }
 

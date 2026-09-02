@@ -1,19 +1,11 @@
 async function run() {
-  const malId = '40748'
-  const jikanRes = await fetch(`https://api.jikan.moe/v4/anime/${malId}/characters`)
-  if (jikanRes.ok) {
-    const jikanData = (await jikanRes.json()) as any
-    const jikanChars = (jikanData.data || [])
-      .filter(
-        (entry: any) =>
-          entry.character?.images?.webp?.image_url ||
-          entry.character?.images?.jpg?.image_url
-      )
-      .slice(0, 40)
-    console.log('Jikan characters count:', jikanChars.length)
-    console.log(jikanChars.slice(0, 5).map((e: any) => e.character.name))
-  } else {
-    console.log('Jikan failed:', jikanRes.status)
-  }
+  const externalId = '11' // AOT
+  const res = await fetch(`https://kitsu.io/api/edge/anime/${externalId}/anime-characters?include=character&page[limit]=40`, {
+    headers: { Accept: 'application/vnd.api+json' }
+  })
+  const data = await res.json()
+  console.log('Kitsu raw:', Object.keys(data))
+  if (data.data) console.log('Data length:', data.data.length)
+  if (data.included) console.log('Included length:', data.included.length)
 }
 run().catch(console.error)

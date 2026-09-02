@@ -7,9 +7,14 @@ import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions
 import { useAuth } from '../../../hooks/useAuth'
 import { ReviewModal } from './ReviewModal'
 
-interface ResenaCardProps { resena: any; onDeleted?: (id: string) => void; onUpdated?: (resena: any) => void }
+interface ResenaCardProps { 
+  resena: any; 
+  onDeleted?: (id: string) => void; 
+  onUpdated?: (resena: any) => void;
+  hideAnimeContext?: boolean;
+}
 
-export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDeleted, onUpdated }) => {
+export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDeleted, onUpdated, hideAnimeContext }) => {
   const { usuario } = useAuth()
   const [resena, setResena] = useState(resenaInit)
   const [spoiler, setSpoiler] = useState(false)
@@ -73,11 +78,15 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
           <Link to={`/perfil/${resena.usuario?.username}`} className={styles.entradaUsuario}>
             @{resena.usuario?.username}
           </Link>
-          {' '}<span className={styles.entradaAccion}>dejó una reseña de</span>{' '}
-          {resena.anime && (
-            <Link to={`/anime/${resena.anime.externalId}`} className={styles.entradaAnime}>
-              {resena.anime.titulo}
-            </Link>
+          {!hideAnimeContext && (
+            <>
+              {' '}<span className={styles.entradaAccion}>dejó una reseña de</span>{' '}
+              {resena.anime && (
+                <Link to={`/anime/${resena.anime.externalId}`} className={styles.entradaAnime}>
+                  {resena.anime.titulo}
+                </Link>
+              )}
+            </>
           )}
         </p>
         {resena.esPublica === false && (
@@ -148,9 +157,9 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
       </div>
 
       {/* Imagen del anime + estrellas (a la derecha, fuera del contenido) */}
-      {(resena.anime?.imagenUrl || resena.calificacion) && (
+      {((resena.anime?.imagenUrl && !hideAnimeContext) || resena.calificacion) && (
         <div className={styles.entradaMedia}>
-          {resena.anime?.imagenUrl && (
+          {resena.anime?.imagenUrl && !hideAnimeContext && (
             <Link to={`/anime/${resena.anime.externalId}`} className={styles.entradaThumb}>
               <img src={resena.anime.imagenUrl} alt={resena.anime.titulo} />
             </Link>
