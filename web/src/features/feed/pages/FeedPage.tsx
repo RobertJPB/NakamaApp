@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Layout }   from '../../../components/shared/Layout'
-import { Link }     from 'react-router-dom'
+import { Link, useNavigate }     from 'react-router-dom'
 import { api, getCached } from '../../../lib/axios'
 import { useAuthStore } from '../../../store/authStore'
 import { ComposerTrigger } from '../components/ComposerTrigger'
@@ -55,6 +55,7 @@ const SpoilerText: React.FC<{ contenido: string, contieneSpoiler: boolean }> = (
 }
 
 export const FeedPage: React.FC = () => {
+  const navigate             = useNavigate()
   const usuario              = useAuthStore(s => s.usuario)
 
   // Load from cache immediately if available
