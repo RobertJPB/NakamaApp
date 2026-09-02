@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import { container } from '../../infrastructure/container'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
+import { prisma } from '../../infrastructure/database/prismaClient'
 
 export class AnimeController {
   buscar = async (req: Request, res: Response, next: NextFunction) => {
@@ -99,7 +100,6 @@ export class AnimeController {
 
   clearSynopsis = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { prisma } = require('../../infrastructure/database/prismaClient')
       await prisma.anime.updateMany({ data: { sinopsis: null } })
       res.json({ message: 'Sinopsis limpiadas exitosamente en la base de datos de producción.' })
     } catch (err) {

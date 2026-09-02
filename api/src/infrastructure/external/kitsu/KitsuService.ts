@@ -418,7 +418,7 @@ export class KitsuService implements IAnimeExternalService {
                   console.log(`[KitsuService] Got ${personajes.length} characters from Jikan`)
                 }
               }
-            } catch (err) {
+            } catch {
               console.log('[KitsuService] Jikan failed, attempting Shikimori fallback')
             }
 
