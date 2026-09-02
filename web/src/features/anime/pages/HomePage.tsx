@@ -230,8 +230,9 @@ export const HomePage: React.FC = () => {
             )}
           </div>
         </section>
+      </section>
 
-        {/* NOTICIAS */}
+      {/* NOTICIAS */}
         <NewsSection />
     </Layout>
   )
