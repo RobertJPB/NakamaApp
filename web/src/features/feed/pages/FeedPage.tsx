@@ -289,14 +289,8 @@ export const FeedPage: React.FC = () => {
                   <article 
                     key={entrada.id} 
                     className={styles.entrada}
-                    style={entrada.tipo.includes('resena') && entrada.externalId ? { cursor: 'pointer' } : {}}
-                    onClick={() => {
-                      if (entrada.tipo.includes('resena') && entrada.externalId) {
-                        navigate(`/anime/${entrada.externalId}#resenas`)
-                      }
-                    }}
                   >
-                    <div className={styles.entradaAvatarWrap} onClick={(e) => e.stopPropagation()}>
+                    <div className={styles.entradaAvatarWrap}>
                       <Link to={`/perfil/${entrada.actorUsername}`} className={styles.entradaAvatarLink} aria-label={`Perfil de @${entrada.actorUsername}`}>
                         <div className={styles.entradaAvatar}>
                           {entrada.actorAvatar
