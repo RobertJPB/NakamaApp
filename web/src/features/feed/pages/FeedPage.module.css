@@ -58,7 +58,7 @@
 .entradaUsuario:hover { color: var(--color-acento); }
 .entradaUsername { color: var(--color-texto-muted); font-weight: 400; font-size: var(--text-xs); margin-left: 4px; }
 .entradaAccion { color: var(--color-texto-muted); }
-.entradaAnime  { color: var(--color-acento); font-weight: 600; text-decoration: none; }
+.entradaAnime  { color: #ffffff; font-weight: 600; text-decoration: none; }
 .entradaAnime:hover { text-decoration: underline; }
 
 .badgePrivada {
@@ -99,17 +99,9 @@
 }
 
 .verMasTextBtn {
-  background: none;
-  border: none;
-  color: #ffc107;
-  font-size: 13px;
-  cursor: pointer;
-  padding: 0;
-  margin-top: -8px;
-  margin-bottom: 8px;
-  font-weight: 600;
-  text-align: left;
-  align-self: flex-start;
+  background: none; border: none; color: #ffffff;
+  font-size: var(--text-xs); cursor: pointer; padding: 0;
+  margin-top: -4px; font-weight: 600; text-align: left; align-self: flex-start;
 }
 .verMasTextBtn:hover {
   text-decoration: underline;

@@ -489,9 +489,7 @@ export class KitsuService implements IAnimeExternalService {
       personajes,
     }
 
-    if ((animeMapping as any).traducido === false) {
-      responseCache.set(cacheKey, result, { ttl: 1000 * 60 * 5 }) // Reintentar la traducción en 5 mins
-    } else {
+    if ((animeMapping as any).traducido !== false) {
       responseCache.set(cacheKey, result)
     }
 
