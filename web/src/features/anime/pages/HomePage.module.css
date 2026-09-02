@@ -1233,8 +1233,8 @@
 }
 
 .resenaCard:hover {
-  border-color: rgba(255, 204, 0, 0.2);
-  background: rgba(255, 204, 0, 0.03);
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .resenaHeader {

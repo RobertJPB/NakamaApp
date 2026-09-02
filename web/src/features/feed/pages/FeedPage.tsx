@@ -285,8 +285,17 @@ export const FeedPage: React.FC = () => {
               feed.map((entrada: any) => {
                 const tipo = TIPO_LABEL[entrada.tipo] ?? { emoji: '•', texto: 'hizo algo en' }
                 return (
-                  <article key={entrada.id} className={styles.entrada}>
-                    <div className={styles.entradaAvatarWrap}>
+                  <article 
+                    key={entrada.id} 
+                    className={styles.entrada}
+                    style={entrada.tipo.includes('resena') && entrada.externalId ? { cursor: 'pointer' } : {}}
+                    onClick={() => {
+                      if (entrada.tipo.includes('resena') && entrada.externalId) {
+                        navigate(`/anime/${entrada.externalId}#resenas`)
+                      }
+                    }}
+                  >
+                    <div className={styles.entradaAvatarWrap} onClick={(e) => e.stopPropagation()}>
                       <Link to={`/perfil/${entrada.actorUsername}`} className={styles.entradaAvatarLink} aria-label={`Perfil de @${entrada.actorUsername}`}>
                         <div className={styles.entradaAvatar}>
                           {entrada.actorAvatar

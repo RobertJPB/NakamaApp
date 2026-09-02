@@ -201,15 +201,20 @@ export const HomePage: React.FC = () => {
               <p style={{ color: 'var(--color-texto-muted)', fontSize: 'var(--text-sm)' }}>No hay reseñas aún.</p>
             ) : (
               (window.innerWidth <= 768 ? resenasRecientes.slice(0, 3) : resenasRecientes.slice(0, 6)).map(r => (
-                <article key={r.id} className={styles.resenaCard}>
+                <article 
+                  key={r.id} 
+                  className={styles.resenaCard} 
+                  onClick={() => navigate(`/anime/${r.anime.externalId}#resenas`)}
+                  style={{ cursor: 'pointer' }}
+                >
                   <div className={styles.resenaContent}>
                     <div className={styles.resenaHeader}>
-                      <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaAvatar} style={{ textDecoration: 'none' }}>
+                      <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaAvatar} style={{ textDecoration: 'none' }} onClick={(e) => e.stopPropagation()}>
                         {r.usuario.avatarUrl ? <img src={r.usuario.avatarUrl} alt="" loading="lazy" decoding="async" style={{width:'100%', height:'100%', objectFit:'cover', borderRadius:'50%'}} /> : r.usuario.username.charAt(0).toUpperCase()}
                       </Link>
                       <div className={styles.resenaUserInfo}>
-                        <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaUsuario} style={{ textDecoration: 'none' }}>{r.usuario.username}</Link>
-                        <Link to={`/anime/${r.anime.externalId}`} className={styles.resenaAnime} style={{ textDecoration: 'none' }}>{r.anime.titulo}</Link>
+                        <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaUsuario} style={{ textDecoration: 'none' }} onClick={(e) => e.stopPropagation()}>{r.usuario.username}</Link>
+                        <Link to={`/anime/${r.anime.externalId}`} className={styles.resenaAnime} style={{ textDecoration: 'none' }} onClick={(e) => e.stopPropagation()}>{r.anime.titulo}</Link>
                       </div>
                     </div>
                     <div className={styles.resenaStarsTop}>
@@ -221,7 +226,7 @@ export const HomePage: React.FC = () => {
                     <span className={styles.resenaHace}>{getTimeAgo(r.creadoEn)}</span>
                   </div>
                   {r.anime?.imagenUrl && (
-                    <Link to={`/anime/${r.anime.externalId}`} className={styles.resenaPoster}>
+                    <Link to={`/anime/${r.anime.externalId}`} className={styles.resenaPoster} onClick={(e) => e.stopPropagation()}>
                       <img src={r.anime.imagenUrl} alt={r.anime.titulo} loading="lazy" decoding="async" />
                     </Link>
                   )}

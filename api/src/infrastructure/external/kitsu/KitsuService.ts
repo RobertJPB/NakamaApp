@@ -380,39 +380,69 @@ export class KitsuService implements IAnimeExternalService {
           )
           const malId = malMapping?.attributes?.externalId
           if (malId) {
-            console.log(`[KitsuService] Fetching characters from Jikan for MAL ID: ${malId}`)
-            const jikanRes = await fetch(`https://api.jikan.moe/v4/anime/${malId}/characters`)
-            if (jikanRes.ok) {
-              const jikanData = (await jikanRes.json()) as any
-              const jikanChars = (jikanData.data || [])
-                .filter(
-                  (entry: any) =>
-                    entry.character?.images?.webp?.image_url ||
-                    entry.character?.images?.jpg?.image_url
-                )
-                .slice(0, 40) // Aumentado a 40 personajes
-              
-              if (jikanChars.length > personajes.length) {
-                personajes.length = 0 // Limpiar los de Kitsu
-                jikanChars.forEach((entry: any) => {
-                  const rawName: string = entry.character.name || 'Desconocido'
-                  // Jikan devuelve nombres en formato "Apellido, Nombre" → invertir a "Nombre Apellido"
-                  const nombre = rawName.includes(',')
-                    ? rawName
-                        .split(',')
-                        .map((s: string) => s.trim())
-                        .reverse()
-                        .join(' ')
-                    : rawName
-                  personajes.push({
-                    id: entry.character.mal_id.toString(),
-                    nombre,
-                    imagenUrl:
-                      entry.character.images?.webp?.image_url ||
-                      entry.character.images?.jpg?.image_url,
+            let jikanSuccess = false
+            try {
+              console.log(`[KitsuService] Fetching characters from Jikan for MAL ID: ${malId}`)
+              const jikanRes = await fetch(`https://api.jikan.moe/v4/anime/${malId}/characters`)
+              if (jikanRes.ok) {
+                const jikanData = (await jikanRes.json()) as any
+                const jikanChars = (jikanData.data || [])
+                  .filter(
+                    (entry: any) =>
+                      entry.character?.images?.webp?.image_url ||
+                      entry.character?.images?.jpg?.image_url
+                  )
+                  .slice(0, 40) // Aumentado a 40 personajes
+                
+                if (jikanChars.length > personajes.length) {
+                  personajes.length = 0 // Limpiar los de Kitsu
+                  jikanChars.forEach((entry: any) => {
+                    const rawName: string = entry.character.name || 'Desconocido'
+                    // Jikan devuelve nombres en formato "Apellido, Nombre" → invertir a "Nombre Apellido"
+                    const nombre = rawName.includes(',')
+                      ? rawName
+                          .split(',')
+                          .map((s: string) => s.trim())
+                          .reverse()
+                          .join(' ')
+                      : rawName
+                    personajes.push({
+                      id: entry.character.mal_id.toString(),
+                      nombre,
+                      imagenUrl:
+                        entry.character.images?.webp?.image_url ||
+                        entry.character.images?.jpg?.image_url,
+                    })
                   })
-                })
-                console.log(`[KitsuService] Got ${personajes.length} characters from Jikan`)
+                  jikanSuccess = true
+                  console.log(`[KitsuService] Got ${personajes.length} characters from Jikan`)
+                }
+              }
+            } catch (err) {
+              console.log('[KitsuService] Jikan failed, attempting Shikimori fallback')
+            }
+
+            if (!jikanSuccess) {
+              console.log(`[KitsuService] Fetching characters from Shikimori for MAL ID: ${malId}`)
+              const shikiRes = await fetch(`https://shikimori.one/api/animes/${malId}/roles`)
+              if (shikiRes.ok) {
+                const shikiData = await shikiRes.json()
+                if (Array.isArray(shikiData)) {
+                  const shikiChars = shikiData.filter(r => r.roles.includes('Main') || r.roles.includes('Supporting')).slice(0, 40)
+                  if (shikiChars.length > personajes.length) {
+                    personajes.length = 0
+                    shikiChars.forEach((entry: any) => {
+                      if (!entry.character) return
+                      const img = entry.character.image?.original
+                      personajes.push({
+                        id: entry.character.id.toString(),
+                        nombre: entry.character.name || 'Desconocido',
+                        imagenUrl: img ? `https://shikimori.one${img}` : null
+                      })
+                    })
+                    console.log(`[KitsuService] Got ${personajes.length} characters from Shikimori`)
+                  }
+                }
               }
             }
           }

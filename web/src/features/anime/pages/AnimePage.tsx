@@ -34,6 +34,15 @@ export const AnimePage: React.FC = () => {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (!cargando && detalle?.anime && location.hash === '#resenas') {
+      setTimeout(() => {
+        const el = document.getElementById('resenas')
+        if (el) el.scrollIntoView({ behavior: 'smooth' })
+      }, 500)
+    }
+  }, [cargando, detalle?.anime, location.hash])
+
+  useEffect(() => {
     if (detalle?.anime?.stats) {
       setStatsLocales({
         viendo: detalle.anime.stats.viendo ?? 0,
@@ -430,7 +439,7 @@ export const AnimePage: React.FC = () => {
           )}
 
           {/* ── SECCIÓN INFERIOR (Reseñas) ── */}
-          <div className={styles.reviewsSection}>
+          <div id="resenas" className={styles.reviewsSection}>
             <h3 className={styles.reviewsHeader}>RESEÑAS POPULARES</h3>
             <div className={styles.reviewsGrid}>
               {(anime.resenas ?? []).length === 0
