@@ -366,6 +366,8 @@
 @media (max-width: 768px) {
   .pageWrapper {
     margin-top: -85px; /* Pull background up behind the header */
+    margin-left: -16px;
+    margin-right: -16px;
     zoom: 1; /* Disable the 0.9 zoom on mobile to avoid black bars on the sides */
   }
 
@@ -375,7 +377,7 @@
   }
 
   .container {
-    padding: 115px 8px 20px 8px; /* Push content back down */
+    padding: 115px 16px 20px 16px; /* Push content back down, keep side padding */
   }
 
   .layoutGrid { 
@@ -387,15 +389,14 @@
   
   .mainCol { display: contents; }
   
-  .header { order: -1; margin-bottom: 0; padding: 0 4px; }
+  .header { order: -1; margin-bottom: 0; }
   .leftCol { order: 0; width: 100%; }
   
   .synopsis { 
     order: 1; 
-    line-height: 1.7;
+    line-height: 1.7; /* Separamos un poco más las líneas */
     letter-spacing: 0.2px;
     margin-top: 12px;
-    padding: 0 4px;
   }
   .synopsis p:not(:first-child) {
     display: none;
@@ -408,19 +409,18 @@
     display: inline-block;
   }
 
-  .infoRow { order: 2; padding: 0 4px; }
-  .section { order: 3; padding: 0 4px 15px 4px; }
+  .infoRow { order: 2; }
+  .section { order: 3; }
   
   .subtitle {
     flex-wrap: wrap;
     font-size: 12px;
     gap: 6px;
-    padding: 0 4px;
   }
   
   .leftCol { 
     display: grid; 
-    grid-template-columns: 140px 1fr; /* Make poster smaller on mobile to leave more room */
+    grid-template-columns: 180px 1fr; 
     grid-template-areas: 
       "poster actions"
       "stats actions";
