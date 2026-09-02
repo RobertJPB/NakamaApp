@@ -698,22 +698,31 @@ export class KitsuService implements IAnimeExternalService {
         }
       }
 
+      console.log('DEBUG: topAnimeId =', topAnimeId, 'topAnimeTitles =', topAnimeTitles)
+
       // Detectar si la query completa es solo el nombre del anime (sin palabras de personaje)
       // Ej: "mob psycho" → todas las palabras están en el título del anime → mostrar todos los personajes
       const busquedaEsAnime = topAnimeId !== null && palabras.every(p =>
         topAnimeTitles.includes(p.toLowerCase()) || busqueda.toLowerCase().split(' ').every(w => topAnimeTitles.includes(w))
       )
+      console.log('DEBUG: busquedaEsAnime =', busquedaEsAnime)
 
       // Obtener personajes del anime detectado (principales primero)
       let animeChars: any[] = []
       if (topAnimeId) {
         try {
-          const fetchPage = (offset: number): Promise<any> => fetch(
+          const fetchPageAnimeChars = (offset: number): Promise<any> => fetch(
             `https://kitsu.io/api/edge/anime/${topAnimeId}/anime-characters?include=character&page[limit]=20&page[offset]=${offset}&fields[character]=canonicalName,image&sort=role`
           ).then((r) => r.json()).catch(() => null)
 
+          const fetchPageCastings = (offset: number): Promise<any> => fetch(
+            `https://kitsu.io/api/edge/castings?filter[media_id]=${topAnimeId}&filter[media_type]=Anime&filter[is_character]=true&include=character&page[limit]=20&page[offset]=${offset}`
+          ).then((r) => r.json()).catch(() => null)
+
+          // Kitsu a veces usa 'anime-characters' y a veces 'castings' para los personajes. Pedimos ambos.
           const pages = await Promise.all([
-            fetchPage(0), fetchPage(20), fetchPage(40), fetchPage(60), fetchPage(80)
+            fetchPageAnimeChars(0), fetchPageAnimeChars(20), fetchPageAnimeChars(40),
+            fetchPageCastings(0), fetchPageCastings(20), fetchPageCastings(40)
           ])
 
           const mediaChars = pages.flatMap(p => p?.data || [])
@@ -726,9 +735,14 @@ export class KitsuService implements IAnimeExternalService {
             }
           })
 
-          const chars = includedChars.filter(
-            (inc: any) => inc.type === 'characters' && inc.attributes?.image
-          )
+          // Filtrar duplicados de 'includedChars' porque podríamos haber pedido los mismos personajes dos veces
+          const uniqueCharsMap = new Map<string, any>()
+          includedChars.forEach((inc: any) => {
+            if (inc.type === 'characters' && inc.attributes?.image && !uniqueCharsMap.has(inc.id)) {
+              uniqueCharsMap.set(inc.id, inc)
+            }
+          })
+          const chars = Array.from(uniqueCharsMap.values())
 
           // Si la búsqueda tiene varias palabras y detectamos un anime,
           // filtramos los personajes del anime por las palabras que NO son el anime
@@ -770,6 +784,8 @@ export class KitsuService implements IAnimeExternalService {
               return roleA - roleB
             })
           }
+
+          console.log('DEBUG: animeChars.length before fallback =', animeChars.length)
 
           // Fallback a Jikan (API pública de MAL) cuando Kitsu no tiene personajes (o tiene muy pocos, < 10)
           if (animeChars.length < 10 && topAnimeId) {
