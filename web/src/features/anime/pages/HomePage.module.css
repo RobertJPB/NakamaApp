@@ -765,6 +765,9 @@
   .bottomGrid {
     grid-template-columns: 1fr;
   }
+  .mainGridContent { order: 1; }
+  .resenasSection { order: 2; margin-top: 0 !important; }
+  .rankingsSidebar { order: 3; }
 }
 
 @media (max-width: 600px) {
@@ -1173,6 +1176,7 @@
   flex-direction: column;
   gap: 16px;
   padding-bottom: 40px;
+  grid-column: 1 / -1;
 }
 
 .resenasGrid {

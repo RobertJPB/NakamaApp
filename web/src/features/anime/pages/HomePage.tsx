@@ -184,7 +184,6 @@ export const HomePage: React.FC = () => {
             </div>
             <Link to="/ranking" className={styles.rankingViewMore} style={{ marginTop: 8 }}>Ver ranking completo</Link>
           </aside>
-        </section>
 
         {/* RESEÑAS RECIENTES */}
         <section className={styles.resenasSection} style={{ marginTop: '48px' }}>
