@@ -770,6 +770,53 @@ export class KitsuService implements IAnimeExternalService {
               return roleA - roleB
             })
           }
+
+          // Fallback a Jikan (API pública de MAL) cuando Kitsu no tiene personajes (o tiene muy pocos, < 10)
+          if (animeChars.length < 10 && topAnimeId) {
+            try {
+              const mappingRes = await fetch(`https://kitsu.io/api/edge/anime/${topAnimeId}/mappings`, {
+                headers: { Accept: 'application/vnd.api+json' },
+              })
+              if (mappingRes.ok) {
+                const mappingData = (await mappingRes.json()) as any
+                const malMapping = (mappingData.data || []).find(
+                  (m: any) => m.attributes?.externalSite === 'myanimelist/anime'
+                )
+                const malId = malMapping?.attributes?.externalId
+                if (malId) {
+                  const jikanRes = await fetch(`https://api.jikan.moe/v4/anime/${malId}/characters`)
+                  if (jikanRes.ok) {
+                    const jikanData = (await jikanRes.json()) as any
+                    const jikanChars = (jikanData.data || [])
+                      .filter(
+                        (entry: any) =>
+                          entry.character?.images?.webp?.image_url ||
+                          entry.character?.images?.jpg?.image_url
+                      )
+                      .slice(0, 40)
+                    
+                    jikanChars.forEach((entry: any) => {
+                      const rawName: string = entry.character.name || 'Desconocido'
+                      const nombre = rawName.includes(',')
+                        ? rawName.split(',').map((s: string) => s.trim()).reverse().join(' ')
+                        : rawName
+                      animeChars.push({
+                        id: entry.character.mal_id.toString(),
+                        attributes: {
+                          canonicalName: nombre,
+                          image: {
+                            original: entry.character.images?.webp?.image_url || entry.character.images?.jpg?.image_url
+                          }
+                        }
+                      })
+                    })
+                  }
+                }
+              }
+            } catch (err) {
+              console.error('Jikan character fallback error in search:', err)
+            }
+          }
         } catch (err) {
           console.error('Error fetching anime characters:', err)
         }
@@ -806,6 +853,34 @@ export class KitsuService implements IAnimeExternalService {
       charResults.forEach((r: any) => {
         ;(r?.data || []).forEach(addChar)
       })
+
+      // Fallback final: Si después de todo Kitsu no arrojó ningún personaje (búsqueda de personaje directa fallida)
+      // intentamos buscar directamente en Jikan por nombre.
+      if (map.size === 0) {
+        try {
+          const jikanSearchRes = await fetch(`https://api.jikan.moe/v4/characters?q=${encodeURIComponent(busqueda)}&order_by=favorites&sort=desc&limit=20`)
+          if (jikanSearchRes.ok) {
+            const jikanData = (await jikanSearchRes.json()) as any
+            ;(jikanData.data || []).forEach((entry: any) => {
+              if (entry.images?.webp?.image_url || entry.images?.jpg?.image_url) {
+                const rawName: string = entry.name || 'Desconocido'
+                const nombre = rawName.includes(',')
+                  ? rawName.split(',').map((s: string) => s.trim()).reverse().join(' ')
+                  : rawName
+                const id = entry.mal_id.toString()
+                map.set(id, {
+                  id,
+                  nombre,
+                  imagenUrl: entry.images?.webp?.image_url || entry.images?.jpg?.image_url,
+                  animeTitulo: null,
+                })
+              }
+            })
+          }
+        } catch (err) {
+          console.error('General Jikan character search fallback error:', err)
+        }
+      }
 
       const result = Array.from(map.values()).slice(0, 80)
       responseCache.set(cacheKey, result)
