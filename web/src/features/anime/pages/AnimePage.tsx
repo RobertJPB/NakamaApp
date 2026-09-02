@@ -32,6 +32,7 @@ export const AnimePage: React.FC = () => {
   const [sinopsisTraducida, setSinopsisTraducida] = useState<string | null>(null)
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false)
   const [personajeSeleccionado, setPersonajeSeleccionado] = useState<any>(null)
+  const [personajesExtra, setPersonajesExtra] = useState<any[]>([])
   const [esMovil, setEsMovil] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 768)
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -53,6 +54,44 @@ export const AnimePage: React.FC = () => {
       if (translated && translated !== sinopsis) setSinopsisTraducida(translated)
     })
   }, [detalle?.anime?.sinopsis])
+
+  // Si el backend devuelve menos de 20 personajes, buscar más desde el navegador
+  useEffect(() => {
+    const chars = detalle?.personajes ?? []
+    const externalId = detalle?.anime?.externalId ?? id
+    if (!externalId || chars.length >= 20) { setPersonajesExtra([]); return }
+    setPersonajesExtra([])
+    ;(async () => {
+      try {
+        // Paso 1: obtener MAL ID desde Kitsu mappings
+        const mapRes = await fetch(`https://kitsu.io/api/edge/anime/${externalId}/mappings`, {
+          headers: { Accept: 'application/vnd.api+json' }
+        })
+        if (!mapRes.ok) return
+        const mapData = await mapRes.json()
+        const malMapping = (mapData.data ?? []).find((m: any) => m.attributes?.externalSite === 'myanimelist/anime')
+        const malId = malMapping?.attributes?.externalId
+        if (!malId) return
+
+        // Paso 2: buscar personajes en Shikimori (proxy-free, sin bloqueo)
+        const shikiRes = await fetch(`https://shikimori.one/api/animes/${malId}/roles`)
+        if (!shikiRes.ok) return
+        const shikiData = await shikiRes.json()
+        if (!Array.isArray(shikiData)) return
+        const nuevos = shikiData
+          .filter((r: any) => (r.roles?.includes('Main') || r.roles?.includes('Supporting')) && r.character?.image?.original)
+          .slice(0, 40)
+          .map((r: any) => ({
+            id: String(r.character.id),
+            nombre: r.character.name ?? 'Desconocido',
+            imagenUrl: `https://shikimori.one${r.character.image.original}`
+          }))
+        if (nuevos.length > chars.length) setPersonajesExtra(nuevos)
+      } catch {
+        // silently fail
+      }
+    })()
+  }, [detalle?.personajes, detalle?.anime?.externalId, id])
 
   useEffect(() => {
     if (detalle?.anime?.stats) {
@@ -407,7 +446,10 @@ export const AnimePage: React.FC = () => {
                         </div>
                       ))}
                     </div>
-                  ) : personajes && personajes.length > 0 ? (
+                  ) : (() => {
+                    // Usar personajes extra (Shikimori via browser) si el backend devolvió pocos
+                    const listaFinal = personajesExtra.length > (personajes?.length ?? 0) ? personajesExtra : (personajes ?? [])
+                    return listaFinal.length > 0 ? (
                     <>
                       {showLeftScroll && (
                         <button className={`${styles.scrollBtn} ${styles.scrollBtnLeft}`} onClick={scrollLeft}>
@@ -418,7 +460,7 @@ export const AnimePage: React.FC = () => {
                         <ChevronRight size={32} />
                       </button>
                       <div className={styles.castGrid} ref={scrollRef} onScroll={handleScroll}>
-                        {(personajes ?? []).map((p: any) => (
+                        {listaFinal.map((p: any) => (
                           <div key={p.id} className={styles.castItem}>
                             <div className={styles.castImgWrapper} onClick={() => setPersonajeSeleccionado(p)}>
                               {p.imagenUrl ? (
@@ -434,7 +476,7 @@ export const AnimePage: React.FC = () => {
                     </>
                   ) : (
                     <p style={{ color: 'var(--color-text-dim)', fontSize: 14 }}>No hay personajes registrados.</p>
-                  )}
+                  )})()}
                 </div>
               </section>
             </main>
