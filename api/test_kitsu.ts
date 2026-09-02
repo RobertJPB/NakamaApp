@@ -1,4 +1,4 @@
-import { container } from './src/infrastructure/container'
+
 import { KitsuService } from './src/infrastructure/external/kitsu/KitsuService'
 
 async function run() {
