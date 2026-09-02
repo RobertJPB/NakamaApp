@@ -99,15 +99,65 @@ export const TierListPage: React.FC = () => {
         setAnimesRes(list.slice(0, 6))
       }
 
-      const applyPersonajes = (data: any) => {
+      const applyPersonajes = async (data: any) => {
         if (searchSeq.current !== seq) return
-        const list = (Array.isArray(data) ? data : []).map((c: any) => ({
+        let list = (Array.isArray(data) ? data : []).map((c: any) => ({
           id: `char_${c.id}`,
           externalId: String(c.id),
           titulo: c.nombre || 'Desconocido',
           imagenUrl: c.imagenUrl,
           esPersonaje: true
         }))
+
+        // Si el backend devuelve menos de 20 personajes, buscar más en Shikimori desde el navegador
+        if (list.length < 20) {
+          try {
+            // Buscar el anime en Kitsu para obtener el ID
+            const kitsuRes = await fetch(
+              `https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(val)}&page[limit]=1&fields[anime]=id`,
+              { headers: { Accept: 'application/vnd.api+json' } }
+            )
+            if (kitsuRes.ok) {
+              const kitsuData = await kitsuRes.json()
+              const kitsuId = kitsuData.data?.[0]?.id
+              if (kitsuId) {
+                // Obtener MAL ID desde mappings de Kitsu
+                const mapRes = await fetch(
+                  `https://kitsu.io/api/edge/anime/${kitsuId}/mappings`,
+                  { headers: { Accept: 'application/vnd.api+json' } }
+                )
+                if (mapRes.ok) {
+                  const mapData = await mapRes.json()
+                  const malMapping = (mapData.data ?? []).find((m: any) => m.attributes?.externalSite === 'myanimelist/anime')
+                  const malId = malMapping?.attributes?.externalId
+                  if (malId) {
+                    const shikiRes = await fetch(`https://shikimori.one/api/animes/${malId}/roles`)
+                    if (shikiRes.ok) {
+                      const shikiData = await shikiRes.json()
+                      if (Array.isArray(shikiData)) {
+                        const shikiChars = shikiData
+                          .filter((r: any) => (r.roles?.includes('Main') || r.roles?.includes('Supporting')) && r.character?.image?.original)
+                          .slice(0, 40)
+                          .map((r: any) => ({
+                            id: `char_shiki_${r.character.id}`,
+                            externalId: String(r.character.id),
+                            titulo: r.character.name ?? 'Desconocido',
+                            imagenUrl: `https://shikimori.one${r.character.image.original}`,
+                            esPersonaje: true
+                          }))
+                        if (shikiChars.length > list.length) list = shikiChars
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          } catch {
+            // silently fail, use what we have
+          }
+        }
+
+        if (searchSeq.current !== seq) return
         setPersonajesRes(list.slice(0, 100))
       }
 
