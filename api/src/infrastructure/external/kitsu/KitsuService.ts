@@ -136,6 +136,35 @@ export async function translateText(text: string): Promise<string | null> {
     console.error('Translation error (MyMemory):', err)
   }
 
+  // Fallback 4: LibreTranslate (instancias públicas gratuitas)
+  const libreInstances = [
+    'https://libretranslate.de',
+    'https://translate.terraprint.co',
+    'https://lt.vern.cc',
+  ]
+  for (const instance of libreInstances) {
+    try {
+      const textTruncated = text.substring(0, 3000)
+      const res = await fetch(`${instance}/translate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: textTruncated, source: 'en', target: 'es', format: 'text' }),
+        signal: AbortSignal.timeout(5000),
+      })
+      if (res.ok) {
+        const data = (await res.json()) as any
+        const translated = data.translatedText
+        if (validar(translated)) {
+          console.log(`[translateText] Success via LibreTranslate: ${instance}`)
+          return translated.replace(/\r\n/g, '\n').replace(/([^\n])\n([^\n])/g, '$1 $2').trim()
+        }
+      }
+    } catch {
+      // next instance
+    }
+  }
+
+  console.error('[translateText] All translation providers failed.')
   return null
 }
 

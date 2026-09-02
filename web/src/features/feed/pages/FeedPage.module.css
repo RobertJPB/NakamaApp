@@ -99,12 +99,14 @@
 }
 
 .verMasTextBtn {
-  background: none; border: none; color: #ffffff;
+  background: none; border: none; color: var(--color-acento);
   font-size: var(--text-xs); cursor: pointer; padding: 0;
   margin-top: -4px; font-weight: 600; text-align: left; align-self: flex-start;
+  transition: color 0.2s ease;
 }
 .verMasTextBtn:hover {
   text-decoration: underline;
+  filter: brightness(1.2);
 }
 
 .entradaEstado {
