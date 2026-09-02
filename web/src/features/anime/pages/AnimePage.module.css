@@ -366,6 +366,7 @@
 @media (max-width: 768px) {
   .pageWrapper {
     margin-top: -85px; /* Pull background up behind the header */
+    zoom: 1; /* Disable the 0.9 zoom on mobile to avoid black bars on the sides */
   }
 
   .backdrop {

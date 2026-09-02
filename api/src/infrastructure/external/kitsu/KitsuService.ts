@@ -366,8 +366,8 @@ export class KitsuService implements IAnimeExternalService {
       }
     })
 
-    // Fallback a Jikan (API pública de MAL) cuando Kitsu no tiene personajes
-    if (personajes.length === 0) {
+    // Fallback a Jikan (API pública de MAL) cuando Kitsu no tiene suficientes personajes
+    if (personajes.length < 30) {
       try {
         // Usar el endpoint de relaciones /anime/{id}/mappings (más fiable que filter[item_id])
         const mappingRes = await fetch(`${KITSU_URL}/anime/${externalId}/mappings`, {
@@ -390,26 +390,30 @@ export class KitsuService implements IAnimeExternalService {
                     entry.character?.images?.webp?.image_url ||
                     entry.character?.images?.jpg?.image_url
                 )
-                .slice(0, 20)
-              jikanChars.forEach((entry: any) => {
-                const rawName: string = entry.character.name || 'Desconocido'
-                // Jikan devuelve nombres en formato "Apellido, Nombre" → invertir a "Nombre Apellido"
-                const nombre = rawName.includes(',')
-                  ? rawName
-                      .split(',')
-                      .map((s: string) => s.trim())
-                      .reverse()
-                      .join(' ')
-                  : rawName
-                personajes.push({
-                  id: entry.character.mal_id.toString(),
-                  nombre,
-                  imagenUrl:
-                    entry.character.images?.webp?.image_url ||
-                    entry.character.images?.jpg?.image_url,
+                .slice(0, 40) // Aumentado a 40 personajes
+              
+              if (jikanChars.length > personajes.length) {
+                personajes.length = 0 // Limpiar los de Kitsu
+                jikanChars.forEach((entry: any) => {
+                  const rawName: string = entry.character.name || 'Desconocido'
+                  // Jikan devuelve nombres en formato "Apellido, Nombre" → invertir a "Nombre Apellido"
+                  const nombre = rawName.includes(',')
+                    ? rawName
+                        .split(',')
+                        .map((s: string) => s.trim())
+                        .reverse()
+                        .join(' ')
+                    : rawName
+                  personajes.push({
+                    id: entry.character.mal_id.toString(),
+                    nombre,
+                    imagenUrl:
+                      entry.character.images?.webp?.image_url ||
+                      entry.character.images?.jpg?.image_url,
+                  })
                 })
-              })
-              console.log(`[KitsuService] Got ${personajes.length} characters from Jikan`)
+                console.log(`[KitsuService] Got ${personajes.length} characters from Jikan`)
+              }
             }
           }
         }
