@@ -109,8 +109,8 @@ export const TierListPage: React.FC = () => {
           esPersonaje: true
         }))
 
-        // Si el backend devuelve menos de 20 personajes, buscar más en Shikimori desde el navegador
-        if (list.length < 20) {
+        // Si el backend devuelve menos de 40 personajes, buscar más en Shikimori desde el navegador
+        if (list.length < 40) {
           try {
             // Buscar el anime en Kitsu para obtener el ID
             const kitsuRes = await fetch(
@@ -145,7 +145,13 @@ export const TierListPage: React.FC = () => {
                             imagenUrl: `https://shikimori.one${r.character.image.original}`,
                             esPersonaje: true
                           }))
-                        if (shikiChars.length > list.length) list = shikiChars
+                        
+                        // Combinar evitando duplicados por nombre
+                        if (shikiChars.length > 0) {
+                          const nombresShiki = new Set(shikiChars.map((c: any) => c.titulo.toLowerCase()))
+                          const listFiltrada = list.filter((c: any) => !nombresShiki.has(c.titulo.toLowerCase()))
+                          list = [...shikiChars, ...listFiltrada]
+                        }
                       }
                     }
                   }
