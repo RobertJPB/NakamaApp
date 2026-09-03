@@ -446,7 +446,13 @@ export const TierListPage: React.FC = () => {
                             alt={item.titulo} 
                             crossOrigin="anonymous" 
                             className={styles.animeImg}
-                            onError={(e) => { e.currentTarget.style.display = 'none'; }} 
+                            onError={(e) => { 
+                              if (e.currentTarget.src !== item.imagenUrl && !item.imagenUrl.startsWith('data:')) {
+                                e.currentTarget.src = item.imagenUrl;
+                              } else {
+                                e.currentTarget.style.display = 'none'; 
+                              }
+                            }} 
                           />
                         )}
                         <span className={styles.animeFallbackText}>{item.titulo}</span>
@@ -632,7 +638,13 @@ export const TierListPage: React.FC = () => {
                       alt={item.titulo} 
                       crossOrigin="anonymous" 
                       className={styles.animeImg} 
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                      onError={(e) => { 
+                        if (e.currentTarget.src !== item.imagenUrl && !item.imagenUrl.startsWith('data:')) {
+                          e.currentTarget.src = item.imagenUrl;
+                        } else {
+                          e.currentTarget.style.display = 'none'; 
+                        }
+                      }}
                     />
                   )}
                   <span className={styles.animeFallbackText}>{item.titulo}</span>
