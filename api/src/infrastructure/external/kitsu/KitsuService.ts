@@ -872,37 +872,40 @@ export class KitsuService implements IAnimeExternalService {
                 )
                 const malId = malMapping?.attributes?.externalId
                 if (malId) {
-                  const jikanRes = await fetch(`https://api.jikan.moe/v4/anime/${malId}/characters`)
-                  if (jikanRes.ok) {
-                    const jikanData = (await jikanRes.json()) as any
-                    const jikanChars = (jikanData.data || [])
-                      .filter(
-                        (entry: any) =>
-                          entry.character?.images?.webp?.image_url ||
-                          entry.character?.images?.jpg?.image_url
-                      )
-                      .slice(0, 40)
-                    
-                    jikanChars.forEach((entry: any) => {
-                      const rawName: string = entry.character.name || 'Desconocido'
-                      const nombre = rawName.includes(',')
-                        ? rawName.split(',').map((s: string) => s.trim()).reverse().join(' ')
-                        : rawName
-                      animeChars.push({
-                        id: entry.character.mal_id.toString(),
-                        attributes: {
-                          canonicalName: nombre,
-                          image: {
-                            original: entry.character.images?.webp?.image_url || entry.character.images?.jpg?.image_url
+                  // Fallback a Shikimori (sin problemas de CORS en el backend)
+                  const shikiRes = await fetch(`https://shikimori.one/api/animes/${malId}/roles`)
+                  if (shikiRes.ok) {
+                    const shikiData = await shikiRes.json()
+                    if (Array.isArray(shikiData)) {
+                      const shikiChars = shikiData
+                        .filter(
+                          (r: any) =>
+                            (r.roles?.includes('Main') || r.roles?.includes('Supporting')) &&
+                            r.character?.image?.original
+                        )
+                        .slice(0, 40)
+                      
+                      shikiChars.forEach((r: any) => {
+                        const rawName: string = r.character.name || 'Desconocido'
+                        const nombre = rawName.includes(',')
+                          ? rawName.split(',').map((s: string) => s.trim()).reverse().join(' ')
+                          : rawName
+                        animeChars.push({
+                          id: `char_shiki_${r.character.id}`,
+                          attributes: {
+                            canonicalName: nombre,
+                            image: {
+                              original: `https://shikimori.one${r.character.image.original}`
+                            }
                           }
-                        }
+                        })
                       })
-                    })
+                    }
                   }
                 }
               }
             } catch (err) {
-              console.error('Jikan character fallback error in search:', err)
+              console.error('Shikimori character fallback error in search:', err)
             }
           }
         } catch (err) {
