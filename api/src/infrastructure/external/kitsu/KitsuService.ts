@@ -859,8 +859,8 @@ export class KitsuService implements IAnimeExternalService {
 
           console.log('DEBUG: animeChars.length before fallback =', animeChars.length)
 
-          // Fallback a Jikan (API pública de MAL) cuando Kitsu no tiene personajes (o tiene muy pocos, < 10)
-          if (animeChars.length < 10 && topAnimeId) {
+          // Fallback a Jikan (API pública de MAL) cuando Kitsu no tiene personajes suficientes (< 40)
+          if (animeChars.length < 40 && topAnimeId) {
             try {
               const mappingRes = await fetch(`https://kitsu.io/api/edge/anime/${topAnimeId}/mappings`, {
                 headers: { Accept: 'application/vnd.api+json' },
@@ -912,6 +912,7 @@ export class KitsuService implements IAnimeExternalService {
 
       // Consolidar todos los resultados de búsqueda de personajes por nombre
       const map = new Map<string, any>()
+      const nombresVistos = new Set<string>()
 
       const addChar = (c: any) => {
         if (!c?.attributes?.image) return
@@ -923,6 +924,11 @@ export class KitsuService implements IAnimeExternalService {
             .reverse()
             .join(' ')
         }
+        
+        const lowerName = name.toLowerCase()
+        if (nombresVistos.has(lowerName)) return
+        nombresVistos.add(lowerName)
+        
         const id = c.id.toString()
         if (!map.has(id)) {
           map.set(id, {
