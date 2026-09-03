@@ -448,6 +448,7 @@ export const TierListPage: React.FC = () => {
                             className={styles.animeImg}
                             onError={(e) => { 
                               if (e.currentTarget.src !== item.imagenUrl && !item.imagenUrl.startsWith('data:')) {
+                                e.currentTarget.removeAttribute('crossOrigin');
                                 e.currentTarget.src = item.imagenUrl;
                               } else {
                                 e.currentTarget.style.display = 'none'; 
@@ -640,6 +641,7 @@ export const TierListPage: React.FC = () => {
                       className={styles.animeImg} 
                       onError={(e) => { 
                         if (e.currentTarget.src !== item.imagenUrl && !item.imagenUrl.startsWith('data:')) {
+                          e.currentTarget.removeAttribute('crossOrigin');
                           e.currentTarget.src = item.imagenUrl;
                         } else {
                           e.currentTarget.style.display = 'none'; 
