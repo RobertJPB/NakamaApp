@@ -859,8 +859,8 @@ export class KitsuService implements IAnimeExternalService {
 
           console.log('DEBUG: animeChars.length before fallback =', animeChars.length)
 
-          // Fallback a Jikan (API pública de MAL) cuando Kitsu no tiene personajes suficientes (< 40)
-          if (animeChars.length < 40 && topAnimeId) {
+          // Fallback a Shikimori cuando Kitsu no tiene suficientes personajes (< 100) para asegurar cantidad
+          if (animeChars.length < 100 && topAnimeId) {
             try {
               const mappingRes = await fetch(`https://kitsu.io/api/edge/anime/${topAnimeId}/mappings`, {
                 headers: { Accept: 'application/vnd.api+json' },
@@ -883,7 +883,7 @@ export class KitsuService implements IAnimeExternalService {
                             (r.roles?.includes('Main') || r.roles?.includes('Supporting')) &&
                             r.character?.image?.original
                         )
-                        .slice(0, 40)
+                        .slice(0, 80)
                       
                       shikiChars.forEach((r: any) => {
                         const rawName: string = r.character.name || 'Desconocido'
