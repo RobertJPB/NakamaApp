@@ -55,6 +55,12 @@ export const TierListPage: React.FC = () => {
   const [dragOverItemInfo, setDragOverItemInfo] = useState<{ id: string, tierId: string, position: 'left' | 'right' } | null>(null)
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null)
 
+  const getImageUrl = (url: string) => {
+    if (!url) return '';
+    if (url.startsWith('data:') || url.startsWith('/')) return url;
+    return `/api/animes/proxy-image?url=${encodeURIComponent(url)}`;
+  };
+
   useEffect(() => {
     cargarPlantillas()
   }, [])
@@ -434,7 +440,7 @@ export const TierListPage: React.FC = () => {
                         title={item.titulo + (item.animeTitulo ? ` (${item.animeTitulo})` : '')}
                       >
                         {/* Usar el proxy del backend para evitar problemas de CORS con html2canvas y s4.anilist.co */}
-                        <img src={`/api/animes/proxy-image?url=${encodeURIComponent(item.imagenUrl)}`} alt={item.titulo} crossOrigin="anonymous" className={styles.animeImg} />
+                        <img src={getImageUrl(item.imagenUrl)} alt={item.titulo} crossOrigin="anonymous" className={styles.animeImg} />
                         <button className={styles.removeBtn} onClick={() => removeItem(item)}>
                           <X size={12} />
                         </button>
@@ -577,18 +583,13 @@ export const TierListPage: React.FC = () => {
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', marginBottom: '8px' }}>
-              <h3 style={{ fontSize: '14px', margin: 0, color: 'var(--color-texto-suave)' }}>
+            <div className={styles.poolHeader}>
+              <h3 className={styles.poolTitle}>
                 Disponibles (Arrastra desde aquí)
               </h3>
               <button 
                 onClick={() => fileInputRef.current?.click()} 
-                style={{
-                  background: 'none', border: 'none', color: 'var(--color-acento)', 
-                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                  fontSize: '13px', padding: '4px 8px', borderRadius: '4px',
-                  backgroundColor: 'rgba(233,69,96,0.1)'
-                }}
+                className={styles.btnImportar}
               >
                 <Upload size={14} /> Importar
               </button>
@@ -616,7 +617,7 @@ export const TierListPage: React.FC = () => {
                   onDragStart={(e) => handleDragStart(e, item, 'pool')}
                   title={item.titulo + (item.animeTitulo ? ` (${item.animeTitulo})` : '')}
                 >
-                  <img src={`/api/animes/proxy-image?url=${encodeURIComponent(item.imagenUrl)}`} alt={item.titulo} crossOrigin="anonymous" className={styles.animeImg} />
+                  <img src={getImageUrl(item.imagenUrl)} alt={item.titulo} crossOrigin="anonymous" className={styles.animeImg} />
                   <button className={styles.removeBtn} onClick={() => removeItem(item)}>
                     <X size={12} />
                   </button>
