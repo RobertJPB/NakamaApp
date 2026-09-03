@@ -1195,24 +1195,25 @@
   min-height: 140px;
   overflow: hidden;
   transition: border-color 0.2s, background 0.2s;
+  padding: 16px;
 }
 
 .resenaContent {
-  padding: 16px;
-  padding-right: 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   flex: 1;
+  padding: 0;
+  padding-right: 16px;
 }
 
 .resenaPoster {
-  width: 88px;
+  width: 72px;
   flex-shrink: 0;
-  border-radius: 0;
+  border-radius: 4px;
   overflow: hidden;
   display: block;
-  height: auto;
+  height: 105px;
 }
 
 .resenaPoster img {
