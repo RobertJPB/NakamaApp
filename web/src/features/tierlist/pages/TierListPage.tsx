@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import { api } from '../../../lib/axios'
-import { Download, Search, X, User, Tv, Save, Check, Share2, MoreVertical, Trash2 } from 'lucide-react'
+import { Download, Search, X, User, Tv, Save, Check, Share2, MoreVertical, Trash2, Upload } from 'lucide-react'
 import styles from './TierListPage.module.css'
 import html2canvas from 'html2canvas'
 import { useAuth } from '../../../hooks/useAuth'
@@ -38,6 +38,8 @@ export const TierListPage: React.FC = () => {
   const [busqueda, setBusqueda] = useState('')
   const [animesRes, setAnimesRes] = useState<TierItem[]>([])
   const [personajesRes, setPersonajesRes] = useState<TierItem[]>([])
+  const boardRef = useRef<HTMLDivElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [buscando, setBuscando] = useState(false)
   const [exportando, setExportando] = useState(false)
 
@@ -50,8 +52,6 @@ export const TierListPage: React.FC = () => {
   const [guardando, setGuardando] = useState(false)
   const [titulo, setTitulo] = useState('')
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null)
-
-  const boardRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     cargarPlantillas()
@@ -243,6 +243,32 @@ export const TierListPage: React.FC = () => {
         ))
       }
     } catch (err) {}
+  }
+
+  const handleImageImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      alert('Por favor selecciona una imagen válida.')
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const base64 = event.target?.result as string
+      const newItem: TierItem = {
+        id: `custom_${Date.now()}`,
+        externalId: `custom_${Date.now()}`,
+        titulo: file.name.split('.')[0] || 'Personalizado',
+        imagenUrl: base64,
+        esPersonaje: true
+      }
+      setPool(prev => [...prev, newItem])
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+    }
+    reader.readAsDataURL(file)
   }
 
   // -- Acciones --
@@ -566,9 +592,29 @@ export const TierListPage: React.FC = () => {
               </div>
             )}
 
-            <h3 style={{ fontSize: '14px', margin: '8px 0', color: 'var(--color-texto-suave)' }}>
-              Disponibles (Arrastra desde aquí)
-            </h3>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', marginBottom: '8px' }}>
+              <h3 style={{ fontSize: '14px', margin: 0, color: 'var(--color-texto-suave)' }}>
+                Disponibles (Arrastra desde aquí)
+              </h3>
+              <button 
+                onClick={() => fileInputRef.current?.click()} 
+                style={{
+                  background: 'none', border: 'none', color: 'var(--color-acento)', 
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
+                  fontSize: '13px', padding: '4px 8px', borderRadius: '4px',
+                  backgroundColor: 'rgba(233,69,96,0.1)'
+                }}
+              >
+                <Upload size={14} /> Importar
+              </button>
+              <input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handleImageImport} 
+                accept="image/*" 
+                style={{ display: 'none' }} 
+              />
+            </div>
 
             <div
               className={styles.pool}
