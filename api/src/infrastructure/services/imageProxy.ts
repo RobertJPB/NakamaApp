@@ -11,6 +11,8 @@ const DOMINIOS_PERMITIDOS = [
   'ramenparados.com',
   'pfps.gg',
   'ui-avatars.com',
+  'shikimori.one',
+  'shikimori.me',
 ]
 
 const TAMANO_MAX_IMAGEN = 10 * 1024 * 1024 // 10 MB

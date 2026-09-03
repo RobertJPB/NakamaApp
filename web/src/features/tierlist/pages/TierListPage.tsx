@@ -440,7 +440,16 @@ export const TierListPage: React.FC = () => {
                         title={item.titulo + (item.animeTitulo ? ` (${item.animeTitulo})` : '')}
                       >
                         {/* Usar el proxy del backend para evitar problemas de CORS con html2canvas y s4.anilist.co */}
-                        <img src={getImageUrl(item.imagenUrl)} alt={item.titulo} crossOrigin="anonymous" className={styles.animeImg} />
+                        {item.imagenUrl && (
+                          <img 
+                            src={getImageUrl(item.imagenUrl)} 
+                            alt={item.titulo} 
+                            crossOrigin="anonymous" 
+                            className={styles.animeImg}
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }} 
+                          />
+                        )}
+                        <span className={styles.animeFallbackText}>{item.titulo}</span>
                         <button className={styles.removeBtn} onClick={() => removeItem(item)}>
                           <X size={12} />
                         </button>
@@ -617,7 +626,16 @@ export const TierListPage: React.FC = () => {
                   onDragStart={(e) => handleDragStart(e, item, 'pool')}
                   title={item.titulo + (item.animeTitulo ? ` (${item.animeTitulo})` : '')}
                 >
-                  <img src={getImageUrl(item.imagenUrl)} alt={item.titulo} crossOrigin="anonymous" className={styles.animeImg} />
+                  {item.imagenUrl && (
+                    <img 
+                      src={getImageUrl(item.imagenUrl)} 
+                      alt={item.titulo} 
+                      crossOrigin="anonymous" 
+                      className={styles.animeImg} 
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    />
+                  )}
+                  <span className={styles.animeFallbackText}>{item.titulo}</span>
                   <button className={styles.removeBtn} onClick={() => removeItem(item)}>
                     <X size={12} />
                   </button>
