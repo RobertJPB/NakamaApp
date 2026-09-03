@@ -36,6 +36,7 @@ import {
   AceptarInviteColumna,
   CrearColumnaBiblioteca,
   ActualizarColumnaBiblioteca,
+  EliminarColumnaBiblioteca,
   VerificarColaborador,
   ToggleFavoritoBiblioteca,
 } from '../application/usecases/biblioteca/BibliotecaUseCasesPrisma'
@@ -137,6 +138,7 @@ export const container = {
   aceptarInviteColumna: new AceptarInviteColumna(bibliotecaRepo),
   crearColumnaBiblioteca: new CrearColumnaBiblioteca(bibliotecaRepo),
   actualizarColumnaBiblioteca: new ActualizarColumnaBiblioteca(bibliotecaRepo),
+  eliminarColumnaBiblioteca: new EliminarColumnaBiblioteca(bibliotecaRepo),
   verificarColaborador: new VerificarColaborador(bibliotecaRepo),
   toggleFavoritoBiblioteca: new ToggleFavoritoBiblioteca(bibliotecaRepo),
 

@@ -40,8 +40,8 @@
 .entradaUsuario { color: var(--color-texto); font-size: 14px; font-weight: 700; text-decoration: none; }
 .entradaUsuario:hover { color: var(--color-acento); }
 .entradaAccion { color: var(--color-texto-muted); }
-.entradaAnime  { color: #ffffff; font-weight: 600; text-decoration: none; }
-.entradaAnime:hover { text-decoration: underline; }
+.entradaAnime  { color: var(--color-acento); font-weight: 600; text-decoration: none; }
+.entradaAnime:hover { filter: brightness(1.1); text-decoration: underline; }
 
 .badgePrivada {
   display: inline-flex;

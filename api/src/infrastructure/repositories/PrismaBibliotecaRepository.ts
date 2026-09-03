@@ -160,6 +160,18 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     if (!esColab) throw new AppError('No tienes permisos para editar esta lista', 403)
   }
 
+  async eliminarColumna(columnaId: string, usuarioId: string): Promise<void> {
+    const columna = await prisma.columnaKanban.findUnique({
+      where: { id: columnaId }
+    })
+    if (!columna) throw new AppError('Columna no encontrada', 404)
+    if (columna.usuarioId !== usuarioId) throw new AppError('No autorizado para eliminar esta columna', 403)
+    
+    await prisma.columnaKanban.delete({
+      where: { id: columnaId }
+    })
+  }
+
   async toggleFavorito(
     animeId: string,
     usuarioId: string

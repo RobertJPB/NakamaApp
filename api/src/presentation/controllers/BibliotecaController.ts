@@ -97,6 +97,16 @@ export class BibliotecaController {
     }
   }
 
+  eliminarColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.userId) throw new AppError('No autenticado', 401)
+      await container.eliminarColumnaBiblioteca.execute(req.params.columnaId, req.userId)
+      res.status(204).send()
+    } catch (err) {
+      next(err)
+    }
+  }
+
   getStats = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const targetUserId = req.params.usuarioId

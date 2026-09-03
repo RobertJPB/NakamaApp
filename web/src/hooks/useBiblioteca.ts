@@ -89,5 +89,10 @@ export function useBiblioteca(usuarioId: string | null) {
     cargar()
   }
 
-  return { lista, columnas, stats, cargando, agregar, actualizar, eliminar, toggleFavorito, crearLista, editarLista }
+  const eliminarLista = async (columnaId: string) => {
+    await api.delete(`/api/biblioteca/columnas/${columnaId}`)
+    cargar()
+  }
+
+  return { lista, columnas, stats, cargando, agregar, actualizar, eliminar, toggleFavorito, crearLista, editarLista, eliminarLista }
 }

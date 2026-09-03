@@ -59,6 +59,13 @@ export class ActualizarColumnaBiblioteca {
   }
 }
 
+export class EliminarColumnaBiblioteca {
+  constructor(private readonly bibliotecaRepo: IBibliotecaRepository) {}
+  async execute(columnaId: string, usuarioId: string) {
+    await this.bibliotecaRepo.eliminarColumna(columnaId, usuarioId)
+  }
+}
+
 export class VerificarColaborador {
   constructor(private readonly bibliotecaRepo: IBibliotecaRepository) {}
   async execute(usuarioId: string, propietarioId: string, estado?: string) {

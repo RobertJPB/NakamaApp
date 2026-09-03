@@ -27,7 +27,7 @@ const getIconForList = (nombre: string) => {
 export const BibliotecaPage: React.FC = () => {
   const navigate = useNavigate()
   const usuario = useAuthStore(s => s.usuario)
-  const { lista, columnas, cargando, eliminar, crearLista, editarLista, agregar } = useBiblioteca(usuario?.id ?? null)
+  const { lista, columnas, cargando, eliminar, crearLista, editarLista, agregar, eliminarLista } = useBiblioteca(usuario?.id ?? null)
   
   const [showCrearModal, setShowCrearModal] = useState(false)
   const [showEditarModal, setShowEditarModal] = useState(false)
@@ -555,6 +555,12 @@ export const BibliotecaPage: React.FC = () => {
           lista={listaSeleccionada}
           onClose={() => setShowEditarModal(false)}
           onEditar={handleEditarColumna}
+          onEliminar={async (id) => {
+            await eliminarLista(id)
+            setListaSeleccionada(null)
+            setShowEditarModal(false)
+          }}
+          userId={usuario?.id}
         />
       )}
       {/* Modal de confirmación para eliminar anime */}

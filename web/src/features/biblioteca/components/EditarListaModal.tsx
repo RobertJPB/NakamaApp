@@ -13,10 +13,11 @@ interface EditarListaModalProps {
   }
   onClose: () => void
   onEditar: (columnaId: string, datos: { nombre?: string; descripcion?: string; imagenUrl?: string; esPrivada?: boolean }) => void
+  onEliminar?: (columnaId: string) => void
   userId?: string
 }
 
-export const EditarListaModal: React.FC<EditarListaModalProps> = ({ lista, onClose, onEditar, userId }) => {
+export const EditarListaModal: React.FC<EditarListaModalProps> = ({ lista, onClose, onEditar, onEliminar, userId }) => {
   const [nombre, setNombre] = useState(lista.nombre || '')
   const [descripcion, setDescripcion] = useState(lista.descripcion || '')
   const [imagenFile, setImagenFile] = useState<File | null>(null)
@@ -118,9 +119,29 @@ export const EditarListaModal: React.FC<EditarListaModalProps> = ({ lista, onClo
             </p>
           </div>
 
-          <div className={styles.modalFooter}>
-            <button type="button" className={styles.btnCancel} onClick={onClose}>Cancelar</button>
-            <button type="submit" className={styles.btnSubmit} disabled={!nombre.trim()}>Guardar Cambios</button>
+          <div className={styles.modalFooter} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              {onEliminar && (
+                <button 
+                  type="button" 
+                  className={styles.btnCancel} 
+                  style={{ color: '#ff4757', borderColor: 'rgba(255, 71, 87, 0.3)' }}
+                  onClick={() => {
+                    if (window.confirm('¿Estás seguro de que quieres eliminar esta lista? Esta acción no se puede deshacer.')) {
+                      onEliminar(lista.id)
+                    }
+                  }}
+                >
+                  Eliminar Lista
+                </button>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: '12px' }}>
+              <button type="button" className={styles.btnCancel} onClick={onClose}>Cancelar</button>
+              <button type="submit" className={styles.btnSubmit} disabled={!nombre.trim() || subiendo}>
+                {subiendo ? 'Guardando...' : 'Guardar Cambios'}
+              </button>
+            </div>
           </div>
         </form>
       </div>

@@ -10,6 +10,7 @@ export interface IBibliotecaRepository {
     dto: { nombre: string; descripcion?: string; imagenUrl?: string }
   ): Promise<any>
   actualizarColumna(columnaId: string, usuarioId: string, dto: any): Promise<any>
+  eliminarColumna(columnaId: string, usuarioId: string): Promise<void>
   verificarColaborador(usuarioId: string, propietarioId: string, estado?: string): Promise<void>
   toggleFavorito(
     animeId: string,
