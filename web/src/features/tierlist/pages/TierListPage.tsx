@@ -51,6 +51,8 @@ export const TierListPage: React.FC = () => {
   const [nombrePlantilla, setNombrePlantilla] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [titulo, setTitulo] = useState('')
+
+  const [dragOverItemInfo, setDragOverItemInfo] = useState<{ id: string, tierId: string, position: 'left' | 'right' } | null>(null)
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -159,6 +161,7 @@ export const TierListPage: React.FC = () => {
 
   const handleDragLeave = (e: React.DragEvent) => {
     e.currentTarget.classList.remove(styles.dragOver)
+    setDragOverItemInfo(null)
   }
 
   const itemKey = (i: TierItem) => i.esPersonaje ? `char_${i.externalId}` : i.externalId.toString()
@@ -170,7 +173,7 @@ export const TierListPage: React.FC = () => {
       const data = JSON.parse(e.dataTransfer.getData('text/plain'))
       const { item, sourceId } = data
 
-      if (sourceId === targetId) return
+      if (sourceId === targetId && !dragOverItemInfo) return
 
       if (sourceId === 'pool') {
         setPool(prev => prev.filter(i => itemKey(i) !== itemKey(item)))
@@ -183,11 +186,28 @@ export const TierListPage: React.FC = () => {
       if (targetId === 'pool') {
         setPool(prev => [...prev, item])
       } else {
-        setTiers(prev => prev.map(t =>
-          t.id === targetId ? { ...t, items: [...t.items, item] } : t
-        ))
+        setTiers(prev => prev.map(t => {
+          if (t.id === targetId) {
+            const newItems = [...t.items]
+            // Ya lo sacamos en el setTiers de arriba si venía de sourceId, pero t.items aquí puede estar desactualizado
+            // Así que filtramos el item de nuevo por si estaba en este tier y se va a reposicionar
+            const cleanItems = newItems.filter(i => itemKey(i) !== itemKey(item))
+
+            if (dragOverItemInfo && dragOverItemInfo.tierId === targetId) {
+              const targetIdx = cleanItems.findIndex(i => itemKey(i) === dragOverItemInfo.id)
+              if (targetIdx !== -1) {
+                const insertIdx = dragOverItemInfo.position === 'left' ? targetIdx : targetIdx + 1
+                cleanItems.splice(insertIdx, 0, item)
+                return { ...t, items: cleanItems }
+              }
+            }
+            return { ...t, items: [...cleanItems, item] }
+          }
+          return t
+        }))
       }
     } catch (err) {}
+    setDragOverItemInfo(null)
   }
 
   const handleImageImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -388,9 +408,29 @@ export const TierListPage: React.FC = () => {
                     {tier.items.map(item => (
                       <div
                         key={itemKey(item)}
-                        className={styles.animeCard}
+                        className={`${styles.animeCard} ${
+                          dragOverItemInfo?.id === itemKey(item)
+                            ? dragOverItemInfo.position === 'left' ? styles.dragIndicatorLeft : styles.dragIndicatorRight
+                            : ''
+                        }`}
                         draggable
                         onDragStart={(e) => handleDragStart(e, item, tier.id)}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation(); // Evitar que el contenedor tierRow lo capture
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const x = e.clientX - rect.left;
+                          const position = x < rect.width / 2 ? 'left' : 'right';
+                          setDragOverItemInfo({ id: itemKey(item), tierId: tier.id, position });
+                        }}
+                        onDragLeave={() => {
+                          // setDragOverItemInfo(null) se hace en handleDragLeave del tierRow o handleDrop
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleDrop(e, tier.id);
+                        }}
                         title={item.titulo + (item.animeTitulo ? ` (${item.animeTitulo})` : '')}
                       >
                         {/* Usar el proxy del backend para evitar problemas de CORS con html2canvas y s4.anilist.co */}
