@@ -13,9 +13,9 @@ import {
   Library,
   Table2,
   Menu,
-  ChevronLeft,
   ChevronRight,
-  BarChart2
+  BarChart2,
+  Calendar
 } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { useAuth } from '../../hooks/useAuth'
@@ -78,6 +78,9 @@ export const Sidebar: React.FC = () => {
         </Link>
         <Link to="/comunidades" className={`${styles.menuLink} ${isActive('/comunidades') ? styles.menuLinkActive : ''}`} title="Comunidad">
           <Users className={styles.menuIcon} size={18} />
+        </Link>
+        <Link to="/calendario" className={`${styles.menuLink} ${isActive('/calendario') ? styles.menuLinkActive : ''}`} title="Calendario">
+          <Calendar className={styles.menuIcon} size={18} />
         </Link>
         <Link to="/ruleta" className={`${styles.menuLink} ${isActive('/ruleta') ? styles.menuLinkActive : ''}`} title="Ruleta">
           <RuletaIcon className={styles.menuIcon} size={18} />

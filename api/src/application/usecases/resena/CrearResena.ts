@@ -4,6 +4,7 @@ import { IFeedCache } from '../../../domain/cache/IFeedCache'
 import { Calificacion } from '../../../domain/value-objects/Calificacion'
 import { AppError } from '../../../presentation/middlewares/error.middleware'
 import { invalidateDetalleAnimeCache } from '../anime/ObtenerDetalleAnime'
+import { LogrosUseCases } from '../logros/LogrosUseCases'
 
 export interface CrearResenaInput {
   usuarioId: string
@@ -20,7 +21,8 @@ export interface CrearResenaInput {
 export class CrearResena implements IUseCase<CrearResenaInput, any> {
   constructor(
     private readonly resenaRepo: IResenaRepository,
-    private readonly feedCache: IFeedCache
+    private readonly feedCache: IFeedCache,
+    private readonly logrosUseCases?: LogrosUseCases
   ) {}
 
   async execute(input: CrearResenaInput) {
@@ -46,6 +48,12 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
     } else {
       // Fallback en caso de que se pase el externalId directamente en animeId (por legacy)
       invalidateDetalleAnimeCache(input.animeId)
+    }
+
+    if (this.logrosUseCases) {
+      // Verificar logros comunes de reseña de forma asíncrona pero sin bloquear
+      this.logrosUseCases.verificarYOtorgarLogro(input.usuarioId, 'RESENAS_10').catch(console.error);
+      this.logrosUseCases.verificarYOtorgarLogro(input.usuarioId, 'RESENAS_50').catch(console.error);
     }
 
     await this.feedCache.invalidate(input.usuarioId)

@@ -19,12 +19,11 @@ datasource db {
 // ENUMS
 // ============================================================
 
-
-
 enum EstadoSolicitud {
   pendiente
   aceptado
   rechazado
+
   @@schema("social")
 }
 
@@ -34,6 +33,7 @@ enum TipoNotificacion {
   comentario_publicacion
   actividad_seguido
   nuevo_episodio
+
   @@schema("sistema")
 }
 
@@ -41,6 +41,7 @@ enum TipoReaccion {
   like
   love
   fire
+
   @@schema("contenido")
 }
 
@@ -48,6 +49,7 @@ enum RolMiembro {
   admin
   moderador
   miembro
+
   @@schema("comunidad")
 }
 
@@ -55,6 +57,7 @@ enum TipoComunidad {
   anime
   genero
   temporada
+
   @@schema("comunidad")
 }
 
@@ -64,6 +67,7 @@ enum TipoPublicacion {
   encuesta
   resena
   resena_personaje
+
   @@schema("comunidad")
 }
 
@@ -71,6 +75,7 @@ enum RolPersonaje {
   MAIN
   SUPPORTING
   BACKGROUND
+
   @@schema("catalogo")
 }
 
@@ -83,7 +88,7 @@ model Anime {
   externalId           String   @unique @map("external_id")
   titulo               String   @db.VarChar(255)
   tituloJapones        String?  @map("titulo_japones") @db.VarChar(255)
-  tituloRomaji         String?  @map("titulo_romaji")  @db.VarChar(255)
+  tituloRomaji         String?  @map("titulo_romaji") @db.VarChar(255)
   imagenUrl            String?  @map("imagen_url")
   bannerUrl            String?  @map("banner_url")
   sinopsis             String?
@@ -100,19 +105,69 @@ model Anime {
   autor                String?
   demografia           String?
   creadoEn             DateTime @default(now()) @map("creado_en")
-  actualizadoEn        DateTime @updatedAt       @map("actualizado_en")
+  actualizadoEn        DateTime @updatedAt @map("actualizado_en")
 
   // Relaciones
-  generos       AnimeGenero[]
-  demografias   AnimeDemografia[]
-  personajes    Personaje[]
-  listaUsuarios ListaUsuario[]
-  resenas       Resena[]
+  generos          AnimeGenero[]
+  demografias      AnimeDemografia[]
+  personajes       Personaje[]
+  listaUsuarios    ListaUsuario[]
+  resenas          Resena[]
   resenasPersonaje ResenaPersonaje[]
-  colecciones   ColeccionAnime[]
+  colecciones      ColeccionAnime[]
 
   @@map("animes")
   @@schema("catalogo")
+}
+
+model Manga {
+  id                   String   @id @default(uuid())
+  externalId           String   @unique @map("external_id")
+  titulo               String   @db.VarChar(255)
+  tituloJapones        String?  @map("titulo_japones") @db.VarChar(255)
+  tituloRomaji         String?  @map("titulo_romaji") @db.VarChar(255)
+  imagenUrl            String?  @map("imagen_url")
+  bannerUrl            String?  @map("banner_url")
+  sinopsis             String?
+  estadoPublicacion    String?  @map("estado_publicacion") @db.VarChar(50)
+  capitulos            Int?
+  tomos                Int?
+  autor                String?
+  demografia           String?
+  calificacionPromedio Decimal  @default(0) @map("calificacion_promedio") @db.Decimal(4, 2)
+  totalResenas         Int      @default(0) @map("total_resenas")
+  totalEnListas        Int      @default(0) @map("total_en_listas")
+  creadoEn             DateTime @default(now()) @map("creado_en")
+  actualizadoEn        DateTime @updatedAt @map("actualizado_en")
+
+  // Relaciones
+  listaUsuarios ListaUsuarioManga[]
+  resenas       ResenaManga[]
+
+  @@map("mangas")
+  @@schema("catalogo")
+}
+
+model ListaUsuarioManga {
+  id              String   @id @default(uuid())
+  usuarioId       String   @map("usuario_id")
+  mangaId         String   @map("manga_id")
+  estados         String[] @default([])
+  capitulosLeidos Int      @default(0) @map("capitulos_leidos")
+  esFavorito      Boolean  @default(false) @map("es_favorito")
+  esPrivada       Boolean  @default(false) @map("es_privada")
+  notasPrivadas   String?  @map("notas_privadas")
+  creadoEn        DateTime @default(now()) @map("creado_en")
+  actualizadoEn   DateTime @updatedAt @map("actualizado_en")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  manga   Manga   @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, mangaId])
+  @@index([usuarioId])
+  @@index([mangaId])
+  @@map("lista_usuario_manga")
+  @@schema("social")
 }
 
 model Genero {
@@ -126,10 +181,10 @@ model Genero {
 }
 
 model AnimeGenero {
-  animeId   String @map("anime_id")
-  generoId  String @map("genero_id")
+  animeId  String @map("anime_id")
+  generoId String @map("genero_id")
 
-  anime  Anime  @relation(fields: [animeId],  references: [id], onDelete: Cascade)
+  anime  Anime  @relation(fields: [animeId], references: [id], onDelete: Cascade)
   genero Genero @relation(fields: [generoId], references: [id], onDelete: Cascade)
 
   @@id([animeId, generoId])
@@ -151,7 +206,7 @@ model AnimeDemografia {
   animeId      String @map("anime_id")
   demografiaId String @map("demografia_id")
 
-  anime      Anime      @relation(fields: [animeId],      references: [id], onDelete: Cascade)
+  anime      Anime      @relation(fields: [animeId], references: [id], onDelete: Cascade)
   demografia Demografia @relation(fields: [demografiaId], references: [id], onDelete: Cascade)
 
   @@id([animeId, demografiaId])
@@ -160,18 +215,18 @@ model AnimeDemografia {
 }
 
 model Personaje {
-  id                 String  @id @default(uuid())
-  externalId         String  @unique @map("external_id")
-  animeId            String  @map("anime_id")
-  nombre             String  @db.VarChar(255)
-  nombreNativo       String? @map("nombre_nativo") @db.VarChar(255)
-  imagenUrl          String? @map("imagen_url")
-  descripcion        String?
-  rol                RolPersonaje?
+  id           String        @id @default(uuid())
+  externalId   String        @unique @map("external_id")
+  animeId      String        @map("anime_id")
+  nombre       String        @db.VarChar(255)
+  nombreNativo String?       @map("nombre_nativo") @db.VarChar(255)
+  imagenUrl    String?       @map("imagen_url")
+  descripcion  String?
+  rol          RolPersonaje?
 
-  anime              Anime  @relation(fields: [animeId], references: [id], onDelete: Cascade)
-  calificaciones     CalificacionPersonaje[]
-  resenasPersonaje   ResenaPersonaje[]
+  anime            Anime                   @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  calificaciones   CalificacionPersonaje[]
+  resenasPersonaje ResenaPersonaje[]
 
   @@map("personajes")
   @@schema("catalogo")
@@ -182,46 +237,49 @@ model Personaje {
 // ============================================================
 
 model Usuario {
-  id               String    @id  // UUID de Supabase Auth
-  email            String    @unique @db.VarChar(255)
-  username         String    @unique @db.VarChar(50)
-  nombreDisplay    String    @map("nombre_display") @db.VarChar(100)
-  avatarUrl        String?   @map("avatar_url")
-  bannerUrl        String?   @map("banner_url")
-  marcoUrl         String?   @map("marco_url")
-  bio              String?   @db.VarChar(500)
-  sitioWeb         String?   @map("sitio_web") @db.VarChar(255)
-  perfilPrivado    Boolean   @default(false) @map("perfil_privado")
-  resenasPublicas  Boolean   @default(true)  @map("resenas_publicas")
-  listasPublicas   Boolean   @default(true)  @map("listas_publicas")
-  creadoEn         DateTime  @default(now()) @map("creado_en")
-  actualizadoEn    DateTime  @updatedAt      @map("actualizado_en")
-  ultimoAcceso     DateTime? @map("ultimo_acceso")
+  id              String    @id // UUID de Supabase Auth
+  email           String    @unique @db.VarChar(255)
+  username        String    @unique @db.VarChar(50)
+  nombreDisplay   String    @map("nombre_display") @db.VarChar(100)
+  avatarUrl       String?   @map("avatar_url")
+  bannerUrl       String?   @map("banner_url")
+  marcoUrl        String?   @map("marco_url")
+  bio             String?   @db.VarChar(500)
+  sitioWeb        String?   @map("sitio_web") @db.VarChar(255)
+  perfilPrivado   Boolean   @default(false) @map("perfil_privado")
+  resenasPublicas Boolean   @default(true) @map("resenas_publicas")
+  listasPublicas  Boolean   @default(true) @map("listas_publicas")
+  creadoEn        DateTime  @default(now()) @map("creado_en")
+  actualizadoEn   DateTime  @updatedAt @map("actualizado_en")
+  ultimoAcceso    DateTime? @map("ultimo_acceso")
 
   // Relaciones
-  seguidores          Seguidor[]             @relation("Seguido")
-  siguiendo           Seguidor[]             @relation("Seguidor")
-  lista               ListaUsuario[]
-  columnasKanban      ColumnaKanban[]
-  resenas             Resena[]
-  resenasPersonaje    ResenaPersonaje[]
-  reaccionesResena    ReaccionResena[]
-  colecciones         Coleccion[]
-  comunidadesCreadas  Comunidad[]
-  membresias          Miembro[]
-  publicaciones       Publicacion[]
-  comentarios         Comentario[]
-  reaccionesPub       ReaccionPublicacion[]
-  reaccionesComent    ReaccionComentario[]
-  calificacionPersonajes CalificacionPersonaje[]
-  notificacionesRecibidas Notificacion[]     @relation("NotificacionUsuario")
-  notificacionesEnviadas  Notificacion[]     @relation("NotificacionActor")
-  feedEntradas        Feed[]                 @relation("FeedUsuario")
-  feedAcciones        Feed[]                 @relation("FeedActor")
-  listasColaboradas   ColaboradorLista[]
-  listasGuardadas     ListaGuardada[]
-  votosEncuesta       VotoEncuesta[]
-  plantillasTierList  PlantillaTierList[]
+  seguidores              Seguidor[]              @relation("Seguido")
+  siguiendo               Seguidor[]              @relation("Seguidor")
+  lista                   ListaUsuario[]
+  columnasKanban          ColumnaKanban[]
+  resenas                 Resena[]
+  resenasPersonaje        ResenaPersonaje[]
+  reaccionesResena        ReaccionResena[]
+  colecciones             Coleccion[]
+  comunidadesCreadas      Comunidad[]
+  membresias              Miembro[]
+  publicaciones           Publicacion[]
+  comentarios             Comentario[]
+  reaccionesPub           ReaccionPublicacion[]
+  reaccionesComent        ReaccionComentario[]
+  calificacionPersonajes  CalificacionPersonaje[]
+  notificacionesRecibidas Notificacion[]          @relation("NotificacionUsuario")
+  notificacionesEnviadas  Notificacion[]          @relation("NotificacionActor")
+  feedEntradas            Feed[]                  @relation("FeedUsuario")
+  feedAcciones            Feed[]                  @relation("FeedActor")
+  listasColaboradas       ColaboradorLista[]
+  listasGuardadas         ListaGuardada[]
+  votosEncuesta           VotoEncuesta[]
+  plantillasTierList      PlantillaTierList[]
+  logros                  UsuarioLogro[]
+  listaManga              ListaUsuarioManga[]
+  resenasManga            ResenaManga[]
 
   @@map("usuarios")
   @@schema("social")
@@ -234,7 +292,7 @@ model Seguidor {
   creadoEn   DateTime        @default(now()) @map("creado_en")
 
   seguidor Usuario @relation("Seguidor", fields: [seguidorId], references: [id], onDelete: Cascade)
-  seguido  Usuario @relation("Seguido",  fields: [seguidoId],  references: [id], onDelete: Cascade)
+  seguido  Usuario @relation("Seguido", fields: [seguidoId], references: [id], onDelete: Cascade)
 
   @@id([seguidorId, seguidoId])
   @@index([seguidoId])
@@ -243,19 +301,19 @@ model Seguidor {
 }
 
 model ListaUsuario {
-  id              String      @id @default(uuid())
-  usuarioId       String      @map("usuario_id")
-  animeId         String      @map("anime_id")
-  estados         String[]    @default([])
-  episodiosVistos Int         @default(0) @map("episodios_vistos")
-  esFavorito      Boolean     @default(false) @map("es_favorito")
-  esPrivada       Boolean     @default(false) @map("es_privada")
-  notasPrivadas   String?     @map("notas_privadas")
-  creadoEn        DateTime    @default(now()) @map("creado_en")
-  actualizadoEn   DateTime    @updatedAt      @map("actualizado_en")
+  id              String   @id @default(uuid())
+  usuarioId       String   @map("usuario_id")
+  animeId         String   @map("anime_id")
+  estados         String[] @default([])
+  episodiosVistos Int      @default(0) @map("episodios_vistos")
+  esFavorito      Boolean  @default(false) @map("es_favorito")
+  esPrivada       Boolean  @default(false) @map("es_privada")
+  notasPrivadas   String?  @map("notas_privadas")
+  creadoEn        DateTime @default(now()) @map("creado_en")
+  actualizadoEn   DateTime @updatedAt @map("actualizado_en")
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  anime   Anime   @relation(fields: [animeId],   references: [id], onDelete: Cascade)
+  anime   Anime   @relation(fields: [animeId], references: [id], onDelete: Cascade)
 
   @@unique([usuarioId, animeId])
   @@index([usuarioId])
@@ -275,7 +333,7 @@ model ColumnaKanban {
   creadoEn    DateTime @default(now()) @map("creado_en")
 
   // Relaciones
-  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuario       Usuario            @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   colaboradores ColaboradorLista[]
   guardadaPor   ListaGuardada[]
 
@@ -285,10 +343,10 @@ model ColumnaKanban {
 }
 
 model ListaGuardada {
-  id          String   @id @default(uuid())
-  usuarioId   String   @map("usuario_id")
-  columnaId   String   @map("columna_id")
-  creadoEn    DateTime @default(now()) @map("creado_en")
+  id        String   @id @default(uuid())
+  usuarioId String   @map("usuario_id")
+  columnaId String   @map("columna_id")
+  creadoEn  DateTime @default(now()) @map("creado_en")
 
   usuario Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   columna ColumnaKanban @relation(fields: [columnaId], references: [id], onDelete: Cascade)
@@ -299,10 +357,10 @@ model ListaGuardada {
 }
 
 model ColaboradorLista {
-  id          String   @id @default(uuid())
-  columnaId   String   @map("columna_id")
-  usuarioId   String   @map("usuario_id")
-  creadoEn    DateTime @default(now()) @map("creado_en")
+  id        String   @id @default(uuid())
+  columnaId String   @map("columna_id")
+  usuarioId String   @map("usuario_id")
+  creadoEn  DateTime @default(now()) @map("creado_en")
 
   columna ColumnaKanban @relation(fields: [columnaId], references: [id], onDelete: Cascade)
   usuario Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
@@ -313,13 +371,13 @@ model ColaboradorLista {
 }
 
 model CalificacionPersonaje {
-  id           String   @id @default(uuid())
-  usuarioId    String   @map("usuario_id")
-  personajeId  String   @map("personaje_id")
-  posicion     Int
-  creadoEn     DateTime @default(now()) @map("creado_en")
+  id          String   @id @default(uuid())
+  usuarioId   String   @map("usuario_id")
+  personajeId String   @map("personaje_id")
+  posicion    Int
+  creadoEn    DateTime @default(now()) @map("creado_en")
 
-  usuario   Usuario   @relation(fields: [usuarioId],   references: [id], onDelete: Cascade)
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   personaje Personaje @relation(fields: [personajeId], references: [id], onDelete: Cascade)
 
   @@unique([usuarioId, personajeId])
@@ -332,25 +390,54 @@ model CalificacionPersonaje {
 // SCHEMA: contenido
 // ============================================================
 
-model Resena {
-  id              String   @id @default(uuid())
-  usuarioId       String   @map("usuario_id")
-  animeId         String   @map("anime_id")
-  calificacion    Float
-  contenido       String?
-  contieneSpoiler Boolean  @default(false) @map("contiene_spoiler")
-  esPublica       Boolean  @default(true)  @map("es_publica")
-  fechaVisto      DateTime? @map("fecha_visto")
-  etiquetas       String[] @default([])
-  totalLikes      Int      @default(0)     @map("total_likes")
-  totalComentarios Int     @default(0)     @map("total_comentarios")
-  creadoEn        DateTime @default(now()) @map("creado_en")
-  editadoEn       DateTime? @map("editado_en")
+model Logro {
+  id          String   @id @default(uuid())
+  nombre      String   @unique @db.VarChar(100)
+  descripcion String?
+  imagenUrl   String?  @map("imagen_url")
+  condicion   String?  @db.VarChar(50)
+  creadoEn    DateTime @default(now()) @map("creado_en")
 
-  usuario   Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  anime     Anime            @relation(fields: [animeId],   references: [id], onDelete: Cascade)
-  reacciones ReaccionResena[]
-  comentarios Comentario[]
+  usuarios UsuarioLogro[]
+
+  @@map("logros")
+  @@schema("social")
+}
+
+model UsuarioLogro {
+  usuarioId  String   @map("usuario_id")
+  logroId    String   @map("logro_id")
+  obtenidoEn DateTime @default(now()) @map("obtenido_en")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  logro   Logro   @relation(fields: [logroId], references: [id], onDelete: Cascade)
+
+  @@id([usuarioId, logroId])
+  @@index([usuarioId])
+  @@index([logroId])
+  @@map("usuario_logros")
+  @@schema("social")
+}
+
+model Resena {
+  id               String    @id @default(uuid())
+  usuarioId        String    @map("usuario_id")
+  animeId          String    @map("anime_id")
+  calificacion     Float
+  contenido        String?
+  contieneSpoiler  Boolean   @default(false) @map("contiene_spoiler")
+  esPublica        Boolean   @default(true) @map("es_publica")
+  fechaVisto       DateTime? @map("fecha_visto")
+  etiquetas        String[]  @default([])
+  totalLikes       Int       @default(0) @map("total_likes")
+  totalComentarios Int       @default(0) @map("total_comentarios")
+  creadoEn         DateTime  @default(now()) @map("creado_en")
+  editadoEn        DateTime? @map("editado_en")
+
+  usuario       Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  anime         Anime            @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  reacciones    ReaccionResena[]
+  comentarios   Comentario[]
   publicaciones Publicacion[]
 
   @@unique([usuarioId, animeId])
@@ -369,12 +456,12 @@ model ResenaPersonaje {
   calificacion    Float
   contenido       String?
   contieneSpoiler Boolean  @default(false) @map("contiene_spoiler")
-  esPublica       Boolean  @default(true)  @map("es_publica")
+  esPublica       Boolean  @default(true) @map("es_publica")
   creadoEn        DateTime @default(now()) @map("creado_en")
 
-  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  personaje Personaje @relation(fields: [personajeId], references: [id], onDelete: Cascade)
-  anime     Anime     @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  usuario       Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  personaje     Personaje     @relation(fields: [personajeId], references: [id], onDelete: Cascade)
+  anime         Anime         @relation(fields: [animeId], references: [id], onDelete: Cascade)
   publicaciones Publicacion[]
 
   @@unique([usuarioId, personajeId])
@@ -382,6 +469,32 @@ model ResenaPersonaje {
   @@index([animeId])
   @@index([personajeId])
   @@map("resenas_personaje")
+  @@schema("contenido")
+}
+
+model ResenaManga {
+  id               String    @id @default(uuid())
+  usuarioId        String    @map("usuario_id")
+  mangaId          String    @map("manga_id")
+  calificacion     Float
+  contenido        String?
+  contieneSpoiler  Boolean   @default(false) @map("contiene_spoiler")
+  esPublica        Boolean   @default(true) @map("es_publica")
+  fechaLeido       DateTime? @map("fecha_leido")
+  etiquetas        String[]  @default([])
+  totalLikes       Int       @default(0) @map("total_likes")
+  totalComentarios Int       @default(0) @map("total_comentarios")
+  creadoEn         DateTime  @default(now()) @map("creado_en")
+  editadoEn        DateTime? @map("editado_en")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  manga   Manga   @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, mangaId])
+  @@index([usuarioId])
+  @@index([mangaId])
+  @@index([usuarioId, creadoEn])
+  @@map("resenas_manga")
   @@schema("contenido")
 }
 
@@ -393,7 +506,7 @@ model ReaccionResena {
   creadoEn  DateTime     @default(now()) @map("creado_en")
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  resena  Resena  @relation(fields: [resenaId],  references: [id], onDelete: Cascade)
+  resena  Resena  @relation(fields: [resenaId], references: [id], onDelete: Cascade)
 
   @@unique([usuarioId, resenaId])
   @@index([usuarioId])
@@ -409,10 +522,10 @@ model Coleccion {
   descripcion   String?
   imagenUrl     String?  @map("imagen_url")
   esEditorial   Boolean  @default(false) @map("es_editorial")
-  esPublica     Boolean  @default(true)  @map("es_publica")
-  totalAnimes   Int      @default(0)     @map("total_animes")
+  esPublica     Boolean  @default(true) @map("es_publica")
+  totalAnimes   Int      @default(0) @map("total_animes")
   creadoEn      DateTime @default(now()) @map("creado_en")
-  actualizadoEn DateTime @updatedAt      @map("actualizado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
 
   usuario Usuario?         @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
   animes  ColeccionAnime[]
@@ -429,7 +542,7 @@ model ColeccionAnime {
   agregadoEn  DateTime @default(now()) @map("agregado_en")
 
   coleccion Coleccion @relation(fields: [coleccionId], references: [id], onDelete: Cascade)
-  anime     Anime     @relation(fields: [animeId],     references: [id], onDelete: Cascade)
+  anime     Anime     @relation(fields: [animeId], references: [id], onDelete: Cascade)
 
   @@id([coleccionId, animeId])
   @@map("coleccion_animes")
@@ -449,12 +562,12 @@ model Comunidad {
   tipo          TipoComunidad
   referenciaId  String?       @map("referencia_id")
   esOficial     Boolean       @default(false) @map("es_oficial")
-  totalMiembros Int           @default(0)     @map("total_miembros")
+  totalMiembros Int           @default(0) @map("total_miembros")
   creadoPor     String?       @map("creado_por")
   creadoEn      DateTime      @default(now()) @map("creado_en")
 
-  creador      Usuario?      @relation(fields: [creadoPor], references: [id], onDelete: SetNull)
-  miembros     Miembro[]
+  creador       Usuario?      @relation(fields: [creadoPor], references: [id], onDelete: SetNull)
+  miembros      Miembro[]
   publicaciones Publicacion[]
 
   @@map("comunidades")
@@ -462,12 +575,12 @@ model Comunidad {
 }
 
 model Miembro {
-  usuarioId    String     @map("usuario_id")
-  comunidadId  String     @map("comunidad_id")
-  rol          RolMiembro @default(miembro)
-  unidoEn      DateTime   @default(now()) @map("unido_en")
+  usuarioId   String     @map("usuario_id")
+  comunidadId String     @map("comunidad_id")
+  rol         RolMiembro @default(miembro)
+  unidoEn     DateTime   @default(now()) @map("unido_en")
 
-  usuario   Usuario   @relation(fields: [usuarioId],   references: [id], onDelete: Cascade)
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   comunidad Comunidad @relation(fields: [comunidadId], references: [id], onDelete: Cascade)
 
   @@id([usuarioId, comunidadId])
@@ -478,29 +591,29 @@ model Miembro {
 }
 
 model Publicacion {
-  id               String          @id @default(uuid())
-  comunidadId      String?         @map("comunidad_id")
-  usuarioId        String          @map("usuario_id")
-  resenaId         String?         @map("resena_id")
-  resenaPersonajeId String?        @map("resena_personaje_id")
-  tipo             TipoPublicacion @default(texto)
-  tema             String?         @db.VarChar(100)
-  titulo           String?         @db.VarChar(300)
-  contenido        String?
-  imagenUrl        String?         @map("imagen_url")
-  totalLikes       Int             @default(0) @map("total_likes")
-  totalComentarios Int             @default(0) @map("total_comentarios")
-  creadoEn         DateTime        @default(now()) @map("creado_en")
-  editadoEn        DateTime?       @map("editado_en")
-  soloAmigos       Boolean         @default(false) @map("solo_amigos")
+  id                String          @id @default(uuid())
+  comunidadId       String?         @map("comunidad_id")
+  usuarioId         String          @map("usuario_id")
+  resenaId          String?         @map("resena_id")
+  resenaPersonajeId String?         @map("resena_personaje_id")
+  tipo              TipoPublicacion @default(texto)
+  tema              String?         @db.VarChar(100)
+  titulo            String?         @db.VarChar(300)
+  contenido         String?
+  imagenUrl         String?         @map("imagen_url")
+  totalLikes        Int             @default(0) @map("total_likes")
+  totalComentarios  Int             @default(0) @map("total_comentarios")
+  creadoEn          DateTime        @default(now()) @map("creado_en")
+  editadoEn         DateTime?       @map("editado_en")
+  soloAmigos        Boolean         @default(false) @map("solo_amigos")
 
-  comunidad   Comunidad?          @relation(fields: [comunidadId], references: [id], onDelete: Cascade)
-  usuario     Usuario             @relation(fields: [usuarioId],   references: [id], onDelete: Cascade)
-  resena      Resena?             @relation(fields: [resenaId],    references: [id], onDelete: SetNull)
-  resenaPersonaje ResenaPersonaje? @relation(fields: [resenaPersonajeId], references: [id], onDelete: SetNull)
-  comentarios Comentario[]
-  reacciones  ReaccionPublicacion[]
-  opciones    OpcionEncuesta[]
+  comunidad       Comunidad?            @relation(fields: [comunidadId], references: [id], onDelete: Cascade)
+  usuario         Usuario               @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  resena          Resena?               @relation(fields: [resenaId], references: [id], onDelete: SetNull)
+  resenaPersonaje ResenaPersonaje?      @relation(fields: [resenaPersonajeId], references: [id], onDelete: SetNull)
+  comentarios     Comentario[]
+  reacciones      ReaccionPublicacion[]
+  opciones        OpcionEncuesta[]
 
   @@index([usuarioId])
   @@index([comunidadId])
@@ -510,13 +623,13 @@ model Publicacion {
 }
 
 model OpcionEncuesta {
-  id            String      @id @default(uuid())
-  publicacionId String      @map("publicacion_id")
-  texto         String      @db.VarChar(200)
-  imagenUrl     String?     @map("imagen_url")
-  votos         Int         @default(0)
+  id            String  @id @default(uuid())
+  publicacionId String  @map("publicacion_id")
+  texto         String  @db.VarChar(200)
+  imagenUrl     String? @map("imagen_url")
+  votos         Int     @default(0)
 
-  publicacion   Publicacion @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+  publicacion   Publicacion    @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
   votosUsuarios VotoEncuesta[]
 
   @@map("opciones_encuesta")
@@ -524,8 +637,8 @@ model OpcionEncuesta {
 }
 
 model VotoEncuesta {
-  usuarioId String @map("usuario_id")
-  opcionId  String @map("opcion_id")
+  usuarioId String   @map("usuario_id")
+  opcionId  String   @map("opcion_id")
   creadoEn  DateTime @default(now()) @map("creado_en")
 
   usuario Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
@@ -537,21 +650,21 @@ model VotoEncuesta {
 }
 
 model Comentario {
-  id             String    @id @default(uuid())
-  publicacionId  String?   @map("publicacion_id")
-  resenaId       String?   @map("resena_id")
-  usuarioId      String    @map("usuario_id")
-  padreId        String?   @map("padre_id")
-  contenido      String
-  totalLikes     Int       @default(0) @map("total_likes")
-  creadoEn       DateTime  @default(now()) @map("creado_en")
-  editadoEn      DateTime? @map("editado_en")
+  id            String    @id @default(uuid())
+  publicacionId String?   @map("publicacion_id")
+  resenaId      String?   @map("resena_id")
+  usuarioId     String    @map("usuario_id")
+  padreId       String?   @map("padre_id")
+  contenido     String
+  totalLikes    Int       @default(0) @map("total_likes")
+  creadoEn      DateTime  @default(now()) @map("creado_en")
+  editadoEn     DateTime? @map("editado_en")
 
-  publicacion Publicacion? @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
-  resena      Resena?      @relation(fields: [resenaId],      references: [id], onDelete: Cascade)
-  usuario     Usuario      @relation(fields: [usuarioId],     references: [id], onDelete: Cascade)
-  padre       Comentario?  @relation("Respuestas", fields: [padreId], references: [id], onDelete: Cascade)
-  respuestas  Comentario[] @relation("Respuestas")
+  publicacion Publicacion?         @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+  resena      Resena?              @relation(fields: [resenaId], references: [id], onDelete: Cascade)
+  usuario     Usuario              @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  padre       Comentario?          @relation("Respuestas", fields: [padreId], references: [id], onDelete: Cascade)
+  respuestas  Comentario[]         @relation("Respuestas")
   reacciones  ReaccionComentario[]
 
   @@index([usuarioId])
@@ -567,7 +680,7 @@ model ReaccionPublicacion {
   publicacionId String   @map("publicacion_id")
   creadoEn      DateTime @default(now()) @map("creado_en")
 
-  usuario    Usuario    @relation(fields: [usuarioId],     references: [id], onDelete: Cascade)
+  usuario     Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   publicacion Publicacion @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
 
   @@id([usuarioId, publicacionId])
@@ -580,7 +693,7 @@ model ReaccionComentario {
   comentarioId String   @map("comentario_id")
   creadoEn     DateTime @default(now()) @map("creado_en")
 
-  usuario    Usuario    @relation(fields: [usuarioId],    references: [id], onDelete: Cascade)
+  usuario    Usuario    @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   comentario Comentario @relation(fields: [comentarioId], references: [id], onDelete: Cascade)
 
   @@id([usuarioId, comentarioId])
@@ -603,7 +716,7 @@ model Notificacion {
   creadoEn     DateTime         @default(now()) @map("creado_en")
 
   usuario Usuario  @relation("NotificacionUsuario", fields: [usuarioId], references: [id], onDelete: Cascade)
-  actor   Usuario? @relation("NotificacionActor",   fields: [actorId],   references: [id], onDelete: Cascade)
+  actor   Usuario? @relation("NotificacionActor", fields: [actorId], references: [id], onDelete: Cascade)
 
   @@index([usuarioId])
   @@index([actorId])
@@ -620,7 +733,7 @@ model Feed {
   creadoEn     DateTime @default(now()) @map("creado_en")
 
   usuario Usuario @relation("FeedUsuario", fields: [usuarioId], references: [id], onDelete: Cascade)
-  actor   Usuario @relation("FeedActor",   fields: [actorId],   references: [id], onDelete: Cascade)
+  actor   Usuario @relation("FeedActor", fields: [actorId], references: [id], onDelete: Cascade)
 
   @@index([usuarioId])
   @@index([actorId])
@@ -653,7 +766,7 @@ model PlantillaTierList {
   creadoEn  DateTime @default(now()) @map("creado_en")
   usuarioId String   @map("usuario_id")
 
-  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
   @@map("plantillas_tierlist")
   @@schema("social")

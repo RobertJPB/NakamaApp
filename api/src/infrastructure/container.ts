@@ -12,6 +12,7 @@ import { PrismaNoticiaRepository } from './repositories/PrismaNoticiaRepository'
 import { PrismaPlantillaRepository } from './repositories/PrismaPlantillaRepository'
 import { PrismaResenaPersonajeRepository } from './repositories/PrismaResenaPersonajeRepository'
 import { PrismaEstadisticasRepository } from './repositories/PrismaEstadisticasRepository'
+import { PrismaLogroRepository } from './repositories/PrismaLogroRepository'
 import { RedisFeedCache } from './cache/RedisFeedCache'
 
 // Servicios
@@ -81,6 +82,7 @@ import {
   CambiarRolMiembro,
   ComentarPublicacionComunidad,
 } from '../application/usecases/comunidad/ComunidadUseCasesPrisma'
+import { LogrosUseCases } from '../application/usecases/logros/LogrosUseCases'
 
 // Repositorios instanciados una sola vez (singleton)
 const animeRepo = new PrismaAnimeRepository()
@@ -96,6 +98,7 @@ const noticiaRepo = new PrismaNoticiaRepository()
 const plantillaRepo = new PrismaPlantillaRepository()
 const resenaPersonajeRepo = new PrismaResenaPersonajeRepository()
 const estadisticasRepo = new PrismaEstadisticasRepository(prisma)
+const logroRepo = new PrismaLogroRepository(prisma)
 const feedCache = new RedisFeedCache()
 
 // Servicios instanciados
@@ -128,7 +131,7 @@ export const container = {
   obtenerEstadisticasUsuario: new ObtenerEstadisticasUsuario(estadisticasRepo, usuarioRepo),
 
   // Biblioteca
-  agregarALista: new AgregarALista(listaRepo),
+  agregarALista: new AgregarALista(listaRepo, new LogrosUseCases(logroRepo)),
   eliminarDeLista: new EliminarDeLista(listaRepo),
   obtenerListaBiblioteca: new ObtenerListaBiblioteca(bibliotecaRepo),
   obtenerColumnasBiblioteca: new ObtenerColumnasBiblioteca(bibliotecaRepo),
@@ -143,7 +146,7 @@ export const container = {
   toggleFavoritoBiblioteca: new ToggleFavoritoBiblioteca(bibliotecaRepo),
 
   // Reseñas
-  crearResena: new CrearResena(resenaRepo, feedCache),
+  crearResena: new CrearResena(resenaRepo, feedCache, new LogrosUseCases(logroRepo)),
   editarResena: new EditarResena(resenaRepo),
   eliminarResena: new EliminarResena(resenaRepo),
   toggleLikeResena: new ToggleLikeResena(resenaRepo),
@@ -185,4 +188,7 @@ export const container = {
   listarNotificaciones: new ListarNotificaciones(notificacionRepo),
   marcarTodasLeidas: new MarcarTodasLeidas(notificacionRepo),
   marcarLeida: new MarcarLeida(notificacionRepo),
+
+  // Logros
+  logrosUseCases: new LogrosUseCases(logroRepo),
 }

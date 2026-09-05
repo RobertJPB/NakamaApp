@@ -15,8 +15,22 @@ export interface IAnimeExternalService {
     animes: Partial<Anime>[]
   }>
 
+  buscarMangas(
+    busqueda: string,
+    pagina?: number,
+    perPage?: number
+  ): Promise<{
+    pageInfo?: { total: number; currentPage: number; lastPage: number }
+    mangas: any[]
+  }>
+
   obtenerDetalle(externalId: string): Promise<{
     anime: Partial<Anime>
+    generos?: string[]
+    personajes: any[]
+  }>
+  obtenerDetalleManga(externalId: string): Promise<{
+    manga: any
     generos?: string[]
     personajes: any[]
   }>

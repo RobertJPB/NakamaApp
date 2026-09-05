@@ -46,3 +46,39 @@ export function mapKitsuToAnime(kitsuData: any): Partial<Anime> {
       : 0,
   }
 }
+
+export function mapKitsuToManga(kitsuData: any): any {
+  const attrs = kitsuData.attributes || {}
+
+  return {
+    externalId: kitsuData.id,
+    titulo:
+      attrs.titles?.en ||
+      attrs.titles?.en_jp ||
+      attrs.titles?.en_us ||
+      attrs.canonicalTitle ||
+      'Sin título',
+    tituloJapones: attrs.titles?.ja_jp || undefined,
+    tituloRomaji: attrs.titles?.en_jp || undefined,
+    imagenUrl: attrs.posterImage?.original || attrs.posterImage?.large || undefined,
+    bannerUrl: attrs.coverImage?.original || attrs.coverImage?.large || undefined,
+    sinopsis: limpiarSinopsis(attrs.synopsis || attrs.description),
+    estadoPublicacion:
+      attrs.status === 'finished'
+        ? 'Terminado'
+        : attrs.status === 'current'
+          ? 'En Publicación'
+          : attrs.status === 'tba'
+            ? 'TBA'
+            : attrs.status === 'unreleased' || attrs.status === 'upcoming'
+              ? 'Próximamente'
+              : attrs.status || undefined,
+    capitulos: attrs.chapterCount || undefined,
+    tomos: attrs.volumeCount || undefined,
+    anio: attrs.startDate ? new Date(attrs.startDate).getFullYear() : undefined,
+    tipo: attrs.mangaType || undefined,
+    calificacionPromedio: attrs.averageRating
+      ? parseFloat((parseFloat(attrs.averageRating) / 10).toFixed(1))
+      : 0,
+  }
+}

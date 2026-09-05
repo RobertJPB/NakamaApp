@@ -1,4 +1,5 @@
 import { IListaRepository } from '../../../domain/repositories/IListaRepository'
+import { LogrosUseCases } from '../logros/LogrosUseCases'
 
 export interface AgregarAListaDTO {
   usuarioId: string
@@ -10,7 +11,10 @@ export interface AgregarAListaDTO {
 }
 
 export class AgregarALista {
-  constructor(private readonly listaRepo: IListaRepository) {}
+  constructor(
+    private readonly listaRepo: IListaRepository,
+    private readonly logrosUseCases?: LogrosUseCases
+  ) {}
 
   async execute(dto: AgregarAListaDTO) {
     const actual = await this.listaRepo.findEntrada(dto.usuarioId, dto.animeId)
@@ -22,7 +26,7 @@ export class AgregarALista {
       estados = [...estados, dto.estado]
     }
 
-    return this.listaRepo.upsert({
+    const res = await this.listaRepo.upsert({
       usuarioId: dto.usuarioId,
       animeId: dto.animeId,
       estados: estados,
@@ -30,5 +34,12 @@ export class AgregarALista {
       esPrivada: dto.esPrivada ?? actual?.esPrivada ?? false,
       notasPrivadas: dto.notasPrivadas ?? actual?.notasPrivadas,
     })
+
+    if (this.logrosUseCases) {
+      this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'LISTA_50').catch(console.error);
+      this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'LISTA_100').catch(console.error);
+    }
+
+    return res;
   }
 }

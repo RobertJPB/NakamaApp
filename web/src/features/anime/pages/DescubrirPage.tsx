@@ -5,6 +5,7 @@ import { Layout }    from '../../../components/shared/Layout'
 import { AnimeCard } from '../../../components/ui/AnimeCard'
 import { api, getCached } from '../../../lib/axios'
 import { useBusqueda } from '../../../hooks/useAnime'
+import { useAuth } from '../../../hooks/useAuth'
 import useEmblaCarousel from 'embla-carousel-react'
 import styles        from './DescubrirPage.module.css'
 
@@ -136,6 +137,8 @@ export const DescubrirPage: React.FC = () => {
   const initialQuery = params.get('q') ?? ''
   const initialGenero = params.get('genero') ?? ''
 
+  const { usuario } = useAuth()
+
   const [query,    setQuery]    = useState(initialQuery)
   const [genero,   setGenero]   = useState(initialGenero)
   const [tipo,     setTipo]     = useState('')
@@ -150,7 +153,7 @@ export const DescubrirPage: React.FC = () => {
 
   const [populares,    setPopulares]    = useState<any[]>(() => getCached('/api/animes/populares') ?? [])
   const [enEmision,    setEnEmision]    = useState<any[]>(() => getCached('/api/animes/emision') ?? [])
-  const [recomendados, setRecomendados] = useState<any[]>(() => getCached('/api/animes/populares?page=2') ?? [])
+  const [recomendados, setRecomendados] = useState<any[]>(() => getCached(usuario ? `/api/recomendaciones/usuario/${usuario.id}` : '/api/animes/populares?page=2') ?? [])
   const [clasicos,     setClasicos]     = useState<any[]>(() => getCached('/api/animes/populares?anio=1998') ?? [])
   const [romance,      setRomance]      = useState<any[]>(() => getCached('/api/animes/populares?genero=Romance') ?? [])
   const [accion,       setAccion]       = useState<any[]>(() => getCached('/api/animes/populares?genero=Action') ?? [])
@@ -190,7 +193,7 @@ export const DescubrirPage: React.FC = () => {
 
     fetchAndSet('/api/animes/populares',              setPopulares)
     fetchAndSet('/api/animes/emision',                setEnEmision)
-    fetchAndSet('/api/animes/populares?page=2',       setRecomendados)
+    fetchAndSet(usuario ? `/api/recomendaciones/usuario/${usuario.id}` : '/api/animes/populares?page=2',       setRecomendados)
     fetchAndSet('/api/animes/populares?anio=1998',    setClasicos)
     fetchAndSet('/api/animes/populares?genero=Romance', setRomance)
     fetchAndSet('/api/animes/populares?genero=Action',  setAccion)

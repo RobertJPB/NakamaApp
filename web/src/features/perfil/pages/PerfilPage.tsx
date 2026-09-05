@@ -61,6 +61,9 @@ export const PerfilPage: React.FC = () => {
   const [actividadFeed, setActividadFeed] = useState<any[]>([])
   const [cargandoActividad, setCargandoActividad] = useState(false)
 
+  const [logros, setLogros] = useState<any[]>([])
+  const [cargandoLogros, setCargandoLogros] = useState(false)
+
   // Estados para las listas
   const [searchParams, setSearchParams] = useSearchParams()
   const [_listaSeleccionada, _setListaSeleccionada] = useState<any>(null)
@@ -182,6 +185,18 @@ export const PerfilPage: React.FC = () => {
         .finally(() => setCargandoActividad(false))
     }
   }, [tab, usernameLimpio])
+
+  useEffect(() => {
+    if (tab === 'medallas' && usernameLimpio && perfil && logros.length === 0) {
+      setCargandoLogros(true)
+      api.get(`/api/logros/usuario/${perfil.id}`)
+        .then(res => {
+          setLogros(res.data)
+        })
+        .catch(err => console.error('Error fetching logros', err))
+        .finally(() => setCargandoLogros(false))
+    }
+  }, [tab, usernameLimpio, perfil])
 
   const handleToggleLikeActividad = async (id: string, tipo: 'resena'|'publicacion') => {
     try {
@@ -723,8 +738,39 @@ export const PerfilPage: React.FC = () => {
 
         {/* Medallas */}
         {tab === 'medallas' && (
-          <div className={styles.vacioWrap}>
-            <p className={styles.vacio}>Sistema de medallas próximamente. ¡Sigue interactuando para conseguirlas!</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '16px' }}>
+            {cargandoLogros ? (
+              Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} style={{ height: 150, background: 'var(--color-surface-2)', borderRadius: 12, animation: 'pulse 1.5s infinite' }} />
+              ))
+            ) : logros.length === 0 ? (
+              <div className={styles.vacioWrap} style={{ gridColumn: '1 / -1' }}>
+                <p className={styles.vacio}>Aún no has conseguido ninguna medalla.</p>
+              </div>
+            ) : (
+              logros.map((l: any) => (
+                <div key={l.logroId} style={{ 
+                  background: 'var(--color-surface-2)', 
+                  borderRadius: '12px', 
+                  padding: '16px', 
+                  display: 'flex', 
+                  flexDirection: 'column', 
+                  alignItems: 'center', 
+                  textAlign: 'center',
+                  border: '1px solid var(--color-borde)'
+                }}>
+                  <div style={{
+                    width: 64, height: 64, borderRadius: '50%', background: 'var(--color-acento)',
+                    marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: '32px'
+                  }}>
+                    {l.logro?.imagenUrl ? <img src={l.logro.imagenUrl} alt="Medalla" style={{width:'100%', height:'100%', objectFit:'cover', borderRadius:'50%'}} /> : '🏅'}
+                  </div>
+                  <h4 style={{ margin: '0 0 8px 0', fontSize: '1rem', color: '#fff' }}>{l.logro?.nombre}</h4>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--color-texto-muted)' }}>{l.logro?.descripcion}</p>
+                </div>
+              ))
+            )}
           </div>
         )}
       </div>
