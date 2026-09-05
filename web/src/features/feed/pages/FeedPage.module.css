@@ -58,8 +58,8 @@
 .entradaUsuario:hover { color: var(--color-acento); }
 .entradaUsername { color: var(--color-texto-muted); font-weight: 400; font-size: var(--text-xs); margin-left: 4px; }
 .entradaAccion { color: var(--color-texto-muted); }
-.entradaAnime  { color: #ffffff; font-weight: 600; text-decoration: none; }
-.entradaAnime:hover { text-decoration: underline; }
+.entradaAnime  { color: var(--color-acento); font-weight: 600; text-decoration: none; }
+.entradaAnime:hover { filter: brightness(1.1); text-decoration: underline; }
 
 .badgePrivada {
   display: inline-flex;

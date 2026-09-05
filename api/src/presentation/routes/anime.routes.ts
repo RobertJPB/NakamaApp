@@ -8,6 +8,7 @@ const ctrl = new AnimeController()
 router.get('/admin/clear-synopsis', ctrl.clearSynopsis) // Temporary route to clear prod db
 router.get('/', ctrl.buscar)
 router.get('/populares', ctrl.populares)
+router.get('/emision', ctrl.emision)
 router.get('/personajes', ctrl.personajes)
 router.get('/proxy-image', limiterProxyImagen, ctrl.proxyImage)
 router.get('/:externalId', ctrl.detalle)

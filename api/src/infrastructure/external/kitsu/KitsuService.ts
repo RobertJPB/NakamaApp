@@ -600,6 +600,27 @@ export class KitsuService implements IAnimeExternalService {
       animes = (data.data || []).map(mapKitsuToAnime)
     }
 
+    if (pagina === 1 && perPage === 18 && !hayFiltros) {
+      responseCache.set(cacheKey, animes)
+    }
+
+    return animes
+  }
+
+  async obtenerEnEmision(pagina = 1, perPage = 20) {
+    const limit = perPage
+    const offset = (pagina - 1) * limit
+    const cacheKey = `emision_${pagina}_${perPage}`
+    const cached = responseCache.get(cacheKey)
+    if (cached !== undefined) {
+      return cached
+    }
+
+    // sort=-userCount for popular airing anime
+    const url = `/anime?filter[status]=current&sort=-userCount`
+    const data = await this.fetchKitsuPaginated(url, limit, offset)
+    const animes = (data.data || []).map(mapKitsuToAnime)
+
     responseCache.set(cacheKey, animes)
     return animes
   }

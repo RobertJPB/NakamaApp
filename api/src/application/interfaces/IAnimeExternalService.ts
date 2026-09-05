@@ -29,4 +29,9 @@ export interface IAnimeExternalService {
     demografia?: string,
     temporada?: string
   ): Promise<Partial<Anime>[]>
+  
+  obtenerEnEmision(
+    pagina?: number,
+    perPage?: number
+  ): Promise<Partial<Anime>[]>
 }

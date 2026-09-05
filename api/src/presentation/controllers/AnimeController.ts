@@ -71,6 +71,25 @@ export class AnimeController {
     }
   }
 
+  emision = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { page = 1, perPage = 22 } = req.query
+      const resultado = await container.animeService.obtenerEnEmision(
+        Number(page),
+        Number(perPage)
+      )
+
+      // Enriquecer con notas MAL de la base de datos local
+      if (resultado && resultado.length > 0) {
+        await container.animeRepo.enriquecerConCalificaciones(resultado)
+      }
+
+      res.json(resultado)
+    } catch (err) {
+      next(err)
+    }
+  }
+
   proxyImage = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const url = req.query.url as string
