@@ -1,34 +1,27 @@
 import { useState, useCallback } from 'react'
 import { useAuth } from './useAuth'
-
-const API_URL = import.meta.env.VITE_API_URL
+import { api } from '../lib/axios'
 
 export function useRecordatorios() {
-  const { session } = useAuth()
+  const { estaAutenticado } = useAuth()
   const [recordatorios, setRecordatorios] = useState<string[]>([])
   const [cargando, setCargando] = useState(false)
 
   const fetchRecordatorios = useCallback(async () => {
-    if (!session?.access_token) return
+    if (!estaAutenticado) return
     try {
       setCargando(true)
-      const res = await fetch(`${API_URL}/api/recordatorios/mis-recordatorios`, {
-        headers: {
-          Authorization: `Bearer ${session.access_token}`
-        }
-      })
-      if (!res.ok) throw new Error('Error al obtener recordatorios')
-      const data = await res.json()
-      setRecordatorios(data.map((r: any) => r.externalId))
+      const res = await api.get('/api/recordatorios/mis-recordatorios')
+      setRecordatorios(res.data.map((r: any) => r.externalId))
     } catch (error) {
       console.error(error)
     } finally {
       setCargando(false)
     }
-  }, [session])
+  }, [estaAutenticado])
 
   const toggleRecordatorio = async (externalId: string, titulo: string, imagenUrl?: string, fechaEstreno?: string) => {
-    if (!session?.access_token) return false
+    if (!estaAutenticado) return false
     
     // Actualización optimista
     const teniaRecordatorio = recordatorios.includes(externalId)
@@ -37,17 +30,14 @@ export function useRecordatorios() {
     )
 
     try {
-      const res = await fetch(`${API_URL}/api/recordatorios/toggle`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`
-        },
-        body: JSON.stringify({ externalId, titulo, imagenUrl, fechaEstreno })
+      const res = await api.post('/api/recordatorios/toggle', { 
+        externalId, 
+        titulo, 
+        imagenUrl, 
+        fechaEstreno 
       })
-
-      if (!res.ok) throw new Error('Error al alternar recordatorio')
-      const data = await res.json()
+      
+      const data = res.data
       
       // Sincronizar estado real si falló la optimista o difiere
       if (data.activo !== !teniaRecordatorio) {
