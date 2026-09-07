@@ -24,7 +24,7 @@ export const Header: React.FC = () => {
   const [busquedasRecientes, setBusquedasRecientes] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem('busquedasRecientes') || '[]') } catch { return [] }
   })
-  
+
   const dropdownRef = useRef<HTMLDivElement>(null)
   const notifRef = useRef<HTMLDivElement>(null)
 
@@ -85,8 +85,8 @@ export const Header: React.FC = () => {
   const perfilPath = usuario?.username ? `/perfil/${usuario.username}` : (usuario ? '/perfil/editar' : '/auth')
   const renderNotificaciones = () => (
     <div className={styles.notifWrapper}>
-      <button 
-        className={styles.headerActionBtn} 
+      <button
+        className={styles.headerActionBtn}
         title="Notificaciones"
         onClick={() => setMostrarNotif(!mostrarNotif)}
       >
@@ -109,8 +109,8 @@ export const Header: React.FC = () => {
               <div className={styles.notifEmpty}>No tienes notificaciones.</div>
             ) : (
               notificaciones.map(n => (
-                <button 
-                  key={n.id} 
+                <button
+                  key={n.id}
                   className={`${styles.notifItem} ${n.leida ? '' : styles.unread}`}
                   onClick={() => {
                     if (!n.leida) marcarComoLeida(n.id)
@@ -125,7 +125,7 @@ export const Header: React.FC = () => {
                   }}
                 >
                   <div className={styles.notifAvatar}>
-                    {n.actor?.avatarUrl 
+                    {n.actor?.avatarUrl
                       ? <img src={n.actor.avatarUrl} alt="" />
                       : <div className={styles.notifAvatarFallback}>{(n.actor?.nombreDisplay?.[0] || 'U').toUpperCase()}</div>
                     }
@@ -159,18 +159,18 @@ export const Header: React.FC = () => {
 
           <div className={`${styles.searchBarWrapper} ${searchExpanded ? styles.searchExpanded : ''}`} ref={dropdownRef}>
             <div className={styles.searchBar}>
-              <Search 
-                className={styles.searchIcon} 
-                size={18} 
+              <Search
+                className={styles.searchIcon}
+                size={18}
                 onClick={() => {
                   if (window.innerWidth <= 768) {
                     setSearchExpanded(true)
                   }
                 }}
               />
-              <input 
-                type="text" 
-                placeholder="Buscar animes o usuarios..." 
+              <input
+                type="text"
+                placeholder="Buscar animes o usuarios..."
                 value={busqueda}
                 onFocus={() => setIsSearchFocused(true)}
                 onChange={(e) => setBusqueda(e.target.value)}
@@ -191,7 +191,7 @@ export const Header: React.FC = () => {
                 <Sliders size={18} />
               </button>
             </div>
-            
+
             {(hayResultados || buscando || (isSearchFocused && busquedasRecientes.length > 0 && busqueda.trim().length < 2)) && (
               <div className={styles.searchDropdown}>
                 {buscando ? (
@@ -228,8 +228,8 @@ export const Header: React.FC = () => {
                       <div>
                         <div className={styles.searchSectionLabel}>Animes</div>
                         {animesRes.map(anime => (
-                          <div 
-                            key={anime.id || anime.externalId} 
+                          <div
+                            key={anime.id || anime.externalId}
                             className={styles.searchResultItem}
                             onClick={() => { closeDropdown(); navigate(`/anime/${anime.externalId}`) }}
                           >
@@ -240,7 +240,7 @@ export const Header: React.FC = () => {
                             </div>
                           </div>
                         ))}
-                        <div 
+                        <div
                           className={styles.searchVerTodos}
                           onClick={() => { guardarBusqueda(busqueda); closeDropdown(); navigate(`/descubrir?q=${encodeURIComponent(busqueda.trim())}`) }}
                         >
@@ -258,24 +258,24 @@ export const Header: React.FC = () => {
                       <div
                         key={q}
                         className={styles.searchResultItem}
-                        onClick={() => { 
+                        onClick={() => {
                           guardarBusqueda(q)
                           closeDropdown()
-                          navigate(`/buscar?q=${encodeURIComponent(q)}`) 
+                          navigate(`/buscar?q=${encodeURIComponent(q)}`)
                         }}
                       >
                         <Search size={16} style={{ opacity: 0.5, marginRight: '12px', flexShrink: 0 }} />
                         <div className={styles.searchResultInfo} style={{ flex: 1 }}>
                           <div className={styles.searchResultTitle}>{q}</div>
                         </div>
-                        <button 
-                          onClick={(e) => { 
-                            e.stopPropagation(); 
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
                             const nuevas = busquedasRecientes.filter(b => b !== q);
                             setBusquedasRecientes(nuevas);
                             localStorage.setItem('busquedasRecientes', JSON.stringify(nuevas));
-                          }} 
-                          style={{ background: 'transparent', border: 'none', color: 'var(--color-texto-muted)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }} 
+                          }}
+                          style={{ background: 'transparent', border: 'none', color: 'var(--color-texto-muted)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }}
                           title="Eliminar búsqueda"
                         >
                           <X size={14} />
@@ -301,7 +301,7 @@ export const Header: React.FC = () => {
               <Menu size={24} className={`${styles.hamburgerIcon} ${menuMovilAbierto ? styles.hamburgerIconOpen : ''}`} />
             </button>
           )}
-          
+
           {menuMovilAbierto && (
             <>
               <div className={styles.mobileMenuOverlay} onClick={() => setMenuMovilAbierto(false)} />
@@ -338,8 +338,8 @@ export const Header: React.FC = () => {
                   <Settings size={18} /> Configuración
                 </Link>
                 {estaAutenticado && (
-                  <button 
-                    className={`${styles.mobileMenuLink} ${styles.mobileMenuLinkDanger}`} 
+                  <button
+                    className={`${styles.mobileMenuLink} ${styles.mobileMenuLinkDanger}`}
                     style={{ color: '#ef4444', width: '100%', border: 'none', background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
                     onClick={async () => {
                       setMenuMovilAbierto(false)
@@ -356,64 +356,64 @@ export const Header: React.FC = () => {
           )}
         </div>
 
-      <div className={styles.headerRight}>
-        {estaAutenticado && renderNotificaciones()}
-        
-        {estaAutenticado ? (
-          <div className={styles.profileWidgetContainer}>
-            <Link to={usuario?.username || usuario?.user_metadata?.username ? `/perfil/${usuario?.username || usuario?.user_metadata?.username}` : "/perfil/editar"} className={styles.profileWidgetBtn}>
-              <div className={styles.profileWidget}>
-                <div className={`${styles.profileAvatar} ${!usuario?.avatarUrl ? styles.profileAvatarFallback : ''}`}>
-                  {usuario?.avatarUrl
-                    ? <img
+        <div className={styles.headerRight}>
+          {estaAutenticado && renderNotificaciones()}
+
+          {estaAutenticado ? (
+            <div className={styles.profileWidgetContainer}>
+              <Link to={usuario?.username || usuario?.user_metadata?.username ? `/perfil/${usuario?.username || usuario?.user_metadata?.username}` : "/perfil/editar"} className={styles.profileWidgetBtn}>
+                <div className={styles.profileWidget}>
+                  <div className={`${styles.profileAvatar} ${!usuario?.avatarUrl ? styles.profileAvatarFallback : ''}`}>
+                    {usuario?.avatarUrl
+                      ? <img
                         src={usuario?.avatarUrl}
                         alt="avatar"
                         className={styles.avatarImg}
                       />
-                    : (usuario?.nombreDisplay?.[0] || usuario?.user_metadata?.nombre?.[0] || usuario?.user_metadata?.full_name?.[0] || usuario?.user_metadata?.name?.[0] || usuario?.user_metadata?.username?.[0] || usuario?.user_metadata?.preferred_username?.[0] || 'U').toUpperCase()
-                  }
-                  {usuario?.user_metadata?.marco && (
-                    <img src={usuario.user_metadata.marco} alt="" className={styles.marcoOverlayNav} />
-                  )}
+                      : (usuario?.nombreDisplay?.[0] || usuario?.user_metadata?.nombre?.[0] || usuario?.user_metadata?.full_name?.[0] || usuario?.user_metadata?.name?.[0] || usuario?.user_metadata?.username?.[0] || usuario?.user_metadata?.preferred_username?.[0] || 'U').toUpperCase()
+                    }
+                    {usuario?.user_metadata?.marco && (
+                      <img src={usuario.user_metadata.marco} alt="" className={styles.marcoOverlayNav} />
+                    )}
+                  </div>
+                  <div className={styles.profileMeta}>
+                    <p className={styles.profileName}>
+                      {usuario?.username ? `@${usuario.username}` : 'Mi perfil'}
+                    </p>
+                  </div>
                 </div>
-                <div className={styles.profileMeta}>
-                  <p className={styles.profileName}>
-                    {usuario?.username ? `@${usuario.username}` : 'Mi perfil'}
-                  </p>
-                </div>
+              </Link>
+
+              {/* Dropdown Menu */}
+              <div className={styles.profileDropdown}>
+                <Link to={usuario?.username || usuario?.user_metadata?.username ? `/perfil/${usuario?.username || usuario?.user_metadata?.username}` : "/perfil/editar"} className={styles.dropdownItem}>
+                  Ver perfil
+                </Link>
+                <Link to="/perfil/editar" className={styles.dropdownItem}>
+                  Editar perfil
+                </Link>
+                <Link to="/configuracion" className={styles.dropdownItem}>
+                  Configuración
+                </Link>
+                <div className={styles.dropdownDivider}></div>
+                <button onClick={async () => {
+                  sessionStorage.setItem('isLoggingOut', 'true')
+                  await signOut()
+                  navigate('/')
+                }} className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`}>
+                  Cerrar sesión
+                </button>
               </div>
-            </Link>
-            
-            {/* Dropdown Menu */}
-            <div className={styles.profileDropdown}>
-              <Link to={usuario?.username || usuario?.user_metadata?.username ? `/perfil/${usuario?.username || usuario?.user_metadata?.username}` : "/perfil/editar"} className={styles.dropdownItem}>
-                Ver perfil
-              </Link>
-              <Link to="/perfil/editar" className={styles.dropdownItem}>
-                Editar perfil
-              </Link>
-              <Link to="/configuracion" className={styles.dropdownItem}>
-                Configuración
-              </Link>
-              <div className={styles.dropdownDivider}></div>
-              <button onClick={async () => {
-                sessionStorage.setItem('isLoggingOut', 'true')
-                await signOut()
-                navigate('/')
-              }} className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`}>
-                Cerrar sesión
-              </button>
             </div>
-          </div>
-        ) : !cargando ? (
-          <div className={styles.authButtons}>
-            <Link to="/auth" className={styles.btnLogin}>Entrar</Link>
-            <Link to="/auth?register=true" className={styles.btnRegister}>Registrarse</Link>
-          </div>
-        ) : (
-          <div style={{ width: 140 }}></div>
-        )}
-      </div>
+          ) : !cargando ? (
+            <div className={styles.authButtons}>
+              <Link to="/auth" className={styles.btnLogin}>Entrar</Link>
+              <Link to="/auth?register=true" className={styles.btnRegister}>Registrarse</Link>
+            </div>
+          ) : (
+            <div style={{ width: 140 }}></div>
+          )}
+        </div>
       </div>
     </header>
   )

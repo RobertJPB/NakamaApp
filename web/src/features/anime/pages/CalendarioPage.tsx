@@ -23,16 +23,16 @@ const TimelineItem = ({ anime }: { anime: any }) => {
         <span className={styles.timeText}>{anime.tiempo}</span>
         <span className={styles.timeZone}>JST</span>
       </div>
-      
+
       <div className={styles.timelineContent}>
         <div className={styles.timelineCard}>
           <div className={styles.timelineImageWrap}>
             <img src={anime.imagenUrl} alt={anime.titulo} loading="lazy" />
           </div>
-          
+
           <div className={styles.timelineInfo}>
             <h3 className={styles.timelineTitle}>{anime.titulo}</h3>
-            
+
             <div className={styles.timelineMeta}>
               {anime.score ? (
                 <span className={styles.scoreTag}>
@@ -43,11 +43,11 @@ const TimelineItem = ({ anime }: { anime: any }) => {
                 <span key={g.mal_id} className={styles.genreTag}>{g.name}</span>
               ))}
             </div>
-            
+
             <p className={styles.timelineSynopsis}>
               {anime.synopsis ? (anime.synopsis.length > 120 ? anime.synopsis.substring(0, 120) + '...' : anime.synopsis) : 'Sin sinopsis disponible...'}
             </p>
-            
+
             <Link to={`/anime/${anime.externalId}`} className={styles.timelineAction}>
               Ver Detalles <ChevronRight size={16} />
             </Link>
@@ -60,7 +60,7 @@ const TimelineItem = ({ anime }: { anime: any }) => {
 
 export const CalendarioPage: React.FC = () => {
   const [diaActual, setDiaActual] = useState<string>('monday')
-  
+
   const [calendario, setCalendario] = useState<Record<string, any[]>>({})
   const [cargandoCalendario, setCargandoCalendario] = useState(true)
 
@@ -71,14 +71,14 @@ export const CalendarioPage: React.FC = () => {
     const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
     const today = days[new Date().getDay()]
     setDiaActual(today)
-    
+
     const fetchUpcoming = async () => {
       try {
-        const res = await fetch('https://api.jikan.moe/v4/seasons/upcoming')
+        const res = await fetch('https://api.jikan.moe/v4/anime?status=upcoming&order_by=popularity&sort=desc&limit=25')
         const json = await res.json()
         const data = json.data || []
-        
-        const formateados = data.slice(0, 15).map((anime: any) => ({
+
+        const formateados = data.map((anime: any) => ({
           externalId: String(anime.mal_id),
           titulo: anime.title,
           imagenUrl: anime.images?.webp?.large_image_url || anime.images?.jpg?.large_image_url || anime.images?.webp?.image_url,
@@ -86,7 +86,7 @@ export const CalendarioPage: React.FC = () => {
           tipo: 'TV',
           fechaEstreno: anime.aired?.string || 'Próximamente'
         }))
-        
+
         setEstrenos(formateados)
       } catch (e) {
         console.error('Error fetching upcoming:', e)
@@ -100,11 +100,11 @@ export const CalendarioPage: React.FC = () => {
         const res = await fetch('https://api.jikan.moe/v4/schedules')
         const json = await res.json()
         const data = json.data || []
-        
+
         const agrupado: Record<string, any[]> = {
           monday: [], tuesday: [], wednesday: [], thursday: [], friday: [], saturday: [], sunday: []
         }
-        
+
         data.forEach((anime: any) => {
           let dia = anime.broadcast?.day?.toLowerCase()
           if (dia) {
@@ -123,11 +123,11 @@ export const CalendarioPage: React.FC = () => {
             }
           }
         })
-        
+
         Object.keys(agrupado).forEach(dia => {
           agrupado[dia].sort((a, b) => (a.tiempo > b.tiempo ? 1 : -1))
         })
-        
+
         setCalendario(agrupado)
       } catch (e) {
         console.error('Error fetching schedules:', e)
@@ -135,7 +135,7 @@ export const CalendarioPage: React.FC = () => {
         setCargandoCalendario(false)
       }
     }
-    
+
     fetchUpcoming()
     fetchSchedules()
   }, [])
@@ -159,7 +159,7 @@ export const CalendarioPage: React.FC = () => {
             <Sparkles className={styles.sectionIcon} size={24} color="#ffc107" />
             <h2 className={styles.sectionTitle}>Próximos Estrenos</h2>
           </div>
-          
+
           <div className={styles.estrenosScroll}>
             {cargandoEstrenos ? (
               <div className={styles.loading}>
@@ -172,7 +172,7 @@ export const CalendarioPage: React.FC = () => {
                     <div className={styles.dateTag}>
                       <span>{anime.fechaEstreno.split(' to ')[0]}</span>
                     </div>
-                    <AnimeCard 
+                    <AnimeCard
                       externalId={anime.externalId}
                       titulo={anime.titulo}
                       imagenUrl={anime.imagenUrl}

@@ -8,7 +8,7 @@ export const BottomNav: React.FC = () => {
   const location = useLocation()
   const { usuario } = useAuth()
   const [showMenu, setShowMenu] = React.useState(false)
-  
+
   const perfilPath = usuario?.username ? `/perfil/${usuario.username}` : (usuario ? '/perfil/editar' : '/auth')
 
   const isActive = (path: string) => {
