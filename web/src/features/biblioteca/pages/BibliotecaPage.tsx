@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Layout }          from '../../../components/shared/Layout'
 import { useNavigate }     from 'react-router-dom'
 import { useBiblioteca }   from '../../../hooks/useBiblioteca'
+import { useBibliotecaManga } from '../../../hooks/useBibliotecaManga'
 import { useAuthStore }    from '../../../store/authStore'
 import { api }             from '../../../lib/axios'
 import { tipoAnimeLabel }  from '../../../lib/animeLabels'
@@ -27,7 +28,12 @@ const getIconForList = (nombre: string) => {
 export const BibliotecaPage: React.FC = () => {
   const navigate = useNavigate()
   const usuario = useAuthStore(s => s.usuario)
-  const { lista, columnas, cargando, eliminar, crearLista, editarLista, agregar, eliminarLista } = useBiblioteca(usuario?.id ?? null)
+  const [tipoBiblioteca, setTipoBiblioteca] = useState<'anime' | 'manga'>('anime')
+  const animeBib = useBiblioteca(usuario?.id ?? null)
+  const mangaBib = useBibliotecaManga(usuario?.id ?? null)
+  
+  const { lista, columnas, cargando, eliminar, crearLista, editarLista, agregar, eliminarLista } = 
+    tipoBiblioteca === 'anime' ? animeBib : mangaBib
   
   const [showCrearModal, setShowCrearModal] = useState(false)
   const [showEditarModal, setShowEditarModal] = useState(false)
@@ -138,6 +144,29 @@ export const BibliotecaPage: React.FC = () => {
             <div>
               <h1 className={styles.titulo}>Mi Tablero</h1>
               <p className={styles.subtitulo}>Tus listas personalizadas</p>
+              
+              <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
+                <button 
+                  onClick={() => setTipoBiblioteca('anime')}
+                  style={{
+                    padding: '8px 16px', borderRadius: '8px', border: 'none', fontWeight: 600, cursor: 'pointer',
+                    background: tipoBiblioteca === 'anime' ? 'var(--color-primary)' : 'var(--color-surface)',
+                    color: tipoBiblioteca === 'anime' ? '#fff' : 'var(--color-text)'
+                  }}
+                >
+                  📺 Animes
+                </button>
+                <button 
+                  onClick={() => setTipoBiblioteca('manga')}
+                  style={{
+                    padding: '8px 16px', borderRadius: '8px', border: 'none', fontWeight: 600, cursor: 'pointer',
+                    background: tipoBiblioteca === 'manga' ? 'var(--color-primary)' : 'var(--color-surface)',
+                    color: tipoBiblioteca === 'manga' ? '#fff' : 'var(--color-text)'
+                  }}
+                >
+                  📖 Mangas
+                </button>
+              </div>
             </div>
             {usuario?.id === lista[0]?.usuarioId || usuario?.id ? (
                 <button 
@@ -399,42 +428,39 @@ export const BibliotecaPage: React.FC = () => {
         ) : (
           <div className={styles.listaGrid}>
             {animesEnColumna.map((entrada: any) => {
-              const resena = resenas.find(r => r.anime?.externalId === entrada.anime?.externalId || r.animeId === entrada.animeId)
+              const item = entrada.anime || entrada.manga
+              if (!item) return null
+              
+              const resena = resenas.find(r => r.anime?.externalId === item.externalId || r.manga?.externalId === item.externalId)
               
               return (
-                <div key={entrada.animeId} className={styles.listRow}
+                <div key={entrada.id || entrada.animeId || entrada.mangaId} className={styles.listRow}
                   style={{ flexDirection: 'column', gap: '4px', padding: '8px' }}>
                   
-                  <div style={{ width: '100%' }}>
+                  <div style={{ width: '100%', position: 'relative' }}>
                     <AnimeCard
-                      externalId={entrada.anime?.externalId}
-                      titulo={entrada.anime?.titulo}
-                      imagenUrl={entrada.anime?.imagenUrl}
-                      tipo={entrada.anime?.tipo}
-                      onClick={() => entrada.anime?.externalId && navigate(`/anime/${entrada.anime.externalId}`, { state: { initialAnime: entrada.anime } })}
+                      externalId={item.externalId}
+                      titulo={item.titulo}
+                      imagenUrl={item.imagenUrl}
+                      tipo={item.tipo}
+                      onClick={() => item.externalId && navigate(`/${tipoBiblioteca === 'manga' ? 'manga' : 'anime'}/${item.externalId}`, { state: { initialData: item } })}
                     />
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '0.75rem', color: '#b0b3b8', padding: '0 2px', position: 'relative', width: '100%' }}>
                     <button
                       onClick={(e) => {
                         e.stopPropagation()
-                        setConfirmBiblModal({ animeId: entrada.animeId, propietarioId: listaSeleccionada?.propietario?.id, listaNombre: listaSeleccionada?.nombre })
+                        setConfirmBiblModal({ animeId: entrada.animeId || entrada.mangaId, propietarioId: listaSeleccionada?.propietario?.id, listaNombre: listaSeleccionada?.nombre })
                       }}
                       style={{ position: 'absolute', top: 0, right: 0, background: 'none', border: 'none', color: '#666', cursor: 'pointer', padding: 0, lineHeight: 1 }}
                       title="Eliminar de la lista"
                     >
                       <Trash2 size={13} />
                     </button>
+                  </div>
 
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-xs)', color: 'var(--color-texto-muted)' }}>
                     <span>
                       <span style={{ color: '#f1c40f' }}>★</span>{' '}
-                      {Number(entrada.anime?.calificacionPromedio) > 0 ? Number(entrada.anime.calificacionPromedio).toFixed(1) : '—'}
-                      {entrada.anime?.estadoEmision && (
-                        <span style={{ marginLeft: '6px', opacity: 0.7 }}>
-                          · {entrada.anime.estadoEmision === 'RELEASING' ? 'En emisión' : entrada.anime.estadoEmision === 'FINISHED' ? 'Finalizado' : entrada.anime.estadoEmision === 'NOT_YET_RELEASED' ? 'Próx.' : ''}
-                        </span>
-                      )}
+                      {Number(item.calificacionPromedio) > 0 ? Number(item.calificacionPromedio).toFixed(1) : '—'}
                     </span>
 
                     {(entrada.anime?.episodios || entrada.anime?.titulo?.toLowerCase().includes('one piece')) && (

@@ -3,6 +3,7 @@ import { PrismaAnimeRepository } from './repositories/PrismaAnimeRepository'
 import { PrismaUsuarioRepository } from './repositories/PrismaUsuarioRepository'
 import { PrismaResenaRepository } from './repositories/PrismaResenaRepository'
 import { PrismaListaRepository } from './repositories/PrismaListaRepository'
+import { PrismaListaMangaRepository } from './repositories/PrismaListaMangaRepository'
 import { PrismaComunidadRepository } from './repositories/PrismaComunidadRepository'
 import { PrismaColeccionRepository } from './repositories/PrismaColeccionRepository'
 import { PrismaFeedRepository } from './repositories/PrismaFeedRepository'
@@ -89,6 +90,7 @@ const animeRepo = new PrismaAnimeRepository()
 const usuarioRepo = new PrismaUsuarioRepository()
 const resenaRepo = new PrismaResenaRepository()
 const listaRepo = new PrismaListaRepository()
+const listaMangaRepo = new PrismaListaMangaRepository()
 const comunidadRepo = new PrismaComunidadRepository()
 const coleccionRepo = new PrismaColeccionRepository()
 const feedRepo = new PrismaFeedRepository()
@@ -108,6 +110,7 @@ const animeService = new KitsuService()
 
 export const container = {
   // Repositorios expuestos (acceso directo desde controllers sin instanciar)
+  listaMangaRepo,
   comunidadRepo,
   coleccionRepo,
   animeRepo,

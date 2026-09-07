@@ -5,8 +5,10 @@ import { env } from '../config/env'
 import { limiterGeneral } from './middlewares/rateLimit'
 import { errorMiddleware } from './middlewares/error.middleware'
 import animeRoutes from './routes/anime.routes'
+import mangaRoutes from './routes/manga.routes'
 import usuarioRoutes from './routes/usuario.routes'
 import bibliotecaRoutes from './routes/biblioteca.routes'
+import bibliotecaMangaRoutes from './routes/biblioteca-manga.routes'
 import resenaRoutes from './routes/resena.routes'
 import comunidadRoutes from './routes/comunidad.routes'
 import coleccionRoutes from './routes/coleccion.routes'
@@ -18,7 +20,6 @@ import plantillaRoutes from './routes/plantilla.routes'
 import reporteRoutes from './routes/reporte.routes'
 import logroRoutes from './routes/logro.routes'
 import recomendacionRoutes from './routes/recomendacion.routes'
-import mangaRoutes from './routes/manga.routes'
 
 const app = express()
 
@@ -71,8 +72,10 @@ app.use(express.urlencoded({ limit: '1mb', extended: true }))
 app.get('/health', (_req, res) => res.json({ status: 'ok', app: 'Nakama API' }))
 
 app.use('/api/animes', animeRoutes)
+app.use('/api/mangas', mangaRoutes)
 app.use('/api/usuarios', usuarioRoutes)
 app.use('/api/biblioteca', bibliotecaRoutes)
+app.use('/api/biblioteca-manga', bibliotecaMangaRoutes)
 app.use('/api/resenas', resenaRoutes)
 app.use('/api/comunidades', comunidadRoutes)
 app.use('/api/colecciones', coleccionRoutes)
