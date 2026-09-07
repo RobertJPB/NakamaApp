@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Layout } from '../../../components/shared/Layout'
-import { AnimeCard } from '../components/AnimeCard'
+import { AnimeCard } from '../../../components/ui/AnimeCard'
 import { translateToSpanish } from '../../../lib/translate'
 import styles from './CalendarioPage.module.css'
 import { Calendar as CalendarIcon, Clock } from 'lucide-react'
@@ -72,7 +72,7 @@ export const CalendarioPage: React.FC = () => {
   }, [])
 
   return (
-    <Layout titulo="Calendario de Emisión">
+    <Layout>
       <div className={styles.container}>
         <header className={styles.header}>
           <div className={styles.headerIcon}>
@@ -112,7 +112,12 @@ export const CalendarioPage: React.FC = () => {
                         <Clock size={14} />
                         <span>{anime.tiempo} (JST)</span>
                       </div>
-                      <AnimeCard anime={anime} compact />
+                      <AnimeCard 
+                        externalId={anime.externalId}
+                        titulo={anime.titulo}
+                        imagenUrl={anime.imagenUrl}
+                        tipo={anime.tipo}
+                      />
                     </div>
                   ))}
                 </div>

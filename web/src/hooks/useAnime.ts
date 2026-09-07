@@ -109,3 +109,33 @@ export function useBusqueda(query: string) {
 
   return { resultados, cargando }
 }
+
+export function useMangaDetalle(externalId: string | null, initialData?: any) {
+  const [detalle, setDetalle] = useState<any>(() => initialData ? { manga: initialData, generos: [], personajes: [] } : null)
+  const [cargando, setCargando] = useState(!initialData)
+  const [isFetching, setIsFetching] = useState(false)
+
+  const fetchDetalle = async () => {
+    if (!externalId) return
+    setIsFetching(true)
+    try {
+      const res = await api.get(`/api/mangas/detalle/${externalId}`)
+      setDetalle(res.data)
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setCargando(false)
+      setIsFetching(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!externalId) return
+    if (!initialData || detalle?.manga?.externalId !== externalId) {
+      setCargando(true)
+    }
+    fetchDetalle()
+  }, [externalId])
+
+  return { detalle, cargando, isFetching, recargar: fetchDetalle }
+}

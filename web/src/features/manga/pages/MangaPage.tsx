@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useParams, useLocation, useNavigate, Link } from 'react-router-dom'
-import { Layout }          from '../../../../anime/components/shared/Layout'
+import { Layout }          from '../../../components/shared/Layout'
 import { useMangaDetalle } from '../../../hooks/useAnime'
 import { useAuth }         from '../../../hooks/useAuth'
 import { ResenaCard }      from '../../anime/components/ResenaCard'
