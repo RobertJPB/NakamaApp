@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Search, Sliders, Bell, Menu, X, Library, Table2, Settings, Trophy, LogOut, BarChart2 } from 'lucide-react'
+import { Search, Sliders, Bell, Menu, X, Library, Table2, Settings, Trophy, LogOut, BarChart2, Calendar } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotificaciones } from '../../hooks/useNotificaciones'
@@ -312,6 +312,10 @@ export const Header: React.FC = () => {
                     <X size={24} />
                   </button>
                 </div>
+                
+                <Link to="/calendario" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
+                  <Calendar size={18} /> Estrenos y Calendario
+                </Link>
                 <Link to="/mi-lista" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
                   <Library size={18} /> Mis Listas
                 </Link>

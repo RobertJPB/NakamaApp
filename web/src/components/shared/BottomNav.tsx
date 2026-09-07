@@ -57,16 +57,6 @@ export const BottomNav: React.FC = () => {
         <span className={styles.label}>Clubes</span>
       </Link>
 
-      {/* Calendario */}
-      <Link to="/calendario" className={`${styles.navItem} ${isActive('/calendario') ? styles.active : ''}`}>
-        <div className={styles.iconWrap}>
-          <Calendar size={22} strokeWidth={isActive('/calendario') ? 2.5 : 1.8} />
-        </div>
-        <span className={styles.label}>Estrenos</span>
-      </Link>
-
-
-
       {/* Perfil */}
       <Link to={perfilPath} className={`${styles.navItem} ${(isActive('/perfil') || isActive('/auth')) ? styles.active : ''}`}>
         <div className={styles.iconWrap}>

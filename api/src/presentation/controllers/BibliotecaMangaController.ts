@@ -25,7 +25,7 @@ export class BibliotecaMangaController {
   agregar = async (req: Request, res: Response) => {
     try {
       const { mangaId, estado } = req.body
-      const usuarioId = req.user?.id
+      const usuarioId = (req as any).userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
       const upserted = await container.listaMangaRepo.upsert({ usuarioId, mangaId, estados: [estado] })
       res.json(upserted)
@@ -37,7 +37,7 @@ export class BibliotecaMangaController {
   actualizar = async (req: Request, res: Response) => {
     try {
       const { mangaId } = req.params
-      const usuarioId = req.user?.id
+      const usuarioId = (req as any).userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
       
       const entrada = await container.listaMangaRepo.findEntrada(usuarioId, mangaId)
@@ -60,7 +60,7 @@ export class BibliotecaMangaController {
   eliminar = async (req: Request, res: Response) => {
     try {
       const { mangaId } = req.params
-      const usuarioId = req.user?.id
+      const usuarioId = (req as any).userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
       
       await container.listaMangaRepo.delete(usuarioId, mangaId)
@@ -73,7 +73,7 @@ export class BibliotecaMangaController {
   toggleFavorito = async (req: Request, res: Response) => {
     try {
       const { mangaId } = req.params
-      const usuarioId = req.user?.id
+      const usuarioId = (req as any).userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
       
       const entrada = await container.listaMangaRepo.findEntrada(usuarioId, mangaId)

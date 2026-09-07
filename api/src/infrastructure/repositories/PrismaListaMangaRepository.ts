@@ -28,7 +28,6 @@ export class PrismaListaMangaRepository implements IListaMangaRepository {
             imagenUrl: true,
             externalId: true,
             capitulos: true,
-            tipo: true,
             estadoPublicacion: true,
             calificacionPromedio: true,
           },
