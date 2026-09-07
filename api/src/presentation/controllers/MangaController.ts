@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from 'express'
 import { container } from '../../infrastructure/container'
-import { prisma } from '../../infrastructure/database/prisma/client'
 
 export class MangaController {
   buscar = async (req: Request, res: Response, next: NextFunction) => {
