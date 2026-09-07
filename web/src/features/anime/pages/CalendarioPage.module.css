@@ -382,3 +382,61 @@
     gap: 1rem;
   }
 }
+
+.searchContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--bg-secundario);
+  border-radius: 20px;
+  padding: 4px 12px;
+  min-width: 200px;
+  border: 1px solid var(--border-color);
+  transition: border-color 0.2s;
+}
+
+.searchContainer:focus-within {
+  border-color: var(--color-primario);
+}
+
+.searchIcon {
+  color: var(--color-texto-muted);
+  margin-right: 8px;
+}
+
+.searchInput {
+  background: transparent;
+  border: none;
+  color: var(--color-texto);
+  font-size: 0.9rem;
+  width: 100%;
+  outline: none;
+}
+
+.bellBtn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+.bellBtn:hover {
+  transform: scale(1.1);
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.bellActive {
+  color: #ffc107;
+}

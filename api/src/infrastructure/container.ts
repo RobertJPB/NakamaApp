@@ -15,6 +15,7 @@ import { PrismaResenaPersonajeRepository } from './repositories/PrismaResenaPers
 import { PrismaEstadisticasRepository } from './repositories/PrismaEstadisticasRepository'
 import { PrismaLogroRepository } from './repositories/PrismaLogroRepository'
 import { RedisFeedCache } from './cache/RedisFeedCache'
+import { PrismaRecordatorioRepository } from './repositories/PrismaRecordatorioRepository'
 
 // Servicios
 import { KitsuService } from './external/kitsu/KitsuService'
@@ -84,6 +85,7 @@ import {
   ComentarPublicacionComunidad,
 } from '../application/usecases/comunidad/ComunidadUseCasesPrisma'
 import { LogrosUseCases } from '../application/usecases/logros/LogrosUseCases'
+import { RecordatorioController } from '../presentation/controllers/RecordatorioController'
 
 // Repositorios instanciados una sola vez (singleton)
 const animeRepo = new PrismaAnimeRepository()
@@ -102,9 +104,11 @@ const resenaPersonajeRepo = new PrismaResenaPersonajeRepository()
 const estadisticasRepo = new PrismaEstadisticasRepository(prisma)
 const logroRepo = new PrismaLogroRepository(prisma)
 const feedCache = new RedisFeedCache()
+const recordatorioRepo = new PrismaRecordatorioRepository(prisma)
 
 // Servicios instanciados
 const animeService = new KitsuService()
+const recordatorioController = new RecordatorioController()
 
 // Casos de uso con dependencias inyectadas
 
@@ -119,9 +123,11 @@ export const container = {
   usuarioRepo,
   estadisticasRepo,
   resenaRepo,
+  recordatorioRepo,
 
   // Servicios
   animeService,
+  recordatorioController,
 
   // Anime
   buscarAnimes: new BuscarAnimes(animeRepo, animeService),

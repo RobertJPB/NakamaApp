@@ -33,6 +33,7 @@ enum TipoNotificacion {
   comentario_publicacion
   actividad_seguido
   nuevo_episodio
+  estreno_anime
 
   @@schema("sistema")
 }
@@ -280,6 +281,7 @@ model Usuario {
   logros                  UsuarioLogro[]
   listaManga              ListaUsuarioManga[]
   resenasManga            ResenaManga[]
+  recordatoriosEstrenos   RecordatorioEstreno[]
 
   @@map("usuarios")
   @@schema("social")
@@ -769,5 +771,23 @@ model PlantillaTierList {
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
   @@map("plantillas_tierlist")
+  @@schema("social")
+}
+
+model RecordatorioEstreno {
+  id           String    @id @default(uuid())
+  usuarioId    String    @map("usuario_id")
+  externalId   String    @map("external_id")
+  titulo       String
+  imagenUrl    String?   @map("imagen_url")
+  fechaEstreno DateTime? @map("fecha_estreno")
+  notificado   Boolean   @default(false)
+  creadoEn     DateTime  @default(now()) @map("creado_en")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, externalId])
+  @@index([fechaEstreno, notificado])
+  @@map("recordatorios_estrenos")
   @@schema("social")
 }

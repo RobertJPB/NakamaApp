@@ -20,6 +20,9 @@ import plantillaRoutes from './routes/plantilla.routes'
 import reporteRoutes from './routes/reporte.routes'
 import logroRoutes from './routes/logro.routes'
 import recomendacionRoutes from './routes/recomendacion.routes'
+import recordatorioRoutes from './routes/recordatorios.routes'
+
+import { RecordatoriosJob } from './jobs/RecordatoriosJob'
 
 const app = express()
 
@@ -87,7 +90,11 @@ app.use('/api/plantillas', plantillaRoutes)
 app.use('/api/reportes', reporteRoutes)
 app.use('/api/logros', logroRoutes)
 app.use('/api/recomendaciones', recomendacionRoutes)
+app.use('/api/recordatorios', recordatorioRoutes)
 app.use('/api/mangas', mangaRoutes)
+
+// Inicializar Jobs
+RecordatoriosJob.init()
 
 app.use(errorMiddleware)
 

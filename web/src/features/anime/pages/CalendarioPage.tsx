@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import { AnimeCard } from '../../../components/ui/AnimeCard'
 import styles from './CalendarioPage.module.css'
-import { Calendar as CalendarIcon, Clock, Sparkles, Star, ChevronRight } from 'lucide-react'
+import { Calendar as CalendarIcon, Clock, Sparkles, Star, ChevronRight, Bell, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useRecordatorios } from '../../../hooks/useRecordatorios'
 
 const DIAS_SEMANA = [
   { id: 'monday', label: 'Lunes' },
@@ -66,6 +67,13 @@ export const CalendarioPage: React.FC = () => {
 
   const [estrenos, setEstrenos] = useState<any[]>([])
   const [cargandoEstrenos, setCargandoEstrenos] = useState(true)
+  const [busquedaEstrenos, setBusquedaEstrenos] = useState('')
+
+  const { recordatorios, fetchRecordatorios, toggleRecordatorio, tieneRecordatorio, cargando: cargandoRec } = useRecordatorios()
+
+  useEffect(() => {
+    fetchRecordatorios()
+  }, [fetchRecordatorios])
 
   useEffect(() => {
     const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
@@ -154,11 +162,23 @@ export const CalendarioPage: React.FC = () => {
         </header>
 
         {/* Sección 1: Próximos Estrenos */}
-        <section className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <Sparkles className={styles.sectionIcon} size={24} color="#ffc107" />
-            <h2 className={styles.sectionTitle}>Próximos Estrenos</h2>
-          </div>
+          <section className={styles.section}>
+            <div className={styles.sectionHeader} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <Sparkles className={styles.sectionIcon} size={24} color="#ffc107" />
+                <h2 className={styles.sectionTitle}>Próximos Estrenos</h2>
+              </div>
+              <div className={styles.searchContainer}>
+                <Search size={18} className={styles.searchIcon} />
+                <input 
+                  type="text" 
+                  className={styles.searchInput}
+                  placeholder="Buscar en estrenos..."
+                  value={busquedaEstrenos}
+                  onChange={(e) => setBusquedaEstrenos(e.target.value)}
+                />
+              </div>
+            </div>
 
           <div className={styles.estrenosScroll}>
             {cargandoEstrenos ? (
@@ -167,11 +187,22 @@ export const CalendarioPage: React.FC = () => {
               </div>
             ) : (
               <div className={styles.estrenosRow}>
-                {estrenos.map(anime => (
-                  <div key={anime.externalId} className={styles.cardWrapper}>
+                {estrenos.filter(anime => anime.titulo.toLowerCase().includes(busquedaEstrenos.toLowerCase())).map(anime => (
+                  <div key={anime.externalId} className={styles.cardWrapper} style={{ position: 'relative' }}>
                     <div className={styles.dateTag}>
                       <span>{anime.fechaEstreno.split(' to ')[0]}</span>
                     </div>
+                    <button 
+                      className={`${styles.bellBtn} ${tieneRecordatorio(anime.externalId) ? styles.bellActive : ''}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleRecordatorio(anime.externalId, anime.titulo, anime.imagenUrl, anime.fechaEstreno);
+                      }}
+                      title="Recordarme"
+                    >
+                      <Bell size={18} fill={tieneRecordatorio(anime.externalId) ? "currentColor" : "none"} />
+                    </button>
                     <AnimeCard
                       externalId={anime.externalId}
                       titulo={anime.titulo}

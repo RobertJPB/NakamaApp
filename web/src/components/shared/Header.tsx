@@ -15,6 +15,7 @@ export const Header: React.FC = () => {
   const navigate = useNavigate()
   const [busqueda, setBusqueda] = useState('')
   const [animesRes, setAnimesRes] = useState<any[]>([])
+  const [estrenosRes, setEstrenosRes] = useState<any[]>([])
   const [usuariosRes, setUsuariosRes] = useState<any[]>([])
   const [buscando, setBuscando] = useState(false)
   const [mostrarNotif, setMostrarNotif] = useState(false)
@@ -37,12 +38,14 @@ export const Header: React.FC = () => {
     const timer = setTimeout(async () => {
       setBuscando(true)
       try {
-        const [animesResp, usuariosResp] = await Promise.all([
+        const [animesResp, usuariosResp, estrenosResp] = await Promise.all([
           api.get(`/api/animes?busqueda=${encodeURIComponent(busqueda)}&limit=4`).catch(() => ({ data: [] })),
           api.get(`/api/usuarios/buscar?q=${encodeURIComponent(busqueda)}`).catch(() => ({ data: [] })),
+          fetch(`https://api.jikan.moe/v4/anime?status=upcoming&q=${encodeURIComponent(busqueda)}&limit=3`).then(res => res.json()).catch(() => ({ data: [] }))
         ])
         setAnimesRes(Array.isArray(animesResp.data) ? animesResp.data : (animesResp.data.animes ?? []))
         setUsuariosRes(Array.isArray(usuariosResp.data) ? usuariosResp.data : [])
+        setEstrenosRes(Array.isArray(estrenosResp.data) ? estrenosResp.data : [])
       } finally {
         setBuscando(false)
       }
@@ -55,6 +58,7 @@ export const Header: React.FC = () => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setAnimesRes([])
         setUsuariosRes([])
+        setEstrenosRes([])
         setIsSearchFocused(false)
       }
       if (!(e.target as Element).closest(`.${styles.notifWrapper}`)) {
@@ -68,6 +72,7 @@ export const Header: React.FC = () => {
   const closeDropdown = () => {
     setAnimesRes([])
     setUsuariosRes([])
+    setEstrenosRes([])
     setBusqueda('')
     setSearchExpanded(false)
     setIsSearchFocused(false)
@@ -81,7 +86,7 @@ export const Header: React.FC = () => {
     localStorage.setItem('busquedasRecientes', JSON.stringify(nuevas))
   }
 
-  const hayResultados = animesRes.length > 0 || usuariosRes.length > 0
+  const hayResultados = animesRes.length > 0 || usuariosRes.length > 0 || estrenosRes.length > 0
   const perfilPath = usuario?.username ? `/perfil/${usuario.username}` : (usuario ? '/perfil/editar' : '/auth')
   const renderNotificaciones = () => (
     <div className={styles.notifWrapper}>
@@ -235,8 +240,8 @@ export const Header: React.FC = () => {
                           >
                             <img src={anime.imagenUrl} alt={anime.titulo} className={styles.searchResultImg} />
                             <div className={styles.searchResultInfo}>
-                              <div className={styles.searchResultTitle}>{anime.titulo}</div>
-                              <div className={styles.searchResultYear}>{anime.temporadaAnio || anime.estadoEmision}</div>
+                               <div className={styles.searchResultTitle}>{anime.titulo}</div>
+                               <div className={styles.searchResultYear}>{anime.temporadaAnio || anime.estadoEmision}</div>
                             </div>
                           </div>
                         ))}
@@ -245,6 +250,32 @@ export const Header: React.FC = () => {
                           onClick={() => { guardarBusqueda(busqueda); closeDropdown(); navigate(`/descubrir?q=${encodeURIComponent(busqueda.trim())}`) }}
                         >
                           Ver todos los animes →
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Sección Estrenos */}
+                    {estrenosRes.length > 0 && (
+                      <div>
+                        <div className={styles.searchSectionLabel}>Próximos Estrenos</div>
+                        {estrenosRes.map(anime => (
+                          <div
+                            key={anime.mal_id}
+                            className={styles.searchResultItem}
+                            onClick={() => { closeDropdown(); navigate(`/anime/${anime.mal_id}`) }}
+                          >
+                            <img src={anime.images?.webp?.image_url} alt={anime.title} className={styles.searchResultImg} />
+                            <div className={styles.searchResultInfo}>
+                               <div className={styles.searchResultTitle}>{anime.title}</div>
+                               <div className={styles.searchResultYear}>{anime.aired?.string || 'Próximamente'}</div>
+                            </div>
+                          </div>
+                        ))}
+                        <div
+                          className={styles.searchVerTodos}
+                          onClick={() => { guardarBusqueda(busqueda); closeDropdown(); navigate(`/calendario`) }}
+                        >
+                          Ir al Calendario →
                         </div>
                       </div>
                     )}
