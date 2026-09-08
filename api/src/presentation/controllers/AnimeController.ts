@@ -140,7 +140,7 @@ export class AnimeController {
     }
   }
 
-  jikanUpcoming = async (req: Request, res: Response, next: NextFunction) => {
+  jikanUpcoming = async (req: Request, res: Response, _next: NextFunction) => {
     try {
       const now = Date.now();
       if (upcomingCache.data && (now - upcomingCache.lastFetch < 1000 * 60 * 10)) {
@@ -153,12 +153,12 @@ export class AnimeController {
         upcomingCache.lastFetch = now;
       }
       res.json(json);
-    } catch (e) {
+    } catch (_e) {
       res.json(upcomingCache.data || { data: [] });
     }
   }
 
-  jikanSchedules = async (req: Request, res: Response, next: NextFunction) => {
+  jikanSchedules = async (req: Request, res: Response, _next: NextFunction) => {
     try {
       const now = Date.now();
       if (schedulesCache.data && (now - schedulesCache.lastFetch < 1000 * 60 * 10)) {
@@ -171,7 +171,7 @@ export class AnimeController {
         schedulesCache.lastFetch = now;
       }
       res.json(json);
-    } catch (e) {
+    } catch (_e) {
       res.json(schedulesCache.data || { data: [] });
     }
   }
