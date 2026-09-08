@@ -5,6 +5,7 @@ import styles from './CalendarioPage.module.css'
 import { Calendar as CalendarIcon, Clock, Sparkles, Star, ChevronRight, Bell, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useRecordatorios } from '../../../hooks/useRecordatorios'
+import { api } from '../../../lib/axios'
 
 const DIAS_SEMANA = [
   { id: 'monday', label: 'Lunes' },
