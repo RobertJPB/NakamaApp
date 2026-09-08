@@ -3,8 +3,9 @@ import { container } from '../../infrastructure/container'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
 import { prisma } from '../../infrastructure/database/prisma/client'
 
-let upcomingCache = { data: null as any, lastFetch: 0 };
-let schedulesCache = { data: null as any, lastFetch: 0 };
+import { RedisJikanCache } from '../../infrastructure/cache/RedisJikanCache'
+
+const jikanCache = new RedisJikanCache();
 
 export class AnimeController {
   buscar = async (req: Request, res: Response, next: NextFunction) => {
@@ -142,37 +143,44 @@ export class AnimeController {
 
   jikanUpcoming = async (req: Request, res: Response, _next: NextFunction) => {
     try {
-      const now = Date.now();
-      if (upcomingCache.data && (now - upcomingCache.lastFetch < 1000 * 60 * 10)) {
-        return res.json(upcomingCache.data);
+      const cached = await jikanCache.get('upcoming');
+      if (cached) {
+        return res.json(cached);
       }
-      const resp = await fetch('https://api.jikan.moe/v4/anime?status=upcoming&order_by=popularity&sort=desc&limit=25');
+      
+      const resp = await fetch(
+        'https://api.jikan.moe/v4/anime?status=upcoming&order_by=popularity&sort=desc&limit=25',
+        { signal: AbortSignal.timeout(4000) }
+      );
+      
       const json = await resp.json() as any;
       if (json && json.data) {
-        upcomingCache.data = json;
-        upcomingCache.lastFetch = now;
+        await jikanCache.set('upcoming', json);
       }
       res.json(json);
     } catch {
-      res.json(upcomingCache.data || { data: [] });
+      res.json({ data: [] });
     }
   }
 
   jikanSchedules = async (req: Request, res: Response, _next: NextFunction) => {
     try {
-      const now = Date.now();
-      if (schedulesCache.data && (now - schedulesCache.lastFetch < 1000 * 60 * 10)) {
-        return res.json(schedulesCache.data);
+      const cached = await jikanCache.get('schedules');
+      if (cached) {
+        return res.json(cached);
       }
-      const resp = await fetch('https://api.jikan.moe/v4/schedules');
+
+      const resp = await fetch('https://api.jikan.moe/v4/schedules', {
+        signal: AbortSignal.timeout(4000)
+      });
+      
       const json = await resp.json() as any;
       if (json && json.data) {
-        schedulesCache.data = json;
-        schedulesCache.lastFetch = now;
+        await jikanCache.set('schedules', json);
       }
       res.json(json);
     } catch {
-      res.json(schedulesCache.data || { data: [] });
+      res.json({ data: [] });
     }
   }
 }
