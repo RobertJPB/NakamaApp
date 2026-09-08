@@ -153,7 +153,7 @@ export class AnimeController {
         upcomingCache.lastFetch = now;
       }
       res.json(json);
-    } catch (_e) {
+    } catch {
       res.json(upcomingCache.data || { data: [] });
     }
   }
@@ -171,7 +171,7 @@ export class AnimeController {
         schedulesCache.lastFetch = now;
       }
       res.json(json);
-    } catch (_e) {
+    } catch {
       res.json(schedulesCache.data || { data: [] });
     }
   }
