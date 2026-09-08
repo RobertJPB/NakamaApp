@@ -54,7 +54,7 @@ export const BottomNav: React.FC = () => {
         <div className={styles.iconWrap}>
           <Users size={22} strokeWidth={isActive('/comunidades') ? 2.5 : 1.8} />
         </div>
-        <span className={styles.label}>Clubes</span>
+        <span className={styles.label}>Comunidades</span>
       </Link>
 
       {/* Perfil */}

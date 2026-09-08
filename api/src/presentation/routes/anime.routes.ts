@@ -13,4 +13,7 @@ router.get('/personajes', ctrl.personajes)
 router.get('/proxy-image', limiterProxyImagen, ctrl.proxyImage)
 router.get('/:externalId', ctrl.detalle)
 
+router.get('/jikan/upcoming', ctrl.jikanUpcoming)
+router.get('/jikan/schedules', ctrl.jikanSchedules)
+
 export default router

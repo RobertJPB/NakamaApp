@@ -65,40 +65,40 @@ export const Sidebar: React.FC = () => {
 
       <nav className={styles.sidebarMenu}>
         <Link to="/" onMouseEnter={() => prefetch('/')} className={`${styles.menuLink} ${isActive('/') ? styles.menuLinkActive : ''}`} title="Inicio">
-          <Home className={styles.menuIcon} size={18} />
+          <Home className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/feed" onMouseEnter={() => prefetch('/feed')} className={`${styles.menuLink} ${isActive('/feed') ? styles.menuLinkActive : ''}`} title="Feed">
-          <MessageSquare className={styles.menuIcon} size={18} />
+          <MessageSquare className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/descubrir" onMouseEnter={() => prefetch('/descubrir')} className={`${styles.menuLink} ${isActive('/descubrir') ? styles.menuLinkActive : ''}`} title="Descubrir">
-          <Compass className={styles.menuIcon} size={18} />
+          <Compass className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/mi-lista" className={`${styles.menuLink} ${isActive('/mi-lista') ? styles.menuLinkActive : ''}`} title="Mis Listas">
-          <Library className={styles.menuIcon} size={18} />
+          <Library className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/comunidades" className={`${styles.menuLink} ${isActive('/comunidades') ? styles.menuLinkActive : ''}`} title="Comunidad">
-          <Users className={styles.menuIcon} size={18} />
+          <Users className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/calendario" className={`${styles.menuLink} ${isActive('/calendario') ? styles.menuLinkActive : ''}`} title="Calendario">
-          <Calendar className={styles.menuIcon} size={18} />
+          <Calendar className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/ruleta" className={`${styles.menuLink} ${isActive('/ruleta') ? styles.menuLinkActive : ''}`} title="Ruleta">
-          <RuletaIcon className={styles.menuIcon} size={18} />
+          <RuletaIcon className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/tierlist" className={`${styles.menuLink} ${isActive('/tierlist') ? styles.menuLinkActive : ''}`} title="Tier Lists">
-          <Table2 className={styles.menuIcon} size={18} />
+          <Table2 className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/ranking" onMouseEnter={() => prefetch('/ranking')} className={`${styles.menuLink} ${isActive('/ranking') ? styles.menuLinkActive : ''}`} title="Ranking">
-          <Trophy className={styles.menuIcon} size={18} />
+          <Trophy className={styles.menuIcon} size={16} />
         </Link>
 
         <div className={styles.menuDivider} />
 
         <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} title="Perfil">
-          <User className={styles.menuIcon} size={18} />
+          <User className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/configuracion" className={`${styles.menuLink} ${isActive('/configuracion') ? styles.menuLinkActive : ''}`} title="Configuración">
-          <Settings className={styles.menuIcon} size={18} />
+          <Settings className={styles.menuIcon} size={16} />
         </Link>
       </nav>
 

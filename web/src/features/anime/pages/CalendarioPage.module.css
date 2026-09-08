@@ -82,6 +82,17 @@
   width: max-content;
 }
 
+.cardWrapper {
+  width: 160px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .cardWrapper {
+    width: 130px;
+  }
+}
+
 .diasContainer {
   display: flex;
   gap: 0.5rem;
@@ -114,6 +125,11 @@
 .diaTab:hover {
   background: var(--color-surface-hover);
   transform: translateY(-2px);
+}
+
+.bellBtn:hover {
+  background: rgba(0, 0, 0, 0.8);
+  transform: scale(1.1);
 }
 
 .diaActive {

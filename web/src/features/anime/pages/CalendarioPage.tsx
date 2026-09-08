@@ -82,9 +82,8 @@ export const CalendarioPage: React.FC = () => {
 
     const fetchUpcoming = async () => {
       try {
-        const res = await fetch('https://api.jikan.moe/v4/anime?status=upcoming&order_by=popularity&sort=desc&limit=25')
-        const json = await res.json()
-        const data = json.data || []
+        const res = await api.get('/api/animes/jikan/upcoming')
+        const data = res.data?.data || []
 
         const formateados = data.map((anime: any) => ({
           externalId: String(anime.mal_id),
@@ -105,9 +104,8 @@ export const CalendarioPage: React.FC = () => {
 
     const fetchSchedules = async () => {
       try {
-        const res = await fetch('https://api.jikan.moe/v4/schedules')
-        const json = await res.json()
-        const data = json.data || []
+        const res = await api.get('/api/animes/jikan/schedules')
+        const data = res.data?.data || []
 
         const agrupado: Record<string, any[]> = {
           monday: [], tuesday: [], wednesday: [], thursday: [], friday: [], saturday: [], sunday: []
