@@ -76,7 +76,7 @@ export const Sidebar: React.FC = () => {
         <Link to="/mi-lista" className={`${styles.menuLink} ${isActive('/mi-lista') ? styles.menuLinkActive : ''}`} title="Mis Listas">
           <Library className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/comunidades" className={`${styles.menuLink} ${isActive('/comunidades') ? styles.menuLinkActive : ''}`} title="Comunidad">
+        <Link to="/comunidades" className={`${styles.menuLink} ${isActive('/comunidades') ? styles.menuLinkActive : ''}`} title="Comunidades">
           <Users className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/calendario" className={`${styles.menuLink} ${isActive('/calendario') ? styles.menuLinkActive : ''}`} title="Calendario">

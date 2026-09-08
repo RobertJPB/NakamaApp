@@ -155,7 +155,7 @@ export const CalendarioPage: React.FC = () => {
             <CalendarIcon size={32} />
           </div>
           <div>
-            <h1 className={styles.title}>Calendario y Estrenos</h1>
+            <h1 className={styles.title}>Estrenos</h1>
             <p className={styles.subtitle}>Descubre los animes más esperados y el horario semanal de emisión</p>
           </div>
         </header>
