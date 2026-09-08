@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "preinstall": "node -e \"require('fs').rmSync('node_modules', {recursive: true, force: true})\"",
     "dev": "pnpm --parallel -r dev",
     "build": "pnpm --parallel -r build",
     "lint": "pnpm --parallel -r lint"
