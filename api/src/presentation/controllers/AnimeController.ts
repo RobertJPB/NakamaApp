@@ -3,6 +3,9 @@ import { container } from '../../infrastructure/container'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
 import { prisma } from '../../infrastructure/database/prisma/client'
 
+let upcomingCache = { data: null as any, lastFetch: 0 };
+let schedulesCache = { data: null as any, lastFetch: 0 };
+
 export class AnimeController {
   buscar = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -134,6 +137,42 @@ export class AnimeController {
       })
     } catch (err) {
       next(err)
+    }
+  }
+
+  jikanUpcoming = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const now = Date.now();
+      if (upcomingCache.data && (now - upcomingCache.lastFetch < 1000 * 60 * 10)) {
+        return res.json(upcomingCache.data);
+      }
+      const resp = await fetch('https://api.jikan.moe/v4/anime?status=upcoming&order_by=popularity&sort=desc&limit=25');
+      const json = await resp.json();
+      if (json && json.data) {
+        upcomingCache.data = json;
+        upcomingCache.lastFetch = now;
+      }
+      res.json(json);
+    } catch (e) {
+      res.json(upcomingCache.data || { data: [] });
+    }
+  }
+
+  jikanSchedules = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const now = Date.now();
+      if (schedulesCache.data && (now - schedulesCache.lastFetch < 1000 * 60 * 10)) {
+        return res.json(schedulesCache.data);
+      }
+      const resp = await fetch('https://api.jikan.moe/v4/schedules');
+      const json = await resp.json();
+      if (json && json.data) {
+        schedulesCache.data = json;
+        schedulesCache.lastFetch = now;
+      }
+      res.json(json);
+    } catch (e) {
+      res.json(schedulesCache.data || { data: [] });
     }
   }
 }
