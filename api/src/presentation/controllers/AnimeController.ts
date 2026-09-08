@@ -147,7 +147,7 @@ export class AnimeController {
         return res.json(upcomingCache.data);
       }
       const resp = await fetch('https://api.jikan.moe/v4/anime?status=upcoming&order_by=popularity&sort=desc&limit=25');
-      const json = await resp.json();
+      const json = await resp.json() as any;
       if (json && json.data) {
         upcomingCache.data = json;
         upcomingCache.lastFetch = now;
@@ -165,7 +165,7 @@ export class AnimeController {
         return res.json(schedulesCache.data);
       }
       const resp = await fetch('https://api.jikan.moe/v4/schedules');
-      const json = await resp.json();
+      const json = await resp.json() as any;
       if (json && json.data) {
         schedulesCache.data = json;
         schedulesCache.lastFetch = now;
