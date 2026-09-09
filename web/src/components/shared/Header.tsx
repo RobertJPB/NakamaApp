@@ -344,11 +344,11 @@ export const Header: React.FC = () => {
                   </button>
                 </div>
                 
-                <Link to="/calendario" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
-                  <Calendar size={18} /> Estrenos
-                </Link>
                 <Link to="/mi-lista" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
                   <Library size={18} /> Mis Listas
+                </Link>
+                <Link to="/calendario" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
+                  <Calendar size={18} /> Estrenos
                 </Link>
                 <Link to="/tierlist" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
                   <Table2 size={18} /> Tier Lists

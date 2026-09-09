@@ -34,7 +34,6 @@ const ScheduleCard = ({ anime, busqueda }: { anime: any, busqueda: string }) => 
   const score = anime.score
   const tiempo = anime.broadcast?.time || anime.tiempo || 'TBA'
   const generos: string[] = (anime.genres || []).slice(0, 2).map((g: any) => g.name || g)
-  const sinopsis: string = anime.synopsis || anime.synopsis || ''
 
   const handleCardClick = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -76,11 +75,6 @@ const ScheduleCard = ({ anime, busqueda }: { anime: any, busqueda: string }) => 
         <div className={styles.scheduleGenres}>
           {generos.map((g, i) => <span key={i} className={styles.genreTag}>{g}</span>)}
         </div>
-        {sinopsis ? (
-          <p className={styles.scheduleSynopsis}>
-            {sinopsis.length > 100 ? sinopsis.substring(0, 100) + '...' : sinopsis}
-          </p>
-        ) : null}
         <a href="#" onClick={handleCardClick} className={styles.scheduleAction}>
           Ver <ChevronRight size={14} />
         </a>
