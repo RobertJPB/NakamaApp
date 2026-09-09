@@ -1,23 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { Layout } from '../../../components/shared/Layout'
-import { AnimeCard } from '../../../components/ui/AnimeCard'
 import styles from './CalendarioPage.module.css'
 import { Calendar as CalendarIcon, Clock, Sparkles, Star, ChevronRight, Bell, Search } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useRecordatorios } from '../../../hooks/useRecordatorios'
 import { api } from '../../../lib/axios'
-
-// ─── Estrenos fallback ───────────────────────────────────────────────────────
-const ESTRENOS_FALLBACK = [
-  { externalId: '54492', titulo: 'Demon Slayer: Infinity Castle', imagenUrl: 'https://cdn.myanimelist.net/images/anime/1286/99889.jpg', tipo: 'Película', fechaEstreno: 'Jul 4, 2025' },
-  { externalId: '59977', titulo: 'Bleach: TYBW Cour 4', imagenUrl: 'https://cdn.myanimelist.net/images/anime/1764/131033.jpg', tipo: 'TV', fechaEstreno: 'Ene 2026' },
-  { externalId: '41467', titulo: 'Mushoku Tensei III', imagenUrl: 'https://cdn.myanimelist.net/images/anime/1079/138188.jpg', tipo: 'TV', fechaEstreno: 'Oct 2025' },
-  { externalId: '52991', titulo: 'Jujutsu Kaisen Season 3', imagenUrl: 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg', tipo: 'TV', fechaEstreno: 'Ene 2026' },
-  { externalId: '40748', titulo: 'Chainsaw Man Season 2', imagenUrl: 'https://cdn.myanimelist.net/images/anime/1521/134255.jpg', tipo: 'TV', fechaEstreno: 'Abr 2026' },
-  { externalId: '57330', titulo: 'Hunter x Hunter 2025', imagenUrl: 'https://cdn.myanimelist.net/images/anime/1337/99013.jpg', tipo: 'TV', fechaEstreno: 'Oct 2025' },
-  { externalId: '54595', titulo: 'Re:Zero Season 4', imagenUrl: 'https://cdn.myanimelist.net/images/anime/1522/128039.jpg', tipo: 'TV', fechaEstreno: '2026' },
-  { externalId: '46569', titulo: 'Vinland Saga Season 3', imagenUrl: 'https://cdn.myanimelist.net/images/anime/1164/110466.jpg', tipo: 'TV', fechaEstreno: '2026' },
-]
 
 const DIAS_SEMANA = [
   { id: 'monday', label: 'Lun' },
@@ -39,6 +26,7 @@ const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
 }
 
 const ScheduleCard = ({ anime, busqueda }: { anime: any, busqueda: string }) => {
+  const navigate = useNavigate();
   const titulo: string = anime.title || anime.titulo || ''
   if (busqueda && !titulo.toLowerCase().includes(busqueda.toLowerCase())) return null
 
@@ -47,7 +35,21 @@ const ScheduleCard = ({ anime, busqueda }: { anime: any, busqueda: string }) => 
   const tiempo = anime.broadcast?.time || anime.tiempo || 'TBA'
   const generos: string[] = (anime.genres || []).slice(0, 2).map((g: any) => g.name || g)
   const sinopsis: string = anime.synopsis || anime.synopsis || ''
-  const externalId = String(anime.mal_id || anime.externalId)
+
+  const handleCardClick = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    try {
+      const res = await fetch(`https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(titulo)}&page[limit]=1`);
+      const json = await res.json();
+      if (json.data && json.data.length > 0) {
+        navigate(`/anime/${json.data[0].id}`);
+      } else {
+        navigate(`/?busqueda=${encodeURIComponent(titulo)}`);
+      }
+    } catch {
+      navigate(`/?busqueda=${encodeURIComponent(titulo)}`);
+    }
+  }
 
   return (
     <div className={styles.scheduleCard}>
@@ -79,20 +81,27 @@ const ScheduleCard = ({ anime, busqueda }: { anime: any, busqueda: string }) => 
             {sinopsis.length > 100 ? sinopsis.substring(0, 100) + '...' : sinopsis}
           </p>
         ) : null}
-        <Link to={`/anime/${externalId}`} className={styles.scheduleAction}>
+        <a href="#" onClick={handleCardClick} className={styles.scheduleAction}>
           Ver <ChevronRight size={14} />
-        </Link>
+        </a>
       </div>
     </div>
   )
 }
 
 export const CalendarioPage: React.FC = () => {
-  const [diaActual, setDiaActual] = useState<string>('monday')
+  const getTodayId = () => {
+    const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+    return days[new Date().getDay()]
+  }
+
+  const [diaActual, setDiaActual] = useState<string>(getTodayId)
   const [calendario, setCalendario] = useState<Record<string, any[]>>({})
   const [cargandoDia, setCargandoDia] = useState(true)
-  const [estrenos, setEstrenos] = useState<any[]>(ESTRENOS_FALLBACK)
+  
+  const [estrenos, setEstrenos] = useState<any[]>([])
   const [cargandoEstrenos, setCargandoEstrenos] = useState(true)
+  
   const [busquedaEstrenos, setBusquedaEstrenos] = useState('')
   const [busquedaHorario, setBusquedaHorario] = useState('')
 
@@ -117,40 +126,40 @@ export const CalendarioPage: React.FC = () => {
   }, [calendario])
 
   useEffect(() => {
-    const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-    const today = days[new Date().getDay()]
-    setDiaActual(today)
-
-    // Fetch upcoming
+    const today = getTodayId();
+    
+    // Fetch Upcoming directly from Kitsu (100% reliable, real Kitsu IDs, exact dates)
     const fetchUpcoming = async () => {
       try {
-        const res = await api.get('/api/animes/jikan/upcoming')
-        const data = res.data?.data || []
-        if (!data.length) return
-        const formateados = data.map((anime: any) => {
-          let fechaEstreno = 'Próximamente'
-          if (anime.aired?.from) {
-            const d = new Date(anime.aired.from)
-            fechaEstreno = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
-          } else if (anime.season && anime.year) {
-            const meses: Record<string, string> = { winter: 'Ene', spring: 'Abr', summer: 'Jul', fall: 'Oct' }
-            fechaEstreno = `${meses[anime.season] || ''} ${anime.year}`
-          }
-          return {
-            externalId: String(anime.mal_id),
-            titulo: anime.title,
-            imagenUrl: anime.images?.webp?.image_url || anime.images?.jpg?.image_url || PLACEHOLDER_IMG,
-            tipo: anime.type || 'TV',
-            fechaEstreno
-          }
-        })
-        setEstrenos(formateados)
-      } catch { /* usa fallback */ } finally {
+        const res = await fetch('https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=20')
+        const json = await res.json()
+        if (json.data) {
+          const formateados = json.data.map((anime: any) => {
+            const attrs = anime.attributes
+            let fechaEstreno = 'Próximamente'
+            if (attrs.startDate) {
+              const d = new Date(attrs.startDate)
+              fechaEstreno = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+            }
+            return {
+              externalId: String(anime.id),
+              titulo: attrs.canonicalTitle || attrs.titles?.en_jp,
+              imagenUrl: attrs.posterImage?.small || attrs.posterImage?.original || PLACEHOLDER_IMG,
+              tipo: attrs.showType === 'movie' ? 'Película' : 'TV',
+              fechaEstreno
+            }
+          })
+          setEstrenos(formateados)
+        }
+      } catch {
+        setEstrenos([])
+      } finally {
         setCargandoEstrenos(false)
       }
     }
 
     fetchUpcoming()
+    
     // Fetch today's schedule
     setCargandoDia(true)
     api.get(`/api/animes/jikan/schedules/${today}`)
@@ -184,7 +193,7 @@ export const CalendarioPage: React.FC = () => {
           </div>
         </header>
 
-        {/* ── Próximos Estrenos ── */}
+        {/* ── Próximos Estrenos (Kitsu) ── */}
         <section className={styles.section}>
           <div className={styles.sectionHeaderRow}>
             <div className={styles.sectionHeaderLeft}>
@@ -234,7 +243,7 @@ export const CalendarioPage: React.FC = () => {
 
         <hr className={styles.divider} />
 
-        {/* ── Horario Semanal ── */}
+        {/* ── Horario Semanal (Jikan/Fallback) ── */}
         <section className={styles.section}>
           <div className={styles.sectionHeaderRow}>
             <div className={styles.sectionHeaderLeft}>
