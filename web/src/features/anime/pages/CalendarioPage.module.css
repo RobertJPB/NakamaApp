@@ -219,39 +219,40 @@
 /* ── Day Tabs ─────────────────────────────────────────── */
 .diasContainer {
   display: flex;
-  gap: 0.4rem;
+  background: rgba(255,255,255,0.03);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 1.5rem;
   overflow-x: auto;
-  padding-bottom: 0.75rem;
-  margin-bottom: 1.25rem;
   scrollbar-width: none;
 }
 
 .diasContainer::-webkit-scrollbar { display: none; }
 
 .diaTab {
-  padding: 0.5rem 1rem;
-  border-radius: 2rem;
-  background: rgba(255,255,255,0.05);
+  flex: 1;
+  min-width: 65px;
+  text-align: center;
+  padding: 0.7rem 0.5rem;
+  background: transparent;
   color: var(--color-text-muted);
   font-weight: 600;
-  font-size: 0.85rem;
-  border: 1px solid rgba(255,255,255,0.06);
+  font-size: 0.9rem;
+  border: none;
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .diaTab:hover {
-  background: rgba(255,255,255,0.1);
   color: #fff;
 }
 
 .diaActive {
-  background: var(--color-primary) !important;
-  color: white !important;
-  border-color: transparent !important;
-  box-shadow: 0 4px 12px rgba(var(--color-primary-rgb, 255,193,7), 0.3);
+  background: rgba(255,255,255,0.1);
+  color: var(--color-primary) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 
 /* ── Schedule Grid ────────────────────────────────────── */

@@ -29,7 +29,14 @@ const DIAS_SEMANA = [
   { id: 'sunday', label: 'Dom' }
 ]
 
-const PLACEHOLDER_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='180' viewBox='0 0 120 180'%3E%3Crect width='120' height='180' fill='%230d0d1a'/%3E%3Ctext x='60' y='85' font-family='sans-serif' font-size='36' fill='%23ffc107' text-anchor='middle'%3E✦%3C/text%3E%3Ctext x='60' y='115' font-family='sans-serif' font-size='11' fill='%23555' text-anchor='middle'%3ENakama%3C/text%3E%3C/svg%3E"
+const PLACEHOLDER_IMG = "https://placehold.co/120x180/1a1a2e/ffc107.png?text=Nakama"
+
+const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+  const target = e.target as HTMLImageElement;
+  if (target.src !== PLACEHOLDER_IMG) {
+    target.src = PLACEHOLDER_IMG;
+  }
+}
 
 const ScheduleCard = ({ anime, busqueda }: { anime: any, busqueda: string }) => {
   const titulo: string = anime.title || anime.titulo || ''
@@ -49,7 +56,7 @@ const ScheduleCard = ({ anime, busqueda }: { anime: any, busqueda: string }) => 
           src={imgUrl}
           alt={titulo}
           loading="lazy"
-          onError={(e) => { (e.target as HTMLImageElement).src = PLACEHOLDER_IMG }}
+          onError={handleImageError}
         />
         <div className={styles.scheduleTimeBadge}>
           <Clock size={11} />
@@ -203,7 +210,7 @@ export const CalendarioPage: React.FC = () => {
                           src={anime.imagenUrl}
                           alt={anime.titulo}
                           loading="lazy"
-                          onError={e => { (e.target as HTMLImageElement).src = PLACEHOLDER_IMG }}
+                          onError={handleImageError}
                         />
                         <button
                           className={`${styles.bellBtn} ${tieneRecordatorio(anime.externalId) ? styles.bellActive : ''}`}
@@ -216,7 +223,7 @@ export const CalendarioPage: React.FC = () => {
                       </div>
                       <Link to={`/anime/${anime.externalId}`} className={styles.estrenoInfoLink}>
                         <p className={styles.estrenoTitulo}>{anime.titulo}</p>
-                        <p className={styles.estrenoFecha}>📅 {anime.fechaEstreno}</p>
+                        <p className={styles.estrenoFecha}>{anime.fechaEstreno}</p>
                       </Link>
                     </div>
                   ))}
