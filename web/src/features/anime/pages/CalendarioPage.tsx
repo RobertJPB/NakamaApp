@@ -115,7 +115,7 @@ export const CalendarioPage: React.FC = () => {
   }, [calendario])
 
   useEffect(() => {
-    const today = getTodayId();
+    const today = 'monday';
     
     // Fetch Upcoming directly from Kitsu (100% reliable, real Kitsu IDs, exact dates)
     const fetchUpcoming = async () => {
