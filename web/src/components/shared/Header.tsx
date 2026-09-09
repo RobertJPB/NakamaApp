@@ -327,7 +327,7 @@ export const Header: React.FC = () => {
             </Link>
           )}
           {estaAutenticado && !searchExpanded && renderNotificaciones()}
-          {estaAutenticado && !searchExpanded && (
+          {!searchExpanded && (
             <button className={styles.mobileMenuBtn} onClick={() => setMenuMovilAbierto(!menuMovilAbierto)}>
               <Menu size={24} className={`${styles.hamburgerIcon} ${menuMovilAbierto ? styles.hamburgerIconOpen : ''}`} />
             </button>
