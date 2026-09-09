@@ -132,8 +132,12 @@ export const CalendarioPage: React.FC = () => {
         if (vipRes.data) mergedList = [...vipRes.data];
         
         if (upcomingRes.data) {
-          // Add upcoming that aren't already in the VIP list
+          // Filtrar animes que ya pasaron (anteriores a Oct 2026) y agregarlos si no están en la lista VIP
           upcomingRes.data.forEach((anime: any) => {
+            const startDate = anime.attributes?.startDate;
+            // Si la fecha es anterior a Oct 2026, lo ignoramos por completo
+            if (startDate && startDate < '2026-10-01') return;
+            
             if (!mergedList.some(a => a.id === anime.id)) {
               mergedList.push(anime);
             }
@@ -148,10 +152,10 @@ export const CalendarioPage: React.FC = () => {
               const d = new Date(attrs.startDate)
               fechaEstreno = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
             }
-            // Forzar fecha a "2027" para Frieren, Chainsaw, Solo Leveling si Kitsu dice "Próximamente" o una fecha muy genérica
-            if (['49240', '48323', '48671'].includes(anime.id) && !attrs.startDate) {
-              fechaEstreno = '2027';
-            }
+            
+            // Forzar fechas "reales" futuras para los VIP, ya que Kitsu a veces devuelve las fechas de las temporadas pasadas
+            if (['49240', '48323', '48671'].includes(String(anime.id))) fechaEstreno = '2027';
+            if (['47245', '48108', '48269', '48649'].includes(String(anime.id))) fechaEstreno = 'Oct 2026';
             return {
               externalId: String(anime.id),
               titulo: attrs.canonicalTitle || attrs.titles?.en_jp,
