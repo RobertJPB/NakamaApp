@@ -118,7 +118,7 @@ export const CalendarioPage: React.FC = () => {
       try {
         // Títulos ajustados a la línea de tiempo de 2026/2027
         const VIP_TITLES: Record<string, string> = {
-          '49240': 'Frieren: Temporada 2',
+          '49240': 'Frieren: Temporada 3',
           '48671': 'Solo Leveling: Temporada 2',
           '50406': 'Chainsaw Man: Temporada 2',
           '50163': 'Dandadan: Temporada 3',
@@ -155,7 +155,13 @@ export const CalendarioPage: React.FC = () => {
               if (d.getFullYear() === 2024 || d.getFullYear() === 2025) {
                 d.setFullYear(d.getFullYear() + 2)
               }
-              fechaEstreno = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+              
+              // Si la fecha es el clásico marcador de "fin de año" de Kitsu, mostramos solo el año
+              if (attrs.startDate.endsWith('-12-31') || attrs.startDate.endsWith('-12-30')) {
+                fechaEstreno = d.getFullYear().toString();
+              } else {
+                fechaEstreno = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+              }
             }
             
             // Si Kitsu no devuelve fecha exacta para un VIP, usamos 2027 por defecto
