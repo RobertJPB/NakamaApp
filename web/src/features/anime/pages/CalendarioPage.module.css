@@ -157,11 +157,11 @@
   position: absolute;
   top: 6px;
   left: 6px;
-  background: rgba(0,0,0,0.75);
+  background: rgba(0,0,0,0.8);
   color: var(--color-primary);
-  font-size: 0.65rem;
+  font-size: 0.55rem;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 1px 4px;
   border-radius: 4px;
   backdrop-filter: blur(4px);
   letter-spacing: 0.5px;
@@ -219,40 +219,44 @@
 /* ── Day Tabs ─────────────────────────────────────────── */
 .diasContainer {
   display: flex;
-  background: rgba(255,255,255,0.03);
-  border-radius: 12px;
-  padding: 4px;
-  margin-bottom: 1.5rem;
+  background: rgba(10, 10, 15, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  padding: 6px;
+  margin-bottom: 2rem;
   overflow-x: auto;
   scrollbar-width: none;
+  gap: 4px;
 }
 
 .diasContainer::-webkit-scrollbar { display: none; }
 
 .diaTab {
   flex: 1;
-  min-width: 65px;
+  min-width: 60px;
   text-align: center;
-  padding: 0.7rem 0.5rem;
+  padding: 0.6rem 0.5rem;
   background: transparent;
-  color: var(--color-text-muted);
+  color: #888;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   white-space: nowrap;
 }
 
 .diaTab:hover {
-  color: #fff;
+  color: #ccc;
+  background: rgba(255,255,255,0.02);
 }
 
 .diaActive {
-  background: rgba(255,255,255,0.1);
-  color: var(--color-primary) !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  background: var(--color-primary) !important;
+  color: #000 !important;
+  box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+  transform: translateY(-1px);
 }
 
 /* ── Schedule Grid ────────────────────────────────────── */

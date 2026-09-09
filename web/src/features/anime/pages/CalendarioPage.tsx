@@ -125,7 +125,7 @@ export const CalendarioPage: React.FC = () => {
     // Fetch Upcoming directly from Kitsu (100% reliable, real Kitsu IDs, exact dates)
     const fetchUpcoming = async () => {
       try {
-        const res = await fetch('https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=20')
+        const res = await fetch('https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=40')
         const json = await res.json()
         if (json.data) {
           const formateados = json.data.map((anime: any) => {
@@ -139,7 +139,7 @@ export const CalendarioPage: React.FC = () => {
               externalId: String(anime.id),
               titulo: attrs.canonicalTitle || attrs.titles?.en_jp,
               imagenUrl: attrs.posterImage?.small || attrs.posterImage?.original || PLACEHOLDER_IMG,
-              tipo: attrs.showType === 'movie' ? 'Película' : 'TV',
+              tipo: attrs.showType === 'movie' ? 'Película' : 'Anime',
               fechaEstreno
             }
           })
