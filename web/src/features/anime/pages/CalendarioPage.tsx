@@ -84,12 +84,7 @@ const ScheduleCard = ({ anime, busqueda }: { anime: any, busqueda: string }) => 
 }
 
 export const CalendarioPage: React.FC = () => {
-  const getTodayId = () => {
-    const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-    return days[new Date().getDay()]
-  }
-
-  const [diaActual, setDiaActual] = useState<string>(getTodayId)
+  const [diaActual, setDiaActual] = useState<string>('monday')
   const [calendario, setCalendario] = useState<Record<string, any[]>>({})
   const [cargandoDia, setCargandoDia] = useState(true)
   
@@ -125,7 +120,7 @@ export const CalendarioPage: React.FC = () => {
     // Fetch Upcoming directly from Kitsu (100% reliable, real Kitsu IDs, exact dates)
     const fetchUpcoming = async () => {
       try {
-        const res = await fetch('https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=40')
+        const res = await fetch('https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=20')
         const json = await res.json()
         if (json.data) {
           const formateados = json.data.map((anime: any) => {
@@ -154,12 +149,12 @@ export const CalendarioPage: React.FC = () => {
 
     fetchUpcoming()
     
-    // Fetch today's schedule
+    // Fetch initial schedule for Monday
     setCargandoDia(true)
-    api.get(`/api/animes/jikan/schedules/${today}`)
+    api.get(`/api/animes/jikan/schedules/monday`)
       .then(res => {
         const data = res.data?.data || []
-        setCalendario(prev => ({ ...prev, [today]: data }))
+        setCalendario(prev => ({ ...prev, monday: data }))
       })
       .catch(() => {})
       .finally(() => setCargandoDia(false))
@@ -179,14 +174,6 @@ export const CalendarioPage: React.FC = () => {
   return (
     <Layout>
       <div className={styles.container}>
-        <header className={styles.header}>
-          <div className={styles.headerIcon}><CalendarIcon size={26} /></div>
-          <div>
-            <h1 className={styles.title}>Estrenos</h1>
-            <p className={styles.subtitle}>Animes más esperados y horario semanal de emisión</p>
-          </div>
-        </header>
-
         {/* ── Próximos Estrenos (Kitsu) ── */}
         <section className={styles.section}>
           <div className={styles.sectionHeaderRow}>

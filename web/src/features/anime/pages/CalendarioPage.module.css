@@ -253,10 +253,10 @@
 }
 
 .diaActive {
-  background: var(--color-primary) !important;
-  color: #000 !important;
-  box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
-  transform: translateY(-1px);
+  background: rgba(255, 193, 7, 0.1) !important;
+  color: var(--color-primary) !important;
+  box-shadow: none;
+  transform: none;
 }
 
 /* ── Schedule Grid ────────────────────────────────────── */
