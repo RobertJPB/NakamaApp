@@ -59,10 +59,6 @@ const ScheduleCard = ({ anime, busqueda }: { anime: any, busqueda: string }) => 
           loading="lazy"
           onError={handleImageError}
         />
-        <div className={styles.scheduleTimeBadge}>
-          <Clock size={11} />
-          <span>{tiempo} JST</span>
-        </div>
         {score ? (
           <div className={styles.scheduleScoreBadge}>
             <Star size={10} fill="currentColor" />
