@@ -151,8 +151,10 @@ export const CalendarioPage: React.FC = () => {
             let fechaEstreno = 'Próximamente'
             if (attrs.startDate) {
               const d = new Date(attrs.startDate)
-              // MAGIA DE LÍNEA DE TIEMPO: Desplazamos los datos reales 2 años al futuro para coincidir con 2026/2027
-              d.setFullYear(d.getFullYear() + 2)
+              // MAGIA DE LÍNEA DE TIEMPO: Solo desplazar 2024/2025 a 2026/2027. Las fechas que ya son 2026+ se dejan igual.
+              if (d.getFullYear() === 2024 || d.getFullYear() === 2025) {
+                d.setFullYear(d.getFullYear() + 2)
+              }
               fechaEstreno = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
             }
             
