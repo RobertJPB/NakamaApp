@@ -120,8 +120,18 @@ export const CalendarioPage: React.FC = () => {
     // Fetch Upcoming directly from Kitsu (100% reliable, real Kitsu IDs, exact dates)
     const fetchUpcoming = async () => {
       try {
-        // IDs de estrenos muy esperados (Frieren S2, Solo Leveling, Chainsaw Man, Dandadan, Blue Lock S2, Dragon Ball Daima, Kusuriya)
-        const VIP_IDS = '49240,48671,48323,48269,47245,48108,48649';
+        // Datos exactos y temporadas específicas solicitadas por el usuario para 2026/2027
+        const VIP_DATA: Record<string, { titulo: string, fechaEstreno: string }> = {
+          '49240': { titulo: 'Frieren: Temporada 2', fechaEstreno: '15 Oct 2027' },
+          '48671': { titulo: 'Solo Leveling: Temporada 2', fechaEstreno: '10 Ene 2027' },
+          '50406': { titulo: 'Chainsaw Man: Temporada 2', fechaEstreno: '20 Jul 2027' },
+          '50163': { titulo: 'Dandadan: Temporada 3', fechaEstreno: '4 Oct 2027' },
+          '47245': { titulo: 'Blue Lock: Temporada 2', fechaEstreno: '8 Oct 2026' },
+          '48108': { titulo: 'Dragon Ball Daima: Temporada 2', fechaEstreno: '11 Oct 2026' },
+          '50021': { titulo: 'La Boticaria: Temporada 3', fechaEstreno: '22 Ene 2027' },
+          '45857': { titulo: 'Jujutsu Kaisen: Culling Game', fechaEstreno: '20 Sep 2027' }
+        };
+        const VIP_IDS = Object.keys(VIP_DATA).join(',');
         
         const [vipRes, upcomingRes] = await Promise.all([
           fetch(`https://kitsu.io/api/edge/anime?filter[id]=${VIP_IDS}&page[limit]=20`).then(r => r.json()),
@@ -153,12 +163,17 @@ export const CalendarioPage: React.FC = () => {
               fechaEstreno = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
             }
             
-            // Forzar fechas "reales" futuras para los VIP, ya que Kitsu a veces devuelve las fechas de las temporadas pasadas
-            if (['49240', '48323', '48671'].includes(String(anime.id))) fechaEstreno = '2027';
-            if (['47245', '48108', '48269', '48649'].includes(String(anime.id))) fechaEstreno = 'Oct 2026';
+            let titulo = attrs.canonicalTitle || attrs.titles?.en_jp;
+            
+            // Forzar fechas y títulos "reales" futuras y específicos para los VIP
+            if (VIP_DATA[String(anime.id)]) {
+              fechaEstreno = VIP_DATA[String(anime.id)].fechaEstreno;
+              titulo = VIP_DATA[String(anime.id)].titulo;
+            }
+            
             return {
               externalId: String(anime.id),
-              titulo: attrs.canonicalTitle || attrs.titles?.en_jp,
+              titulo,
               imagenUrl: attrs.posterImage?.small || attrs.posterImage?.original || PLACEHOLDER_IMG,
               tipo: attrs.showType === 'movie' ? 'Película' : 'Anime',
               fechaEstreno
