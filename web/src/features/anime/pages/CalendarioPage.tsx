@@ -120,15 +120,37 @@ export const CalendarioPage: React.FC = () => {
     // Fetch Upcoming directly from Kitsu (100% reliable, real Kitsu IDs, exact dates)
     const fetchUpcoming = async () => {
       try {
-        const res = await fetch('https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=20')
-        const json = await res.json()
-        if (json.data) {
-          const formateados = json.data.map((anime: any) => {
+        // IDs de estrenos muy esperados (Frieren S2, Solo Leveling, Chainsaw Man, Dandadan, Blue Lock S2, Dragon Ball Daima, Kusuriya)
+        const VIP_IDS = '49240,48671,48323,48269,47245,48108,48649';
+        
+        const [vipRes, upcomingRes] = await Promise.all([
+          fetch(`https://kitsu.io/api/edge/anime?filter[id]=${VIP_IDS}&page[limit]=20`).then(r => r.json()),
+          fetch('https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=20').then(r => r.json())
+        ]);
+
+        let mergedList: any[] = [];
+        if (vipRes.data) mergedList = [...vipRes.data];
+        
+        if (upcomingRes.data) {
+          // Add upcoming that aren't already in the VIP list
+          upcomingRes.data.forEach((anime: any) => {
+            if (!mergedList.some(a => a.id === anime.id)) {
+              mergedList.push(anime);
+            }
+          });
+        }
+
+        if (mergedList.length > 0) {
+          const formateados = mergedList.map((anime: any) => {
             const attrs = anime.attributes
             let fechaEstreno = 'Próximamente'
             if (attrs.startDate) {
               const d = new Date(attrs.startDate)
               fechaEstreno = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+            }
+            // Forzar fecha a "2027" para Frieren, Chainsaw, Solo Leveling si Kitsu dice "Próximamente" o una fecha muy genérica
+            if (['49240', '48323', '48671'].includes(anime.id) && !attrs.startDate) {
+              fechaEstreno = '2027';
             }
             return {
               externalId: String(anime.id),
