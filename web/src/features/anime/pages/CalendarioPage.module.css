@@ -73,15 +73,9 @@
 }
 
 .fallbackBanner {
-  background: rgba(255, 193, 7, 0.08);
-  border: 1px solid rgba(255, 193, 7, 0.2);
-  border-radius: 0.75rem;
-  padding: 0.6rem 1rem;
-  font-size: 0.8rem;
-  color: rgba(255, 193, 7, 0.8);
-  margin-bottom: 1.5rem;
-  text-align: center;
+  display: none;
 }
+
 
 .divider {
   border: 0;
@@ -255,17 +249,17 @@
 .timelineImageWrap {
   width: 120px;
   min-width: 120px;
-  height: auto;
+  height: 160px;
   position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--color-surface);
 }
 
 .timelineImageWrap img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  position: absolute;
-  top: 0;
-  left: 0;
 }
 
 .timelineInfo {
