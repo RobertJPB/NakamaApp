@@ -513,8 +513,13 @@ export const BibliotecaPage: React.FC = () => {
                         style={{ width: '40px', height: '56px', objectFit: 'cover', borderRadius: '4px' }} 
                         onError={(e) => { e.currentTarget.src = 'https://placehold.co/40x56/1e2023/5c6066?text=?' }}
                       />
-                      <div style={{ flex: 1 }}>
+                      <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <h4 style={{ fontSize: '0.9rem', margin: 0 }}>{anime.titulo || anime.title?.romaji}</h4>
+                        {anime.tipo === 'MANGA' || anime.tipo === 'NOVEL' ? (
+                          <span style={{ fontSize: '0.6rem', padding: '2px 6px', background: 'var(--color-primario)', borderRadius: '4px', fontWeight: 'bold' }}>
+                            {anime.tipo === 'MANGA' ? 'Manga' : 'Novela'}
+                          </span>
+                        ) : null}
                       </div>
                       {addingStates[anime.id || anime.externalId || anime.titulo] === 'adding' ? (
                         <span style={{ color: '#b0b3b8', fontSize: '0.8rem' }}>Añadiendo...</span>

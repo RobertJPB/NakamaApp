@@ -266,19 +266,33 @@ export class KitsuService implements IAnimeExternalService {
     busqueda = busqueda.slice(0, 60)
     const query = encodeURIComponent(busqueda)
 
-    const cacheKey = `search_${query}_${pagina}_${perPage}`
+    const cacheKey = `search_unified_${query}_${pagina}_${perPage}`
     const cached = responseCache.get(cacheKey)
     if (cached !== undefined) {
       return cached
     }
 
-    const data = await this.fetchKitsuPaginated(`/anime?filter[text]=${query}`, limit, offset)
+    // Buscamos animes y mangas en paralelo
+    const [dataAnime, dataManga] = await Promise.all([
+      this.fetchKitsuPaginated(`/anime?filter[text]=${query}`, limit, offset).catch(() => ({ data: [], meta: { count: 0 } })),
+      this.fetchKitsuPaginated(`/manga?filter[text]=${query}`, limit, offset).catch(() => ({ data: [], meta: { count: 0 } }))
+    ])
 
-    let animes = (data.data || []).map(mapKitsuToAnime)
+    const animes = (dataAnime.data || []).map(mapKitsuToAnime)
+    const mangas = (dataManga.data || []).map(mapKitsuToManga).map((manga: any) => ({
+      ...manga,
+      externalId: `manga-${manga.externalId}`,
+      estadoEmision: manga.estadoPublicacion,
+      episodios: manga.capitulos,
+      tipo: manga.tipo ? manga.tipo.toUpperCase() : 'MANGA'
+    }))
+
+    // Juntamos ambos
+    const combined = [...animes, ...mangas]
 
     // Reordenar localmente para dar prioridad si el título coincide de forma exacta o empieza con la búsqueda
     const q = busqueda.toLowerCase().trim()
-    animes.sort((a, b) => {
+    combined.sort((a, b) => {
       const titleA = (a.titulo || '').toLowerCase()
       const titleB = (b.titulo || '').toLowerCase()
 
@@ -290,13 +304,17 @@ export class KitsuService implements IAnimeExternalService {
       return 0
     })
 
+    // Cortamos a los 'limit' resultados más relevantes
+    const finalResults = combined.slice(0, limit)
+    const maxCount = (dataAnime.meta?.count || 0) + (dataManga.meta?.count || 0)
+
     const result = {
       pageInfo: {
-        total: data.meta?.count || 0,
+        total: maxCount,
         currentPage: pagina,
-        lastPage: Math.ceil((data.meta?.count || 0) / limit),
+        lastPage: Math.ceil(maxCount / limit),
       },
-      animes,
+      animes: finalResults,
     }
 
     responseCache.set(cacheKey, result)
@@ -304,6 +322,22 @@ export class KitsuService implements IAnimeExternalService {
   }
 
   async obtenerDetalle(externalId: string) {
+    if (externalId.startsWith('manga-')) {
+      const realId = externalId.replace('manga-', '');
+      const mangaData = await this.obtenerDetalleManga(realId);
+      return {
+        anime: {
+          ...mangaData.manga,
+          externalId: `manga-${mangaData.manga.externalId}`,
+          estadoEmision: mangaData.manga.estadoPublicacion,
+          episodios: mangaData.manga.capitulos,
+          tipo: mangaData.manga.tipo ? mangaData.manga.tipo.toUpperCase() : 'MANGA'
+        },
+        generos: mangaData.generos || [],
+        personajes: mangaData.personajes || [],
+      };
+    }
+
     const cacheKey = `detalle_${externalId}`
     const cached = responseCache.get(cacheKey)
     if (cached !== undefined) {
