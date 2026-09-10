@@ -94,7 +94,7 @@ export const AuthPage: React.FC = () => {
           )}
           <div className={styles.brand}>
             <span className={styles.logoTexto}>Nakama</span>
-            <p className={styles.tagline}>Accede al feed de reseñas de anime</p>
+            <p className={styles.tagline}>Tu plataforma social de anime, manga y más</p>
           </div>
 
           <div className={styles.oauthSection}>
