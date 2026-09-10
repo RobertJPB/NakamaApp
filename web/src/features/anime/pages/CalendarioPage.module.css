@@ -452,12 +452,55 @@
     height: 115px;
   }
 
-  .estrenoCard { width: 115px; }
-  .estrenoImgWrap { width: 115px; height: 165px; }
+  .estrenosScroll {
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .estrenosRow {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+    gap: 12px;
+  }
+
+  .estrenoCard { 
+    width: 100%;
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  
+  .estrenoImgWrap { 
+    width: 100%; 
+    height: auto; 
+    aspect-ratio: 2 / 3;
+    border-radius: 0;
+  }
+
+  .estrenoInfoLink {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 40px 10px 10px;
+    background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 50%, transparent 100%);
+    gap: 2px;
+  }
+
+  .estrenoTitulo {
+    font-size: 0.85rem;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  }
+
+  .estrenoFecha {
+    font-size: 0.75rem;
+    color: #ffc107;
+  }
 }
 
 @media (max-width: 480px) {
   .scheduleGrid { grid-template-columns: 1fr; }
-  .estrenoCard { width: 105px; }
-  .estrenoImgWrap { width: 105px; height: 150px; }
+  /* estrenos already handle width automatically via grid */
 }

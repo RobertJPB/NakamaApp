@@ -226,11 +226,9 @@ export const CalendarioPage: React.FC = () => {
         <section className={styles.section}>
           <div className={styles.sectionHeaderRow}>
             <div className={styles.sectionHeaderLeft}>
-              <Sparkles size={20} color="#ffc107" />
               <h2 className={styles.sectionTitle}>Próximos Estrenos</h2>
             </div>
             <div className={styles.searchContainer}>
-              <Search size={14} className={styles.searchIcon} />
               <input type="text" className={styles.searchInput} placeholder="Buscar..." value={busquedaEstrenos} onChange={e => setBusquedaEstrenos(e.target.value)} />
             </div>
           </div>
@@ -250,13 +248,6 @@ export const CalendarioPage: React.FC = () => {
                           loading="lazy"
                           onError={handleImageError}
                         />
-                        <button
-                          className={`${styles.bellBtn} ${tieneRecordatorio(anime.externalId) ? styles.bellActive : ''}`}
-                          onClick={e => { e.preventDefault(); e.stopPropagation(); toggleRecordatorio(anime.externalId, anime.titulo, anime.imagenUrl, String(anime.fechaEstreno)) }}
-                          title="Recordarme"
-                        >
-                          <Bell size={14} fill={tieneRecordatorio(anime.externalId) ? 'currentColor' : 'none'} />
-                        </button>
                         <span className={styles.estrenoTipo}>{anime.tipo}</span>
                       </div>
                       <Link to={`/anime/${anime.externalId}`} className={styles.estrenoInfoLink}>
