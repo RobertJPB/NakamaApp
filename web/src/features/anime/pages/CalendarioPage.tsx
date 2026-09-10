@@ -102,7 +102,8 @@ export const CalendarioPage: React.FC = () => {
     try {
       const res = await api.get(`/api/animes/jikan/schedules/${day}`)
       const data = res.data?.data || []
-      setCalendario(prev => ({ ...prev, [day]: data }))
+      const uniqueData: any[] = Array.from(new Map(data.map((item: any) => [item.mal_id || item.title, item])).values());
+      setCalendario(prev => ({ ...prev, [day]: uniqueData }))
     } catch {
       setCalendario(prev => ({ ...prev, [day]: prev[day] || [] }))
     } finally {
@@ -202,7 +203,8 @@ export const CalendarioPage: React.FC = () => {
     api.get(`/api/animes/jikan/schedules/monday`)
       .then(res => {
         const data = res.data?.data || []
-        setCalendario(prev => ({ ...prev, monday: data }))
+        const uniqueData: any[] = Array.from(new Map(data.map((item: any) => [item.mal_id || item.title, item])).values());
+        setCalendario(prev => ({ ...prev, monday: uniqueData }))
       })
       .catch(() => {})
       .finally(() => setCargandoDia(false))
@@ -248,6 +250,13 @@ export const CalendarioPage: React.FC = () => {
                           loading="lazy"
                           onError={handleImageError}
                         />
+                        <button
+                          className={`${styles.bellBtn} ${tieneRecordatorio(anime.externalId) ? styles.bellActive : ''}`}
+                          onClick={e => { e.preventDefault(); e.stopPropagation(); toggleRecordatorio(anime.externalId, anime.titulo, anime.imagenUrl, String(anime.fechaEstreno)) }}
+                          title="Recordarme"
+                        >
+                          <Bell size={14} fill={tieneRecordatorio(anime.externalId) ? 'currentColor' : 'none'} />
+                        </button>
                         <span className={styles.estrenoTipo}>{anime.tipo}</span>
                       </div>
                       <Link to={`/anime/${anime.externalId}`} className={styles.estrenoInfoLink}>
