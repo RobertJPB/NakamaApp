@@ -596,7 +596,7 @@ export const PerfilPage: React.FC = () => {
                       return (
                         <h2 
                           onClick={() => setListaSeleccionada(null)}
-                          style={{ margin: 0, fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                          style={{ margin: 0, fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
                           title="Volver a listas"
                         >
                           <ListIcon size={24} color={listIconColor} />
@@ -619,6 +619,7 @@ export const PerfilPage: React.FC = () => {
                     <button
                       onClick={() => setShowSearch(true)}
                       className={styles.btnPrimarioPequeño}
+                      style={{ padding: '6px 12px', fontSize: '0.8rem' }}
                     >
                       Añadir Anime
                     </button>

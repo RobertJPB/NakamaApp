@@ -145,28 +145,7 @@ export const BibliotecaPage: React.FC = () => {
               <h1 className={styles.titulo}>Mi Tablero</h1>
               <p className={styles.subtitulo}>Tus listas personalizadas</p>
               
-              <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
-                <button 
-                  onClick={() => setTipoBiblioteca('anime')}
-                  style={{
-                    padding: '8px 16px', borderRadius: '8px', border: 'none', fontWeight: 600, cursor: 'pointer',
-                    background: tipoBiblioteca === 'anime' ? 'var(--color-primary)' : 'var(--color-surface)',
-                    color: tipoBiblioteca === 'anime' ? '#fff' : 'var(--color-text)'
-                  }}
-                >
-                  📺 Animes
-                </button>
-                <button 
-                  onClick={() => setTipoBiblioteca('manga')}
-                  style={{
-                    padding: '8px 16px', borderRadius: '8px', border: 'none', fontWeight: 600, cursor: 'pointer',
-                    background: tipoBiblioteca === 'manga' ? 'var(--color-primary)' : 'var(--color-surface)',
-                    color: tipoBiblioteca === 'manga' ? '#fff' : 'var(--color-text)'
-                  }}
-                >
-                  📖 Mangas
-                </button>
-              </div>
+
             </div>
             {usuario?.id === lista[0]?.usuarioId || usuario?.id ? (
                 <button 
