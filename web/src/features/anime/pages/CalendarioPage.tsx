@@ -127,6 +127,10 @@ export const CalendarioPage: React.FC = () => {
           '50021': 'La Boticaria: Temporada 3',
           '48118': 'Jujutsu Kaisen: Culling Game'
         };
+        const VIP_DATES: Record<string, string> = {
+          '50021': '2 oct 2026',
+          '49240': 'oct 2027'
+        };
         const VIP_IDS = Object.keys(VIP_TITLES).join(',');
         
         const [vipRes, upcomingRes] = await Promise.all([
@@ -164,8 +168,11 @@ export const CalendarioPage: React.FC = () => {
               }
             }
             
-            // Si Kitsu no devuelve fecha exacta para un VIP, usamos 2027 por defecto
-            if (VIP_TITLES[String(anime.id)] && !attrs.startDate) {
+            // Fechas específicas forzadas por el usuario
+            if (VIP_DATES[String(anime.id)]) {
+              fechaEstreno = VIP_DATES[String(anime.id)];
+            } else if (VIP_TITLES[String(anime.id)] && !attrs.startDate) {
+              // Si Kitsu no devuelve fecha exacta para un VIP, usamos 2027 por defecto
               fechaEstreno = '2027';
             }
             
