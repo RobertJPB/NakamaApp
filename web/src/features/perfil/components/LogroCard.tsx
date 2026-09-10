@@ -1,5 +1,13 @@
 import React from 'react'
-import { Logro } from '../../../hooks/useLogros'
+export interface Logro {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  imagenUrl: string;
+  condicion: string;
+  obtenido: boolean;
+  obtenidoEn: string | null;
+}
 import styles from './LogroCard.module.css'
 
 interface LogroCardProps {

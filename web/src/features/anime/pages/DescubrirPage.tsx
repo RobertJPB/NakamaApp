@@ -376,7 +376,7 @@ export const DescubrirPage: React.FC = () => {
                         <button 
                           className={styles.pageBtn} 
                           disabled={page === 1} 
-                          onClick={() => setPage(p => Math.max(1, p - 1))}
+                          onClick={() => setPage(Math.max(1, page - 1))}
                         >
                           Anterior
                         </button>
@@ -384,7 +384,7 @@ export const DescubrirPage: React.FC = () => {
                         <button 
                           className={styles.pageBtn} 
                           disabled={mostrar.length < 40}
-                          onClick={() => setPage(p => p + 1)}
+                          onClick={() => setPage(page + 1)}
                         >
                           Siguiente
                         </button>
