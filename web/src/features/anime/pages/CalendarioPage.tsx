@@ -131,7 +131,8 @@ export const CalendarioPage: React.FC = () => {
         };
         const VIP_DATES: Record<string, string> = {
           '50021': '2 oct 2026',
-          '49240': 'oct 2027'
+          '49240': 'oct 2027',
+          '48118': '2027' // Fecha estimada
         };
         const VIP_IDS = Object.keys(VIP_TITLES).join(',');
         
@@ -188,6 +189,14 @@ export const CalendarioPage: React.FC = () => {
               fechaEstreno
             }
           })
+          
+          // Forzar Jujutsu Kaisen a ser el primero
+          formateados.sort((a, b) => {
+            if (a.externalId === '48118') return -1;
+            if (b.externalId === '48118') return 1;
+            return 0;
+          });
+          
           setEstrenos(formateados)
         }
       } catch {
