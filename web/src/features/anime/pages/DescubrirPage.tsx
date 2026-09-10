@@ -169,7 +169,7 @@ export const DescubrirPage: React.FC = () => {
   const [cargandoCategorias, setCargandoCategorias] = useState(false)
 
   const [populares,    setPopulares]    = useState<any[]>(() => getCached('/api/animes/populares') ?? [])
-  const [enEmision,    setEnEmision]    = useState<any[]>(() => getCached('/api/animes/emision') ?? [])
+
   const [recomendados, setRecomendados] = useState<any[]>(() => getCached(usuario ? `/api/recomendaciones/usuario/${usuario.id}` : '/api/animes/populares?page=2') ?? [])
   const [clasicos,     setClasicos]     = useState<any[]>(() => getCached('/api/animes/populares?anio=1998') ?? [])
   const [romance,      setRomance]      = useState<any[]>(() => getCached('/api/animes/populares?genero=Romance') ?? [])
@@ -205,7 +205,7 @@ export const DescubrirPage: React.FC = () => {
     }
 
     fetchAndSet('/api/animes/populares',              setPopulares)
-    fetchAndSet('/api/animes/emision',                setEnEmision)
+
     fetchAndSet(usuario ? `/api/recomendaciones/usuario/${usuario.id}` : '/api/animes/populares?page=2',       setRecomendados)
     fetchAndSet('/api/animes/populares?anio=1998',    setClasicos)
     fetchAndSet('/api/animes/populares?genero=Romance', setRomance)
@@ -397,7 +397,7 @@ export const DescubrirPage: React.FC = () => {
             ) : (
               // Vista de Categorías (Netflix style)
               <div className={styles.categoriasWrap}>
-                <Categoria layout="grid" titulo="En Emisión (Temporada Actual)" animes={enEmision} />
+
                 <Categoria layout="grid" titulo="Recomendado para ti"   animes={recomendados} onVerMas={() => handleSetGenero('Action')} />
                 <Categoria layout="grid" titulo="Animes Populares"    animes={populares} onVerMas={() => { setVerTodos(true); setPage(1); }} />
                 <Categoria layout="grid" titulo="Acción"                animes={accion}    onVerMas={() => handleSetGenero('Action')} />
