@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import styles from './CalendarioPage.module.css'
-import { Calendar as CalendarIcon, Clock, Sparkles, Star, ChevronRight, Bell, Search } from 'lucide-react'
+import { Calendar as CalendarIcon, Clock, Sparkles, Star, ChevronRight, ChevronLeft, Bell, Search } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useRecordatorios } from '../../../hooks/useRecordatorios'
 import { api } from '../../../lib/axios'
@@ -86,6 +86,7 @@ export const CalendarioPage: React.FC = () => {
   
   const [estrenos, setEstrenos] = useState<any[]>([])
   const [cargandoEstrenos, setCargandoEstrenos] = useState(true)
+  const [paginaEstrenos, setPaginaEstrenos] = useState(0)
   
   const [busquedaEstrenos, setBusquedaEstrenos] = useState('')
   const [busquedaHorario, setBusquedaHorario] = useState('')
@@ -231,41 +232,68 @@ export const CalendarioPage: React.FC = () => {
               <h2 className={styles.sectionTitle}>Próximos Estrenos</h2>
             </div>
             <div className={styles.searchContainer}>
-              <input type="text" className={styles.searchInput} placeholder="Buscar..." value={busquedaEstrenos} onChange={e => setBusquedaEstrenos(e.target.value)} />
+              <input type="text" className={styles.searchInput} placeholder="Buscar..." value={busquedaEstrenos} onChange={e => { setBusquedaEstrenos(e.target.value); setPaginaEstrenos(0); }} />
             </div>
           </div>
 
           <div className={styles.estrenosScroll}>
             {cargandoEstrenos
               ? <div className={styles.loading}><div className={styles.spinner} /></div>
-              : <div className={styles.estrenosRow}>
-                {estrenos
-                  .filter(a => a.titulo.toLowerCase().includes(busquedaEstrenos.toLowerCase()))
-                  .map(anime => (
-                    <div key={anime.externalId} className={styles.estrenoCard}>
-                      <div className={styles.estrenoImgWrap}>
-                        <img
-                          src={anime.imagenUrl}
-                          alt={anime.titulo}
-                          loading="lazy"
-                          onError={handleImageError}
-                        />
-                        <button
-                          className={`${styles.bellBtn} ${tieneRecordatorio(anime.externalId) ? styles.bellActive : ''}`}
-                          onClick={e => { e.preventDefault(); e.stopPropagation(); toggleRecordatorio(anime.externalId, anime.titulo, anime.imagenUrl, String(anime.fechaEstreno)) }}
-                          title="Recordarme"
-                        >
-                          <Bell size={14} fill={tieneRecordatorio(anime.externalId) ? 'currentColor' : 'none'} />
-                        </button>
-                        <span className={styles.estrenoTipo}>{anime.tipo}</span>
+              : (() => {
+                  const estrenosFiltrados = estrenos.filter(a => a.titulo.toLowerCase().includes(busquedaEstrenos.toLowerCase()));
+                  const ESTRENOS_POR_PAGINA = 12;
+                  const totalPaginas = Math.ceil(estrenosFiltrados.length / ESTRENOS_POR_PAGINA);
+                  const estrenosPaginados = estrenosFiltrados.slice(paginaEstrenos * ESTRENOS_POR_PAGINA, (paginaEstrenos + 1) * ESTRENOS_POR_PAGINA);
+
+                  return (
+                    <>
+                      <div className={styles.estrenosRow}>
+                        {estrenosPaginados.map(anime => (
+                          <div key={anime.externalId} className={styles.estrenoCard}>
+                            <div className={styles.estrenoImgWrap}>
+                              <img
+                                src={anime.imagenUrl}
+                                alt={anime.titulo}
+                                loading="lazy"
+                                onError={handleImageError}
+                              />
+                              <button
+                                className={`${styles.bellBtn} ${tieneRecordatorio(anime.externalId) ? styles.bellActive : ''}`}
+                                onClick={e => { e.preventDefault(); e.stopPropagation(); toggleRecordatorio(anime.externalId, anime.titulo, anime.imagenUrl, String(anime.fechaEstreno)) }}
+                                title="Recordarme"
+                              >
+                                <Bell size={14} fill={tieneRecordatorio(anime.externalId) ? 'currentColor' : 'none'} />
+                              </button>
+                              <span className={styles.estrenoTipo}>{anime.tipo}</span>
+                            </div>
+                            <Link to={`/anime/${anime.externalId}`} className={styles.estrenoInfoLink}>
+                              <p className={styles.estrenoTitulo}>{anime.titulo}</p>
+                              <p className={styles.estrenoFecha}>{anime.fechaEstreno}</p>
+                            </Link>
+                          </div>
+                        ))}
                       </div>
-                      <Link to={`/anime/${anime.externalId}`} className={styles.estrenoInfoLink}>
-                        <p className={styles.estrenoTitulo}>{anime.titulo}</p>
-                        <p className={styles.estrenoFecha}>{anime.fechaEstreno}</p>
-                      </Link>
-                    </div>
-                  ))}
-              </div>
+                      {totalPaginas > 1 && (
+                        <div className={styles.paginacionEstrenos}>
+                          <button
+                            className={styles.paginacionBtn}
+                            onClick={() => setPaginaEstrenos(p => Math.max(0, p - 1))}
+                            disabled={paginaEstrenos === 0}
+                          >
+                            <ChevronLeft size={20} />
+                          </button>
+                          <button
+                            className={styles.paginacionBtn}
+                            onClick={() => setPaginaEstrenos(p => Math.min(totalPaginas - 1, p + 1))}
+                            disabled={paginaEstrenos >= totalPaginas - 1}
+                          >
+                            <ChevronRight size={20} />
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()
             }
           </div>
         </section>
