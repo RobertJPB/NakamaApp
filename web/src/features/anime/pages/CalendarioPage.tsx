@@ -241,7 +241,7 @@ export const CalendarioPage: React.FC = () => {
               ? <div className={styles.loading}><div className={styles.spinner} /></div>
               : (() => {
                   const estrenosFiltrados = estrenos.filter(a => a.titulo.toLowerCase().includes(busquedaEstrenos.toLowerCase()));
-                  const ESTRENOS_POR_PAGINA = 6;
+                  const ESTRENOS_POR_PAGINA = 8;
                   const totalPaginas = Math.ceil(estrenosFiltrados.length / ESTRENOS_POR_PAGINA);
                   const estrenosPaginados = estrenosFiltrados.slice(paginaEstrenos * ESTRENOS_POR_PAGINA, (paginaEstrenos + 1) * ESTRENOS_POR_PAGINA);
 
