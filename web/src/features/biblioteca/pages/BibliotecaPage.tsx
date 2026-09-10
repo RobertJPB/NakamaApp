@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Layout }          from '../../../components/shared/Layout'
-import { useNavigate }     from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useBiblioteca }   from '../../../hooks/useBiblioteca'
 import { useBibliotecaManga } from '../../../hooks/useBibliotecaManga'
 import { useAuthStore }    from '../../../store/authStore'
@@ -37,8 +37,33 @@ export const BibliotecaPage: React.FC = () => {
   
   const [showCrearModal, setShowCrearModal] = useState(false)
   const [showEditarModal, setShowEditarModal] = useState(false)
-  const [listaSeleccionada, setListaSeleccionada] = useState<any | null>(null)
+  
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [_listaSeleccionada, _setListaSeleccionada] = useState<any | null>(null)
   const [confirmBiblModal, setConfirmBiblModal] = useState<{ animeId: string; propietarioId: string; listaNombre: string } | null>(null)
+
+  useEffect(() => {
+    const listQuery = searchParams.get('list')
+    if (!listQuery) {
+      _setListaSeleccionada(null)
+    } else if (columnas.length > 0 && !_listaSeleccionada) {
+      const found = columnas.find((c: any) => c.nombre === listQuery)
+      if (found) _setListaSeleccionada(found)
+    }
+  }, [searchParams, columnas, _listaSeleccionada])
+
+  const listaSeleccionada = _listaSeleccionada
+  const setListaSeleccionada = (columna: any | null) => {
+    if (columna) {
+      searchParams.set('list', columna.nombre)
+      setSearchParams(searchParams)
+      _setListaSeleccionada(columna)
+    } else {
+      searchParams.delete('list')
+      setSearchParams(searchParams)
+      _setListaSeleccionada(null)
+    }
+  }
 
   // Modal de búsqueda
   const [showSearch, setShowSearch] = useState(false)

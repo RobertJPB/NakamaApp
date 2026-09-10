@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import { Layout }    from '../../../components/shared/Layout'
 import { AnimeCard } from '../../../components/ui/AnimeCard'
@@ -139,14 +139,31 @@ export const DescubrirPage: React.FC = () => {
 
   const { usuario } = useAuth()
 
-  const [query,    setQuery]    = useState(initialQuery)
-  const [genero,   setGenero]   = useState(initialGenero)
-  const [tipo,     setTipo]     = useState('')
-  const [temporada,setTemporada]= useState('')
-  const [demografia, setDemografia] = useState('')
-  const [anio,       setAnio]       = useState('')
-  const [page,       setPage]       = useState(1)
-  const [verTodos,   setVerTodos]   = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const query = searchParams.get('q') ?? ''
+  const genero = searchParams.get('genero') ?? ''
+  const tipo = searchParams.get('tipo') ?? ''
+  const temporada = searchParams.get('temporada') ?? ''
+  const demografia = searchParams.get('demografia') ?? ''
+  const anio = searchParams.get('anio') ?? ''
+  const page = parseInt(searchParams.get('page') ?? '1', 10)
+  const verTodos = searchParams.get('verTodos') === 'true'
+
+  const updateParam = (key: string, value: string | null) => {
+    if (value) searchParams.set(key, value)
+    else searchParams.delete(key)
+    setSearchParams(searchParams)
+  }
+
+  const setQuery = (v: string) => updateParam('q', v)
+  const setGenero = (v: string) => updateParam('genero', v)
+  const setTipo = (v: string) => updateParam('tipo', v)
+  const setTemporada = (v: string) => updateParam('temporada', v)
+  const setDemografia = (v: string) => updateParam('demografia', v)
+  const setAnio = (v: string) => updateParam('anio', v)
+  const setPage = (v: number) => updateParam('page', v.toString())
+  const setVerTodos = (v: boolean) => updateParam('verTodos', v ? 'true' : null)
   const [animes,   setAnimes]   = useState<any[]>([])
   const [cargando, setCargando] = useState(false)
   const [cargandoCategorias, setCargandoCategorias] = useState(false)
@@ -165,11 +182,7 @@ export const DescubrirPage: React.FC = () => {
   const [misterio,     setMisterio]     = useState<any[]>(() => getCached('/api/animes/populares?genero=Mystery') ?? [])
   const [mecha,        setMecha]        = useState<any[]>(() => getCached('/api/animes/populares?genero=Mecha') ?? [])
 
-  useEffect(() => {
-    const searchParams = new URLSearchParams(location.search)
-    setQuery(searchParams.get('q') ?? '')
-    setGenero(searchParams.get('genero') ?? '')
-  }, [location.search])
+
 
   const { resultados, cargando: buscando } = useBusqueda(query)
 

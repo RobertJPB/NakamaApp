@@ -43,7 +43,15 @@ export const PerfilPage: React.FC = () => {
     return []
   })
   const [siguiendo, setSiguiendo] = useState(() => getCached(`/api/usuarios/${usernameLimpio}`)?.esSeguido ?? false)
-  const [tab,      setTab]        = useState<Tab>('resenas')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab = (searchParams.get('tab') as Tab) || 'resenas'
+  const setTab = (newTab: Tab) => {
+    searchParams.set('tab', newTab)
+    if (newTab !== 'listas') {
+      searchParams.delete('list')
+    }
+    setSearchParams(searchParams)
+  }
   const [filtro,   setFiltro]     = useState('todos')
   const [errorNotFound, setErrorNotFound] = useState(false)
   const [cargandoResenas, setCargandoResenas] = useState(() => {
@@ -65,7 +73,6 @@ export const PerfilPage: React.FC = () => {
   const [cargandoLogros, setCargandoLogros] = useState(false)
 
   // Estados para las listas
-  const [searchParams, setSearchParams] = useSearchParams()
   const [_listaSeleccionada, _setListaSeleccionada] = useState<any>(null)
 
   // Variables derivadas (deben estar antes del useEffect que las usa)
@@ -89,7 +96,8 @@ export const PerfilPage: React.FC = () => {
   const listaSeleccionada = _listaSeleccionada
   const setListaSeleccionada = (columna: any | null) => {
     if (columna) {
-      setSearchParams({ list: columna.nombre })
+      searchParams.set('list', columna.nombre)
+      setSearchParams(searchParams)
       _setListaSeleccionada(columna)
     } else {
       searchParams.delete('list')
