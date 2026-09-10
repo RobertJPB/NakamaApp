@@ -10,6 +10,7 @@ import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions
 import { FollowListModal } from '../components/FollowListModal'
 import { CrearListaModal } from '../../biblioteca/components/CrearListaModal'
 import { EditarListaModal } from '../../biblioteca/components/EditarListaModal'
+import { LogroCard } from '../components/LogroCard'
 import { Heart, Clock, Eye, CheckSquare, Layers, PlusCircle, ArrowLeft, Folder, Trash2, X, Settings, BarChart2 } from 'lucide-react'
 import styles           from './PerfilPage.module.css'
 
@@ -751,28 +752,11 @@ export const PerfilPage: React.FC = () => {
                 <p className={styles.vacio}>Aún no has conseguido ninguna medalla.</p>
               </div>
             ) : (
-              logros.map((l: any) => (
-                <div key={l.logroId} style={{ 
-                  background: 'var(--color-surface-2)', 
-                  borderRadius: '12px', 
-                  padding: '16px', 
-                  display: 'flex', 
-                  flexDirection: 'column', 
-                  alignItems: 'center', 
-                  textAlign: 'center',
-                  border: '1px solid var(--color-borde)'
-                }}>
-                  <div style={{
-                    width: 64, height: 64, borderRadius: '50%', background: 'var(--color-acento)',
-                    marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '32px'
-                  }}>
-                    {l.logro?.imagenUrl ? <img src={l.logro.imagenUrl} alt="Medalla" style={{width:'100%', height:'100%', objectFit:'cover', borderRadius:'50%'}} /> : '🏅'}
-                  </div>
-                  <h4 style={{ margin: '0 0 8px 0', fontSize: '1rem', color: '#fff' }}>{l.logro?.nombre}</h4>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--color-texto-muted)' }}>{l.logro?.descripcion}</p>
-                </div>
-              ))
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px', width: '100%' }}>
+                {logros.map((logro: any) => (
+                  <LogroCard key={logro.id} logro={logro} />
+                ))}
+              </div>
             )}
           </div>
         )}

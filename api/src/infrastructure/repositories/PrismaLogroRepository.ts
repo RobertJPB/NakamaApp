@@ -5,12 +5,21 @@ export class PrismaLogroRepository implements ILogroRepository {
   constructor(private prisma: PrismaClient) {}
 
   async obtenerLogrosUsuario(usuarioId: string): Promise<any[]> {
-    return this.prisma.usuarioLogro.findMany({
-      where: { usuarioId },
-      include: {
-        logro: true,
-      },
+    const todosLosLogros = await this.prisma.logro.findMany({
+      orderBy: { creadoEn: 'asc' }
     });
+
+    const logrosUsuario = await this.prisma.usuarioLogro.findMany({
+      where: { usuarioId },
+    });
+
+    const obtenidosIds = new Set(logrosUsuario.map(ul => ul.logroId));
+
+    return todosLosLogros.map(logro => ({
+      ...logro,
+      obtenido: obtenidosIds.has(logro.id),
+      obtenidoEn: logrosUsuario.find(ul => ul.logroId === logro.id)?.obtenidoEn || null
+    }));
   }
 
   async obtenerTodosLosLogros(): Promise<any[]> {
@@ -38,25 +47,33 @@ export class PrismaLogroRepository implements ILogroRepository {
   }
 
   async verificarCondicionLogro(usuarioId: string, condicion: string): Promise<boolean> {
-    // Ejemplo básico: Si la condición es "RESENAS_10", chequear cuántas reseñas tiene.
-    if (condicion.startsWith('RESENAS_')) {
-      const cantidadRequerida = parseInt(condicion.split('_')[1], 10);
-      const totalResenas = await this.prisma.resena.count({
-        where: { usuarioId },
-      });
-      return totalResenas >= cantidadRequerida;
+    switch (condicion) {
+      case 'PRIMERA_LISTA': {
+        const totalAnime = await this.prisma.listaUsuario.count({ where: { usuarioId } });
+        const totalManga = await this.prisma.listaUsuarioManga.count({ where: { usuarioId } });
+        return (totalAnime + totalManga) > 0;
+      }
+      case 'CINCO_RESENAS': {
+        const totalAnime = await this.prisma.resena.count({ where: { usuarioId } });
+        const totalManga = await this.prisma.resenaManga.count({ where: { usuarioId } });
+        return (totalAnime + totalManga) >= 5;
+      }
+      case 'DIEZ_COMPLETADOS': {
+        const totalAnime = await this.prisma.listaUsuario.count({ where: { usuarioId, estados: { has: 'completado' } } });
+        const totalManga = await this.prisma.listaUsuarioManga.count({ where: { usuarioId, estados: { has: 'completado' } } });
+        return (totalAnime + totalManga) >= 10;
+      }
+      case 'CINCUENTA_COMPLETADOS': {
+        const totalAnime = await this.prisma.listaUsuario.count({ where: { usuarioId, estados: { has: 'completado' } } });
+        const totalManga = await this.prisma.listaUsuarioManga.count({ where: { usuarioId, estados: { has: 'completado' } } });
+        return (totalAnime + totalManga) >= 50;
+      }
+      case 'PIONERO': {
+        return true;
+      }
+      default:
+        return false;
     }
-    
-    // Si la condición es "LISTA_50", chequear cuántos animes tiene en la lista
-    if (condicion.startsWith('LISTA_')) {
-      const cantidadRequerida = parseInt(condicion.split('_')[1], 10);
-      const totalEnLista = await this.prisma.listaUsuario.count({
-        where: { usuarioId },
-      });
-      return totalEnLista >= cantidadRequerida;
-    }
-
-    return false;
   }
 
   async obtenerLogroPorCondicion(condicion: string): Promise<any | null> {

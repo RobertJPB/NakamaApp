@@ -36,8 +36,9 @@ export class AgregarALista {
     })
 
     if (this.logrosUseCases) {
-      this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'LISTA_50').catch(console.error);
-      this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'LISTA_100').catch(console.error);
+      this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'PRIMERA_LISTA').catch(console.error);
+      this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'DIEZ_COMPLETADOS').catch(console.error);
+      this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'CINCUENTA_COMPLETADOS').catch(console.error);
     }
 
     return res;

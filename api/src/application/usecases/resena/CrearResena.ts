@@ -52,8 +52,7 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
 
     if (this.logrosUseCases) {
       // Verificar logros comunes de reseña de forma asíncrona pero sin bloquear
-      this.logrosUseCases.verificarYOtorgarLogro(input.usuarioId, 'RESENAS_10').catch(console.error);
-      this.logrosUseCases.verificarYOtorgarLogro(input.usuarioId, 'RESENAS_50').catch(console.error);
+      this.logrosUseCases.verificarYOtorgarLogro(input.usuarioId, 'CINCO_RESENAS').catch(console.error);
     }
 
     await this.feedCache.invalidate(input.usuarioId)
