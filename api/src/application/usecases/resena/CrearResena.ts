@@ -50,12 +50,16 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
       invalidateDetalleAnimeCache(input.animeId)
     }
 
+    let logrosDesbloqueados: any[] = [];
     if (this.logrosUseCases) {
-      // Verificar logros comunes de reseña de forma asíncrona pero sin bloquear
-      this.logrosUseCases.verificarYOtorgarLogro(input.usuarioId, 'CINCO_RESENAS').catch(console.error);
+      // Verificar logros comunes de reseña de forma asíncrona pero esperando los que otorguen
+      const resultado = await this.logrosUseCases.verificarYOtorgarLogro(input.usuarioId, 'CINCO_RESENAS').catch(e => { console.error(e); return null; });
+      if (resultado) {
+        logrosDesbloqueados.push(resultado);
+      }
     }
 
     await this.feedCache.invalidate(input.usuarioId)
-    return resenaGuardada
+    return { ...resenaGuardada, logrosDesbloqueados }
   }
 }

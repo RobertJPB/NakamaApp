@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { supabase } from './supabase'
+import { toast } from 'react-hot-toast'
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -92,6 +93,39 @@ api.interceptors.response.use(
       const key = res.config.url + JSON.stringify(res.config.params ?? {})
       cache.set(key, { data: res.data, expiresAt: Date.now() + CACHE_TTL })
     }
+    // ─── Verificación global de logros desbloqueados ───
+    if (res.data && res.data.logrosDesbloqueados && Array.isArray(res.data.logrosDesbloqueados)) {
+      res.data.logrosDesbloqueados.forEach((logro: any) => {
+        toast.custom((t) => (
+          <div
+            style={{
+              opacity: t.visible ? 1 : 0,
+              transition: 'opacity 300ms ease-in-out',
+              background: '#212121',
+              border: '2px solid #555',
+              borderTopColor: '#aaa',
+              borderLeftColor: '#aaa',
+              borderBottomColor: '#111',
+              borderRightColor: '#111',
+              boxShadow: '4px 4px 0 rgba(0,0,0,0.5)',
+              padding: '12px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              fontFamily: 'monospace',
+              minWidth: '280px'
+            }}
+          >
+            <div style={{ fontSize: '24px' }}>{logro.icono || '🏆'}</div>
+            <div>
+              <div style={{ color: '#FFFF55', fontSize: '14px', fontWeight: 'bold', marginBottom: '4px' }}>Logro obtenido!</div>
+              <div style={{ color: '#FFFFFF', fontSize: '12px' }}>{logro.titulo}</div>
+            </div>
+          </div>
+        ), { duration: 5000, position: 'top-right' });
+      });
+    }
+
     return res
   },
   (err) => {

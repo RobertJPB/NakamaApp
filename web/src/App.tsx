@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { Toaster } from 'react-hot-toast'
 import { AppRouter }      from './router'
 import { useAuthStore }   from './store/authStore'
 import { supabase }       from './lib/supabase'
@@ -109,7 +110,12 @@ const App: React.FC = () => {
     return () => subscription.unsubscribe()
   }, [setUsuario])
 
-  return <AppRouter />
+  return (
+    <>
+      <Toaster />
+      <AppRouter />
+    </>
+  )
 }
 
 export default App

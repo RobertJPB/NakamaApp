@@ -12,7 +12,7 @@ type Tab = 'todo' | 'animes' | 'usuarios' | 'resenas' | 'comunidades' | 'listas'
 
 const TAB_CONFIG: Record<Tab, { label: string; icon: React.ReactNode }> = {
   todo:        { label: 'Todo',        icon: <Search size={14} /> },
-  animes:      { label: 'Animes',      icon: <Tv size={14} /> },
+  animes:      { label: 'Contenido',   icon: <Tv size={14} /> },
   usuarios:    { label: 'Usuarios',    icon: <User size={14} /> },
   resenas:     { label: 'Reseñas',     icon: <MessageSquare size={14} /> },
   comunidades: { label: 'Comunidades', icon: <Users size={14} /> },

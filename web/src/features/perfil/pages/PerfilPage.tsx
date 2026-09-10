@@ -102,7 +102,7 @@ export const PerfilPage: React.FC = () => {
       _setListaSeleccionada(columna)
     } else {
       searchParams.delete('list')
-      setSearchParams(searchParams)
+      setSearchParams(searchParams, { replace: true })
       _setListaSeleccionada(null)
     }
   }
@@ -599,10 +599,10 @@ export const PerfilPage: React.FC = () => {
                       return (
                         <h2 
                           onClick={() => setListaSeleccionada(null)}
-                          style={{ margin: 0, fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                          style={{ margin: 0, fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
                           title="Volver a listas"
                         >
-                          <ListIcon size={24} color={listIconColor} />
+                          <ListIcon size={20} color={listIconColor} />
                           {listaSeleccionada.nombre}
                           
                           {esMiPerfil && (
@@ -611,7 +611,7 @@ export const PerfilPage: React.FC = () => {
                               style={{ background: 'none', border: 'none', color: 'var(--color-texto-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', marginLeft: '8px', padding: 0 }}
                               title="Editar lista"
                             >
-                              <Settings size={20} />
+                              <Settings size={18} />
                             </button>
                           )}
                         </h2>
@@ -622,9 +622,9 @@ export const PerfilPage: React.FC = () => {
                     <button
                       onClick={() => setShowSearch(true)}
                       className={styles.btnPrimarioPequeño}
-                      style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                      style={{ padding: '4px 8px', fontSize: '0.75rem' }}
                     >
-                      Añadir Anime
+                      Añadir Contenido
                     </button>
                   )}
                 </div>
@@ -632,7 +632,7 @@ export const PerfilPage: React.FC = () => {
                 <div className={styles.listaGrid}>
                   {listaPublica.filter((e: any) => e.estados?.includes(listaSeleccionada.nombre)).length === 0 ? (
                     <div className={styles.vacioWrap} style={{ gridColumn: '1 / -1' }}>
-                      <p className={styles.vacio}>No hay animes en esta lista.</p>
+                      <p className={styles.vacio}>No hay contenido en esta lista.</p>
                     </div>
                   ) : (
                     listaPublica.filter((e: any) => e.estados?.includes(listaSeleccionada.nombre)).map((entrada: any) => {
@@ -782,12 +782,12 @@ export const PerfilPage: React.FC = () => {
             display: 'flex', flexDirection: 'column', gap: '16px'
           }} onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Buscar Anime</h3>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Buscar Contenido</h3>
               <button onClick={() => setShowSearch(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}>✕</button>
             </div>
             <input
               autoFocus
-              placeholder="Escribe el nombre del anime..."
+              placeholder="Escribe el nombre..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               style={{
