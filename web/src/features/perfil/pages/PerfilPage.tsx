@@ -739,20 +739,96 @@ export const PerfilPage: React.FC = () => {
 
         {/* Medallas */}
         {tab === 'medallas' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '16px' }}>
+          <div style={{ width: '100%' }}>
             {cargandoLogros ? (
-              Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} style={{ height: 150, background: 'var(--color-surface-2)', borderRadius: 12, animation: 'pulse 1.5s infinite' }} />
-              ))
-            ) : logros.length === 0 ? (
-              <div className={styles.vacioWrap} style={{ gridColumn: '1 / -1' }}>
-                <p className={styles.vacio}>Aún no has conseguido ninguna medalla.</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} style={{ height: 100, background: 'var(--color-surface-2)', borderRadius: 12, animation: 'pulse 1.5s infinite' }} />
+                ))}
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px', width: '100%' }}>
-                {logros.map((logro: any) => (
-                  <LogroCard key={logro.id} logro={logro} />
-                ))}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px', width: '100%' }}>
+                {logros.map((logro: any) => {
+                  const desbloqueado = logro.desbloqueado;
+                  return (
+                    <div
+                      key={logro.id}
+                      title={desbloqueado ? logro.descripcion : '???'}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '14px',
+                        padding: '14px 16px',
+                        borderRadius: '10px',
+                        background: desbloqueado
+                          ? 'linear-gradient(135deg, rgba(234,179,8,0.12), rgba(234,179,8,0.04))'
+                          : 'var(--color-surface-2)',
+                        border: desbloqueado
+                          ? '1px solid rgba(234,179,8,0.35)'
+                          : '1px solid rgba(255,255,255,0.05)',
+                        opacity: desbloqueado ? 1 : 0.55,
+                        filter: desbloqueado ? 'none' : 'grayscale(1)',
+                        transition: 'opacity 0.2s',
+                        position: 'relative',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {/* Icono */}
+                      <div style={{
+                        fontSize: '2rem',
+                        minWidth: 44,
+                        textAlign: 'center',
+                        filter: desbloqueado ? 'none' : 'blur(6px)',
+                        userSelect: 'none',
+                      }}>
+                        {logro.icono || '🏆'}
+                      </div>
+
+                      {/* Texto */}
+                      <div style={{ flex: 1, overflow: 'hidden' }}>
+                        <div style={{
+                          fontWeight: 700,
+                          fontSize: '0.9rem',
+                          color: desbloqueado ? '#eab308' : 'var(--color-texto-secundario)',
+                          filter: desbloqueado ? 'none' : 'blur(5px)',
+                          userSelect: desbloqueado ? 'auto' : 'none',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}>
+                          {desbloqueado ? logro.nombre : '??? ??? ???'}
+                        </div>
+                        <div style={{
+                          fontSize: '0.75rem',
+                          color: 'var(--color-texto-secundario)',
+                          marginTop: 2,
+                          filter: desbloqueado ? 'none' : 'blur(4px)',
+                          userSelect: desbloqueado ? 'auto' : 'none',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}>
+                          {desbloqueado ? logro.descripcion : '??? ??? ??? ??? ??? ???'}
+                        </div>
+                        {desbloqueado && logro.obtenidoEn && (
+                          <div style={{ fontSize: '0.7rem', color: 'rgba(234,179,8,0.6)', marginTop: 4 }}>
+                            Obtenido el {new Date(logro.obtenidoEn).toLocaleDateString('es-ES')}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Candado si bloqueado */}
+                      {!desbloqueado && (
+                        <div style={{
+                          position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
+                          fontSize: '1.1rem', opacity: 0.4
+                        }}>
+                          🔒
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
