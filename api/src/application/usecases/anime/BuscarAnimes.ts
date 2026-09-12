@@ -13,11 +13,11 @@ export class BuscarAnimes {
       const limitPorTipo = Math.ceil(limit / 2);
       const [resAnimes, resMangas] = await Promise.all([
         this.animeService.buscarAnimes(filters.busqueda, page, limitPorTipo),
-        this.animeService.buscarMangas(filters.busqueda, page, limitPorTipo).catch(() => ({ animes: [] }))
+        this.animeService.buscarMangas(filters.busqueda, page, limitPorTipo).catch(() => ({ mangas: [] }))
       ]);
 
       const animesList = resAnimes.animes || [];
-      const mangasList = resMangas.animes || [];
+      const mangasList = resMangas.mangas || [];
 
       // Intercalar resultados para que no salgan todos los animes y luego los mangas
       const combinados = [];
