@@ -11,7 +11,7 @@ import { FollowListModal } from '../components/FollowListModal'
 import { CrearListaModal } from '../../biblioteca/components/CrearListaModal'
 import { EditarListaModal } from '../../biblioteca/components/EditarListaModal'
 import { LogroCard } from '../components/LogroCard'
-import { Heart, Clock, Eye, CheckSquare, Layers, PlusCircle, ArrowLeft, Folder, Trash2, X, Settings, BarChart2 } from 'lucide-react'
+import { Heart, Clock, Eye, CheckSquare, Layers, PlusCircle, ArrowLeft, Folder, Trash2, X, Settings, BarChart2, Lock, Trophy } from 'lucide-react'
 import styles           from './PerfilPage.module.css'
 
 type Tab = 'resenas' | 'listas' | 'actividad' | 'medallas'
@@ -778,10 +778,15 @@ export const PerfilPage: React.FC = () => {
                         fontSize: '2rem',
                         minWidth: 44,
                         textAlign: 'center',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                         filter: desbloqueado ? 'none' : 'blur(6px)',
                         userSelect: 'none',
                       }}>
-                        {logro.icono || '🏆'}
+                        {logro.icono
+                          ? <span style={{ fontSize: '1.8rem', lineHeight: 1 }}>{logro.icono}</span>
+                          : <Trophy size={28} style={{ color: desbloqueado ? '#eab308' : 'var(--color-texto-secundario)' }} />}
                       </div>
 
                       {/* Texto */}
@@ -821,9 +826,11 @@ export const PerfilPage: React.FC = () => {
                       {!desbloqueado && (
                         <div style={{
                           position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
-                          fontSize: '1.1rem', opacity: 0.4
+                          opacity: 0.4,
+                          display: 'flex',
+                          alignItems: 'center',
                         }}>
-                          🔒
+                          <Lock size={16} />
                         </div>
                       )}
                     </div>
