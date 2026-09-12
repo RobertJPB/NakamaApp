@@ -382,9 +382,6 @@ export const PerfilPage: React.FC = () => {
               {esMiPerfil && (
                 <Link to="/perfil/editar" className={`${styles.btnAction} ${styles.btnActionOutlined}`} style={{ textDecoration: 'none', padding: '4px 12px', fontSize: '12px', minWidth: 'auto' }}>Editar perfil</Link>
               )}
-              <Link to={`/perfil/${perfil.username}/estadisticas`} className={`${styles.btnAction} ${styles.btnActionOutlined} ${styles.btnEstadisticasDesktop}`} style={{ textDecoration: 'none', padding: '4px 12px', fontSize: '12px', minWidth: 'auto', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <BarChart2 size={14} /> Estadísticas
-              </Link>
             </div>
             <p className={styles.username}>@{perfil.username}</p>
           </div>
