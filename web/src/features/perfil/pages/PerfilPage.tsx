@@ -935,7 +935,7 @@ export const PerfilPage: React.FC = () => {
                         {/* Marco pixel-art del ícono */}
                         <div className={`${styles.logroIconoWrap} ${desbloqueado ? styles.logroIconoDesbloqueado : styles.logroIconoBloqueado}`}>
                           {desbloqueado ? (
-                            logro.imagenUrl
+                            (logro.imagenUrl && (logro.imagenUrl.startsWith('http') || logro.imagenUrl.startsWith('/')))
                               ? <img src={logro.imagenUrl} alt={logro.nombre} className={styles.logroImg} />
                               : <span className={styles.logroSvg} dangerouslySetInnerHTML={{ __html: svgIcon }} />
                           ) : (

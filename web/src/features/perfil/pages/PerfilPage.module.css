@@ -786,6 +786,11 @@
     gap: 12px;
   }
   
+  .logroBarraWrap {
+    width: 100%;
+    flex: none;
+  }
+
   .logroContador {
     text-align: center;
   }
