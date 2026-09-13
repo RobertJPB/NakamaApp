@@ -112,7 +112,7 @@ export class ResenaController {
       if (!req.userId) throw new AppError('No autenticado', 401)
       const resena = await container.resenaRepo.findById(req.params.id)
       await container.eliminarResena.execute({ resenaId: req.params.id, usuarioId: req.userId })
-      
+
       if (resena?.animeId) {
         const anime = await container.animeRepo.findById(resena.animeId)
         if (anime) invalidateDetalleAnimeCache(anime.externalId)

@@ -31,7 +31,15 @@ export class PrismaResenaPersonajeRepository implements IResenaPersonajeReposito
           esPublica: true,
         },
         include: {
-          usuario: { select: { id: true, username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true } },
+          usuario: {
+            select: {
+              id: true,
+              username: true,
+              nombreDisplay: true,
+              avatarUrl: true,
+              marcoUrl: true,
+            },
+          },
           personaje: { select: { id: true, nombre: true, imagenUrl: true } },
           anime: { select: { id: true, titulo: true, externalId: true } },
         },

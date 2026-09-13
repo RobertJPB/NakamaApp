@@ -15,8 +15,6 @@ export class FeedController {
         limit,
       })
 
-
-
       res.json(resultado)
     } catch (err) {
       next(err)

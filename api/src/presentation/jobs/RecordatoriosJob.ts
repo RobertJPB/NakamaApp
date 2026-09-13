@@ -30,11 +30,19 @@ export class RecordatoriosJob {
               referenciaId: recordatorio.externalId,
               mensaje: `¡El estreno de "${recordatorio.titulo}" ya está disponible!`,
             },
-            include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
+            include: {
+              actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } },
+            },
           })
           try {
-            SocketServer.getInstance().emitToUser(recordatorio.usuarioId, 'nueva_notificacion', noti)
-          } catch (e) { /* ignorar */ }
+            SocketServer.getInstance().emitToUser(
+              recordatorio.usuarioId,
+              'nueva_notificacion',
+              noti
+            )
+          } catch {
+            /* ignorar */
+          }
           idsNotificados.push(recordatorio.id)
         }
 

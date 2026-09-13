@@ -1,9 +1,9 @@
-import { Router } from 'express';
-import { RecomendacionController } from '../controllers/RecomendacionController';
+import { Router } from 'express'
+import { RecomendacionController } from '../controllers/RecomendacionController'
 
-const router = Router();
-const controller = new RecomendacionController();
+const router = Router()
+const controller = new RecomendacionController()
 
-router.get('/usuario/:usuarioId', controller.obtenerRecomendaciones);
+router.get('/usuario/:usuarioId', controller.obtenerRecomendaciones)
 
-export default router;
+export default router

@@ -6,23 +6,26 @@ export class PrismaRecordatorioRepository implements IRecordatorioRepository {
 
   async findActivosByUsuario(usuarioId: string): Promise<RecordatorioEstreno[]> {
     return this.prisma.recordatorioEstreno.findMany({
-      where: { usuarioId, notificado: false }
+      where: { usuarioId, notificado: false },
     })
   }
 
-  async toggleRecordatorio(usuarioId: string, data: { externalId: string, titulo: string, imagenUrl?: string, fechaEstreno?: Date }): Promise<{ activo: boolean }> {
+  async toggleRecordatorio(
+    usuarioId: string,
+    data: { externalId: string; titulo: string; imagenUrl?: string; fechaEstreno?: Date }
+  ): Promise<{ activo: boolean }> {
     const existente = await this.prisma.recordatorioEstreno.findUnique({
       where: {
         usuarioId_externalId: {
           usuarioId,
-          externalId: data.externalId
-        }
-      }
+          externalId: data.externalId,
+        },
+      },
     })
 
     if (existente) {
       await this.prisma.recordatorioEstreno.delete({
-        where: { id: existente.id }
+        where: { id: existente.id },
       })
       return { activo: false }
     } else {
@@ -32,8 +35,8 @@ export class PrismaRecordatorioRepository implements IRecordatorioRepository {
           externalId: data.externalId,
           titulo: data.titulo,
           imagenUrl: data.imagenUrl,
-          fechaEstreno: data.fechaEstreno
-        }
+          fechaEstreno: data.fechaEstreno,
+        },
       })
       return { activo: true }
     }
@@ -43,8 +46,8 @@ export class PrismaRecordatorioRepository implements IRecordatorioRepository {
     return this.prisma.recordatorioEstreno.findMany({
       where: {
         notificado: false,
-        fechaEstreno: { lte: hastaFecha }
-      }
+        fechaEstreno: { lte: hastaFecha },
+      },
     })
   }
 
@@ -52,7 +55,7 @@ export class PrismaRecordatorioRepository implements IRecordatorioRepository {
     if (ids.length === 0) return
     await this.prisma.recordatorioEstreno.updateMany({
       where: { id: { in: ids } },
-      data: { notificado: true }
+      data: { notificado: true },
     })
   }
 }

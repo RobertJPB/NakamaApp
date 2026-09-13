@@ -1,4 +1,7 @@
-import { IEstadisticasRepository, EstadisticasUsuario } from '../../../domain/repositories/IEstadisticasRepository'
+import {
+  IEstadisticasRepository,
+  EstadisticasUsuario,
+} from '../../../domain/repositories/IEstadisticasRepository'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { AppError } from '../../../presentation/middlewares/error.middleware'
 

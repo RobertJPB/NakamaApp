@@ -36,9 +36,9 @@ export class PrismaComunidadRepository implements IComunidadRepository {
       include: {
         miembros: {
           take: 3,
-          include: { usuario: { select: { avatarUrl: true } } }
-        }
-      }
+          include: { usuario: { select: { avatarUrl: true } } },
+        },
+      },
     })
     return rows.map((r: any) => this.mapear(r))
   }
@@ -124,7 +124,6 @@ export class PrismaComunidadRepository implements IComunidadRepository {
           { nombre: { contains: q, mode: 'insensitive' } },
           { descripcion: { contains: q, mode: 'insensitive' } },
         ],
-
       },
       take: 50,
       include: {
@@ -153,7 +152,9 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         opciones: { include: { votosUsuarios: { select: { usuarioId: true } } } },
         resena: { include: { anime: { select: { id: true, titulo: true, imagenUrl: true } } } },
         comentarios: {
-          include: { usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } } },
+          include: {
+            usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } },
+          },
           orderBy: { creadoEn: 'asc' },
         },
         reacciones: usuarioId ? { where: { usuarioId }, select: { usuarioId: true } } : false,

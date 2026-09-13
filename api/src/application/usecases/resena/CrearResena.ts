@@ -50,12 +50,17 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
       invalidateDetalleAnimeCache(input.animeId)
     }
 
-    let logrosDesbloqueados: any[] = [];
+    let logrosDesbloqueados: any[] = []
     if (this.logrosUseCases) {
       // Verificar logros comunes de reseña de forma asíncrona pero esperando los que otorguen
-      const resultado = await this.logrosUseCases.verificarYOtorgarLogro(input.usuarioId, 'CINCO_RESENAS').catch(e => { console.error(e); return null; });
+      const resultado = await this.logrosUseCases
+        .verificarYOtorgarLogro(input.usuarioId, 'CINCO_RESENAS')
+        .catch((e) => {
+          console.error(e)
+          return null
+        })
       if (resultado) {
-        logrosDesbloqueados.push(resultado);
+        logrosDesbloqueados.push(resultado)
       }
     }
 

@@ -126,8 +126,6 @@ export class UsuarioController {
       const all = req.query.all === 'true'
       let sugeridos = await container.usuarioRepo.findSugeridos(excludedIds, all ? 50 : 4)
 
-
-
       res.json(all ? { usuarios: sugeridos } : sugeridos)
     } catch (err) {
       next(err)

@@ -35,16 +35,27 @@ export class AgregarALista {
       notasPrivadas: dto.notasPrivadas ?? actual?.notasPrivadas,
     })
 
-    let logrosDesbloqueados: any[] = [];
+    let logrosDesbloqueados: any[] = []
     if (this.logrosUseCases) {
       const resultadosLogros = await Promise.all([
-        this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'PRIMERA_LISTA').catch(e => { console.error(e); return null; }),
-        this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'DIEZ_COMPLETADOS').catch(e => { console.error(e); return null; }),
-        this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'CINCUENTA_COMPLETADOS').catch(e => { console.error(e); return null; })
-      ]);
-      logrosDesbloqueados = resultadosLogros.filter(Boolean);
+        this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'PRIMERA_LISTA').catch((e) => {
+          console.error(e)
+          return null
+        }),
+        this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'DIEZ_COMPLETADOS').catch((e) => {
+          console.error(e)
+          return null
+        }),
+        this.logrosUseCases
+          .verificarYOtorgarLogro(dto.usuarioId, 'CINCUENTA_COMPLETADOS')
+          .catch((e) => {
+            console.error(e)
+            return null
+          }),
+      ])
+      logrosDesbloqueados = resultadosLogros.filter(Boolean)
     }
 
-    return { ...res, logrosDesbloqueados };
+    return { ...res, logrosDesbloqueados }
   }
 }

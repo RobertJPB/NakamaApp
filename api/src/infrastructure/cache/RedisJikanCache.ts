@@ -16,7 +16,7 @@ export class RedisJikanCache {
           enableOfflineQueue: false,
           connectTimeout: 3000,
         })
-        
+
         this.redis.on('error', (err) => {
           console.warn('[RedisJikanCache] Redis error, disabled cache.', err.message)
           this.redis = null

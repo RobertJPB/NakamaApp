@@ -15,14 +15,18 @@ export class SocketServer {
       'http://127.0.0.1:5173',
       'http://localhost:5174',
       'http://127.0.0.1:5174',
-      ...(env.CORS_ORIGINS ? env.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean) : [])
+      ...(env.CORS_ORIGINS
+        ? env.CORS_ORIGINS.split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : []),
     ].filter(Boolean) as string[]
 
     this.io = new Server(server, {
       cors: {
         origin: ALLOWED_ORIGINS,
-        credentials: true
-      }
+        credentials: true,
+      },
     })
 
     this.io.on('connection', (socket: Socket) => {

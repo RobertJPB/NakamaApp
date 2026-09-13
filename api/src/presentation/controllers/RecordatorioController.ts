@@ -6,7 +6,7 @@ export class RecordatorioController {
     try {
       const usuarioId = (req as any).userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
-      
+
       const recordatorios = await container.recordatorioRepo.findActivosByUsuario(usuarioId)
       res.json(recordatorios)
     } catch (err: any) {
@@ -19,9 +19,9 @@ export class RecordatorioController {
     try {
       const usuarioId = (req as any).userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
-      
+
       const { externalId, titulo, imagenUrl, fechaEstreno } = req.body
-      
+
       let parsedDate: Date | undefined
       if (fechaEstreno) {
         parsedDate = new Date(fechaEstreno)
@@ -31,9 +31,9 @@ export class RecordatorioController {
         externalId,
         titulo,
         imagenUrl,
-        fechaEstreno: parsedDate
+        fechaEstreno: parsedDate,
       })
-      
+
       res.json(resultado)
     } catch (err: any) {
       console.error(err)

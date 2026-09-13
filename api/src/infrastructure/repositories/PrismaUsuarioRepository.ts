@@ -112,11 +112,13 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
           actorId: seguidorId,
           mensaje: 'Ha comenzado a seguirte',
         },
-        include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
+        include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
       })
       try {
         SocketServer.getInstance().emitToUser(seguidoId, 'nueva_notificacion', noti)
-      } catch (e) { /* ignorar */ }
+      } catch {
+        /* ignorar */
+      }
     }
 
     return { accion: estado === 'pendiente' ? ('pendiente' as const) : ('seguido' as const) }
@@ -264,8 +266,8 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
         resenaPersonaje: {
           include: {
             anime: { select: { titulo: true, externalId: true } },
-            personaje: { select: { nombre: true, imagenUrl: true } }
-          }
+            personaje: { select: { nombre: true, imagenUrl: true } },
+          },
         },
         opciones: {
           include: { votosUsuarios: true },

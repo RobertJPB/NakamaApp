@@ -2,12 +2,14 @@ import { Anime } from '../../../domain/entities/Anime'
 
 export function limpiarSinopsis(raw?: string): string | undefined {
   if (!raw) return undefined
-  return raw
-    .replace(/\[Written by MAL Rewrite\]/gi, '')
-    .replace(/\[Escrito por MAL Rewrite\]/gi, '')
-    .replace(/\uFFFD/g, '')
-    .replace(/\s{2,}/g, ' ')
-    .trim() || undefined
+  return (
+    raw
+      .replace(/\[Written by MAL Rewrite\]/gi, '')
+      .replace(/\[Escrito por MAL Rewrite\]/gi, '')
+      .replace(/\uFFFD/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim() || undefined
+  )
 }
 
 export function mapKitsuToAnime(kitsuData: any): Partial<Anime> {

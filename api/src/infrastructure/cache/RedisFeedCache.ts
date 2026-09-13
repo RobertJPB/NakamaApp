@@ -16,7 +16,7 @@ export class RedisFeedCache implements IFeedCache {
           enableOfflineQueue: false,
           connectTimeout: 3000,
         })
-        
+
         this.redis.on('error', (err) => {
           console.warn('[RedisFeedCache] Redis error, disabled cache.', err.message)
           this.redis = null

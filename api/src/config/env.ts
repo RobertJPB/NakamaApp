@@ -8,7 +8,12 @@ const envSchema = z.object({
   DIRECT_URL: z.string().url().optional(),
   SUPABASE_URL: z.string().url(),
   SUPABASE_ANON_KEY: z.string().min(1),
-  FRONTEND_URL: z.string().trim().url().transform(u => u.replace(/\/$/, '')).default('http://localhost:5173'),
+  FRONTEND_URL: z
+    .string()
+    .trim()
+    .url()
+    .transform((u) => u.replace(/\/$/, ''))
+    .default('http://localhost:5173'),
   CORS_ORIGINS: z.string().trim().optional(),
   NEWS_RSS_URL: z.string().trim().url().default('https://ramenparados.com/feed/'),
   REDIS_URL: z.string().optional(),

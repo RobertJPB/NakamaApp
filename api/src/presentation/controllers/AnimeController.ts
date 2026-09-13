@@ -5,7 +5,7 @@ import { prisma } from '../../infrastructure/database/prisma/client'
 
 import { RedisJikanCache } from '../../infrastructure/cache/RedisJikanCache'
 
-const jikanCache = new RedisJikanCache();
+const jikanCache = new RedisJikanCache()
 
 export class AnimeController {
   buscar = async (req: Request, res: Response, next: NextFunction) => {
@@ -78,10 +78,7 @@ export class AnimeController {
   emision = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { page = 1, perPage = 22 } = req.query
-      const resultado = await container.animeService.obtenerEnEmision(
-        Number(page),
-        Number(perPage)
-      )
+      const resultado = await container.animeService.obtenerEnEmision(Number(page), Number(perPage))
 
       // Enriquecer con notas MAL de la base de datos local
       if (resultado && resultado.length > 0) {
@@ -128,13 +125,14 @@ export class AnimeController {
       await prisma.anime.updateMany({ data: { sinopsis: null } })
 
       // 2. Invalidar caché en memoria para cada anime (fuerza re-fetch con traducción)
-      const { invalidateDetalleAnimeCache } = await import('../../application/usecases/anime/ObtenerDetalleAnime')
+      const { invalidateDetalleAnimeCache } =
+        await import('../../application/usecases/anime/ObtenerDetalleAnime')
       for (const a of animes) {
         if (a.externalId) invalidateDetalleAnimeCache(a.externalId)
       }
 
-      res.json({ 
-        message: `Sinopsis limpiadas exitosamente. ${animes.length} animes actualizados. Caché en memoria invalidado.` 
+      res.json({
+        message: `Sinopsis limpiadas exitosamente. ${animes.length} animes actualizados. Caché en memoria invalidado.`,
       })
     } catch (err) {
       next(err)
@@ -143,85 +141,269 @@ export class AnimeController {
 
   jikanUpcoming = async (req: Request, res: Response, _next: NextFunction) => {
     try {
-      const cached = await jikanCache.get('upcoming');
+      const cached = await jikanCache.get('upcoming')
       if (cached) {
-        return res.json(cached);
+        return res.json(cached)
       }
-      
+
       const resp = await fetch(
         'https://api.jikan.moe/v4/anime?status=upcoming&order_by=popularity&sort=desc&limit=25',
         { signal: AbortSignal.timeout(4000) }
-      );
-      
-      const json = await resp.json() as any;
+      )
+
+      const json = (await resp.json()) as any
       if (json && json.data) {
-        await jikanCache.set('upcoming', json);
+        await jikanCache.set('upcoming', json)
       }
-      res.json(json);
+      res.json(json)
     } catch {
-      res.json({ data: [] });
+      res.json({ data: [] })
     }
   }
 
   jikanSchedules = async (req: Request, res: Response, _next: NextFunction) => {
     try {
-      const cached = await jikanCache.get('schedules');
+      const cached = await jikanCache.get('schedules')
       if (cached) {
-        return res.json(cached);
+        return res.json(cached)
       }
 
       const resp = await fetch('https://api.jikan.moe/v4/schedules', {
-        signal: AbortSignal.timeout(4000)
-      });
-      
-      const json = await resp.json() as any;
+        signal: AbortSignal.timeout(4000),
+      })
+
+      const json = (await resp.json()) as any
       if (json && json.data) {
-        await jikanCache.set('schedules', json);
+        await jikanCache.set('schedules', json)
       }
-      res.json(json);
+      res.json(json)
     } catch {
-      res.json({ data: [] });
+      res.json({ data: [] })
     }
   }
   jikanScheduleByDay = async (req: Request, res: Response, _next: NextFunction) => {
     const FALLBACK: Record<string, any[]> = {
       monday: [
-        { mal_id: 21, title: 'One Piece', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/6/73245.jpg' } }, score: 9.09, broadcast: { time: '09:30' }, genres: [{ name: 'Action' }, { name: 'Adventure' }], synopsis: 'Monkey D. Luffy viaja por los mares para encontrar el tesoro más grande del mundo: el One Piece.' },
-        { mal_id: 52991, title: 'Jujutsu Kaisen', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg' } }, score: 8.71, broadcast: { time: '23:30' }, genres: [{ name: 'Action' }, { name: 'Fantasy' }], synopsis: 'Yuji Itadori se convierte en anfitrión del rey de los malditos para proteger a los inocentes.' },
-        { mal_id: 38000, title: 'My Hero Academia', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/10/78745.jpg' } }, score: 7.86, broadcast: { time: '17:30' }, genres: [{ name: 'Action' }, { name: 'School' }], synopsis: 'Izuku Midoriya sueña con ser héroe en un mundo donde casi todos tienen superpoderes.' },
+        {
+          mal_id: 21,
+          title: 'One Piece',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/6/73245.jpg' } },
+          score: 9.09,
+          broadcast: { time: '09:30' },
+          genres: [{ name: 'Action' }, { name: 'Adventure' }],
+          synopsis:
+            'Monkey D. Luffy viaja por los mares para encontrar el tesoro más grande del mundo: el One Piece.',
+        },
+        {
+          mal_id: 52991,
+          title: 'Jujutsu Kaisen',
+          images: {
+            jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg' },
+          },
+          score: 8.71,
+          broadcast: { time: '23:30' },
+          genres: [{ name: 'Action' }, { name: 'Fantasy' }],
+          synopsis:
+            'Yuji Itadori se convierte en anfitrión del rey de los malditos para proteger a los inocentes.',
+        },
+        {
+          mal_id: 38000,
+          title: 'My Hero Academia',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/10/78745.jpg' } },
+          score: 7.86,
+          broadcast: { time: '17:30' },
+          genres: [{ name: 'Action' }, { name: 'School' }],
+          synopsis:
+            'Izuku Midoriya sueña con ser héroe en un mundo donde casi todos tienen superpoderes.',
+        },
       ],
       tuesday: [
-        { mal_id: 269, title: 'Bleach: TYBW', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/3/40451.jpg' } }, score: 9.1, broadcast: { time: '23:00' }, genres: [{ name: 'Action' }, { name: 'Supernatural' }], synopsis: 'El arco final de Bleach: los Quincy declaran la guerra al mundo de los Shinigami.' },
-        { mal_id: 41467, title: 'Mushoku Tensei II', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1079/138188.jpg' } }, score: 8.57, broadcast: { time: '22:00' }, genres: [{ name: 'Adventure' }, { name: 'Fantasy' }], synopsis: 'Rudeus Greyrat continúa su viaje en otro mundo buscando reunirse con su familia.' },
-        { mal_id: 34134, title: 'One Punch Man Season 2', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1806/99727.jpg' } }, score: 7.41, broadcast: { time: '01:35' }, genres: [{ name: 'Action' }, { name: 'Comedy' }], synopsis: 'Saitama y Genos continúan su trabajo como héroes profesionales mientras enfrentan una nueva amenaza.' },
-        { mal_id: 37430, title: 'Tensei shitara Slime Datta Ken', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1072/95254.jpg' } }, score: 8.16, broadcast: { time: '23:00' }, genres: [{ name: 'Action' }, { name: 'Fantasy' }], synopsis: 'Un oficinista renace en otro mundo como un slime con habilidades únicas.' },
+        {
+          mal_id: 269,
+          title: 'Bleach: TYBW',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/3/40451.jpg' } },
+          score: 9.1,
+          broadcast: { time: '23:00' },
+          genres: [{ name: 'Action' }, { name: 'Supernatural' }],
+          synopsis:
+            'El arco final de Bleach: los Quincy declaran la guerra al mundo de los Shinigami.',
+        },
+        {
+          mal_id: 41467,
+          title: 'Mushoku Tensei II',
+          images: {
+            jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1079/138188.jpg' },
+          },
+          score: 8.57,
+          broadcast: { time: '22:00' },
+          genres: [{ name: 'Adventure' }, { name: 'Fantasy' }],
+          synopsis:
+            'Rudeus Greyrat continúa su viaje en otro mundo buscando reunirse con su familia.',
+        },
+        {
+          mal_id: 34134,
+          title: 'One Punch Man Season 2',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1806/99727.jpg' } },
+          score: 7.41,
+          broadcast: { time: '01:35' },
+          genres: [{ name: 'Action' }, { name: 'Comedy' }],
+          synopsis:
+            'Saitama y Genos continúan su trabajo como héroes profesionales mientras enfrentan una nueva amenaza.',
+        },
+        {
+          mal_id: 37430,
+          title: 'Tensei shitara Slime Datta Ken',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1072/95254.jpg' } },
+          score: 8.16,
+          broadcast: { time: '23:00' },
+          genres: [{ name: 'Action' }, { name: 'Fantasy' }],
+          synopsis: 'Un oficinista renace en otro mundo como un slime con habilidades únicas.',
+        },
       ],
       wednesday: [
-        { mal_id: 38422, title: 'Demon Slayer', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1286/99889.jpg' } }, score: 8.7, broadcast: { time: '23:15' }, genres: [{ name: 'Action' }, { name: 'Historical' }], synopsis: 'Tanjiro busca la cura para su hermana convertida en demonio mientras enfrenta criaturas sobrenaturales.' },
-        { mal_id: 5114, title: 'Fullmetal Alchemist: Brotherhood', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1223/96541.jpg' } }, score: 9.11, broadcast: { time: '17:00' }, genres: [{ name: 'Action' }, { name: 'Drama' }], synopsis: 'Dos hermanos alquimistas buscan la Piedra Filosofal para recuperar sus cuerpos perdidos.' },
-        { mal_id: 43065, title: 'Tokyo Revengers', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1839/114474.jpg' } }, score: 7.94, broadcast: { time: '02:08' }, genres: [{ name: 'Action' }, { name: 'Drama' }], synopsis: 'Takemichi viaja 12 años al pasado para salvar a su ex-novia cambiando la pandilla Tokyo Manji.' },
-        { mal_id: 48583, title: 'Chainsaw Man', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1521/134255.jpg' } }, score: 8.53, broadcast: { time: '00:00' }, genres: [{ name: 'Action' }, { name: 'Horror' }], synopsis: 'Denji vive para pagar las deudas de su padre muerto hasta que se fusiona con su demonio mascota.' },
+        {
+          mal_id: 38422,
+          title: 'Demon Slayer',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1286/99889.jpg' } },
+          score: 8.7,
+          broadcast: { time: '23:15' },
+          genres: [{ name: 'Action' }, { name: 'Historical' }],
+          synopsis:
+            'Tanjiro busca la cura para su hermana convertida en demonio mientras enfrenta criaturas sobrenaturales.',
+        },
+        {
+          mal_id: 5114,
+          title: 'Fullmetal Alchemist: Brotherhood',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1223/96541.jpg' } },
+          score: 9.11,
+          broadcast: { time: '17:00' },
+          genres: [{ name: 'Action' }, { name: 'Drama' }],
+          synopsis:
+            'Dos hermanos alquimistas buscan la Piedra Filosofal para recuperar sus cuerpos perdidos.',
+        },
+        {
+          mal_id: 43065,
+          title: 'Tokyo Revengers',
+          images: {
+            jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1839/114474.jpg' },
+          },
+          score: 7.94,
+          broadcast: { time: '02:08' },
+          genres: [{ name: 'Action' }, { name: 'Drama' }],
+          synopsis:
+            'Takemichi viaja 12 años al pasado para salvar a su ex-novia cambiando la pandilla Tokyo Manji.',
+        },
+        {
+          mal_id: 48583,
+          title: 'Chainsaw Man',
+          images: {
+            jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1521/134255.jpg' },
+          },
+          score: 8.53,
+          broadcast: { time: '00:00' },
+          genres: [{ name: 'Action' }, { name: 'Horror' }],
+          synopsis:
+            'Denji vive para pagar las deudas de su padre muerto hasta que se fusiona con su demonio mascota.',
+        },
       ],
       thursday: [
-        { mal_id: 1535, title: 'Death Note', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/9/9453.jpg' } }, score: 9.0, broadcast: { time: '20:00' }, genres: [{ name: 'Mystery' }, { name: 'Psychological' }], synopsis: 'Light Yagami usa un cuaderno sobrenatural para convertirse en el dios de un nuevo mundo.' },
-        { mal_id: 49387, title: 'Solo Leveling', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1823/149734.jpg' } }, score: 8.4, broadcast: { time: '23:30' }, genres: [{ name: 'Action' }, { name: 'Fantasy' }], synopsis: 'Sung Jinwoo, el cazador más débil, descubre un sistema misterioso que lo hace crecer sin límite.' },
+        {
+          mal_id: 1535,
+          title: 'Death Note',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/9/9453.jpg' } },
+          score: 9.0,
+          broadcast: { time: '20:00' },
+          genres: [{ name: 'Mystery' }, { name: 'Psychological' }],
+          synopsis:
+            'Light Yagami usa un cuaderno sobrenatural para convertirse en el dios de un nuevo mundo.',
+        },
+        {
+          mal_id: 49387,
+          title: 'Solo Leveling',
+          images: {
+            jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1823/149734.jpg' },
+          },
+          score: 8.4,
+          broadcast: { time: '23:30' },
+          genres: [{ name: 'Action' }, { name: 'Fantasy' }],
+          synopsis:
+            'Sung Jinwoo, el cazador más débil, descubre un sistema misterioso que lo hace crecer sin límite.',
+        },
       ],
       friday: [
-        { mal_id: 16498, title: 'Attack on Titan', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/10/47347.jpg' } }, score: 9.08, broadcast: { time: '22:00' }, genres: [{ name: 'Action' }, { name: 'Drama' }], synopsis: 'La humanidad sobrevive dentro de murallas que los protegen de los gigantes devoradores de hombres.' },
-        { mal_id: 48583, title: 'Chainsaw Man', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1521/134255.jpg' } }, score: 8.53, broadcast: { time: '00:00' }, genres: [{ name: 'Action' }, { name: 'Horror' }], synopsis: 'Denji vive para pagar las deudas de su padre muerto hasta que se fusiona con su demonio mascota.' },
+        {
+          mal_id: 16498,
+          title: 'Attack on Titan',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/10/47347.jpg' } },
+          score: 9.08,
+          broadcast: { time: '22:00' },
+          genres: [{ name: 'Action' }, { name: 'Drama' }],
+          synopsis:
+            'La humanidad sobrevive dentro de murallas que los protegen de los gigantes devoradores de hombres.',
+        },
+        {
+          mal_id: 48583,
+          title: 'Chainsaw Man',
+          images: {
+            jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1521/134255.jpg' },
+          },
+          score: 8.53,
+          broadcast: { time: '00:00' },
+          genres: [{ name: 'Action' }, { name: 'Horror' }],
+          synopsis:
+            'Denji vive para pagar las deudas de su padre muerto hasta que se fusiona con su demonio mascota.',
+        },
       ],
       saturday: [
-        { mal_id: 52305, title: 'Dragon Ball Daima', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1630/148706.jpg' } }, score: 7.55, broadcast: { time: '18:00' }, genres: [{ name: 'Action' }, { name: 'Adventure' }], synopsis: 'Goku y sus amigos son convertidos en niños por un plan misterioso y deben recuperar su forma.' },
-        { mal_id: 30276, title: 'One Punch Man', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/12/76049.jpg' } }, score: 8.62, broadcast: { time: '01:00' }, genres: [{ name: 'Action' }, { name: 'Comedy' }], synopsis: 'Saitama derrota a cualquier enemigo de un solo golpe y busca desesperadamente un rival de verdad.' },
+        {
+          mal_id: 52305,
+          title: 'Dragon Ball Daima',
+          images: {
+            jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1630/148706.jpg' },
+          },
+          score: 7.55,
+          broadcast: { time: '18:00' },
+          genres: [{ name: 'Action' }, { name: 'Adventure' }],
+          synopsis:
+            'Goku y sus amigos son convertidos en niños por un plan misterioso y deben recuperar su forma.',
+        },
+        {
+          mal_id: 30276,
+          title: 'One Punch Man',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/12/76049.jpg' } },
+          score: 8.62,
+          broadcast: { time: '01:00' },
+          genres: [{ name: 'Action' }, { name: 'Comedy' }],
+          synopsis:
+            'Saitama derrota a cualquier enemigo de un solo golpe y busca desesperadamente un rival de verdad.',
+        },
       ],
       sunday: [
-        { mal_id: 1, title: 'Cowboy Bebop', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/4/19644.jpg' } }, score: 8.78, broadcast: { time: '22:30' }, genres: [{ name: 'Action' }, { name: 'Space' }], synopsis: 'Un grupo de cazarrecompensas recorre el sistema solar en busca de criminales en su nave Bebop.' },
-        { mal_id: 11061, title: 'Hunter x Hunter (2011)', images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1337/99013.jpg' } }, score: 9.05, broadcast: { time: '10:00' }, genres: [{ name: 'Action' }, { name: 'Adventure' }], synopsis: 'Gon Freecss busca a su padre, el legendario Hunter Ging, convirtiéndose él mismo en Hunter.' },
+        {
+          mal_id: 1,
+          title: 'Cowboy Bebop',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/4/19644.jpg' } },
+          score: 8.78,
+          broadcast: { time: '22:30' },
+          genres: [{ name: 'Action' }, { name: 'Space' }],
+          synopsis:
+            'Un grupo de cazarrecompensas recorre el sistema solar en busca de criminales en su nave Bebop.',
+        },
+        {
+          mal_id: 11061,
+          title: 'Hunter x Hunter (2011)',
+          images: { jpg: { image_url: 'https://cdn.myanimelist.net/images/anime/1337/99013.jpg' } },
+          score: 9.05,
+          broadcast: { time: '10:00' },
+          genres: [{ name: 'Action' }, { name: 'Adventure' }],
+          synopsis:
+            'Gon Freecss busca a su padre, el legendario Hunter Ging, convirtiéndose él mismo en Hunter.',
+        },
       ],
     }
 
     const day = (req.params.day || 'monday').toLowerCase()
-    const validDays = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday']
+    const validDays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
     if (!validDays.includes(day)) return res.status(400).json({ data: [] })
 
     try {
@@ -230,9 +412,9 @@ export class AnimeController {
       if (cached) return res.json({ data: cached, source: 'cache' })
 
       const resp = await fetch(`https://api.jikan.moe/v4/schedules?filter=${day}&limit=25`, {
-        signal: AbortSignal.timeout(6000)
+        signal: AbortSignal.timeout(6000),
       })
-      const json = await resp.json() as any
+      const json = (await resp.json()) as any
 
       if (json?.data && json.data.length > 0) {
         // Sort by score descending for most relevant first

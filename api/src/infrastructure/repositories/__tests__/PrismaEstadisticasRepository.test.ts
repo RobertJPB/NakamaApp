@@ -39,21 +39,18 @@ describe('PrismaEstadisticasRepository', () => {
     ;(prisma.listaUsuario.findMany as ReturnType<typeof vi.fn>)
       .mockResolvedValueOnce([]) // animesVistosList
       .mockResolvedValueOnce([]) // guardadosList
-      .mockResolvedValueOnce([
-        { animeId: 'anime-1' },
-        { animeId: 'anime-2' }
-      ])
+      .mockResolvedValueOnce([{ animeId: 'anime-1' }, { animeId: 'anime-2' }])
 
     // Mock animesConGeneros
     ;(prisma.anime.findMany as ReturnType<typeof vi.fn>).mockResolvedValueOnce([
       {
         id: 'anime-1',
-        generos: [{ genero: { nombre: 'Action' } }, { genero: { nombre: 'Adventure' } }]
+        generos: [{ genero: { nombre: 'Action' } }, { genero: { nombre: 'Adventure' } }],
       },
       {
         id: 'anime-2',
-        generos: [{ genero: { nombre: 'Action' } }]
-      }
+        generos: [{ genero: { nombre: 'Action' } }],
+      },
     ])
 
     // Mock mejores y peores puntuados
@@ -62,7 +59,9 @@ describe('PrismaEstadisticasRepository', () => {
       .mockResolvedValueOnce([{ calificacion: 2, anime: { titulo: 'Worst Anime' } }]) // peoresPuntuados
 
     // Mock aggregate notaMedia
-    ;(prisma.resena.aggregate as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ _avg: { calificacion: 8.5 } })
+    ;(prisma.resena.aggregate as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      _avg: { calificacion: 8.5 },
+    })
 
     const result = await repo.obtenerPorUsuarioYAnio('user-1')
 
@@ -71,10 +70,10 @@ describe('PrismaEstadisticasRepository', () => {
     // Action (2), Adventure (1)
     expect(result.generosTop).toEqual([
       { genero: 'Action', cantidad: 2 },
-      { genero: 'Adventure', cantidad: 1 }
+      { genero: 'Adventure', cantidad: 1 },
     ])
     expect(result.notaMedia).toBe(8.5)
-    
+
     // El fallback a reseñas NO debe ser llamado porque listas devolvió elementos
     expect(prisma.resena.findMany).toHaveBeenCalledTimes(2) // solo mejores y peores
   })
@@ -91,15 +90,15 @@ describe('PrismaEstadisticasRepository', () => {
 
     // Mock fallback reseñas para géneros
     ;(prisma.resena.findMany as ReturnType<typeof vi.fn>).mockResolvedValueOnce([
-      { animeId: 'anime-3' }
+      { animeId: 'anime-3' },
     ])
 
     // Mock animesConGeneros
     ;(prisma.anime.findMany as ReturnType<typeof vi.fn>).mockResolvedValueOnce([
       {
         id: 'anime-3',
-        generos: [{ genero: { nombre: 'Comedy' } }]
-      }
+        generos: [{ genero: { nombre: 'Comedy' } }],
+      },
     ])
 
     // Mock mejores y peores puntuados
@@ -108,13 +107,13 @@ describe('PrismaEstadisticasRepository', () => {
       .mockResolvedValueOnce([])
 
     // Mock aggregate notaMedia
-    ;(prisma.resena.aggregate as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ _avg: { calificacion: null } })
+    ;(prisma.resena.aggregate as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      _avg: { calificacion: null },
+    })
 
     const result = await repo.obtenerPorUsuarioYAnio('user-2', '2026')
 
-    expect(result.generosTop).toEqual([
-      { genero: 'Comedy', cantidad: 1 }
-    ])
+    expect(result.generosTop).toEqual([{ genero: 'Comedy', cantidad: 1 }])
 
     // findMany en reseña debió llamarse 3 veces:
     // 1 para fallback de géneros, 1 para mejores, 1 para peores

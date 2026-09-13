@@ -17,10 +17,12 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     // Una sola consulta para todas las colaboraciones (evita N+1).
     let listasAjenas: any[] = []
     if (colaboraciones.length > 0) {
-      const condiciones = colaboraciones.map((colab: { columna: { usuarioId: string; nombre: string } }) => ({
-        usuarioId: colab.columna.usuarioId,
-        estados: { has: colab.columna.nombre },
-      }))
+      const condiciones = colaboraciones.map(
+        (colab: { columna: { usuarioId: string; nombre: string } }) => ({
+          usuarioId: colab.columna.usuarioId,
+          estados: { has: colab.columna.nombre },
+        })
+      )
       listasAjenas = await prisma.listaUsuario.findMany({
         where: { OR: condiciones },
         include: { anime: true },
@@ -162,13 +164,14 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
 
   async eliminarColumna(columnaId: string, usuarioId: string): Promise<void> {
     const columna = await prisma.columnaKanban.findUnique({
-      where: { id: columnaId }
+      where: { id: columnaId },
     })
     if (!columna) throw new AppError('Columna no encontrada', 404)
-    if (columna.usuarioId !== usuarioId) throw new AppError('No autorizado para eliminar esta columna', 403)
-    
+    if (columna.usuarioId !== usuarioId)
+      throw new AppError('No autorizado para eliminar esta columna', 403)
+
     await prisma.columnaKanban.delete({
-      where: { id: columnaId }
+      where: { id: columnaId },
     })
   }
 

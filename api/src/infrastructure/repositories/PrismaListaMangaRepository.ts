@@ -1,5 +1,8 @@
 import { prisma } from '../database/prisma/client'
-import { IListaMangaRepository, EntradaListaManga } from '../../domain/repositories/IListaMangaRepository'
+import {
+  IListaMangaRepository,
+  EntradaListaManga,
+} from '../../domain/repositories/IListaMangaRepository'
 
 export class PrismaListaMangaRepository implements IListaMangaRepository {
   private mapear(raw: any): EntradaListaManga {

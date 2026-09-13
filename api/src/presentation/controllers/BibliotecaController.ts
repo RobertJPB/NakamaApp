@@ -165,7 +165,10 @@ export class BibliotecaController {
         notasPrivadas: notasPrivadas,
       })
 
-      const animeDb = await prisma.anime.findUnique({ where: { id: animeIdEnDb }, select: { externalId: true } })
+      const animeDb = await prisma.anime.findUnique({
+        where: { id: animeIdEnDb },
+        select: { externalId: true },
+      })
       if (animeDb?.externalId) invalidateDetalleAnimeCache(animeDb.externalId)
 
       res.status(201).json(entrada)
@@ -225,7 +228,10 @@ export class BibliotecaController {
         animeId: animeIdEnDb,
       })
 
-      const animeDb = await prisma.anime.findUnique({ where: { id: animeIdEnDb }, select: { externalId: true } })
+      const animeDb = await prisma.anime.findUnique({
+        where: { id: animeIdEnDb },
+        select: { externalId: true },
+      })
       if (animeDb?.externalId) invalidateDetalleAnimeCache(animeDb.externalId)
 
       res.status(204).send()
@@ -240,7 +246,10 @@ export class BibliotecaController {
       const { animeId } = req.params
       const resultado = await container.toggleFavoritoBiblioteca.execute(animeId, req.userId)
 
-      const animeDb = await prisma.anime.findUnique({ where: { id: animeId }, select: { externalId: true } })
+      const animeDb = await prisma.anime.findUnique({
+        where: { id: animeId },
+        select: { externalId: true },
+      })
       if (animeDb?.externalId) invalidateDetalleAnimeCache(animeDb.externalId)
 
       res.json(resultado)

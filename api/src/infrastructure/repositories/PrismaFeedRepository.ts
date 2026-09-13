@@ -75,11 +75,13 @@ export class PrismaFeedRepository implements IFeedRepository {
             referenciaId: pub.id,
             mensaje: 'Le dio me gusta a tu publicación.',
           },
-          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
+          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
         })
         try {
           SocketServer.getInstance().emitToUser(pub.usuarioId, 'nueva_notificacion', noti)
-        } catch (e) { /* ignorar si el socket server no está inicializado */ }
+        } catch {
+          /* ignorar si el socket server no está inicializado */
+        }
       }
       return { accion: 'liked' }
     }
@@ -130,11 +132,13 @@ export class PrismaFeedRepository implements IFeedRepository {
             referenciaId: resena.id,
             mensaje: 'Comentó en tu reseña.',
           },
-          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
+          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
         })
         try {
           SocketServer.getInstance().emitToUser(resena.usuarioId, 'nueva_notificacion', noti)
-        } catch (e) { /* ignorar */ }
+        } catch {
+          /* ignorar */
+        }
       }
     } else {
       const pub = await prisma.publicacion.update({
@@ -150,11 +154,13 @@ export class PrismaFeedRepository implements IFeedRepository {
             referenciaId: pub.id,
             mensaje: 'Comentó en tu publicación.',
           },
-          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
+          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
         })
         try {
           SocketServer.getInstance().emitToUser(pub.usuarioId, 'nueva_notificacion', noti)
-        } catch (e) { /* ignorar */ }
+        } catch {
+          /* ignorar */
+        }
       }
     }
     return nuevo

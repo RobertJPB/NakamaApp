@@ -27,20 +27,20 @@ async function run() {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Accept': 'application/json',
+      Accept: 'application/json',
     },
     body: JSON.stringify({
       query,
-      variables: { search: 'jujutsu kaisen' }
-    })
+      variables: { search: 'jujutsu kaisen' },
+    }),
   })
-  
+
   const data = await res.json()
   if (data.errors) {
     console.error('Errors:', data.errors)
     return
   }
-  
+
   const anime = data.data.Media
   console.log('Anime:', anime.title.romaji)
   const characters = anime.characters.edges.map((e: any) => e.node.name.full)

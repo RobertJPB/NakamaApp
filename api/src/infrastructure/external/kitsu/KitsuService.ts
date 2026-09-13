@@ -56,9 +56,10 @@ export async function translateText(text: string): Promise<string | null> {
   const validar = (t: string | undefined): t is string =>
     !!t && !esErrorTraduccion(t) && !t.startsWith('QUERY')
 
-  const headers = { 
+  const headers = {
     'Content-Type': 'application/x-www-form-urlencoded',
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36'
+    'User-Agent':
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36',
   }
 
   try {
@@ -156,7 +157,10 @@ export async function translateText(text: string): Promise<string | null> {
         const translated = data.translatedText
         if (validar(translated)) {
           console.log(`[translateText] Success via LibreTranslate: ${instance}`)
-          return translated.replace(/\r\n/g, '\n').replace(/([^\n])\n([^\n])/g, '$1 $2').trim()
+          return translated
+            .replace(/\r\n/g, '\n')
+            .replace(/([^\n])\n([^\n])/g, '$1 $2')
+            .trim()
         }
       }
     } catch {
@@ -274,8 +278,14 @@ export class KitsuService implements IAnimeExternalService {
 
     // Buscamos animes y mangas en paralelo
     const [dataAnime, dataManga] = await Promise.all([
-      this.fetchKitsuPaginated(`/anime?filter[text]=${query}`, limit, offset).catch(() => ({ data: [], meta: { count: 0 } })),
-      this.fetchKitsuPaginated(`/manga?filter[text]=${query}`, limit, offset).catch(() => ({ data: [], meta: { count: 0 } }))
+      this.fetchKitsuPaginated(`/anime?filter[text]=${query}`, limit, offset).catch(() => ({
+        data: [],
+        meta: { count: 0 },
+      })),
+      this.fetchKitsuPaginated(`/manga?filter[text]=${query}`, limit, offset).catch(() => ({
+        data: [],
+        meta: { count: 0 },
+      })),
     ])
 
     const animes = (dataAnime.data || []).map(mapKitsuToAnime)
@@ -284,7 +294,7 @@ export class KitsuService implements IAnimeExternalService {
       externalId: `manga-${manga.externalId}`,
       estadoEmision: manga.estadoPublicacion,
       episodios: manga.capitulos,
-      tipo: manga.tipo ? manga.tipo.toUpperCase() : 'MANGA'
+      tipo: manga.tipo ? manga.tipo.toUpperCase() : 'MANGA',
     }))
 
     // Juntamos ambos
@@ -323,19 +333,19 @@ export class KitsuService implements IAnimeExternalService {
 
   async obtenerDetalle(externalId: string) {
     if (externalId.startsWith('manga-')) {
-      const realId = externalId.replace('manga-', '');
-      const mangaData = await this.obtenerDetalleManga(realId);
+      const realId = externalId.replace('manga-', '')
+      const mangaData = await this.obtenerDetalleManga(realId)
       return {
         anime: {
           ...mangaData.manga,
           externalId: `manga-${mangaData.manga.externalId}`,
           estadoEmision: mangaData.manga.estadoPublicacion,
           episodios: mangaData.manga.capitulos,
-          tipo: mangaData.manga.tipo ? mangaData.manga.tipo.toUpperCase() : 'MANGA'
+          tipo: mangaData.manga.tipo ? mangaData.manga.tipo.toUpperCase() : 'MANGA',
         },
         generos: mangaData.generos || [],
         personajes: mangaData.personajes || [],
-      };
+      }
     }
 
     const cacheKey = `detalle_${externalId}`
@@ -456,7 +466,7 @@ export class KitsuService implements IAnimeExternalService {
                       entry.character?.images?.jpg?.image_url
                   )
                   .slice(0, 40) // Aumentado a 40 personajes
-                
+
                 if (jikanChars.length > personajes.length) {
                   personajes.length = 0 // Limpiar los de Kitsu
                   jikanChars.forEach((entry: any) => {
@@ -491,7 +501,9 @@ export class KitsuService implements IAnimeExternalService {
               if (shikiRes.ok) {
                 const shikiData = await shikiRes.json()
                 if (Array.isArray(shikiData)) {
-                  const shikiChars = shikiData.filter(r => r.roles.includes('Main') || r.roles.includes('Supporting')).slice(0, 40)
+                  const shikiChars = shikiData
+                    .filter((r) => r.roles.includes('Main') || r.roles.includes('Supporting'))
+                    .slice(0, 40)
                   if (shikiChars.length > personajes.length) {
                     personajes.length = 0
                     shikiChars.forEach((entry: any) => {
@@ -500,7 +512,7 @@ export class KitsuService implements IAnimeExternalService {
                       personajes.push({
                         id: entry.character.id.toString(),
                         nombre: entry.character.name || 'Desconocido',
-                        imagenUrl: img ? `https://shikimori.one${img}` : null
+                        imagenUrl: img ? `https://shikimori.one${img}` : null,
                       })
                     })
                     console.log(`[KitsuService] Got ${personajes.length} characters from Shikimori`)
@@ -617,7 +629,7 @@ export class KitsuService implements IAnimeExternalService {
 
       const data = (await res.json()) as any
       const mangas = data.data.map(mapKitsuToManga)
-      
+
       const pageInfo = {
         total: data.meta?.count || 0,
         currentPage: pagina,
@@ -890,28 +902,31 @@ export class KitsuService implements IAnimeExternalService {
       // ─────────────────────────────────────────────────────────────────────────
 
       // Genera todas las subconsultas: la query completa + cada palabra + pares
-      const subqueries = Array.from(new Set([
-        busqueda,
-        ...palabras,
-        ...(palabras.length > 1
-          ? palabras.map((_, i) => palabras.slice(i).join(' '))
-          : []),
-      ])).filter(q => q.length >= 2)
+      const subqueries = Array.from(
+        new Set([
+          busqueda,
+          ...palabras,
+          ...(palabras.length > 1 ? palabras.map((_, i) => palabras.slice(i).join(' ')) : []),
+        ])
+      ).filter((q) => q.length >= 2)
 
       // Buscar el anime con cada subconsulta (en paralelo), quedarnos con el primero
-      const animeSearches = subqueries.map(q =>
-        fetch(`https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(q)}&page[limit]=1&fields[anime]=id,titles`)
-          .then(r => r.json())
+      const animeSearches = subqueries.map((q) =>
+        fetch(
+          `https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(q)}&page[limit]=1&fields[anime]=id,titles`
+        )
+          .then((r) => r.json())
           .catch(() => null)
       )
 
       // Buscar personajes: query completa + cada palabra individual por separado
-      const charQueries = Array.from(new Set([busqueda, ...palabras]))
-        .filter(q => q.length >= 2)
+      const charQueries = Array.from(new Set([busqueda, ...palabras])).filter((q) => q.length >= 2)
 
-      const charSearches = charQueries.map(q =>
-        fetch(`https://kitsu.io/api/edge/characters?filter[name]=${encodeURIComponent(q)}&page[limit]=20&fields[character]=canonicalName,image`)
-          .then(r => r.json())
+      const charSearches = charQueries.map((q) =>
+        fetch(
+          `https://kitsu.io/api/edge/characters?filter[name]=${encodeURIComponent(q)}&page[limit]=20&fields[character]=canonicalName,image`
+        )
+          .then((r) => r.json())
           .catch(() => null)
       )
 
@@ -933,11 +948,13 @@ export class KitsuService implements IAnimeExternalService {
         // Esto filtra que "shoyo hinata" no use el anime "Shoyo" y en cambio detecte "hinata"
         if (animeData && sq.length >= 3) {
           topAnimeId = animeData.id
-          topAnimeTitles = Object.values(animeData.attributes?.titles || {}).join(' ').toLowerCase()
+          topAnimeTitles = Object.values(animeData.attributes?.titles || {})
+            .join(' ')
+            .toLowerCase()
           // Si la subconsulta es una sola palabra y hay más palabras, ese es probablemente el anime
           // (ej: "hinata naruto" — "naruto" detecta el anime Naruto)
           if (palabras.length > 1 && palabras.includes(sq)) {
-            break  // encontramos el anime por una palabra concreta, es suficiente
+            break // encontramos el anime por una palabra concreta, es suficiente
           }
         }
       }
@@ -946,31 +963,48 @@ export class KitsuService implements IAnimeExternalService {
 
       // Detectar si la query completa es solo el nombre del anime (sin palabras de personaje)
       // Ej: "mob psycho" → todas las palabras están en el título del anime → mostrar todos los personajes
-      const busquedaEsAnime = topAnimeId !== null && palabras.every(p =>
-        topAnimeTitles.includes(p.toLowerCase()) || busqueda.toLowerCase().split(' ').every(w => topAnimeTitles.includes(w))
-      )
+      const busquedaEsAnime =
+        topAnimeId !== null &&
+        palabras.every(
+          (p) =>
+            topAnimeTitles.includes(p.toLowerCase()) ||
+            busqueda
+              .toLowerCase()
+              .split(' ')
+              .every((w) => topAnimeTitles.includes(w))
+        )
       console.log('DEBUG: busquedaEsAnime =', busquedaEsAnime)
 
       // Obtener personajes del anime detectado (principales primero)
       let animeChars: any[] = []
       if (topAnimeId) {
         try {
-          const fetchPageAnimeChars = (offset: number): Promise<any> => fetch(
-            `https://kitsu.io/api/edge/anime/${topAnimeId}/anime-characters?include=character&page[limit]=20&page[offset]=${offset}&fields[character]=canonicalName,image&sort=role`
-          ).then((r) => r.json()).catch(() => null)
+          const fetchPageAnimeChars = (offset: number): Promise<any> =>
+            fetch(
+              `https://kitsu.io/api/edge/anime/${topAnimeId}/anime-characters?include=character&page[limit]=20&page[offset]=${offset}&fields[character]=canonicalName,image&sort=role`
+            )
+              .then((r) => r.json())
+              .catch(() => null)
 
-          const fetchPageCastings = (offset: number): Promise<any> => fetch(
-            `https://kitsu.io/api/edge/castings?filter[media_id]=${topAnimeId}&filter[media_type]=Anime&filter[is_character]=true&include=character&page[limit]=20&page[offset]=${offset}`
-          ).then((r) => r.json()).catch(() => null)
+          const fetchPageCastings = (offset: number): Promise<any> =>
+            fetch(
+              `https://kitsu.io/api/edge/castings?filter[media_id]=${topAnimeId}&filter[media_type]=Anime&filter[is_character]=true&include=character&page[limit]=20&page[offset]=${offset}`
+            )
+              .then((r) => r.json())
+              .catch(() => null)
 
           // Kitsu a veces usa 'anime-characters' y a veces 'castings' para los personajes. Pedimos ambos.
           const pages = await Promise.all([
-            fetchPageAnimeChars(0), fetchPageAnimeChars(20), fetchPageAnimeChars(40),
-            fetchPageCastings(0), fetchPageCastings(20), fetchPageCastings(40)
+            fetchPageAnimeChars(0),
+            fetchPageAnimeChars(20),
+            fetchPageAnimeChars(40),
+            fetchPageCastings(0),
+            fetchPageCastings(20),
+            fetchPageCastings(40),
           ])
 
-          const mediaChars = pages.flatMap(p => p?.data || [])
-          const includedChars = pages.flatMap(p => p?.included || [])
+          const mediaChars = pages.flatMap((p) => p?.data || [])
+          const includedChars = pages.flatMap((p) => p?.included || [])
 
           const roles = new Map<string, string>()
           mediaChars.forEach((mc: any) => {
@@ -991,7 +1025,7 @@ export class KitsuService implements IAnimeExternalService {
           // Si la búsqueda tiene varias palabras y detectamos un anime,
           // filtramos los personajes del anime por las palabras que NO son el anime
           const palabrasPersonaje = topAnimeId
-            ? palabras.filter(p => {
+            ? palabras.filter((p) => {
                 // Excluir palabras que corresponden al nombre del anime detectado
                 // (comparación simple: si el anime JSON las contiene)
                 return p.length >= 2
@@ -1003,14 +1037,21 @@ export class KitsuService implements IAnimeExternalService {
               // Si la búsqueda es el nombre del anime (sin palabras extra de personaje),
               // mostrar TODOS los personajes del anime sin filtrar por nombre
               if (busquedaEsAnime) return true
-              if (palabras.length <= 1) return true  // query corta: mostrar todos
+              if (palabras.length <= 1) return true // query corta: mostrar todos
               const nombre = (c.attributes?.canonicalName || '').toLowerCase()
               // Incluir si el nombre del personaje contiene al menos UNA de las palabras
-              return palabrasPersonaje.some(p => {
+              return palabrasPersonaje.some((p) => {
                 if (nombre.includes(p.toLowerCase())) return true
                 // Fuzzy simple: comparar sin vocales largas/cortas (o↔ou, u↔uu)
-                const normNombre = nombre.replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a')
-                const normP = p.toLowerCase().replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a')
+                const normNombre = nombre
+                  .replace(/ou/g, 'o')
+                  .replace(/uu/g, 'u')
+                  .replace(/aa/g, 'a')
+                const normP = p
+                  .toLowerCase()
+                  .replace(/ou/g, 'o')
+                  .replace(/uu/g, 'u')
+                  .replace(/aa/g, 'a')
                 return normNombre.includes(normP)
               })
             })
@@ -1034,9 +1075,12 @@ export class KitsuService implements IAnimeExternalService {
           // Fallback a Shikimori cuando Kitsu no tiene suficientes personajes (< 100) para asegurar cantidad
           if (animeChars.length < 100 && topAnimeId) {
             try {
-              const mappingRes = await fetch(`https://kitsu.io/api/edge/anime/${topAnimeId}/mappings`, {
-                headers: { Accept: 'application/vnd.api+json' },
-              })
+              const mappingRes = await fetch(
+                `https://kitsu.io/api/edge/anime/${topAnimeId}/mappings`,
+                {
+                  headers: { Accept: 'application/vnd.api+json' },
+                }
+              )
               if (mappingRes.ok) {
                 const mappingData = (await mappingRes.json()) as any
                 const malMapping = (mappingData.data || []).find(
@@ -1056,20 +1100,24 @@ export class KitsuService implements IAnimeExternalService {
                             r.character?.image?.original
                         )
                         .slice(0, 80)
-                      
+
                       shikiChars.forEach((r: any) => {
                         const rawName: string = r.character.name || 'Desconocido'
                         const nombre = rawName.includes(',')
-                          ? rawName.split(',').map((s: string) => s.trim()).reverse().join(' ')
+                          ? rawName
+                              .split(',')
+                              .map((s: string) => s.trim())
+                              .reverse()
+                              .join(' ')
                           : rawName
                         animeChars.push({
                           id: `char_shiki_${r.character.id}`,
                           attributes: {
                             canonicalName: nombre,
                             image: {
-                              original: `https://shikimori.one${r.character.image.original}`
-                            }
-                          }
+                              original: `https://shikimori.one${r.character.image.original}`,
+                            },
+                          },
                         })
                       })
                     }
@@ -1099,11 +1147,11 @@ export class KitsuService implements IAnimeExternalService {
             .reverse()
             .join(' ')
         }
-        
+
         const lowerName = name.toLowerCase()
         if (nombresVistos.has(lowerName)) return
         nombresVistos.add(lowerName)
-        
+
         const id = c.id.toString()
         if (!map.has(id)) {
           map.set(id, {
@@ -1127,14 +1175,20 @@ export class KitsuService implements IAnimeExternalService {
       // intentamos buscar directamente en Jikan por nombre.
       if (map.size === 0) {
         try {
-          const jikanSearchRes = await fetch(`https://api.jikan.moe/v4/characters?q=${encodeURIComponent(busqueda)}&order_by=favorites&sort=desc&limit=20`)
+          const jikanSearchRes = await fetch(
+            `https://api.jikan.moe/v4/characters?q=${encodeURIComponent(busqueda)}&order_by=favorites&sort=desc&limit=20`
+          )
           if (jikanSearchRes.ok) {
             const jikanData = (await jikanSearchRes.json()) as any
             ;(jikanData.data || []).forEach((entry: any) => {
               if (entry.images?.webp?.image_url || entry.images?.jpg?.image_url) {
                 const rawName: string = entry.name || 'Desconocido'
                 const nombre = rawName.includes(',')
-                  ? rawName.split(',').map((s: string) => s.trim()).reverse().join(' ')
+                  ? rawName
+                      .split(',')
+                      .map((s: string) => s.trim())
+                      .reverse()
+                      .join(' ')
                   : rawName
                 const id = entry.mal_id.toString()
                 map.set(id, {

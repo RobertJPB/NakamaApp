@@ -38,7 +38,9 @@ const makeResenaRepo = (overrides: Partial<IResenaRepository> = {}): IResenaRepo
   findFeedByUsuario: vi.fn().mockResolvedValue(FEED_MOCK),
   findRecientes: vi.fn().mockResolvedValue([]),
   buscar: vi.fn().mockResolvedValue([]),
-  findByAnimePaginado: vi.fn().mockResolvedValue({ animeId: 'a1', page: 1, limit: 20, resenas: [] }),
+  findByAnimePaginado: vi
+    .fn()
+    .mockResolvedValue({ animeId: 'a1', page: 1, limit: 20, resenas: [] }),
   findByUsuarioPublicas: vi.fn().mockResolvedValue({ usuarioId: 'u1', resenas: [] }),
   ...overrides,
 })

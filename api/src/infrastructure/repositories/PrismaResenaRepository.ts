@@ -42,11 +42,15 @@ export class PrismaResenaRepository implements IResenaRepository {
       take: limit,
       orderBy: { creadoEn: 'desc' },
       include: {
-        usuario: { select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true } },
+        usuario: {
+          select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true },
+        },
         anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
         reacciones: { take: 0 },
         comentarios: {
-          include: { usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } } },
+          include: {
+            usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } },
+          },
           orderBy: { creadoEn: 'asc' },
         },
       },
@@ -122,11 +126,13 @@ export class PrismaResenaRepository implements IResenaRepository {
           referenciaId: resena.id,
           mensaje: 'Le dio me gusta a tu reseña.',
         },
-        include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
+        include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
       })
       try {
         SocketServer.getInstance().emitToUser(resena.usuarioId, 'nueva_notificacion', noti)
-      } catch (e) { /* ignorar */ }
+      } catch {
+        /* ignorar */
+      }
     }
 
     return { accion: 'liked' as const }
@@ -201,7 +207,9 @@ export class PrismaResenaRepository implements IResenaRepository {
         comentarios: {
           where: { padreId: null },
           take: 3,
-          include: { usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } } },
+          include: {
+            usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } },
+          },
           orderBy: { creadoEn: 'asc' },
         },
       },
@@ -230,15 +238,17 @@ export class PrismaResenaRepository implements IResenaRepository {
           include: { anime: { select: { titulo: true, externalId: true, imagenUrl: true } } },
         },
         resenaPersonaje: {
-          include: { 
+          include: {
             anime: { select: { titulo: true, externalId: true } },
-            personaje: { select: { nombre: true, imagenUrl: true } }
-          }
+            personaje: { select: { nombre: true, imagenUrl: true } },
+          },
         },
         comentarios: {
           where: { padreId: null },
           take: 3,
-          include: { usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } } },
+          include: {
+            usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } },
+          },
           orderBy: { creadoEn: 'asc' },
         },
       },
@@ -327,9 +337,9 @@ export class PrismaResenaRepository implements IResenaRepository {
 
   async findRecientes(limit: number): Promise<any[]> {
     return prisma.resena.findMany({
-      where: { 
+      where: {
         esPublica: true,
-        usuario: { username: { not: 'materesadls' } }
+        usuario: { username: { not: 'materesadls' } },
       },
       orderBy: { creadoEn: 'desc' },
       take: limit,
@@ -381,7 +391,9 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
         reacciones: viewerId ? { where: { usuarioId: viewerId } } : { take: 0 },
         comentarios: {
-          include: { usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } } },
+          include: {
+            usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } },
+          },
           orderBy: { creadoEn: 'asc' },
         },
       },
@@ -412,7 +424,9 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
         reacciones: viewerId ? { where: { usuarioId: viewerId } } : { take: 0 },
         comentarios: {
-          include: { usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } } },
+          include: {
+            usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } },
+          },
           orderBy: { creadoEn: 'asc' },
         },
       },
