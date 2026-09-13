@@ -896,7 +896,7 @@ export const PerfilPage: React.FC = () => {
                   <div className={styles.logroBarraWrap}>
                     <div
                       className={styles.logroBarra}
-                      style={{ width: `${Math.round((logros.filter((l: any) => l.desbloqueado).length / logros.length) * 100)}%` }}
+                      style={{ width: `${logros.length > 0 ? Math.round((logros.filter((l: any) => l.desbloqueado).length / logros.length) * 100) : 0}%` }}
                     />
                   </div>
                 </div>
