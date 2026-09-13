@@ -903,7 +903,27 @@ export const PerfilPage: React.FC = () => {
                 </div>
 
                 <div className={styles.logroGrid}>
-                  {logros.map((logro: any) => {
+                  {[...logros]
+                    .sort((a: any, b: any) => {
+                      // «Primera Opinión» siempre en posición 3 (índice 2)
+                      const isPO = (l: any) =>
+                        (l.nombre || '').toLowerCase().includes('primera') &&
+                        (l.nombre || '').toLowerCase().includes('opinion' );
+                      if (isPO(a) && !isPO(b)) return 0; // se ajusta abajo
+                      return 0;
+                    })
+                    .reduce((acc: any[], logro: any) => {
+                      const isPO = (l: any) =>
+                        (l.nombre || '').toLowerCase().includes('primera') &&
+                        ((l.nombre || '').toLowerCase().includes('opinion') || (l.nombre || '').toLowerCase().includes('opini'));
+                      if (isPO(logro)) {
+                        acc.splice(2, 0, logro); // inserta en pos. 2 (3ª)
+                      } else {
+                        acc.push(logro);
+                      }
+                      return acc;
+                    }, [])
+                    .map((logro: any) => {
                     const desbloqueado = logro.desbloqueado;
                     const svgIcon = getPixelSvgForLogro(logro);
 
@@ -932,11 +952,6 @@ export const PerfilPage: React.FC = () => {
                           <div className={styles.logroDesc}>
                             {desbloqueado ? logro.descripcion : 'Logro bloqueado'}
                           </div>
-                          {desbloqueado && logro.obtenidoEn && (
-                            <div className={styles.logroFecha}>
-                              ✦ {new Date(logro.obtenidoEn).toLocaleDateString('es-ES')}
-                            </div>
-                          )}
                         </div>
 
                         {/* Brillo animado solo si desbloqueado */}
