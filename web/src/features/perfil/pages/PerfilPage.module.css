@@ -531,98 +531,260 @@
 }
 
 /* ══════════════════════════════════════════
-   LOGROS / MEDALLAS (MINECRAFT GAMING ESTHETIC)
+   LOGROS / MEDALLAS — MINECRAFT GAME STYLE
    ══════════════════════════════════════════ */
+
+
+.logroHeader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  background: #1a1a1a;
+  border: 2px solid #333;
+  box-shadow: 0 0 0 2px #000;
+  border-radius: 4px;
+}
+
+.logroContador {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  color: #aaa;
+  white-space: nowrap;
+  text-shadow: 1px 1px 0 #000;
+  flex-shrink: 0;
+}
+
+.logroContadorNum {
+  color: #ffd700;
+  text-shadow: 1px 1px 0 #5a4300, 2px 2px 0 #000;
+}
+
+.logroBarraWrap {
+  flex: 1;
+  height: 8px;
+  background: #111;
+  border: 2px solid #333;
+  box-shadow: inset 0 2px 0 rgba(0,0,0,0.6), 0 0 0 1px #000;
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+
+.logroBarra {
+  height: 100%;
+  background: linear-gradient(90deg, #7dce13 0%, #5aa600 60%, #3d7a00 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.25);
+  transition: width 0.8s ease;
+  image-rendering: pixelated;
+}
+
+/* ── Grid ── */
 .logroGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
   width: 100%;
 }
 
+/* ── Card base ── */
 .logroCard {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 10px 14px;
+  gap: 0;
   position: relative;
-  background: #212121; /* Fondo oscuro típico de UI de Minecraft */
-  border: 2px solid #555555;
-  box-shadow: 0 0 0 2px #000000, inset 0 0 0 2px rgba(255,255,255,0.05); /* Borde negro exterior */
-  border-radius: 4px;
-  transition: transform 0.1s;
+  border-radius: 3px;
+  overflow: hidden;
+  cursor: default;
+  transition: transform 0.08s, filter 0.2s;
   image-rendering: pixelated;
 }
 
+/* ── Desbloqueado ── */
 .logroCardDesbloqueado {
-  background: #212121;
+  background: #1e1e1e;
+  border: 2px solid #4a4a2f;
+  box-shadow:
+    0 0 0 2px #000,
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    inset 0 -1px 0 rgba(0,0,0,0.6);
 }
 
 .logroCardDesbloqueado:hover {
-  background: #2c2c2c;
   transform: translateY(-2px);
+  box-shadow:
+    0 0 0 2px #000,
+    0 4px 16px rgba(255,215,0,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  border-color: #7a6e2f;
 }
 
+/* ── Bloqueado ── */
 .logroCardBloqueado {
-  background: #1a1a1a;
-  border-color: #333333;
-  opacity: 0.75;
-  filter: grayscale(1) brightness(0.6);
+  background: #141414;
+  border: 2px solid #2a2a2a;
+  box-shadow: 0 0 0 2px #000, inset 0 1px 0 rgba(255,255,255,0.02);
+  filter: brightness(0.65);
 }
 
+.logroCardBloqueado:hover {
+  filter: brightness(0.75);
+}
+
+/* ── Marco del ícono ── */
 .logroIconoWrap {
-  min-width: 44px;
-  min-height: 44px;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 32px;
-  filter: drop-shadow(2px 2px 0 rgba(0,0,0,1));
-  user-select: none;
+  position: relative;
+  margin: 8px;
+  border-radius: 2px;
 }
 
-.logroIconoWrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.logroIconoDesbloqueado {
+  background: #2d2b1a;
+  border: 2px solid #5a5020;
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    inset 0 -1px 0 rgba(0,0,0,0.8),
+    0 0 10px rgba(255, 200, 0, 0.12);
+}
+
+.logroIconoBloqueado {
+  background: #1a1a1a;
+  border: 2px solid #2a2a2a;
+  box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255,255,255,0.03);
+}
+
+/* SVG pixel-art del ícono */
+.logroSvg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
   image-rendering: pixelated;
 }
 
+.logroSvg svg {
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.logroImg {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* ── Interrogante bloqueado ── */
+.logroInterrogacion {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 1.4rem;
+  color: #444;
+  text-shadow: 2px 2px 0 #000;
+  line-height: 1;
+  user-select: none;
+}
+
+/* ── Texto ── */
 .logroTextoWrap {
   flex: 1;
   overflow: hidden;
-  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: 0.5px;
+  padding: 10px 12px 10px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.logroTitulo {
-  font-weight: 600;
-  font-size: 1rem;
-  color: #ff55ff; /* Magenta característico de logros MC */
-  text-shadow: 2px 2px 0 #3f153f; /* Sombra sólida dura */
+.logroTituloDesbloqueado {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.55rem;
+  color: #ff55ff;
+  text-shadow: 1px 1px 0 #4a004a, 2px 2px 0 #000;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  letter-spacing: 0.5px;
+  line-height: 1.6;
 }
 
-.logroTituloAmarillo {
-  color: #ffff55; /* Amarillo característico para retos/goals */
-  text-shadow: 2px 2px 0 #3f3f15;
+.logroTituloBloqueado {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.55rem;
+  color: #444;
+  text-shadow: 1px 1px 0 #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.6;
 }
 
 .logroDesc {
-  font-size: 0.85rem;
-  color: #ffffff;
-  margin-top: 4px;
+  font-size: 0.75rem;
+  color: #c8c8c8;
+  text-shadow: 1px 1px 0 #000;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 2px 2px 0 #3f3f3f; /* Sombra gris dura */
+  line-height: 1.4;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.logroCardBloqueado .logroDesc {
+  color: #444;
 }
 
 .logroFecha {
-  font-size: 0.7rem;
-  color: #aaaaaa; 
-  margin-top: 4px;
-  text-shadow: 1px 1px 0 #000;
+  font-size: 0.65rem;
+  color: #ffd700;
+  text-shadow: 1px 1px 0 #5a4300, 2px 2px 0 #000;
+  font-family: 'Press Start 2P', monospace;
+  letter-spacing: 0;
+  line-height: 1.6;
 }
+
+/* ── Shine animado en desbloqueado ── */
+@keyframes logroShineMove {
+  0%   { transform: translateX(-120%) skewX(-15deg); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateX(300%) skewX(-15deg); opacity: 0; }
+}
+
+.logroShine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06) 50%, transparent);
+  animation: logroShineMove 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ── Skeleton ── */
+.logroCardSkeleton {
+  height: 72px;
+  background: linear-gradient(90deg, #1a1a1a 25%, #222 50%, #1a1a1a 75%);
+  background-size: 200% 100%;
+  border: 2px solid #2a2a2a;
+  box-shadow: 0 0 0 2px #000;
+  border-radius: 3px;
+  animation: skeletonSlide 1.5s infinite;
+}
+
+@keyframes skeletonSlide {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Eliminar clases antiguas ya no usadas ── */
+.logroTitulo {}
+.logroTituloAmarillo {}
