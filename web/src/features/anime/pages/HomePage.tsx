@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Trophy, MessageCircle, Sparkles } from 'lucide-react'
+import { Trophy, MessageCircle, Sparkles, Users } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import { NewsSection } from '../../feed/components/NewsSection'
 import { FeaturedCarousel } from '../../anime/components/FeaturedCarousel'
@@ -9,6 +9,7 @@ import { prefetchAnimeDetalle, usePrefetchAnimeDetalleOnView } from '../../../ho
 import { useNavigate, Link } from 'react-router-dom'
 import { api } from '../../../lib/axios'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
+import { useComunidades } from '../../../hooks/useComunidad'
 
 const recortarResena = (texto: string, max = 85) => {
   const limpio = texto.replace(/\s+/g, ' ').trim()
@@ -34,6 +35,7 @@ export const HomePage: React.FC = () => {
   const { animes, cargando, error, pagina, setPagina, totalPaginas } = useAnimes()
   const navigate = useNavigate()
   const refForCard = usePrefetchAnimeDetalleOnView(12)
+  const { comunidades } = useComunidades()
   
   const animesMostrados = React.useMemo(() => {
     if (tabActivo === 'hoy') return animes
@@ -236,6 +238,38 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
       </section>
+
+      {/* COMUNIDADES (Restauradas) */}
+      {comunidades && comunidades.length > 0 && (
+        <section className={styles.resenasSection} style={{ marginTop: '48px', padding: '0 20px', maxWidth: '1400px', margin: '48px auto 0 auto' }}>
+          <div className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>
+              <Users size={18} style={{ marginRight: 8, verticalAlign: 'middle', color: '#ffc107' }} />
+              Comunidades Destacadas
+            </h2>
+            <Link to="/comunidades" className={styles.rankingViewMore}>Explorar todas</Link>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px', marginTop: '20px' }}>
+            {comunidades.slice(0, 4).map((c: any) => (
+              <Link key={c.id} to={`/comunidades/${c.id}`} style={{ textDecoration: 'none', background: 'rgba(255,255,255,0.03)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', display: 'flex', flexDirection: 'column', transition: 'transform 0.2s', border: '1px solid rgba(255,255,255,0.05)' }} onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-4px)')} onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}>
+                <div style={{ height: '80px', background: 'var(--color-bg-tertiary)', position: 'relative' }}>
+                  {c.bannerUrl && <img src={c.bannerUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)' }} />
+                </div>
+                <div style={{ padding: '16px', position: 'relative', marginTop: '-30px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <h3 style={{ margin: 0, color: 'var(--color-texto-main)', fontSize: '16px', fontWeight: 600, textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>{c.nombre}</h3>
+                  <p style={{ margin: 0, color: 'var(--color-texto-muted)', fontSize: '13px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    {c.descripcion || 'Sin descripción'}
+                  </p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-texto-suave)', fontSize: '12px', marginTop: 'auto', paddingTop: '8px' }}>
+                    <Users size={12} /> {c.totalMiembros} miembros
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* NOTICIAS */}
         <NewsSection />

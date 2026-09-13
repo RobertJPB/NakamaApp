@@ -192,8 +192,10 @@ export const CalendarioPage: React.FC = () => {
           
           // Forzar Jujutsu Kaisen a ser el primero
           formateados.sort((a, b) => {
-            if (a.externalId === '48118') return -1;
-            if (b.externalId === '48118') return 1;
+            const aIsJJK = a.titulo.toLowerCase().includes('jujutsu kaisen');
+            const bIsJJK = b.titulo.toLowerCase().includes('jujutsu kaisen');
+            if (aIsJJK && !bIsJJK) return -1;
+            if (!aIsJJK && bIsJJK) return 1;
             return 0;
           });
           
