@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { api } from '../lib/axios'
 import { useAuth } from './useAuth'
 import { useSocket } from './useSocket'
@@ -37,15 +37,13 @@ export function useNotificaciones() {
       import('react-hot-toast').then(({ toast }) => {
         import('../components/ui/LogroUnlockToast').then(({ LogroUnlockToast }) => {
           toast.custom(
-            (t) => (
-              <LogroUnlockToast
-                nombre={logro.nombre}
-                descripcion={logro.descripcion}
-                imagenUrl={logro.imagenUrl}
-                icono={logro.icono}
-                onDone={() => toast.dismiss(t.id)}
-              />
-            ),
+            (t) => React.createElement(LogroUnlockToast, {
+              nombre: logro.nombre,
+              descripcion: logro.descripcion,
+              imagenUrl: logro.imagenUrl,
+              icono: logro.icono,
+              onDone: () => toast.dismiss(t.id)
+            }),
             { duration: 6000, position: 'bottom-right' }
           )
         })

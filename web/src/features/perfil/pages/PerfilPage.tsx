@@ -582,9 +582,8 @@ export const PerfilPage: React.FC = () => {
                 setTab(t)
               }
             }}
-            style={t === 'medallas' ? { marginLeft: 'var(--space-8)' } : {}}
           >
-            {t === 'resenas' ? 'Reseñas' : t === 'listas' ? 'Listas' : t === 'actividad' ? 'Actividad' : 'Medallas'}
+            {t === 'resenas' ? 'Reseñas' : t === 'listas' ? 'Listas' : t === 'actividad' ? 'Actividad' : 'Logros'}
           </button>
         ))}
       </div>
