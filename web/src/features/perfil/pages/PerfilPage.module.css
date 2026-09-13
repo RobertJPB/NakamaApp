@@ -781,6 +781,12 @@
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .logroHeader {
-    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .logroContador {
+    text-align: center;
   }
 }
