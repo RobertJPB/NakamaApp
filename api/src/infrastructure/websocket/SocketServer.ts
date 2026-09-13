@@ -60,6 +60,10 @@ export class SocketServer {
     return SocketServer.instance
   }
 
+  public getIO(): Server {
+    return this.io
+  }
+
   /**
    * Emite un evento a una sala específica (ej. un usuario)
    */
