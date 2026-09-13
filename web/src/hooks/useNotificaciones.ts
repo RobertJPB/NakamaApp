@@ -32,11 +32,31 @@ export function useNotificaciones() {
     const handleNuevaNotificacion = (noti: any) => {
       setNotificaciones(prev => [noti, ...prev])
     }
+    
+    const handleNuevoLogro = (logro: any) => {
+      import('react-hot-toast').then(({ toast }) => {
+        toast(`¡Logro desbloqueado!\n${logro.nombre}`, {
+          duration: 5000,
+          position: 'top-right',
+          icon: logro.icono || '🏆',
+          style: {
+            background: '#212121',
+            color: '#fff',
+            border: '2px solid #eab308',
+            boxShadow: '4px 4px 0 rgba(0,0,0,0.5)',
+            fontFamily: 'monospace',
+            minWidth: '280px'
+          }
+        });
+      });
+    }
 
     socket.on('nueva_notificacion', handleNuevaNotificacion)
+    socket.on('nuevo_logro', handleNuevoLogro)
 
     return () => {
       socket.off('nueva_notificacion', handleNuevaNotificacion)
+      socket.off('nuevo_logro', handleNuevoLogro)
     }
   }, [socket])
 

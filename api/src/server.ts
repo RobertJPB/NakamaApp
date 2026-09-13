@@ -22,6 +22,8 @@ const httpServer = createServer(app)
 
 // Inicializar WebSocket Server
 SocketServer.initialize(httpServer)
+import { evaluadorLogros } from './application/services/EvaluadorLogrosService'
+evaluadorLogros.setSocketServer(SocketServer.io!)
 
 httpServer.listen(PORT, () => {
   logger.info(`🚀 Nakama API corriendo en http://localhost:${PORT}`)

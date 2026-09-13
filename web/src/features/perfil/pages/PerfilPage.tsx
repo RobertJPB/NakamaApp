@@ -23,6 +23,27 @@ const tipoAnimeLabel = (tipo: string) => {
   return map[tipo.toUpperCase()] || tipo
 }
 
+const getIconForLogro = (logro: any) => {
+  if (logro.icono) return logro.icono;
+  
+  const name = (logro.condicion || logro.nombre || '').toUpperCase();
+  if (name.includes('ANIME')) return '📺';
+  if (name.includes('RESENA') || name.includes('RESEÑA')) return '📝';
+  if (name.includes('COMPLETADO')) return '🏆';
+  if (name.includes('PELICULA')) return '🎬';
+  if (name.includes('COMUNIDAD')) return '🤝';
+  if (name.includes('SEGUIDOR')) return '❤️';
+  if (name.includes('MANGA')) return '📖';
+  if (name.includes('DROPPED') || name.includes('ABANDONADO')) return '💀';
+  if (name.includes('GENEROS')) return '🌈';
+  if (name.includes('CUENTA')) return '🌱';
+  
+  // Fallbacks by ID hash or name
+  const fallbackIcons = ['🗡️', '⛏️', '🛡️', '🍖', '🍎', '⭐', '🔥', '💎', '🧭', '🧪', '🦴', '🏹'];
+  const hash = (logro.nombre || '').split('').reduce((a:number, b:string) => a + b.charCodeAt(0), 0);
+  return fallbackIcons[hash % fallbackIcons.length];
+}
+
 export const PerfilPage: React.FC = () => {
   const { username }              = useParams<{ username: string }>()
   const { usuario: yo, signOut }  = useAuth()
@@ -747,76 +768,36 @@ export const PerfilPage: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px', width: '100%' }}>
-                {logros.map((logro: any) => {
+              <div className={styles.logroGrid}>
+                {logros.map((logro: any, index: number) => {
                   const desbloqueado = logro.desbloqueado;
+                  const useYellowTitle = index % 3 === 0; // Alternar color como en MC (retos vs logros)
+
                   return (
                     <div
                       key={logro.id}
                       title={desbloqueado ? logro.descripcion : '???'}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '14px',
-                        padding: '14px 16px',
-                        borderRadius: '10px',
-                        background: desbloqueado
-                          ? 'linear-gradient(135deg, rgba(234,179,8,0.12), rgba(234,179,8,0.04))'
-                          : 'var(--color-surface-2)',
-                        border: desbloqueado
-                          ? '1px solid rgba(234,179,8,0.35)'
-                          : '1px solid rgba(255,255,255,0.05)',
-                        opacity: desbloqueado ? 1 : 0.55,
-                        filter: desbloqueado ? 'none' : 'grayscale(1)',
-                        transition: 'opacity 0.2s',
-                        position: 'relative',
-                        overflow: 'hidden',
-                      }}
+                      className={`${styles.logroCard} ${desbloqueado ? styles.logroCardDesbloqueado : styles.logroCardBloqueado}`}
                     >
-                      {/* Icono */}
-                      <div style={{
-                        fontSize: '2rem',
-                        minWidth: 44,
-                        textAlign: 'center',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        filter: desbloqueado ? 'none' : 'blur(6px)',
-                        userSelect: 'none',
-                      }}>
-                        {logro.icono
-                          ? <span style={{ fontSize: '1.8rem', lineHeight: 1 }}>{logro.icono}</span>
-                          : <Trophy size={28} style={{ color: desbloqueado ? '#eab308' : 'var(--color-texto-secundario)' }} />}
+                      {/* Icono / Imagen */}
+                      <div className={styles.logroIconoWrap}>
+                        {logro.imagenUrl ? (
+                          <img src={logro.imagenUrl} alt={logro.nombre} />
+                        ) : (
+                          <span>{getIconForLogro(logro)}</span>
+                        )}
                       </div>
 
                       {/* Texto */}
-                      <div style={{ flex: 1, overflow: 'hidden' }}>
-                        <div style={{
-                          fontWeight: 700,
-                          fontSize: '0.9rem',
-                          color: desbloqueado ? '#eab308' : 'var(--color-texto-secundario)',
-                          filter: desbloqueado ? 'none' : 'blur(5px)',
-                          userSelect: desbloqueado ? 'auto' : 'none',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}>
-                          {desbloqueado ? logro.nombre : '??? ??? ???'}
+                      <div className={styles.logroTextoWrap}>
+                        <div className={`${styles.logroTitulo} ${desbloqueado && useYellowTitle ? styles.logroTituloAmarillo : ''}`}>
+                          {desbloqueado ? logro.nombre : 'Logro Secreto'}
                         </div>
-                        <div style={{
-                          fontSize: '0.75rem',
-                          color: 'var(--color-texto-secundario)',
-                          marginTop: 2,
-                          filter: desbloqueado ? 'none' : 'blur(4px)',
-                          userSelect: desbloqueado ? 'auto' : 'none',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}>
-                          {desbloqueado ? logro.descripcion : '??? ??? ??? ??? ??? ???'}
+                        <div className={styles.logroDesc}>
+                          {desbloqueado ? logro.descripcion : 'Sigue explorando para descubrir este logro.'}
                         </div>
                         {desbloqueado && logro.obtenidoEn && (
-                          <div style={{ fontSize: '0.7rem', color: 'rgba(234,179,8,0.6)', marginTop: 4 }}>
+                          <div className={styles.logroFecha}>
                             Obtenido el {new Date(logro.obtenidoEn).toLocaleDateString('es-ES')}
                           </div>
                         )}
@@ -826,11 +807,12 @@ export const PerfilPage: React.FC = () => {
                       {!desbloqueado && (
                         <div style={{
                           position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
-                          opacity: 0.4,
+                          opacity: 0.8,
                           display: 'flex',
                           alignItems: 'center',
+                          filter: 'drop-shadow(2px 2px 0 #000)'
                         }}>
-                          <Lock size={16} />
+                          <Lock size={20} color="#fff" />
                         </div>
                       )}
                     </div>

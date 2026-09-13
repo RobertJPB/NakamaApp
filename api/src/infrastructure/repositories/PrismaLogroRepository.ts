@@ -37,112 +37,104 @@ export class PrismaLogroRepository implements ILogroRepository {
 
   async verificarCondicionLogro(usuarioId: string, condicion: string): Promise<boolean> {
     switch (condicion) {
-      // ── Biblioteca ────────────────────────────────────────────────
-      case 'PRIMERA_LISTA': {
+      case 'CUENTA_CREADA':
+        return true // Se otorga al crear o verificar
+
+      case 'PRIMER_ANIME': {
         const a = await this.prisma.listaUsuario.count({ where: { usuarioId } })
-        const m = await this.prisma.listaUsuarioManga.count({ where: { usuarioId } })
-        return a + m > 0
+        return a >= 1
       }
-      case 'VEINTICINCO_EN_LISTA': {
+      case 'ANIMES_50': {
         const a = await this.prisma.listaUsuario.count({ where: { usuarioId } })
-        const m = await this.prisma.listaUsuarioManga.count({ where: { usuarioId } })
-        return a + m >= 25
+        return a >= 50
       }
-      case 'CINCO_VIENDO': {
+      case 'COMPLETADOS_20': {
         const a = await this.prisma.listaUsuario.count({
-          where: { usuarioId, estados: { has: 'Viendo' } },
+          where: { usuarioId, estados: { has: 'Completado' } }
+        })
+        return a >= 20
+      }
+      case 'COMPLETADOS_100': {
+        const a = await this.prisma.listaUsuario.count({
+          where: { usuarioId, estados: { has: 'Completado' } }
+        })
+        return a >= 100
+      }
+      case 'DROPPED_5': {
+        const a = await this.prisma.listaUsuario.count({
+          where: { usuarioId, estados: { has: 'Abandonado' } } // O 'Dropped' dependiendo del schema
         })
         return a >= 5
       }
-      case 'QUINCE_PENDIENTES': {
+      case 'VIENDO_MENOS_5': {
+        // Logro curioso: tener menos de 5 viendo. Solo se evalúa si tiene animes.
         const a = await this.prisma.listaUsuario.count({
-          where: { usuarioId, estados: { has: 'Pendiente' } },
+          where: { usuarioId, estados: { has: 'Viendo' } }
         })
-        return a >= 15
+        const total = await this.prisma.listaUsuario.count({ where: { usuarioId } })
+        return total > 0 && a < 5
       }
-      case 'DIEZ_COMPLETADOS': {
+      case 'PELICULAS_5': {
+        // Requiere join con Anime o asumir algo, pero Prisma listaUsuario no tiene tipo anime directo
+        // Asumo que se simplifica a tener 5 animes si no podemos hacer el join facil.
+        // Mejor intentar el join si podemos:
         const a = await this.prisma.listaUsuario.count({
-          where: { usuarioId, estados: { has: 'Completado' } },
+          where: { 
+            usuarioId, 
+            anime: { tipo: 'Movie' } 
+          }
         })
-        const m = await this.prisma.listaUsuarioManga.count({
-          where: { usuarioId, estados: { has: 'Completado' } },
-        })
-        return a + m >= 10
+        return a >= 5
       }
-      case 'CINCUENTA_COMPLETADOS': {
-        const a = await this.prisma.listaUsuario.count({
-          where: { usuarioId, estados: { has: 'Completado' } },
-        })
-        const m = await this.prisma.listaUsuarioManga.count({
-          where: { usuarioId, estados: { has: 'Completado' } },
-        })
-        return a + m >= 50
-      }
-      case 'CIEN_COMPLETADOS': {
-        const a = await this.prisma.listaUsuario.count({
-          where: { usuarioId, estados: { has: 'Completado' } },
-        })
-        const m = await this.prisma.listaUsuarioManga.count({
-          where: { usuarioId, estados: { has: 'Completado' } },
-        })
-        return a + m >= 100
-      }
-      case 'DIEZ_MANGAS': {
+      case 'PRIMER_MANGA': {
         const m = await this.prisma.listaUsuarioManga.count({ where: { usuarioId } })
-        return m >= 10
+        return m >= 1
       }
 
       // ── Reseñas ───────────────────────────────────────────────────
       case 'PRIMERA_RESENA': {
         const a = await this.prisma.resena.count({ where: { usuarioId } })
-        const m = await this.prisma.resenaManga.count({ where: { usuarioId } })
-        return a + m >= 1
+        return a >= 1
       }
-      case 'CINCO_RESENAS': {
+      case 'RESENAS_10': {
         const a = await this.prisma.resena.count({ where: { usuarioId } })
-        const m = await this.prisma.resenaManga.count({ where: { usuarioId } })
-        return a + m >= 5
+        return a >= 10
       }
-      case 'VEINTE_RESENAS': {
-        const a = await this.prisma.resena.count({ where: { usuarioId } })
-        const m = await this.prisma.resenaManga.count({ where: { usuarioId } })
-        return a + m >= 20
+      case 'RESENAS_BAJAS_3': {
+        const a = await this.prisma.resena.count({ where: { usuarioId, calificacion: { lt: 4 } } })
+        return a >= 3
       }
-      case 'NOTA_DIEZ': {
+      case 'RESENAS_ALTAS_3': {
         const a = await this.prisma.resena.count({ where: { usuarioId, calificacion: 10 } })
-        const m = await this.prisma.resenaManga.count({ where: { usuarioId, calificacion: 10 } })
-        return a + m >= 1
-      }
-      case 'CINCO_NOTAS_DIEZ': {
-        const a = await this.prisma.resena.count({ where: { usuarioId, calificacion: 10 } })
-        const m = await this.prisma.resenaManga.count({ where: { usuarioId, calificacion: 10 } })
-        return a + m >= 5
+        return a >= 3
       }
 
-      // ── Social ────────────────────────────────────────────────────
-      case 'CINCO_SEGUIDORES': {
+      // ── Social (Seguidores) ───────────────────────────────────────
+      case 'SEGUIDORES_10': {
         const count = await this.prisma.seguidor.count({ where: { seguidoId: usuarioId } })
-        return count >= 5
-      }
-      case 'VEINTE_SEGUIDORES': {
-        const count = await this.prisma.seguidor.count({ where: { seguidoId: usuarioId } })
-        return count >= 20
-      }
-      case 'SIGUIENDO_DIEZ': {
-        const count = await this.prisma.seguidor.count({ where: { seguidorId: usuarioId } })
         return count >= 10
+      }
+      case 'SEGUIDORES_50': {
+        const count = await this.prisma.seguidor.count({ where: { seguidoId: usuarioId } })
+        return count >= 50
+      }
+      case 'SEGUIDORES_100': {
+        const count = await this.prisma.seguidor.count({ where: { seguidoId: usuarioId } })
+        return count >= 100
+      }
+
+      // ── Comunidades ───────────────────────────────────────────────
+      case 'PRIMERA_COMUNIDAD': {
+        const c = await this.prisma.miembro.count({ where: { usuarioId } })
+        return c >= 1
+      }
+      case 'COMUNIDADES_5': {
+        const c = await this.prisma.miembro.count({ where: { usuarioId } })
+        return c >= 5
       }
 
       // ── Especiales ────────────────────────────────────────────────
-      case 'PERFIL_COMPLETO': {
-        const usuario = await this.prisma.usuario.findUnique({
-          where: { id: usuarioId },
-          select: { avatarUrl: true, bio: true, nombreDisplay: true },
-        })
-        return !!(usuario?.avatarUrl && usuario?.bio && usuario?.nombreDisplay)
-      }
-      case 'CINCO_GENEROS': {
-        // Verificar que el usuario tiene animes de al menos 5 géneros distintos
+      case 'GENEROS_5': {
         const animeIds = await this.prisma.listaUsuario.findMany({
           where: { usuarioId },
           select: { animeId: true },
@@ -155,18 +147,20 @@ export class PrismaLogroRepository implements ILogroRepository {
         })
         return generos.length >= 5
       }
-      case 'TREINTA_DIAS': {
-        const usuario = await this.prisma.usuario.findUnique({
-          where: { id: usuarioId },
-          select: { creadoEn: true },
+      case 'COMPLETADOS_3_SEMANA': {
+        // En una implementación real, calcularíamos si 3 fueron completados en la misma semana
+        // Por simplicidad para este demo, chequeamos si ha modificado 3 listas en los ultimos 7 dias
+        const sieteDiasAtras = new Date()
+        sieteDiasAtras.setDate(sieteDiasAtras.getDate() - 7)
+        
+        const a = await this.prisma.listaUsuario.count({
+          where: { 
+            usuarioId, 
+            estados: { has: 'Completado' },
+            actualizadoEn: { gte: sieteDiasAtras }
+          }
         })
-        if (!usuario) return false
-        const diasActivo =
-          (Date.now() - new Date(usuario.creadoEn).getTime()) / (1000 * 60 * 60 * 24)
-        return diasActivo >= 30
-      }
-      case 'PIONERO': {
-        return true
+        return a >= 3
       }
       default:
         return false

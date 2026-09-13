@@ -171,6 +171,11 @@ export class BibliotecaController {
       })
       if (animeDb?.externalId) invalidateDetalleAnimeCache(animeDb.externalId)
 
+      // Evaluar logros de forma asíncrona
+      import('../../application/services/EvaluadorLogrosService').then(({ evaluadorLogros }) => {
+        evaluadorLogros.evaluarLogros(targetUserId)
+      })
+
       res.status(201).json(entrada)
     } catch (err) {
       next(err)
@@ -196,6 +201,11 @@ export class BibliotecaController {
         animeId: animeIdEnDb,
         ...req.body,
       })
+
+      import('../../application/services/EvaluadorLogrosService').then(({ evaluadorLogros }) => {
+        evaluadorLogros.evaluarLogros(targetUserId)
+      })
+
       res.json(entrada)
     } catch (err) {
       next(err)

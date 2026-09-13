@@ -84,6 +84,12 @@ export class ResenaController {
         etiquetas: req.body.etiquetas,
         animeExternalId: externalId,
       })
+
+      // Evaluar logros de forma asíncrona
+      import('../../application/services/EvaluadorLogrosService').then(({ evaluadorLogros }) => {
+        evaluadorLogros.evaluarLogros(req.userId!)
+      })
+
       res.status(201).json(resena)
     } catch (err) {
       next(err)
