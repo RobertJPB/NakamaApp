@@ -70,6 +70,21 @@
   --content-max-width: 80rem;
 }
 
+[data-theme="light"] {
+  --color-bg:           #f4f5f7;
+  --color-surface:      #ffffff;
+  --color-surface-2:    #eef0f3;
+  --color-surface-3:    #e0e2e5;
+  --color-acento:       #e0a300;
+  --color-acento-hover: #cc9500;
+  --color-acento-soft:  rgba(224, 163, 0, 0.12);
+  --color-texto:        #111827;
+  --color-texto-suave:  #374151;
+  --color-texto-muted:  #6b7280;
+  --color-borde:        rgba(0, 0, 0, 0.1);
+  --color-borde-suave:  rgba(0, 0, 0, 0.05);
+}
+
 /* Reset */
 *, *::before, *::after { 
   box-sizing: border-box; 

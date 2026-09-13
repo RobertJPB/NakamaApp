@@ -1,6 +1,7 @@
 import cron from 'node-cron'
 import { container } from '../../infrastructure/container'
 import { PrismaClient } from '@prisma/client'
+import { SocketServer } from '../../infrastructure/websocket/SocketServer'
 
 const prisma = new PrismaClient()
 
@@ -22,14 +23,18 @@ export class RecordatoriosJob {
 
         // Crear notificaciones masivamente o una por una
         for (const recordatorio of pendientes) {
-          await prisma.notificacion.create({
+          const noti = await prisma.notificacion.create({
             data: {
               usuarioId: recordatorio.usuarioId,
               tipo: 'estreno_anime',
               referenciaId: recordatorio.externalId,
               mensaje: `¡El estreno de "${recordatorio.titulo}" ya está disponible!`,
-            }
+            },
+            include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
           })
+          try {
+            SocketServer.getInstance().emitToUser(recordatorio.usuarioId, 'nueva_notificacion', noti)
+          } catch (e) { /* ignorar */ }
           idsNotificados.push(recordatorio.id)
         }
 

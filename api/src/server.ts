@@ -6,6 +6,9 @@ import { initCronJobs } from './infrastructure/cron'
 import { env } from './config/env'
 import { logger } from './config/logger'
 
+import { createServer } from 'http'
+import { SocketServer } from './infrastructure/websocket/SocketServer'
+
 const PORT = env.PORT || 4000
 
 // Las tareas programadas (recolección de noticias) corren fuera del proceso API
@@ -15,7 +18,12 @@ if (env.RUN_CRON === 'true') {
   initCronJobs()
 }
 
-app.listen(PORT, () => {
+const httpServer = createServer(app)
+
+// Inicializar WebSocket Server
+SocketServer.initialize(httpServer)
+
+httpServer.listen(PORT, () => {
   logger.info(`🚀 Nakama API corriendo en http://localhost:${PORT}`)
 })
 

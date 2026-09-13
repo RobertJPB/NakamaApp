@@ -1,6 +1,7 @@
 import { prisma } from '../database/prisma/client'
 import { IFeedRepository } from '../../domain/repositories/IFeedRepository'
 import { AppError } from '../../presentation/middlewares/error.middleware'
+import { SocketServer } from '../websocket/SocketServer'
 
 export class PrismaFeedRepository implements IFeedRepository {
   async crearPublicacion(dto: {
@@ -66,7 +67,7 @@ export class PrismaFeedRepository implements IFeedRepository {
         data: { totalLikes: { increment: 1 } },
       })
       if (pub.usuarioId !== usuarioId) {
-        await prisma.notificacion.create({
+        const noti = await prisma.notificacion.create({
           data: {
             usuarioId: pub.usuarioId,
             tipo: 'like_resena',
@@ -74,7 +75,11 @@ export class PrismaFeedRepository implements IFeedRepository {
             referenciaId: pub.id,
             mensaje: 'Le dio me gusta a tu publicación.',
           },
+          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
         })
+        try {
+          SocketServer.getInstance().emitToUser(pub.usuarioId, 'nueva_notificacion', noti)
+        } catch (e) { /* ignorar si el socket server no está inicializado */ }
       }
       return { accion: 'liked' }
     }
@@ -117,7 +122,7 @@ export class PrismaFeedRepository implements IFeedRepository {
         data: { totalComentarios: { increment: 1 } },
       })
       if (resena.usuarioId !== dto.usuarioId) {
-        await prisma.notificacion.create({
+        const noti = await prisma.notificacion.create({
           data: {
             usuarioId: resena.usuarioId,
             tipo: 'comentario_publicacion',
@@ -125,7 +130,11 @@ export class PrismaFeedRepository implements IFeedRepository {
             referenciaId: resena.id,
             mensaje: 'Comentó en tu reseña.',
           },
+          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
         })
+        try {
+          SocketServer.getInstance().emitToUser(resena.usuarioId, 'nueva_notificacion', noti)
+        } catch (e) { /* ignorar */ }
       }
     } else {
       const pub = await prisma.publicacion.update({
@@ -133,7 +142,7 @@ export class PrismaFeedRepository implements IFeedRepository {
         data: { totalComentarios: { increment: 1 } },
       })
       if (pub.usuarioId !== dto.usuarioId) {
-        await prisma.notificacion.create({
+        const noti = await prisma.notificacion.create({
           data: {
             usuarioId: pub.usuarioId,
             tipo: 'comentario_publicacion',
@@ -141,7 +150,11 @@ export class PrismaFeedRepository implements IFeedRepository {
             referenciaId: pub.id,
             mensaje: 'Comentó en tu publicación.',
           },
+          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
         })
+        try {
+          SocketServer.getInstance().emitToUser(pub.usuarioId, 'nueva_notificacion', noti)
+        } catch (e) { /* ignorar */ }
       }
     }
     return nuevo

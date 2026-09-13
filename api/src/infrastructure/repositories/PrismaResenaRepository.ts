@@ -1,6 +1,7 @@
 import { prisma } from '../database/prisma/client'
 import { IResenaRepository } from '../../domain/repositories/IResenaRepository'
 import { Resena } from '../../domain/entities/Resena'
+import { SocketServer } from '../websocket/SocketServer'
 
 export class PrismaResenaRepository implements IResenaRepository {
   private mapear(raw: any): Resena {
@@ -113,7 +114,7 @@ export class PrismaResenaRepository implements IResenaRepository {
     })
 
     if (resena.usuarioId !== usuarioId) {
-      await prisma.notificacion.create({
+      const noti = await prisma.notificacion.create({
         data: {
           usuarioId: resena.usuarioId,
           tipo: 'like_resena',
@@ -121,7 +122,11 @@ export class PrismaResenaRepository implements IResenaRepository {
           referenciaId: resena.id,
           mensaje: 'Le dio me gusta a tu reseña.',
         },
+        include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
       })
+      try {
+        SocketServer.getInstance().emitToUser(resena.usuarioId, 'nueva_notificacion', noti)
+      } catch (e) { /* ignorar */ }
     }
 
     return { accion: 'liked' as const }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { api } from '../lib/axios'
 import { useAuth } from './useAuth'
+import { useSocket } from './useSocket'
 
 export function useNotificaciones() {
   const { estaAutenticado } = useAuth()
@@ -17,14 +18,27 @@ export function useNotificaciones() {
     }
   }
 
+  const socket = useSocket()
+
   useEffect(() => {
     if (estaAutenticado) {
       fetchNotificaciones()
-      // Polling every 30 seconds
-      const interval = setInterval(fetchNotificaciones, 30000)
-      return () => clearInterval(interval)
     }
   }, [estaAutenticado])
+
+  useEffect(() => {
+    if (!socket) return
+
+    const handleNuevaNotificacion = (noti: any) => {
+      setNotificaciones(prev => [noti, ...prev])
+    }
+
+    socket.on('nueva_notificacion', handleNuevaNotificacion)
+
+    return () => {
+      socket.off('nueva_notificacion', handleNuevaNotificacion)
+    }
+  }, [socket])
 
   const marcarComoLeida = async (id: string) => {
     try {

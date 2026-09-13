@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import { api } from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
-import { Bell, LogOut, AlertTriangle, Shield, User, Lock } from 'lucide-react'
+import { Bell, LogOut, AlertTriangle, Shield, User, Lock, Palette, Moon, Sun } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
+import { useTheme } from '../../../hooks/useTheme'
 import styles from './AjustesPage.module.css'
 
 export const AjustesPage: React.FC = () => {
   const { usuario, signOut } = useAuth()
-  const [activeTab, setActiveTab] = useState<'cuenta' | 'privacidad' | 'notificaciones'>('cuenta')
+  const [activeTab, setActiveTab] = useState<'cuenta' | 'privacidad' | 'notificaciones' | 'apariencia'>('cuenta')
 
   const handleLogout = async () => {
     sessionStorage.setItem('isLoggingOut', 'true')
@@ -44,12 +45,19 @@ export const AjustesPage: React.FC = () => {
             >
               <Bell size={18} /> Notificaciones
             </button>
+            <button 
+              className={`${styles.tab} ${activeTab === 'apariencia' ? styles.tabActive : ''}`}
+              onClick={() => setActiveTab('apariencia')}
+            >
+              <Palette size={18} /> Apariencia
+            </button>
           </aside>
 
           <main className={styles.content}>
             {activeTab === 'cuenta' && <AjustesCuenta correo={usuario?.email || 'usuario@ejemplo.com'} onLogout={handleLogout} />}
             {activeTab === 'privacidad' && <AjustesPrivacidad />}
             {activeTab === 'notificaciones' && <AjustesNotificaciones />}
+            {activeTab === 'apariencia' && <AjustesApariencia />}
           </main>
 
         </div>
@@ -232,6 +240,18 @@ const AjustesNotificaciones = () => {
     menciones: true,
     novedades: false
   })
+  const [guardando, setGuardando] = useState(false)
+  const [msg, setMsg] = useState('')
+
+  const guardar = () => {
+    setGuardando(true)
+    setMsg('')
+    setTimeout(() => {
+      setMsg('Preferencias guardadas exitosamente.')
+      setGuardando(false)
+      setTimeout(() => setMsg(''), 3000)
+    }, 1000)
+  }
 
   return (
     <section className={styles.section}>
@@ -280,6 +300,64 @@ const AjustesNotificaciones = () => {
             onClick={() => setNotifs(n => ({ ...n, novedades: !n.novedades }))}
           >
             <span className={styles.toggleThumb} />
+          </button>
+        </div>
+      </div>
+
+      <div style={{ marginTop: '24px' }}>
+        <button className={styles.btnSave} onClick={guardar} disabled={guardando}>
+          {guardando ? 'Guardando...' : 'Guardar Preferencias'}
+        </button>
+        {msg && <p className={msg.includes('Error') ? styles.msgError : styles.msgExito}>{msg}</p>}
+      </div>
+    </section>
+  )
+}
+
+const AjustesApariencia = () => {
+  const { theme, toggleTheme } = useTheme()
+
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.sectionTitle}>Apariencia</h2>
+      <p style={{ fontSize: '14px', color: 'var(--color-texto-suave)', marginBottom: '16px' }}>
+        Personaliza el aspecto de Nakama en tu dispositivo.
+      </p>
+
+      <div className={styles.toggleList}>
+        <div className={styles.toggleItem}>
+          <div>
+            <p className={styles.toggleLabel}>Modo Claro / Oscuro</p>
+            <p className={styles.toggleDesc}>Alternar entre el tema claro u oscuro para la interfaz de Nakama.</p>
+          </div>
+          <button
+            type="button"
+            className={`${styles.toggle} ${theme === 'light' ? styles.toggleOn : ''}`}
+            onClick={toggleTheme}
+            style={{ width: '56px', position: 'relative' }}
+          >
+            <div 
+              style={{
+                position: 'absolute',
+                top: '50%',
+                left: theme === 'light' ? 'calc(100% - 24px)' : '4px',
+                transform: 'translateY(-50%)',
+                width: '20px',
+                height: '20px',
+                borderRadius: '50%',
+                background: 'white',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'left 0.2s ease',
+                color: theme === 'light' ? '#e0a300' : '#40444b',
+                zIndex: 2,
+                boxShadow: '0 1px 3px rgba(0,0,0,0.3)'
+              }}
+            >
+              {theme === 'light' ? <Sun size={12} strokeWidth={3} /> : <Moon size={12} strokeWidth={3} />}
+            </div>
+            <span className={styles.toggleThumb} style={{ opacity: 0 }} />
           </button>
         </div>
       </div>

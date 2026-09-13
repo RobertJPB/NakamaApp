@@ -26,6 +26,18 @@
     <title>Nakama — Tu plataforma de anime</title>
   </head>
   <body>
+    <script>
+      (function() {
+        try {
+          var savedTheme = localStorage.getItem('nakama_theme');
+          if (savedTheme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+          } else if (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            document.documentElement.setAttribute('data-theme', 'light');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

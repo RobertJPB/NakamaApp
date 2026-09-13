@@ -1,6 +1,7 @@
 import { prisma } from '../database/prisma/client'
 import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
 import { Usuario } from '../../domain/entities/Usuario'
+import { SocketServer } from '../websocket/SocketServer'
 
 export class PrismaUsuarioRepository implements IUsuarioRepository {
   private mapear(raw: any): Usuario {
@@ -104,14 +105,18 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     })
 
     if (estado === 'aceptado') {
-      await prisma.notificacion.create({
+      const noti = await prisma.notificacion.create({
         data: {
           usuarioId: seguidoId,
           tipo: 'nuevo_seguidor',
           actorId: seguidorId,
           mensaje: 'Ha comenzado a seguirte',
         },
+        include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } }
       })
+      try {
+        SocketServer.getInstance().emitToUser(seguidoId, 'nueva_notificacion', noti)
+      } catch (e) { /* ignorar */ }
     }
 
     return { accion: estado === 'pendiente' ? ('pendiente' as const) : ('seguido' as const) }
