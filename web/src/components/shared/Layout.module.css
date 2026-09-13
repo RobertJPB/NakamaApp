@@ -4,9 +4,9 @@
   grid-template-columns: 15rem 1fr;
   height: 100vh;
   overflow: hidden;
-  background-color: #0d0d0d;
-  color: #f1f2f6;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-texto);
+  font-family: var(--font-base);
   overflow-x: hidden;
 }
 

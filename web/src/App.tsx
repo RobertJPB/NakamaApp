@@ -28,8 +28,11 @@ const warmUp = () => {
 }
 warmUp()
 
+import { useTheme }       from './hooks/useTheme'
+
 const App: React.FC = () => {
   const setUsuario = useAuthStore(s => s.setUsuario)
+  useTheme() // Inicializa el tema global desde localStorage
 
   useEffect(() => {
     const syncUsuario = async (sessionUser: any | null) => {
