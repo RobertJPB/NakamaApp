@@ -27,30 +27,56 @@ function getDefaultItems(titulo: string): MerchandisingItem[] {
       precio: 'Ver en tienda',
       url: `https://www.amazon.com/s?k=${q}+figura&tag=nakama-21`,
       tienda: 'Amazon',
+      imagen: 'https://images.unsplash.com/photo-1608889175123-8ee362201f81?w=400&q=80',
     },
     {
       titulo: `Manga Oficial - Tomo 1`,
       precio: 'Ver en tienda',
       url: `https://www.amazon.com/s?k=${q}+manga&tag=nakama-21`,
       tienda: 'Amazon',
+      imagen: 'https://images.unsplash.com/photo-1612487528505-d2338264c821?w=400&q=80',
     },
     {
       titulo: `Ropa y Accesorios Oficiales`,
       precio: 'Ver en tienda',
       url: `https://www.amazon.com/s?k=${q}+merch&tag=nakama-21`,
       tienda: 'Amazon',
+      imagen: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=400&q=80',
     },
     {
       titulo: `Póster HD Original`,
       precio: 'Ver en tienda',
       url: `https://www.amazon.com/s?k=${q}+poster&tag=nakama-21`,
       tienda: 'Amazon',
+      imagen: 'https://images.unsplash.com/photo-1581022295087-35e593704911?w=400&q=80',
     },
     {
       titulo: `Artbook & Ilustraciones`,
       precio: 'Ver en tienda',
       url: `https://www.amazon.com/s?k=${q}+artbook&tag=nakama-21`,
       tienda: 'Amazon',
+      imagen: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80',
+    },
+    {
+      titulo: `Llavero de Colección`,
+      precio: 'Ver en tienda',
+      url: `https://www.amazon.com/s?k=${q}+llavero&tag=nakama-21`,
+      tienda: 'Amazon',
+      imagen: 'https://images.unsplash.com/photo-1590736969955-71cc94801759?w=400&q=80',
+    },
+    {
+      titulo: `Taza Temática`,
+      precio: 'Ver en tienda',
+      url: `https://www.amazon.com/s?k=${q}+taza&tag=nakama-21`,
+      tienda: 'Amazon',
+      imagen: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=400&q=80',
+    },
+    {
+      titulo: `Banda Sonora (OST)`,
+      precio: 'Ver en tienda',
+      url: `https://www.amazon.com/s?k=${q}+ost+cd&tag=nakama-21`,
+      tienda: 'Amazon',
+      imagen: 'https://images.unsplash.com/photo-1619983081563-430f63602796?w=400&q=80',
     },
   ]
 }
@@ -72,7 +98,6 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
     <section className={styles.section}>
       <div className={styles.header}>
         <h3 className={styles.sectionTitle}>MERCHANDISING</h3>
-        <span className={styles.afiliadoBadge}>Links de afiliado</span>
       </div>
 
       <div className={styles.slider}>
@@ -112,10 +137,6 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
           )
         })}
       </div>
-
-      <p className={styles.disclaimer}>
-        Nakama puede recibir una comisión por compras realizadas a través de estos links.
-      </p>
     </section>
   )
 }

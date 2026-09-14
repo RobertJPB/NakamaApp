@@ -101,7 +101,7 @@ export const NakamaPlusPage: React.FC = () => {
         <div className={styles.hero}>
           <h1 className={styles.heroTitle}>
             Eleva tu experiencia<br />
-            <span className={styles.heroGradient}>al siguiente nivel</span>
+            al siguiente nivel
           </h1>
           <p className={styles.heroSubtitle}>
             Desbloquea funciones exclusivas, personalización total y una experiencia
@@ -111,7 +111,7 @@ export const NakamaPlusPage: React.FC = () => {
           {esPremium && (
             <div className={styles.yaPremium}>
               <ShieldCheck size={18} />
-              Ya eres miembro de Nakama Plus · Gracias por tu apoyo 🎉
+              Ya eres miembro · Gracias 🎉
             </div>
           )}
         </div>
@@ -125,7 +125,7 @@ export const NakamaPlusPage: React.FC = () => {
                 className={`${styles.beneficioCard} ${styles[b.className]}`}
                 style={{ '--hover-color': b.color } as React.CSSProperties}
               >
-                <div className={styles.beneficioIcon} style={{ color: b.color, background: b.color + '18' }}>
+                <div className={styles.beneficioIcon}>
                   {b.icon}
                 </div>
                 <div className={styles.beneficioContent}>
