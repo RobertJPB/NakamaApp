@@ -739,8 +739,9 @@
 
 .logroNumber {
   font-family: 'Press Start 2P', monospace;
-  font-size: 0.7em;
+  font-size: 0.55em;
   font-weight: 400;
+  vertical-align: middle;
 }
 
 .logroCardBloqueado .logroDesc {
