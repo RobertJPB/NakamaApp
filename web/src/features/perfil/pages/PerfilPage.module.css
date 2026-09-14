@@ -548,8 +548,9 @@
 }
 
 .logroContador {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 0.6rem;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 500;
+  font-size: 1.1rem;
   color: #aaa;
   white-space: nowrap;
   text-shadow: 1px 1px 0 #000;
