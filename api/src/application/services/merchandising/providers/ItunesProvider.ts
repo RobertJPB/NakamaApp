@@ -15,7 +15,7 @@ export class ItunesProvider implements MerchandisingProvider {
         throw new Error(`iTunes responded with status ${response.status}`);
       }
 
-      const data = await response.json();
+      const data: any = await response.json();
       
       const items: MerchandisingItem[] = [];
 

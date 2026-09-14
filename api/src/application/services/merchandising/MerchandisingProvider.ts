@@ -4,6 +4,7 @@ export interface MerchandisingItem {
   imagen: string;
   url: string;
   tienda: string;
+  tipoCss?: string;
 }
 
 export interface MerchandisingProvider {
