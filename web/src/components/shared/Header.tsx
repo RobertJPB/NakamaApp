@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Search, Sliders, Bell, Menu, X, Library, Table2, Settings, Trophy, LogOut, BarChart2, Calendar } from 'lucide-react'
+import { Search, Sliders, Bell, Menu, X, Library, Table2, Settings, Trophy, LogOut, BarChart2, Calendar, Crown } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { getPixelSvgForLogro } from '../../lib/achievements'
 import { useAuth } from '../../hooks/useAuth'
@@ -366,6 +366,9 @@ export const Header: React.FC = () => {
                   </Link>
                 )}
                 <div className={styles.dropdownDivider} style={{ margin: '8px 0', backgroundColor: 'rgba(255,255,255,0.05)', height: '1px' }} />
+                <Link to="/premium" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
+                  <Crown size={18} style={{ color: '#ffc107' }} /> Premium
+                </Link>
                 <Link to="/configuracion" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
                   <Settings size={18} /> Configuración
                 </Link>

@@ -108,7 +108,7 @@ export const Sidebar: React.FC = () => {
         <Link
           to="/premium"
           className={`${styles.menuLink} ${styles.premiumLink} ${isActive('/premium') ? styles.premiumLinkActive : ''}`}
-          title="Nakama Plus"
+          title="Premium"
         >
           <Crown size={16} className={styles.premiumIcon} />
         </Link>

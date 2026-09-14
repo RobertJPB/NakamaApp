@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Home, Compass, MessageSquare, Users, User, Calendar, Crown } from 'lucide-react'
+import { Home, Compass, MessageSquare, Users, User, Calendar } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import styles from './BottomNav.module.css'
 
@@ -57,13 +57,6 @@ export const BottomNav: React.FC = () => {
         <span className={styles.label}>Comunidades</span>
       </Link>
 
-      {/* Premium */}
-      <Link to="/premium" className={`${styles.navItem} ${styles.premiumItem} ${isActive('/premium') ? styles.active : ''}`}>
-        <div className={styles.iconWrap}>
-          <Crown size={22} strokeWidth={isActive('/premium') ? 2.5 : 1.8} style={{ color: isActive('/premium') ? '#ffc107' : undefined }} />
-        </div>
-        <span className={styles.label} style={{ color: isActive('/premium') ? '#ffc107' : undefined }}>Plus</span>
-      </Link>
 
       {/* Perfil */}
       <Link to={perfilPath} className={`${styles.navItem} ${(isActive('/perfil') || isActive('/auth')) ? styles.active : ''}`}>
