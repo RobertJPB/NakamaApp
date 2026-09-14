@@ -12,6 +12,18 @@ import { CrearListaModal } from '../../biblioteca/components/CrearListaModal'
 import { EditarListaModal } from '../../biblioteca/components/EditarListaModal'
 import { LogroCard } from '../components/LogroCard'
 import { getPixelSvgForLogro } from '../../../lib/achievements'
+
+const renderWithPixelNumbers = (text: string, styles: any) => {
+  if (!text) return null;
+  const parts = text.split(/(\d+)/g);
+  return parts.map((part, index) => {
+    if (/\d+/.test(part)) {
+      return <span key={index} className={styles.logroNumber}>{part}</span>;
+    }
+    return part;
+  });
+};
+
 import { Heart, Clock, Eye, CheckSquare, Layers, PlusCircle, ArrowLeft, Folder, Trash2, X, Settings, BarChart2, Lock, Trophy } from 'lucide-react'
 import styles           from './PerfilPage.module.css'
 
@@ -831,10 +843,10 @@ export const PerfilPage: React.FC = () => {
                         {/* Texto */}
                         <div className={styles.logroTextoWrap}>
                           <div className={`${styles.logroTitulo} ${desbloqueado ? styles.logroTituloDesbloqueado : styles.logroTituloBloqueado}`}>
-                            {desbloqueado ? logro.nombre : '???'}
+                            {desbloqueado ? renderWithPixelNumbers(logro.nombre, styles) : '???'}
                           </div>
                           <div className={styles.logroDesc}>
-                            {desbloqueado ? logro.descripcion : 'Logro bloqueado'}
+                            {desbloqueado ? renderWithPixelNumbers(logro.descripcion, styles) : 'Logro bloqueado'}
                           </div>
                           
                           {esMiPerfil && desbloqueado && (

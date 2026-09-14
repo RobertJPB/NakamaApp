@@ -737,6 +737,12 @@
   font-weight: 400;
 }
 
+.logroNumber {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.7em;
+  font-weight: 400;
+}
+
 .logroCardBloqueado .logroDesc {
   color: #444;
 }
