@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import { useAuth } from '../../../hooks/useAuth'
 import { useNavigate } from 'react-router-dom'
-import styles from './NakamaPlus.module.css'
+import styles from './NakamaPlusPage.module.css'
 import {
   Sparkles,
   ShieldCheck,
