@@ -14,4 +14,6 @@ export interface Usuario {
   creadoEn: Date
   actualizadoEn: Date
   ultimoAcceso?: Date
+  logroDestacadoId?: string
+  logroDestacado?: any
 }
