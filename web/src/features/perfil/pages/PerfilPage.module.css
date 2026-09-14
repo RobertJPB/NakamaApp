@@ -548,8 +548,8 @@
 }
 
 .logroContador {
-  font-family: 'Pixelify Sans', monospace;
-  font-weight: 500;
+  font-family: 'DotGothic16', sans-serif;
+  font-weight: 400;
   font-size: 1.1rem;
   color: #aaa;
   white-space: nowrap;
@@ -705,9 +705,9 @@
 }
 
 .logroTituloDesbloqueado {
-  font-family: 'Pixelify Sans', monospace;
-  font-weight: 600;
-  font-size: 1rem;
+  font-family: 'DotGothic16', sans-serif;
+  font-weight: 400;
+  font-size: 1.1rem;
   color: #ff55ff;
   text-shadow: 1px 1px 0 #4a004a, 2px 2px 0 #000;
   white-space: normal;
@@ -717,9 +717,9 @@
 }
 
 .logroTituloBloqueado {
-  font-family: 'Pixelify Sans', monospace;
-  font-weight: 600;
-  font-size: 1rem;
+  font-family: 'DotGothic16', sans-serif;
+  font-weight: 400;
+  font-size: 1.1rem;
   color: #666;
   text-shadow: 1px 1px 0 #000;
   white-space: normal;
@@ -728,13 +728,13 @@
 }
 
 .logroDesc {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   color: #c8c8c8;
   text-shadow: 1px 1px 0 #000;
   white-space: normal;
   word-break: break-word;
   line-height: 1.2;
-  font-family: 'Pixelify Sans', monospace;
+  font-family: 'DotGothic16', sans-serif;
   font-weight: 400;
 }
 
