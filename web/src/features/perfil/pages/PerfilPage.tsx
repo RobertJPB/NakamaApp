@@ -849,8 +849,8 @@ export const PerfilPage: React.FC = () => {
                                 border: 'none',
                                 borderRadius: '4px',
                                 cursor: 'pointer',
-                                fontFamily: "'DotGothic16', sans-serif",
-                                fontWeight: 400,
+                                fontFamily: "'Pixelify Sans', monospace",
+                                fontWeight: 500,
                                 alignSelf: 'flex-start'
                               }}
                             >
