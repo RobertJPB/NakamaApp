@@ -704,34 +704,37 @@
 }
 
 .logroTituloDesbloqueado {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 0.55rem;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 600;
+  font-size: 1rem;
   color: #ff55ff;
   text-shadow: 1px 1px 0 #4a004a, 2px 2px 0 #000;
   white-space: normal;
   word-break: break-word;
   letter-spacing: 0.5px;
-  line-height: 1.8;
+  line-height: 1.2;
 }
 
 .logroTituloBloqueado {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 0.55rem;
-  color: #444;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #666;
   text-shadow: 1px 1px 0 #000;
   white-space: normal;
   word-break: break-word;
-  line-height: 1.8;
+  line-height: 1.2;
 }
 
 .logroDesc {
-  font-size: 0.45rem;
+  font-size: 0.85rem;
   color: #c8c8c8;
   text-shadow: 1px 1px 0 #000;
   white-space: normal;
   word-break: break-word;
-  line-height: 1.6;
-  font-family: 'Press Start 2P', monospace;
+  line-height: 1.2;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 400;
 }
 
 .logroCardBloqueado .logroDesc {
@@ -739,24 +742,6 @@
 }
 
 
-/* ── Shine animado en desbloqueado ── */
-@keyframes logroShineMove {
-  0%   { transform: translateX(-120%) skewX(-15deg); opacity: 0; }
-  10%  { opacity: 1; }
-  90%  { opacity: 1; }
-  100% { transform: translateX(300%) skewX(-15deg); opacity: 0; }
-}
-
-.logroShine {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 30%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06) 50%, transparent);
-  animation: logroShineMove 4s ease-in-out infinite;
-  pointer-events: none;
-}
 
 /* ── Skeleton ── */
 .logroCardSkeleton {

@@ -253,6 +253,7 @@ model Usuario {
   creadoEn        DateTime  @default(now()) @map("creado_en")
   actualizadoEn   DateTime  @updatedAt @map("actualizado_en")
   ultimoAcceso    DateTime? @map("ultimo_acceso")
+  logroDestacadoId String?  @map("logro_destacado_id")
 
   // Relaciones
   seguidores              Seguidor[]              @relation("Seguido")
@@ -282,6 +283,7 @@ model Usuario {
   listaManga              ListaUsuarioManga[]
   resenasManga            ResenaManga[]
   recordatoriosEstrenos   RecordatorioEstreno[]
+  logroDestacado          Logro?                  @relation("LogroDestacado", fields: [logroDestacadoId], references: [id], onDelete: SetNull)
 
   @@map("usuarios")
   @@schema("social")
@@ -400,7 +402,8 @@ model Logro {
   condicion   String?  @db.VarChar(50)
   creadoEn    DateTime @default(now()) @map("creado_en")
 
-  usuarios UsuarioLogro[]
+  usuarios           UsuarioLogro[]
+  usuariosDestacando Usuario[]      @relation("LogroDestacado")
 
   @@map("logros")
   @@schema("social")

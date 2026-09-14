@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
 import { MoreHorizontal, Flag, Pencil, AlertTriangle, Trash2 } from 'lucide-react'
 import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions'
+import { getPixelSvgForLogro } from '../../../lib/achievements'
 import styles from './PublicacionCard.module.css'
 
 interface Props { 
@@ -118,7 +119,16 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onComentado, onV
             }
           </div>
           <div>
-            <p className={styles.nombre}>{publicacion.usuario?.nombreDisplay}</p>
+            <p className={styles.nombre} style={{ display: 'flex', alignItems: 'center' }}>
+              {publicacion.usuario?.nombreDisplay}
+              {publicacion.usuario?.logroDestacado && (
+                <span 
+                  style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 14, height: 14 }}
+                  title={publicacion.usuario.logroDestacado.nombre}
+                  dangerouslySetInnerHTML={{ __html: getPixelSvgForLogro(publicacion.usuario.logroDestacado) }}
+                />
+              )}
+            </p>
             <p className={styles.meta}>
               @{publicacion.usuario?.username} · {tiempoRelativo(publicacion.creadoEn)}
               {publicacion.comunidad && (

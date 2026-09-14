@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Search, Sliders, Bell, Menu, X, Library, Table2, Settings, Trophy, LogOut, BarChart2, Calendar } from 'lucide-react'
-import { RuletaIcon } from '../icons/RuletaIcon'
+import { RuletaIcon } from '../../icons/RuletaIcon'
+import { getPixelSvgForLogro } from '../../../lib/achievements'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotificaciones } from '../../hooks/useNotificaciones'
 import { api } from '../../lib/axios'
@@ -408,8 +409,15 @@ export const Header: React.FC = () => {
                     )}
                   </div>
                   <div className={styles.profileMeta}>
-                    <p className={styles.profileName}>
+                    <p className={styles.profileName} style={{ display: 'flex', alignItems: 'center' }}>
                       {usuario?.username ? `@${usuario.username}` : 'Mi perfil'}
+                      {usuario?.logroDestacado && (
+                        <span 
+                          style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 16, height: 16 }}
+                          title={usuario.logroDestacado.nombre}
+                          dangerouslySetInnerHTML={{ __html: getPixelSvgForLogro(usuario.logroDestacado) }}
+                        />
+                      )}
                     </p>
                   </div>
                 </div>

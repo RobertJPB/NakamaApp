@@ -21,6 +21,8 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       creadoEn: raw.creadoEn,
       actualizadoEn: raw.actualizadoEn,
       ultimoAcceso: raw.ultimoAcceso ?? undefined,
+      logroDestacadoId: raw.logroDestacadoId ?? undefined,
+      logroDestacado: raw.logroDestacado ?? undefined,
     }
   }
 
@@ -60,6 +62,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
         perfilPrivado: data.perfilPrivado,
         resenasPublicas: data.resenasPublicas,
         listasPublicas: data.listasPublicas,
+        logroDestacadoId: (data as any).logroDestacadoId,
       },
     })
     return this.mapear(raw)
@@ -125,13 +128,17 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
   }
 
   async findByIdRaw(id: string): Promise<any | null> {
-    return prisma.usuario.findUnique({ where: { id } })
+    return prisma.usuario.findUnique({ 
+      where: { id },
+      include: { logroDestacado: true }
+    })
   }
 
   async findPerfilPorUsername(username: string): Promise<any | null> {
     return prisma.usuario.findUnique({
       where: { username },
       include: {
+        logroDestacado: true,
         _count: {
           select: {
             seguidores: true,

@@ -3,6 +3,7 @@ import { api }             from '../../../lib/axios'
 import styles              from './ResenaCard.module.css'
 import { Star, StarHalf, Lock, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { Link }            from 'react-router-dom'
+import { getPixelSvgForLogro } from '../../../lib/achievements'
 import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions'
 import { useAuth } from '../../../hooks/useAuth'
 import { ReviewModal } from './ReviewModal'
@@ -75,8 +76,15 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
       <div className={styles.entradaContenido}>
         {/* Header: username + anime */}
         <p className={styles.entradaTexto}>
-          <Link to={`/perfil/${resena.usuario?.username}`} className={styles.entradaUsuario}>
+          <Link to={`/perfil/${resena.usuario?.username}`} className={styles.entradaUsuario} style={{ display: 'inline-flex', alignItems: 'center' }}>
             @{resena.usuario?.username}
+            {resena.usuario?.logroDestacado && (
+              <span 
+                style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 14, height: 14 }}
+                title={resena.usuario.logroDestacado.nombre}
+                dangerouslySetInnerHTML={{ __html: getPixelSvgForLogro(resena.usuario.logroDestacado) }}
+              />
+            )}
           </Link>
           {!hideAnimeContext && (
             <>

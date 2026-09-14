@@ -14,6 +14,7 @@ export interface ActualizarPerfilDTO {
   perfilPrivado?: boolean
   resenasPublicas?: boolean
   listasPublicas?: boolean
+  logroDestacadoId?: string
 }
 
 export class ActualizarPerfil implements IUseCase<ActualizarPerfilDTO, any> {
