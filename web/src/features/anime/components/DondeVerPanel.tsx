@@ -147,12 +147,6 @@ export const DondeVerPanel: React.FC<DondeVerPanelProps> = ({
                       className={styles.platformIconImg} 
                     />
                     <span className={styles.platformName}>{p.nombre}</span>
-                    <span
-                      className={styles.platformTipo}
-                      style={{ color: tipo.color }}
-                    >
-                      {tipo.label}
-                    </span>
                   </a>
                 )
               })}

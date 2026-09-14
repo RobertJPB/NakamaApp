@@ -492,6 +492,7 @@ export const AnimePage: React.FC = () => {
               <div className={styles.merchSection}>
                 <MerchandisingSection
                   tituloAnime={anime.titulo}
+                  imagenAnime={anime.imagenUrl}
                   tags={anime.merchandisingTags ?? []}
                 />
               </div>

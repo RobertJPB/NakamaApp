@@ -1,0 +1,21 @@
+export interface MerchandisingItem {
+  titulo: string;
+  precio: string;
+  imagen: string;
+  url: string;
+  tienda: string;
+}
+
+export interface MerchandisingProvider {
+  /**
+   * Nombre de la tienda proveedora (ej. Amazon, eBay)
+   */
+  readonly name: string;
+
+  /**
+   * Busca productos dado un título de anime y devuelve una lista
+   * @param query Título o término de búsqueda (ej. "Naruto figure")
+   * @param limit Límite aproximado de resultados deseados
+   */
+  searchProducts(query: string, limit?: number): Promise<MerchandisingItem[]>;
+}

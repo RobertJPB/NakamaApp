@@ -432,7 +432,7 @@
   
   .leftActions { 
     grid-area: actions; 
-    margin-top: 32px; /* Push down to center align with poster visually */
+    margin-top: 8px; /* Subido para estar simétrico con el póster */
     display: flex; 
     flex-direction: column; 
     justify-content: center;

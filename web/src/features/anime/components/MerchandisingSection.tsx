@@ -1,98 +1,75 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import styles from './MerchandisingSection.module.css'
-import { ShoppingBag, ExternalLink } from 'lucide-react'
+import { ShoppingBag, ExternalLink, Loader2 } from 'lucide-react'
 
-interface MerchandisingItem {
+export interface MerchandisingItem {
   titulo: string
   descripcion?: string
   precio?: string
   imagen?: string
   url: string
   tienda?: string
+  tipoCss?: string
 }
 
 interface MerchandisingSectionProps {
   tituloAnime: string
+  imagenAnime?: string
   tags?: string[]
   items?: MerchandisingItem[]
 }
 
-// Links de afiliado de Amazon por defecto basados en el título
-function getDefaultItems(titulo: string): MerchandisingItem[] {
-  const q = encodeURIComponent(titulo)
-  
-  return [
-    {
-      titulo: `Figura Coleccionable - ${titulo}`,
-      precio: 'Ver en tienda',
-      url: `https://www.amazon.com/s?k=${q}+figura&tag=nakama-21`,
-      tienda: 'Amazon',
-      imagen: 'https://images.unsplash.com/photo-1608889175123-8ee362201f81?w=400&q=80',
-    },
-    {
-      titulo: `Manga Oficial - Tomo 1`,
-      precio: 'Ver en tienda',
-      url: `https://www.amazon.com/s?k=${q}+manga&tag=nakama-21`,
-      tienda: 'Amazon',
-      imagen: 'https://images.unsplash.com/photo-1612487528505-d2338264c821?w=400&q=80',
-    },
-    {
-      titulo: `Ropa y Accesorios Oficiales`,
-      precio: 'Ver en tienda',
-      url: `https://www.amazon.com/s?k=${q}+merch&tag=nakama-21`,
-      tienda: 'Amazon',
-      imagen: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=400&q=80',
-    },
-    {
-      titulo: `Póster HD Original`,
-      precio: 'Ver en tienda',
-      url: `https://www.amazon.com/s?k=${q}+poster&tag=nakama-21`,
-      tienda: 'Amazon',
-      imagen: 'https://images.unsplash.com/photo-1581022295087-35e593704911?w=400&q=80',
-    },
-    {
-      titulo: `Artbook & Ilustraciones`,
-      precio: 'Ver en tienda',
-      url: `https://www.amazon.com/s?k=${q}+artbook&tag=nakama-21`,
-      tienda: 'Amazon',
-      imagen: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80',
-    },
-    {
-      titulo: `Llavero de Colección`,
-      precio: 'Ver en tienda',
-      url: `https://www.amazon.com/s?k=${q}+llavero&tag=nakama-21`,
-      tienda: 'Amazon',
-      imagen: 'https://images.unsplash.com/photo-1590736969955-71cc94801759?w=400&q=80',
-    },
-    {
-      titulo: `Taza Temática`,
-      precio: 'Ver en tienda',
-      url: `https://www.amazon.com/s?k=${q}+taza&tag=nakama-21`,
-      tienda: 'Amazon',
-      imagen: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=400&q=80',
-    },
-    {
-      titulo: `Banda Sonora (OST)`,
-      precio: 'Ver en tienda',
-      url: `https://www.amazon.com/s?k=${q}+ost+cd&tag=nakama-21`,
-      tienda: 'Amazon',
-      imagen: 'https://images.unsplash.com/photo-1619983081563-430f63602796?w=400&q=80',
-    },
-  ]
-}
-
 const TIENDA_COLORS: Record<string, string> = {
+  'amazon (proxy)': '#ff9900',
   amazon: '#ff9900',
   'amazon.co.jp': '#ff9900',
+  ebay: '#86B817', // Color clásico de eBay o similar
+  crunchyroll: '#f47521',
+  'apple music (ost)': '#fa243c',
   default: 'var(--color-acento)',
 }
 
 export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
   tituloAnime,
+  imagenAnime,
   tags,
   items,
 }) => {
-  const productos = items && items.length > 0 ? items : getDefaultItems(tituloAnime)
+  const [productos, setProductos] = useState<MerchandisingItem[]>(items || [])
+  const [cargando, setCargando] = useState(!items)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    if (items && items.length > 0) {
+      setProductos(items)
+      setCargando(false)
+      return
+    }
+
+    const fetchMerchandising = async () => {
+      try {
+        setCargando(true)
+        const res = await fetch(`http://localhost:4000/api/merchandising/search?q=${encodeURIComponent(tituloAnime)}&limit=8`)
+        if (!res.ok) throw new Error('Error fetching merch')
+        
+        const data = await res.json()
+        if (data && data.data) {
+          setProductos(data.data)
+        }
+      } catch (err) {
+        console.error(err)
+        setError(true)
+      } finally {
+        setCargando(false)
+      }
+    }
+
+    fetchMerchandising()
+  }, [tituloAnime, items])
+
+  if (error && productos.length === 0) {
+    return null; // Si hay error y no hay fallback, no mostramos la sección
+  }
 
   return (
     <section className={styles.section}>
@@ -101,41 +78,48 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
       </div>
 
       <div className={styles.slider}>
-        {productos.map((item, i) => {
-          const tiendaKey = (item.tienda || '').toLowerCase()
-          const tiendaColor = TIENDA_COLORS[tiendaKey] || TIENDA_COLORS.default
+        {cargando && productos.length === 0 ? (
+          <div className={styles.loadingState}>
+            <Loader2 className={styles.spinner} size={24} />
+            <span>Buscando productos reales en múltiples tiendas...</span>
+          </div>
+        ) : (
+          productos.map((item, i) => {
+            const tiendaKey = (item.tienda || '').toLowerCase()
+            const tiendaColor = TIENDA_COLORS[tiendaKey] || TIENDA_COLORS.default
 
-          return (
-            <a
-              key={i}
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.productCard}
-            >
-              <div className={styles.productImage}>
-                {item.imagen ? (
-                  <img src={item.imagen} alt={item.titulo} />
-                ) : (
-                  <ShoppingBag size={32} className={styles.productIcon} />
-                )}
-              </div>
-              <div className={styles.productInfo}>
-                <span className={styles.productTitle} title={item.titulo}>{item.titulo}</span>
-                <div className={styles.productFooter}>
-                  {item.precio && (
-                    <span className={styles.productPrice}>{item.precio}</span>
-                  )}
-                  {item.tienda && (
-                    <span className={styles.productStore} style={{ color: tiendaColor }}>
-                      {item.tienda} <ExternalLink size={10} style={{ marginLeft: 2, display: 'inline-block' }} />
-                    </span>
+            return (
+              <a
+                key={i}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.productCard}
+              >
+                <div className={`${styles.productImage} ${item.tipoCss ? styles[item.tipoCss] : ''}`}>
+                  {item.imagen ? (
+                    <img src={item.imagen} alt={item.titulo} />
+                  ) : (
+                    <ShoppingBag size={32} className={styles.productIcon} />
                   )}
                 </div>
-              </div>
-            </a>
-          )
-        })}
+                <div className={styles.productInfo}>
+                  <span className={styles.productTitle} title={item.titulo}>{item.titulo}</span>
+                  <div className={styles.productFooter}>
+                    {item.precio && (
+                      <span className={styles.productPrice}>{item.precio}</span>
+                    )}
+                    {item.tienda && (
+                      <span className={styles.productStore} style={{ color: tiendaColor }}>
+                        {item.tienda} <ExternalLink size={10} style={{ marginLeft: 2, display: 'inline-block' }} />
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </a>
+            )
+          })
+        )}
       </div>
     </section>
   )
