@@ -406,6 +406,7 @@
 
   .infoRow { order: 2; }
   .section { order: 3; }
+  .merchSection { order: 4; }
   
   .subtitle {
     flex-wrap: wrap;

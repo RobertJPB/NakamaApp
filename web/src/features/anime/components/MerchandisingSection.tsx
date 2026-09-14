@@ -19,27 +19,37 @@ interface MerchandisingSectionProps {
 
 // Links de afiliado de Amazon por defecto basados en el título
 function getDefaultItems(titulo: string): MerchandisingItem[] {
-  const q = encodeURIComponent(titulo + ' anime')
-  const qFig = encodeURIComponent(titulo + ' figura coleccionable')
-  const qManga = encodeURIComponent(titulo + ' manga')
-
+  const q = encodeURIComponent(titulo)
+  
   return [
     {
-      titulo: 'Figuras y Coleccionables',
-      descripcion: `Figuras oficiales de ${titulo}`,
-      url: `https://www.amazon.com/s?k=${qFig}&tag=nakama-21`,
+      titulo: `Figura Coleccionable - ${titulo}`,
+      precio: 'Ver en tienda',
+      url: `https://www.amazon.com/s?k=${q}+figura&tag=nakama-21`,
       tienda: 'Amazon',
     },
     {
-      titulo: 'Manga Oficial',
-      descripcion: `Tomos del manga de ${titulo}`,
-      url: `https://www.amazon.com/s?k=${qManga}&tag=nakama-21`,
+      titulo: `Manga Oficial - Tomo 1`,
+      precio: 'Ver en tienda',
+      url: `https://www.amazon.com/s?k=${q}+manga&tag=nakama-21`,
       tienda: 'Amazon',
     },
     {
-      titulo: 'Ropa y Accesorios',
-      descripcion: `Merchandising oficial de ${titulo}`,
+      titulo: `Ropa y Accesorios Oficiales`,
+      precio: 'Ver en tienda',
       url: `https://www.amazon.com/s?k=${q}+merch&tag=nakama-21`,
+      tienda: 'Amazon',
+    },
+    {
+      titulo: `Póster HD Original`,
+      precio: 'Ver en tienda',
+      url: `https://www.amazon.com/s?k=${q}+poster&tag=nakama-21`,
+      tienda: 'Amazon',
+    },
+    {
+      titulo: `Artbook & Ilustraciones`,
+      precio: 'Ver en tienda',
+      url: `https://www.amazon.com/s?k=${q}+artbook&tag=nakama-21`,
       tienda: 'Amazon',
     },
   ]
@@ -65,7 +75,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
         <span className={styles.afiliadoBadge}>Links de afiliado</span>
       </div>
 
-      <div className={styles.grid}>
+      <div className={styles.slider}>
         {productos.map((item, i) => {
           const tiendaKey = (item.tienda || '').toLowerCase()
           const tiendaColor = TIENDA_COLORS[tiendaKey] || TIENDA_COLORS.default
@@ -76,27 +86,27 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={styles.card}
+              className={styles.productCard}
             >
-              <div className={styles.cardIcon}>
-                <ShoppingBag size={18} />
-              </div>
-              <div className={styles.cardInfo}>
-                <span className={styles.cardTitle}>{item.titulo}</span>
-                {item.descripcion && (
-                  <span className={styles.cardDesc}>{item.descripcion}</span>
-                )}
-                {item.precio && (
-                  <span className={styles.cardPrice}>{item.precio}</span>
+              <div className={styles.productImage}>
+                {item.imagen ? (
+                  <img src={item.imagen} alt={item.titulo} />
+                ) : (
+                  <ShoppingBag size={32} className={styles.productIcon} />
                 )}
               </div>
-              <div className={styles.cardRight}>
-                {item.tienda && (
-                  <span className={styles.tiendaBadge} style={{ color: tiendaColor }}>
-                    {item.tienda}
-                  </span>
-                )}
-                <ExternalLink size={13} className={styles.cardExternal} />
+              <div className={styles.productInfo}>
+                <span className={styles.productTitle} title={item.titulo}>{item.titulo}</span>
+                <div className={styles.productFooter}>
+                  {item.precio && (
+                    <span className={styles.productPrice}>{item.precio}</span>
+                  )}
+                  {item.tienda && (
+                    <span className={styles.productStore} style={{ color: tiendaColor }}>
+                      {item.tienda} <ExternalLink size={10} style={{ marginLeft: 2, display: 'inline-block' }} />
+                    </span>
+                  )}
+                </div>
               </div>
             </a>
           )
