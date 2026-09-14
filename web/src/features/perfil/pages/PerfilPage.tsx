@@ -851,13 +851,13 @@ export const PerfilPage: React.FC = () => {
                           
                           {esMiPerfil && desbloqueado && (
                             <button
-                              onClick={(e) => { e.stopPropagation(); handleEquiparLogro(logro.logroId); }}
+                              onClick={(e) => { e.stopPropagation(); handleEquiparLogro(logro.id); }}
                               style={{
                                 marginTop: '8px',
                                 padding: '4px 8px',
                                 fontSize: '10px',
-                                background: perfil.logroDestacadoId === logro.logroId ? 'var(--color-primario)' : 'rgba(255,255,255,0.1)',
-                                color: perfil.logroDestacadoId === logro.logroId ? '#000' : '#fff',
+                                background: perfil.logroDestacadoId === logro.id ? 'var(--color-primario)' : 'rgba(255,255,255,0.1)',
+                                color: perfil.logroDestacadoId === logro.id ? '#000' : '#fff',
                                 border: 'none',
                                 borderRadius: '4px',
                                 cursor: 'pointer',
@@ -866,7 +866,7 @@ export const PerfilPage: React.FC = () => {
                                 alignSelf: 'flex-start'
                               }}
                             >
-                              {perfil.logroDestacadoId === logro.logroId ? '★ Equipado' : 'Equipar'}
+                              {perfil.logroDestacadoId === logro.id ? '★ Equipado' : 'Equipar'}
                             </button>
                           )}
                         </div>
