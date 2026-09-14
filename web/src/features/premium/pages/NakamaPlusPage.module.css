@@ -22,20 +22,7 @@
   gap: 20px;
 }
 
-.heroBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  background: linear-gradient(135deg, rgba(255, 193, 7, 0.15), rgba(255, 140, 0, 0.08));
-  border: 1px solid rgba(255, 193, 7, 0.3);
-  border-radius: 100px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #ffc107;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
+
 
 .heroTitle {
   font-size: clamp(28px, 5vw, 42px);
@@ -92,51 +79,91 @@
   letter-spacing: -0.3px;
 }
 
-/* ── Beneficios ── */
+/* ── Beneficios (Bento Box) ── */
 .beneficiosGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
 }
 
 .beneficioCard {
+  position: relative;
+  overflow: hidden;
   display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  padding: 18px;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px;
+  min-height: 200px;
   background: var(--color-surface);
   border: 1px solid var(--color-borde-suave);
-  border-radius: 12px;
-  transition: border-color 0.2s, transform 0.2s;
+  border-radius: 20px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.beneficioCard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at top right, var(--hover-color), transparent 70%);
+  opacity: 0.1;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.beneficioCard:hover::before {
+  opacity: 0.25;
 }
 
 .beneficioCard:hover {
-  border-color: rgba(255, 193, 7, 0.2);
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
 .beneficioIcon {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+.beneficioContent {
+  position: relative;
+  z-index: 1;
 }
 
 .beneficioTitulo {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 800;
   color: var(--color-texto);
-  margin: 0 0 4px;
+  margin: 0 0 8px;
+  letter-spacing: -0.5px;
 }
 
 .beneficioDesc {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-texto-muted);
   margin: 0;
   line-height: 1.5;
+  max-width: 90%;
+}
+
+.bentoWide {
+  grid-column: span 2;
+}
+
+.bentoSquare {
+  grid-column: span 1;
+}
+
+.bentoFull {
+  grid-column: span 3;
 }
 
 /* ── Tabla comparativa ── */
@@ -374,6 +401,10 @@
 
   .beneficiosGrid {
     grid-template-columns: 1fr;
+  }
+  .bentoWide, .bentoSquare, .bentoFull {
+    grid-column: span 1;
+    min-height: 160px;
   }
 
   .planesGrid {

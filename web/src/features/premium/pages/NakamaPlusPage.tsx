@@ -3,56 +3,53 @@ import { Layout } from '../../../components/shared/Layout'
 import { useAuth } from '../../../hooks/useAuth'
 import { useNavigate } from 'react-router-dom'
 import styles from './NakamaPlusPage.module.css'
-import {
   Sparkles,
   ShieldCheck,
   Palette,
   BellOff,
-  Star,
   Trophy,
-  Zap,
   Check,
   Crown,
   CreditCard,
   Lock,
+  Library,
 } from 'lucide-react'
 
 const BENEFICIOS = [
   {
-    icon: <BellOff size={22} />,
-    titulo: 'Sin anuncios',
-    desc: 'Navega por Nakama sin ningún tipo de publicidad o interrupción.',
+    icon: <BellOff size={28} />,
+    titulo: 'Experiencia inmersiva',
+    desc: 'Navega por toda la plataforma sin interrupciones. Cero anuncios, 100% anime.',
     color: '#43b581',
+    className: 'bentoWide'
   },
   {
-    icon: <Palette size={22} />,
-    titulo: 'Nombre exclusivo',
-    desc: 'Personaliza tu nombre con colores, gradientes y animaciones únicas.',
-    color: '#9c88ff',
-  },
-  {
-    icon: <ShieldCheck size={22} />,
-    titulo: 'Badge verificado',
-    desc: 'Muestra el ícono ✦ Plus junto a tu nombre en toda la plataforma.',
+    icon: <ShieldCheck size={28} />,
+    titulo: 'Status verificado',
+    desc: 'Luce el badge ✦ Premium en tu perfil y reseñas.',
     color: '#ffc107',
+    className: 'bentoSquare'
   },
   {
-    icon: <Star size={22} />,
-    titulo: 'Hasta 10 favoritos',
-    desc: 'Añade hasta 10 animes a tu sección de favoritos del perfil (vs 4 en el plan gratuito).',
+    icon: <Library size={28} />,
+    titulo: 'Colecciones sin límite',
+    desc: 'Crea todas las listas personalizadas que quieras (Gratis: 10 listas).',
     color: '#ff6b81',
+    className: 'bentoSquare'
   },
   {
-    icon: <Trophy size={22} />,
-    titulo: 'Estadísticas avanzadas',
-    desc: 'Accede a gráficos detallados sobre tus hábitos de consumo y géneros favoritos.',
+    icon: <Trophy size={28} />,
+    titulo: 'Insights avanzados',
+    desc: 'Descubre tus géneros más vistos y analiza tus hábitos con estadísticas.',
     color: '#4fc3f7',
+    className: 'bentoWide'
   },
   {
-    icon: <Zap size={22} />,
-    titulo: 'Acceso prioritario',
-    desc: 'Sé el primero en probar nuevas funciones y betas de la plataforma.',
-    color: '#ff9800',
+    icon: <Palette size={28} />,
+    titulo: 'Identidad única',
+    desc: 'Personaliza tu nombre con colores, gradientes y un marco para tu avatar.',
+    color: '#9c88ff',
+    className: 'bentoFull'
   },
 ]
 
@@ -101,10 +98,6 @@ export const NakamaPlusPage: React.FC = () => {
       <div className={styles.page}>
         {/* ── Hero ── */}
         <div className={styles.hero}>
-          <div className={styles.heroBadge}>
-            <Crown size={14} />
-            <span>Nakama Plus</span>
-          </div>
           <h1 className={styles.heroTitle}>
             Eleva tu experiencia<br />
             <span className={styles.heroGradient}>al siguiente nivel</span>
@@ -122,16 +115,19 @@ export const NakamaPlusPage: React.FC = () => {
           )}
         </div>
 
-        {/* ── Beneficios ── */}
+        {/* ── Beneficios (Bento Box) ── */}
         <section className={styles.beneficiosSection}>
-          <h2 className={styles.sectionTitle}>¿Qué incluye?</h2>
           <div className={styles.beneficiosGrid}>
             {BENEFICIOS.map((b, i) => (
-              <div key={i} className={styles.beneficioCard}>
+              <div 
+                key={i} 
+                className={`${styles.beneficioCard} ${styles[b.className]}`}
+                style={{ '--hover-color': b.color } as React.CSSProperties}
+              >
                 <div className={styles.beneficioIcon} style={{ color: b.color, background: b.color + '18' }}>
                   {b.icon}
                 </div>
-                <div>
+                <div className={styles.beneficioContent}>
                   <h3 className={styles.beneficioTitulo}>{b.titulo}</h3>
                   <p className={styles.beneficioDesc}>{b.desc}</p>
                 </div>
@@ -142,24 +138,23 @@ export const NakamaPlusPage: React.FC = () => {
 
         {/* ── Comparación ── */}
         <section className={styles.comparacionSection}>
-          <h2 className={styles.sectionTitle}>Gratuito vs Plus</h2>
+          <h2 className={styles.sectionTitle}>Comparativa</h2>
           <div className={styles.tabla}>
             <div className={styles.tablaHeader}>
               <span className={styles.tablaFeature}>Función</span>
               <span className={styles.tablaPlan}>Gratis</span>
               <span className={`${styles.tablaPlan} ${styles.tablaPlanPlus}`}>
-                <Crown size={13} /> Plus
+                <Crown size={13} /> Premium
               </span>
             </div>
             {[
               { feature: 'Acceso a la plataforma', gratis: true, plus: true },
-              { feature: 'Reseñas y listas', gratis: true, plus: true },
-              { feature: 'Animes favoritos', gratis: '4 máx.', plus: '10 máx.' },
+              { feature: 'Límite de Favoritos', gratis: '10 máx.', plus: '10 máx.' },
               { feature: 'Anuncios', gratis: 'Sí', plus: 'No' },
-              { feature: 'Badge Plus', gratis: false, plus: true },
+              { feature: 'Listas personalizadas', gratis: '10 máx.', plus: 'Ilimitadas' },
+              { feature: 'Badge Premium', gratis: false, plus: true },
               { feature: 'Nombre personalizado', gratis: false, plus: true },
               { feature: 'Estadísticas avanzadas', gratis: false, plus: true },
-              { feature: 'Acceso anticipado', gratis: false, plus: true },
             ].map((row, i) => (
               <div key={i} className={styles.tablaRow}>
                 <span className={styles.tablaFeature}>{row.feature}</span>
