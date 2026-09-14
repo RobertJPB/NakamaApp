@@ -15,6 +15,11 @@ export interface ActualizarPerfilDTO {
   resenasPublicas?: boolean
   listasPublicas?: boolean
   logroDestacadoId?: string
+  nameStyleConfig?: {
+    color?: string
+    gradient?: string
+    animation?: string
+  }
 }
 
 export class ActualizarPerfil implements IUseCase<ActualizarPerfilDTO, any> {
@@ -29,6 +34,10 @@ export class ActualizarPerfil implements IUseCase<ActualizarPerfilDTO, any> {
       if (existing) {
         throw new AppError('El username ya está en uso', 400)
       }
+    }
+
+    if (input.nameStyleConfig && !usuario.isPlus) {
+      throw new AppError('Solo los usuarios de Nakama Plus pueden personalizar el estilo de su nombre', 403)
     }
 
     const { usuarioId, ...campos } = input

@@ -12,6 +12,8 @@ import styles              from './AnimePage.module.css'
 import { tipoAnimeLabel, traducirGenero } from '../../../lib/animeLabels'
 import { translateToSpanish } from '../../../lib/translate'
 import { Eye, Heart, Clock, Star, Share2, Users, Edit3, ChevronLeft, ChevronRight } from 'lucide-react'
+import { DondeVerPanel }        from '../components/DondeVerPanel'
+import { MerchandisingSection } from '../components/MerchandisingSection'
 
 export const AnimePage: React.FC = () => {
   const { id }                    = useParams<{ id: string }>()
@@ -342,6 +344,12 @@ export const AnimePage: React.FC = () => {
                     </span>
                   )}
                 </div>
+
+                {/* ── Dónde Ver ── */}
+                <DondeVerPanel
+                  tituloAnime={anime.titulo}
+                  streamingLinks={anime.streamingLinks ?? null}
+                />
                 
                 <button 
                   className={`${styles.leftBtn} ${styles.reviewBtn}`}
@@ -479,6 +487,12 @@ export const AnimePage: React.FC = () => {
                   )})()}
                 </div>
               </section>
+
+              {/* ── MERCHANDISING ── */}
+              <MerchandisingSection
+                tituloAnime={anime.titulo}
+                tags={anime.merchandisingTags ?? []}
+              />
             </main>
           </div>
 

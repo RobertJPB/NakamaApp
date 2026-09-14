@@ -1,26 +1,56 @@
-import { Request, Response } from 'express'
+import { Request, Response, NextFunction } from 'express'
+import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
+import { container } from '../../infrastructure/container'
+import { AppError } from '../middlewares/error.middleware'
 
 export class ReporteController {
-  crearReporte = async (req: Request, res: Response): Promise<void> => {
+  crear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const { tipo, referenciaId } = req.body
-      const usuarioId = (req as any).usuarioId
+      if (!req.userId) throw new AppError('No autenticado', 401)
+      const reporte = await container.crearReporte.execute({
+        reportadorId: req.userId,
+        reportadoId: req.body.reportadoId,
+        tipoContenido: req.body.tipoContenido,
+        contenidoId: req.body.contenidoId,
+        motivo: req.body.motivo,
+        descripcion: req.body.descripcion,
+      })
+      res.status(201).json(reporte)
+    } catch (err) {
+      next(err)
+    }
+  }
 
-      if (!tipo || !referenciaId) {
-        res.status(400).json({ error: 'Faltan datos para el reporte' })
-        return
+  listar = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.userId) throw new AppError('No autenticado', 401)
+      const admin = await container.usuarioRepo.findById(req.userId)
+      if (!admin || (admin.role !== 'ADMIN' && admin.role !== 'MOD')) {
+        throw new AppError('Acceso denegado', 403)
       }
 
-      // En un entorno de producción, aquí guardaríamos el reporte en la base de datos
-      // y notificaríamos a los moderadores. Por ahora, solo lo registraremos en consola.
-      console.log(
-        `NUEVO REPORTE [${tipo}]: ID Referencia = ${referenciaId}, Reportado por = ${usuarioId}`
-      )
+      const reportes = await container.listarReportes.execute({
+        estado: req.query.estado as string,
+      })
+      res.json(reportes)
+    } catch (err) {
+      next(err)
+    }
+  }
 
-      res.status(201).json({ mensaje: 'Reporte recibido exitosamente' })
-    } catch (error) {
-      console.error('Error al crear reporte:', error)
-      res.status(500).json({ error: 'Error interno al procesar el reporte' })
+  resolver = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.userId) throw new AppError('No autenticado', 401)
+
+      const reporte = await container.resolverReporte.execute({
+        adminId: req.userId,
+        reporteId: req.params.id,
+        estado: req.body.estado,
+        notasAdmin: req.body.notasAdmin,
+      })
+      res.json(reporte)
+    } catch (err) {
+      next(err)
     }
   }
 }

@@ -23,6 +23,10 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       ultimoAcceso: raw.ultimoAcceso ?? undefined,
       logroDestacadoId: raw.logroDestacadoId ?? undefined,
       logroDestacado: raw.logroDestacado ?? undefined,
+      role: (raw.rol ?? raw.role ?? 'USER') as 'USER' | 'MOD' | 'ADMIN',
+      isPlus: raw.esPremium ?? raw.isPlus ?? false,
+      plusExpiresAt: raw.premiumHasta ?? raw.plusExpiresAt ?? undefined,
+      nameStyleConfig: raw.configuracionNombre ?? raw.nameStyleConfig ?? undefined,
     }
   }
 

@@ -15,7 +15,8 @@ import {
   Menu,
   ChevronRight,
   BarChart2,
-  Calendar
+  Calendar,
+  Crown,
 } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { useAuth } from '../../hooks/useAuth'
@@ -99,6 +100,17 @@ export const Sidebar: React.FC = () => {
         </Link>
         <Link to="/configuracion" className={`${styles.menuLink} ${isActive('/configuracion') ? styles.menuLinkActive : ''}`} title="Configuración">
           <Settings className={styles.menuIcon} size={16} />
+        </Link>
+
+        <div className={styles.menuDivider} />
+
+        {/* Botón Nakama Plus */}
+        <Link
+          to="/premium"
+          className={`${styles.menuLink} ${styles.premiumLink} ${isActive('/premium') ? styles.premiumLinkActive : ''}`}
+          title="Nakama Plus"
+        >
+          <Crown size={16} className={styles.premiumIcon} />
         </Link>
       </nav>
 

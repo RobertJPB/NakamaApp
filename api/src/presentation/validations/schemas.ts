@@ -23,6 +23,13 @@ export const actualizarPerfilSchema = z.object({
   resenasPublicas: z.boolean().optional(),
   listasPublicas: z.boolean().optional(),
   logroDestacadoId: z.string().nullable().optional(),
+  nameStyleConfig: z
+    .object({
+      color: z.string().optional(),
+      gradient: z.string().optional(),
+      animation: z.string().optional(),
+    })
+    .optional(),
 })
 
 export const crearResenaSchema = z.object({

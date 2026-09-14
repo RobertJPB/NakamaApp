@@ -16,4 +16,12 @@ export interface Usuario {
   ultimoAcceso?: Date
   logroDestacadoId?: string
   logroDestacado?: any
+  role: 'USER' | 'MOD' | 'ADMIN'
+  isPlus: boolean
+  plusExpiresAt?: Date
+  nameStyleConfig?: {
+    color?: string
+    gradient?: string
+    animation?: string
+  }
 }

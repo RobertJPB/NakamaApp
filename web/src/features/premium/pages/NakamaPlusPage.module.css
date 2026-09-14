@@ -1,0 +1,389 @@
+/* ══════════════════════════════════════════════
+   NakamaPlusPage.module.css
+   ══════════════════════════════════════════════ */
+
+.page {
+  min-height: 100vh;
+  padding: 0 0 80px;
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+
+/* ── Hero ── */
+.hero {
+  padding: 60px 24px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.heroBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.15), rgba(255, 140, 0, 0.08));
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffc107;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.heroTitle {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 900;
+  color: var(--color-texto);
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -1px;
+}
+
+.heroGradient {
+  background: linear-gradient(135deg, #ffc107, #ff8c00, #ffeb3b);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.heroSubtitle {
+  font-size: 16px;
+  color: var(--color-texto-suave);
+  line-height: 1.6;
+  max-width: 520px;
+  margin: 0;
+}
+
+.yaPremium {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: rgba(67, 181, 129, 0.12);
+  border: 1px solid rgba(67, 181, 129, 0.3);
+  border-radius: 8px;
+  color: #43b581;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ── Secciones ── */
+.beneficiosSection,
+.comparacionSection,
+.planesSection {
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-texto);
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+/* ── Beneficios ── */
+.beneficiosGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.beneficioCard {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 12px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.beneficioCard:hover {
+  border-color: rgba(255, 193, 7, 0.2);
+  transform: translateY(-2px);
+}
+
+.beneficioIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.beneficioTitulo {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-texto);
+  margin: 0 0 4px;
+}
+
+.beneficioDesc {
+  font-size: 12px;
+  color: var(--color-texto-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── Tabla comparativa ── */
+.tabla {
+  background: var(--color-surface);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tablaHeader {
+  display: grid;
+  grid-template-columns: 1fr 80px 80px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+
+.tablaRow {
+  display: grid;
+  grid-template-columns: 1fr 80px 80px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  transition: background 0.15s;
+}
+
+.tablaRow:last-child {
+  border-bottom: none;
+}
+
+.tablaRow:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.tablaFeature {
+  font-size: 13px;
+  color: var(--color-texto-suave);
+  display: flex;
+  align-items: center;
+}
+
+.tablaPlan {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-texto-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.tablaPlanPlus {
+  color: #ffc107;
+}
+
+.tablaValue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tablaValuePlus {
+  /* slight highlight column */
+}
+
+.checkOk {
+  color: var(--color-texto-muted);
+}
+
+.checkOkPlus {
+  color: #ffc107;
+}
+
+.checkNo {
+  color: var(--color-texto-muted);
+  opacity: 0.3;
+  font-size: 16px;
+}
+
+.tablaText {
+  font-size: 12px;
+  color: var(--color-texto-muted);
+}
+
+.tablaTextPlus {
+  font-size: 12px;
+  color: #ffc107;
+  font-weight: 600;
+}
+
+/* ── Planes ── */
+.planesGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.planCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 24px 20px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-borde-suave);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.planCard:hover {
+  border-color: rgba(255, 193, 7, 0.3);
+}
+
+.planSeleccionado {
+  border-color: #ffc107 !important;
+  background: rgba(255, 193, 7, 0.06);
+}
+
+.planPopular {
+  border-color: rgba(255, 193, 7, 0.2);
+}
+
+.popularBadge {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #ffc107, #ff8c00);
+  color: #1a1a1a;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 12px;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.planNombre {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-texto-muted);
+}
+
+.planPrecio {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--color-texto);
+  letter-spacing: -1px;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.planPeriodo {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto-muted);
+  letter-spacing: 0;
+}
+
+.planAhorro {
+  font-size: 11px;
+  font-weight: 700;
+  color: #43b581;
+  background: rgba(67, 181, 129, 0.12);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.planCheck {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: #ffc107;
+}
+
+/* ── CTA ── */
+.btnSuscribirse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, #ffc107, #ff8c00);
+  color: #1a1a1a;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 24px rgba(255, 193, 7, 0.3);
+}
+
+.btnSuscribirse:hover:not(:disabled) {
+  box-shadow: 0 6px 32px rgba(255, 193, 7, 0.5);
+  transform: translateY(-2px);
+}
+
+.btnSuscribirse:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pagoSeguro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--color-texto-muted);
+  margin: 0;
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .hero {
+    padding: 32px 16px 0;
+  }
+
+  .beneficiosSection,
+  .comparacionSection,
+  .planesSection {
+    padding: 0 16px;
+  }
+
+  .beneficiosGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .planesGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .tablaHeader,
+  .tablaRow {
+    grid-template-columns: 1fr 60px 70px;
+    gap: 4px;
+    padding: 10px 12px;
+  }
+}

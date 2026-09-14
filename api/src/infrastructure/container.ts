@@ -16,6 +16,7 @@ import { PrismaEstadisticasRepository } from './repositories/PrismaEstadisticasR
 import { PrismaLogroRepository } from './repositories/PrismaLogroRepository'
 import { RedisFeedCache } from './cache/RedisFeedCache'
 import { PrismaRecordatorioRepository } from './repositories/PrismaRecordatorioRepository'
+import { ReporteRepository } from './repositories/ReporteRepository'
 
 // Servicios
 import { KitsuService } from './external/kitsu/KitsuService'
@@ -86,6 +87,9 @@ import {
 } from '../application/usecases/comunidad/ComunidadUseCasesPrisma'
 import { LogrosUseCases } from '../application/usecases/logros/LogrosUseCases'
 import { RecordatorioController } from '../presentation/controllers/RecordatorioController'
+import { CrearReporte } from '../application/usecases/reporte/CrearReporte'
+import { ListarReportes } from '../application/usecases/reporte/ListarReportes'
+import { ResolverReporte } from '../application/usecases/reporte/ResolverReporte'
 
 // Repositorios instanciados una sola vez (singleton)
 const animeRepo = new PrismaAnimeRepository()
@@ -105,6 +109,7 @@ const estadisticasRepo = new PrismaEstadisticasRepository(prisma)
 const logroRepo = new PrismaLogroRepository(prisma)
 const feedCache = new RedisFeedCache()
 const recordatorioRepo = new PrismaRecordatorioRepository(prisma)
+const reporteRepo = new ReporteRepository(prisma)
 
 // Servicios instanciados
 const animeService = new KitsuService()
@@ -124,6 +129,7 @@ export const container = {
   estadisticasRepo,
   resenaRepo,
   recordatorioRepo,
+  reporteRepo,
 
   // Servicios
   animeService,
@@ -200,4 +206,9 @@ export const container = {
 
   // Logros
   logrosUseCases: new LogrosUseCases(logroRepo),
+
+  // Reportes
+  crearReporte: new CrearReporte(reporteRepo),
+  listarReportes: new ListarReportes(reporteRepo),
+  resolverReporte: new ResolverReporte(reporteRepo, usuarioRepo),
 }

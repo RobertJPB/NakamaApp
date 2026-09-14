@@ -29,6 +29,8 @@ export class PrismaAnimeRepository implements IAnimeRepository {
       totalEnListas: raw.totalEnListas,
       autor: raw.autor ?? undefined,
       demografia: raw.demografia ?? undefined,
+      streamingLinks: raw.streamingLinks ?? undefined,
+      merchandisingTags: raw.merchandisingTags ?? [],
       creadoEn: raw.creadoEn,
       actualizadoEn: raw.actualizadoEn,
     }

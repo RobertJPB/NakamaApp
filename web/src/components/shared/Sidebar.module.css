@@ -206,3 +206,33 @@
   }
 }
 
+/* ── Botón Nakama Plus ── */
+.premiumLink {
+  position: relative;
+  margin-top: 4px;
+}
+
+.premiumLink .premiumIcon {
+  color: #ffc107;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.premiumLink:hover {
+  background: rgba(255, 193, 7, 0.1) !important;
+}
+
+.premiumLink:hover .premiumIcon {
+  transform: rotate(-10deg) scale(1.15);
+  color: #ffde59;
+  filter: drop-shadow(0 0 6px rgba(255, 193, 7, 0.7));
+}
+
+.premiumLinkActive {
+  background: rgba(255, 193, 7, 0.12) !important;
+}
+
+.premiumLinkActive .premiumIcon {
+  color: #ffc107 !important;
+  filter: drop-shadow(0 0 8px rgba(255, 193, 7, 0.6));
+}
+

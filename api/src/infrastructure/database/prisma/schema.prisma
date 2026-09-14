@@ -46,6 +46,14 @@ enum TipoReaccion {
   @@schema("contenido")
 }
 
+enum RolUsuario {
+  USER
+  MOD
+  ADMIN
+
+  @@schema("social")
+}
+
 enum RolMiembro {
   admin
   moderador
@@ -105,6 +113,8 @@ model Anime {
   totalEnListas        Int      @default(0) @map("total_en_listas")
   autor                String?
   demografia           String?
+  streamingLinks       Json?    @map("streaming_links")
+  merchandisingTags    String[] @default([]) @map("merchandising_tags")
   creadoEn             DateTime @default(now()) @map("creado_en")
   actualizadoEn        DateTime @updatedAt @map("actualizado_en")
 
@@ -254,6 +264,13 @@ model Usuario {
   actualizadoEn   DateTime  @updatedAt @map("actualizado_en")
   ultimoAcceso    DateTime? @map("ultimo_acceso")
   logroDestacadoId String?  @map("logro_destacado_id")
+  rol                   RolUsuario @default(USER)
+  esPremium             Boolean   @default(false) @map("es_premium")
+  premiumHasta          DateTime? @map("premium_hasta")
+  configuracionNombre   Json?     @map("configuracion_nombre")
+  stripeCustomerId      String?   @map("stripe_customer_id")
+  stripeSubscriptionId  String?   @map("stripe_subscription_id")
+  publicacionFijadaId   String?   @map("publicacion_fijada_id")
 
   // Relaciones
   seguidores              Seguidor[]              @relation("Seguido")
@@ -284,6 +301,9 @@ model Usuario {
   resenasManga            ResenaManga[]
   recordatoriosEstrenos   RecordatorioEstreno[]
   logroDestacado          Logro?                  @relation("LogroDestacado", fields: [logroDestacadoId], references: [id], onDelete: SetNull)
+  reportesEnviados        Reporte[]               @relation("ReportesEnviados")
+  reportesRecibidos       Reporte[]               @relation("ReportesRecibidos")
+  reportesResueltos       Reporte[]               @relation("ReportesResueltos")
 
   @@map("usuarios")
   @@schema("social")
@@ -743,6 +763,30 @@ model Feed {
   @@index([usuarioId])
   @@index([actorId])
   @@map("feed")
+  @@schema("sistema")
+}
+
+model Reporte {
+  id              String   @id @default(uuid())
+  reportadorId    String   @map("reportador_id")
+  reportadoId     String?  @map("reportado_id")
+  tipoContenido   String   @map("tipo_contenido")
+  contenidoId     String?  @map("contenido_id")
+  motivo          String
+  descripcion     String?
+  estado          String   @default("PENDIENTE")
+  resueltoPorId   String?  @map("resuelto_por_id")
+  notasAdmin      String?  @map("notas_admin")
+  creadoEn        DateTime @default(now()) @map("creado_en")
+  actualizadoEn   DateTime @updatedAt @map("actualizado_en")
+
+  reportador      Usuario  @relation("ReportesEnviados", fields: [reportadorId], references: [id], onDelete: Cascade)
+  reportado       Usuario? @relation("ReportesRecibidos", fields: [reportadoId], references: [id], onDelete: Cascade)
+  resueltoPor     Usuario? @relation("ReportesResueltos", fields: [resueltoPorId], references: [id], onDelete: SetNull)
+
+  @@index([estado])
+  @@index([reportadoId])
+  @@map("reportes")
   @@schema("sistema")
 }
 

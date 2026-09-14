@@ -22,6 +22,7 @@ const EditarPerfilPage = lazy(() => import('../features/configuracion/pages/Conf
 const AjustesPage      = lazy(() => import('../features/configuracion/pages/AjustesPage').then(m => ({ default: m.AjustesPage })))
 const RuletaPage       = lazy(() => import('../features/ruleta/pages/RuletaPage').then(m => ({ default: m.RuletaPage })))
 const TierListPage     = lazy(() => import('../features/tierlist/pages/TierListPage').then(m => ({ default: m.TierListPage })))
+const NakamaPlusPage   = lazy(() => import('../features/premium/pages/NakamaPlusPage').then(m => ({ default: m.NakamaPlusPage })))
 
 const PageSkeleton = () => (
   <div style={{ minHeight: '100vh', background: 'var(--color-bg)' }} />
@@ -84,6 +85,7 @@ export const AppRouter: React.FC = () => (
           <Route path="/colecciones/:id"     element={<ColeccionesPage />} />
           <Route path="/tierlist"            element={<TierListPage />} />
           <Route path="/ruleta"              element={<RutaPrivada><RuletaPage /></RutaPrivada>} />
+          <Route path="/premium"             element={<NakamaPlusPage />} />
 
           {/* Privadas */}
           <Route path="/feed"           element={<RutaPrivada><FeedPage /></RutaPrivada>} />
