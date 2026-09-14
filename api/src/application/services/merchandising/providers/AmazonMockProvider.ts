@@ -17,11 +17,11 @@ const REAL_PRODUCT_IMAGES: Record<string, string[]> = {
     'https://m.media-amazon.com/images/I/61Yh8M2j5bL._AC_SX679_.jpg',
   ],
   'default': [
-    'https://m.media-amazon.com/images/I/71+Z3R2702L._AC_SX679_.jpg', // Generic Anime Fig
-    'https://m.media-amazon.com/images/I/81Z1zD781YL._SY466_.jpg', // Generic Manga
-    'https://m.media-amazon.com/images/I/71hO3Jp+jWL._AC_SX679_.jpg', // Generic Poster
-    'https://m.media-amazon.com/images/I/81y+O8C9kUL._AC_SX679_.jpg', // Generic Artbook
-    'https://m.media-amazon.com/images/I/61nN4c7h3qL._AC_SX679_.jpg', // Generic Llavero
+    'https://images.unsplash.com/photo-1608889175123-8ee362201f81?w=400&q=80', // Generic Anime Fig
+    'https://images.unsplash.com/photo-1612487528505-d2338264c821?w=400&q=80', // Generic Manga
+    'https://images.unsplash.com/photo-1581022295087-35e593704911?w=400&q=80', // Generic Poster
+    'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80', // Generic Artbook
+    'https://images.unsplash.com/photo-1590736969955-71cc94801759?w=400&q=80', // Generic Llavero
   ]
 }
 
