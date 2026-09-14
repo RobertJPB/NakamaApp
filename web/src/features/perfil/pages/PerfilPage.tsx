@@ -361,7 +361,7 @@ export const PerfilPage: React.FC = () => {
   const handleEquiparLogro = async (logroId: string) => {
     if (!esMiPerfil) return;
     try {
-      const resp = await api.put(`/api/usuarios/perfil`, { logroDestacadoId: logroId === perfil.logroDestacadoId ? null : logroId });
+      const resp = await api.put(`/api/usuarios/me`, { logroDestacadoId: logroId === perfil.logroDestacadoId ? null : logroId });
       setPerfil(resp.data);
       // Optional: Update cached Yo
       const prevYo = getCached('/api/auth/me');

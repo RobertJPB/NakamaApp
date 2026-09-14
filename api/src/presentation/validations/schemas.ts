@@ -22,6 +22,7 @@ export const actualizarPerfilSchema = z.object({
   perfilPrivado: z.boolean().optional(),
   resenasPublicas: z.boolean().optional(),
   listasPublicas: z.boolean().optional(),
+  logroDestacadoId: z.string().nullable().optional(),
 })
 
 export const crearResenaSchema = z.object({
