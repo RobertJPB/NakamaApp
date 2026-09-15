@@ -1,15 +1,13 @@
 import { MerchandisingItem, MerchandisingProvider } from './MerchandisingProvider'
 import { ItunesProvider } from './providers/ItunesProvider'
-import { AmazonMockProvider } from './providers/AmazonMockProvider'
-import { CrunchyrollMockProvider } from './providers/CrunchyrollMockProvider'
+import { EbayProvider } from './providers/EbayProvider'
 
 export class MerchandisingScraperService {
   private providers: MerchandisingProvider[] = []
 
   constructor() {
-    // Registrar proveedores activos
-    this.providers.push(new AmazonMockProvider())
-    this.providers.push(new CrunchyrollMockProvider())
+    // Registrar proveedores reales (cero mocks)
+    this.providers.push(new EbayProvider())
     this.providers.push(new ItunesProvider())
   }
 
@@ -29,12 +27,21 @@ export class MerchandisingScraperService {
       const itemsPerProvider = Math.ceil(limit / this.providers.length)
       const allResults: MerchandisingItem[] = []
 
-      // Ejecutar búsquedas en paralelo
-      const searchPromises = this.providers.map((provider) => {
-        // Añadir términos genéricos para encontrar merch variado
-        const searchQuery = `${animeTitle} anime figure manga`
-        return provider.searchProducts(searchQuery, itemsPerProvider, img)
+      // Ejecutar búsquedas específicas para asegurar variedad y realismo
+      const queries = [
+        `${animeTitle} figure anime`,
+        `${animeTitle} shirt hoodie`,
+        `${animeTitle} manga volume 1`
+      ]
+      
+      const searchPromises = queries.map(q => {
+        // Find eBay provider
+        const ebay = this.providers.find(p => p.name === 'eBay')
+        return ebay ? ebay.searchProducts(q, 2, img) : Promise.resolve([])
       })
+      
+      const itunes = this.providers.find(p => p.name === 'Apple Music')
+      if (itunes) searchPromises.push(itunes.searchProducts(animeTitle, 2))
 
       const results = await Promise.allSettled(searchPromises)
 

@@ -5,10 +5,10 @@
 export const REAL_MERCH = [
   {
     keywords: ['attack on titan', 'shingeki', 'aot', 'kyojin'],
-    figura: 'https://m.media-amazon.com/images/I/61Nl-X1O9xL._AC_SL1500_.jpg',
+    figura: 'https://m.media-amazon.com/images/I/317ANRfD2hL._SL500_.jpg',
     llavero: 'https://m.media-amazon.com/images/I/61tndFceqoL._AC_SL1500_.jpg',
     sudadera: 'https://m.media-amazon.com/images/I/61EkvBBGNgL._AC_SL1500_.jpg',
-    camiseta: 'https://m.media-amazon.com/images/I/61WfQkI4U8L._AC_SX679_.jpg'
+    camiseta: 'https://m.media-amazon.com/images/I/B1pppR4gVKL._CLa%7C2140%2C2000%7C81xxj6ZFZYL.png%7C0%2C0%2C2140%2C2000%2B0.0%2C0.0%2C2140.0%2C2000.0_AC_SL1500_.png'
   },
   {
     keywords: ['naruto', 'boruto', 'shippuden'],

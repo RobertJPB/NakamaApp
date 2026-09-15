@@ -25,6 +25,13 @@ export class EbayProvider implements MerchandisingProvider {
 
       const items: MerchandisingItem[] = []
 
+      // Determinar el tipoCss basado en la consulta
+      let tipoCss: string | undefined = undefined
+      if (query.includes('figure')) tipoCss = 'itemFigura'
+      if (query.includes('shirt') || query.includes('hoodie')) tipoCss = 'itemCamiseta'
+      if (query.includes('manga')) tipoCss = 'itemManga'
+      if (query.includes('poster')) tipoCss = 'itemPoster'
+
       // En eBay, los resultados de búsqueda suelen estar en li.s-item
       $('li.s-item').each((i, el) => {
         if (items.length >= limit) return false
@@ -54,6 +61,7 @@ export class EbayProvider implements MerchandisingProvider {
             imagen: imgUrl.replace('s-l140', 's-l500').replace('s-l225', 's-l500'), // Intentar obtener alta resolución
             url: itemUrl,
             tienda: this.name,
+            tipoCss,
           })
         }
       })

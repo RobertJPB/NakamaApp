@@ -25,8 +25,8 @@ export class AmazonMockProvider implements MerchandisingProvider {
 
     try {
       // Búsqueda dinámica en Kitsu SOLO para obtener Mangas y Posters (ya que son productos impresos 2D reales)
-      const mUrl = `https://kitsu.io/api/edge/manga?filter[text]=${q}`;
-      const aUrl = `https://kitsu.io/api/edge/anime?filter[text]=${q}`;
+      const mUrl = `https://kitsu.io/api/edge/manga?filter[text]=${q}&sort=-userCount`;
+      const aUrl = `https://kitsu.io/api/edge/anime?filter[text]=${q}&sort=-userCount`;
       
       const [mangaRes, animeRes] = await Promise.all([
         fetch(mUrl),
