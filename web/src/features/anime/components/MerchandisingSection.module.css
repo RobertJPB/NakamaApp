@@ -97,26 +97,33 @@
   transform: scale(1.15);
 }
 
-/* Manga: Efecto de portada de libro con bordes blancos */
+/* Manga: Efecto de portada de libro 3D */
 .itemManga {
-  background: #f0f0f0;
+  background: #ececec;
 }
 .itemManga img {
+  box-sizing: border-box;
   object-fit: contain;
-  padding: 8px;
-  background: #fff;
-  box-shadow: -2px 0 4px rgba(0,0,0,0.2) inset;
+  padding: 12px 25px; /* Crea espacio a los lados para que parezca un libro centrado */
+  filter: drop-shadow(4px 4px 5px rgba(0,0,0,0.3)) drop-shadow(-1px 0 0 rgba(255,255,255,0.5));
 }
 
-/* Póster: Efecto de cuadro enmarcado */
+/* Póster: Efecto de cuadro enmarcado en una pared oscura */
 .itemPoster {
-  padding: 10px;
+  background: #1a1a1a; /* Pared oscura */
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .itemPoster img {
+  box-sizing: border-box;
+  width: auto;
+  height: 85%; /* Deja espacio arriba y abajo */
+  aspect-ratio: 2/3;
   object-fit: cover;
-  border: 4px solid #fff;
-  border-bottom-width: 12px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  border: 3px solid #fff; /* Marco blanco */
+  border-bottom-width: 8px; /* Borde inferior más grueso (estilo polaroid/marco) */
+  box-shadow: 0 6px 12px rgba(0,0,0,0.8);
 }
 
 /* Ropa: Efecto de estampado o tela */
