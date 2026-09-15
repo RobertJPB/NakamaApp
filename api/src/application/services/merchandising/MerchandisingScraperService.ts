@@ -24,23 +24,22 @@ export class MerchandisingScraperService {
     if (!animeTitle) return []
 
     try {
-      const itemsPerProvider = Math.ceil(limit / this.providers.length)
       const allResults: MerchandisingItem[] = []
 
       // Ejecutar búsquedas específicas para asegurar variedad y realismo
       const queries = [
         `${animeTitle} figure anime`,
         `${animeTitle} shirt hoodie`,
-        `${animeTitle} manga volume 1`
+        `${animeTitle} manga volume 1`,
       ]
-      
-      const searchPromises = queries.map(q => {
+
+      const searchPromises = queries.map((q) => {
         // Find eBay provider
-        const ebay = this.providers.find(p => p.name === 'eBay')
+        const ebay = this.providers.find((p) => p.name === 'eBay')
         return ebay ? ebay.searchProducts(q, 2, img) : Promise.resolve([])
       })
-      
-      const itunes = this.providers.find(p => p.name === 'Apple Music')
+
+      const itunes = this.providers.find((p) => p.name === 'Apple Music')
       if (itunes) searchPromises.push(itunes.searchProducts(animeTitle, 2))
 
       const results = await Promise.allSettled(searchPromises)

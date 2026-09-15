@@ -9,11 +9,11 @@ export class CrunchyrollMockProvider implements MerchandisingProvider {
     limit: number = 2,
     _fallbackImg?: string
   ): Promise<MerchandisingItem[]> {
-    const q = encodeURIComponent(query);
-    
-    const merch = findMerchForTitle(query);
+    const q = encodeURIComponent(query)
 
-    const imgArray = [merch.sudadera, merch.camiseta];
+    const merch = findMerchForTitle(query)
+
+    const imgArray = [merch.sudadera, merch.camiseta]
 
     const allItems: MerchandisingItem[] = [
       {

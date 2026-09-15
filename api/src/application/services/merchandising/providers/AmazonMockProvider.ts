@@ -9,49 +9,48 @@ export class AmazonMockProvider implements MerchandisingProvider {
     limit: number = 4,
     fallbackImg?: string
   ): Promise<MerchandisingItem[]> {
-    const q = encodeURIComponent(query);
+    const q = encodeURIComponent(query)
 
-    // Obtener imágenes reales de productos físicos si existen en nuestra base de datos, 
+    // Obtener imágenes reales de productos físicos si existen en nuestra base de datos,
     // sino usar fallback genérico
-    const merch = findMerchForTitle(query);
+    const merch = findMerchForTitle(query)
 
     let imgArray = [
       merch.figura,
       fallbackImg || '', // Manga se sobreescribirá con Kitsu
       fallbackImg || '', // Poster se sobreescribirá con Kitsu
       fallbackImg || '', // Artbook se sobreescribirá con Kitsu
-      merch.llavero
-    ];
+      merch.llavero,
+    ]
 
     try {
       // Búsqueda dinámica en Kitsu SOLO para obtener Mangas y Posters (ya que son productos impresos 2D reales)
-      const mUrl = `https://kitsu.io/api/edge/manga?filter[text]=${q}&sort=-userCount`;
-      const aUrl = `https://kitsu.io/api/edge/anime?filter[text]=${q}&sort=-userCount`;
-      
-      const [mangaRes, animeRes] = await Promise.all([
-        fetch(mUrl),
-        fetch(aUrl)
-      ]);
+      const mUrl = `https://kitsu.io/api/edge/manga?filter[text]=${q}&sort=-userCount`
+      const aUrl = `https://kitsu.io/api/edge/anime?filter[text]=${q}&sort=-userCount`
+
+      const [mangaRes, animeRes] = await Promise.all([fetch(mUrl), fetch(aUrl)])
 
       if (mangaRes.ok && animeRes.ok) {
-        const mangaData = await mangaRes.json() as any;
-        const animeData = await animeRes.json() as any;
-        
-        const mangaCover = mangaData?.data?.[0]?.attributes?.posterImage?.large || fallbackImg || '';
-        const artbookCover = mangaData?.data?.[1]?.attributes?.posterImage?.large || fallbackImg || '';
-        const animePoster = animeData?.data?.[0]?.attributes?.posterImage?.large || fallbackImg || '';
+        const mangaData = (await mangaRes.json()) as any
+        const animeData = (await animeRes.json()) as any
+
+        const mangaCover = mangaData?.data?.[0]?.attributes?.posterImage?.large || fallbackImg || ''
+        const artbookCover =
+          mangaData?.data?.[1]?.attributes?.posterImage?.large || fallbackImg || ''
+        const animePoster =
+          animeData?.data?.[0]?.attributes?.posterImage?.large || fallbackImg || ''
 
         // Combinar figuras reales con mangas/posters reales de Kitsu
         imgArray = [
           merch.figura, // Figura REAL
-          mangaCover,   // Manga REAL (portada original)
-          animePoster,  // Poster REAL (arte oficial)
+          mangaCover, // Manga REAL (portada original)
+          animePoster, // Poster REAL (arte oficial)
           artbookCover, // Artbook REAL (portada original)
-          merch.llavero // Llavero REAL
-        ];
+          merch.llavero, // Llavero REAL
+        ]
       }
     } catch (e) {
-      console.error('[AmazonMockProvider] Error fetching dynamic images:', e);
+      console.error('[AmazonMockProvider] Error fetching dynamic images:', e)
     }
 
     const allItems: MerchandisingItem[] = [

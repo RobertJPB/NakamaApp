@@ -1,11 +1,16 @@
-import { REAL_MERCH, DEFAULT_MERCH } from './src/application/services/merchandising/providers/MerchandisingImages'
+import {
+  REAL_MERCH,
+  DEFAULT_MERCH,
+} from './src/application/services/merchandising/providers/MerchandisingImages'
 import https from 'https'
 
 const testUrl = (url: string): Promise<number> => {
   return new Promise((resolve) => {
-    https.get(url, (res) => {
-      resolve(res.statusCode || 0)
-    }).on('error', () => resolve(0))
+    https
+      .get(url, (res) => {
+        resolve(res.statusCode || 0)
+      })
+      .on('error', () => resolve(0))
   })
 }
 
