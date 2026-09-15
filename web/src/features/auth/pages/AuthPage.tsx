@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth }         from '../../../hooks/useAuth'
 import styles              from './AuthPage.module.css'
+import toast from 'react-hot-toast'
 
 export const AuthPage: React.FC = () => {
   const { signIn, signUp, signInWithGoogle, estaAutenticado, usuario } = useAuth()
@@ -43,15 +44,16 @@ export const AuthPage: React.FC = () => {
         exitoso = true
       } else {
         await signUp(email, password, username, nombre)
-        // Feedback para el usuario en lugar de navegar y que el router nos expulse.
-        alert('¡Cuenta creada exitosamente! Iniciando sesión automáticamente...')
-        // El useEffect redireccionará cuando el store se actualice con la nueva sesión.
+        toast.success('¡Cuenta creada! Por favor revisa tu correo electrónico para verificar tu cuenta y luego inicia sesión.', { duration: 6000 })
+        setModo('login')
         exitoso = true
       }
     } catch (e: any) {
       setError(e.message)
     } finally {
       if (!exitoso) {
+        setCargando(false)
+      } else if (modo === 'registro') {
         setCargando(false)
       }
     }

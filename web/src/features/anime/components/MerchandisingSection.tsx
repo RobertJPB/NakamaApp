@@ -94,7 +94,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
   return (
     <section className={styles.section}>
       <div className={styles.header} style={{ marginBottom: '16px' }}>
-        <h3 className={styles.sectionTitle}>TIENDA OTAKU</h3>
+        <h3 className={styles.sectionTitle}>MERCHANDISING</h3>
         <span className={styles.afiliadoBadge}>OFICIAL</span>
       </div>
 

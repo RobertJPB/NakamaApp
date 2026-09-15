@@ -17,6 +17,7 @@ import {
   BarChart2,
   Calendar,
   Crown,
+  Shield,
 } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { useAuth } from '../../hooks/useAuth'
@@ -112,6 +113,19 @@ export const Sidebar: React.FC = () => {
         >
           <Crown size={16} className={styles.premiumIcon} />
         </Link>
+
+        {usuario?.rol === 'ADMIN' && (
+          <>
+            <div className={styles.menuDivider} />
+            <Link
+              to="/admin/merchandising"
+              className={`${styles.menuLink} ${isActive('/admin') ? styles.menuLinkActive : ''}`}
+              title="Panel de Administración"
+            >
+              <Shield size={16} className={styles.menuIcon} style={{ color: '#ff4b4b' }} />
+            </Link>
+          </>
+        )}
       </nav>
 
 
