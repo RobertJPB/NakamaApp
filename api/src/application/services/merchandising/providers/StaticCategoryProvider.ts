@@ -1,4 +1,5 @@
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
+import { findMerchForTitle } from './MerchandisingImages'
 
 export class StaticCategoryProvider implements MerchandisingProvider {
   readonly name = 'Nakama Shop'
@@ -26,6 +27,9 @@ export class StaticCategoryProvider implements MerchandisingProvider {
       }
     }
 
+    // Obtener imágenes reales específicas si existen en la BD (ej. AOT, Naruto)
+    const realMerch = findMerchForTitle(title)
+
     const items: MerchandisingItem[] = [
       {
         titulo: `Mangas de ${title}`,
@@ -46,7 +50,7 @@ export class StaticCategoryProvider implements MerchandisingProvider {
       {
         titulo: `Figuras y Coleccionables`,
         precio: 'Ver en Amazon',
-        imagen: '/merch/categoria_figura.jpg',
+        imagen: realMerch.figura,
         url: `https://www.amazon.com/s?k=${urlTitle}+figure+good+smile`,
         tienda: 'Amazon (Oficial)',
         tipoCss: 'itemFigura'
@@ -54,7 +58,7 @@ export class StaticCategoryProvider implements MerchandisingProvider {
       {
         titulo: `Ropa y Accesorios`,
         precio: 'Ver Tienda',
-        imagen: '/merch/categoria_ropa.jpg',
+        imagen: realMerch.sudadera,
         url: `https://store.crunchyroll.com/search?q=${urlTitle}`,
         tienda: 'Crunchyroll Store',
         tipoCss: 'itemCamiseta'

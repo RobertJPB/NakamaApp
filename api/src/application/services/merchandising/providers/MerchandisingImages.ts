@@ -56,11 +56,11 @@ export const REAL_MERCH = [
 ]
 
 export const DEFAULT_MERCH = {
-  // Good quality generic anime merch placeholders (e.g. Nendoroid box, generic anime streetwear)
-  figura: 'https://m.media-amazon.com/images/I/71X42tG244L._AC_SL1500_.jpg', // Generic cool anime figure (Miku)
-  llavero: 'https://m.media-amazon.com/images/I/61q8N5xH5+L._AC_SL1200_.jpg', // Generic anime keychain bundle
-  sudadera: 'https://m.media-amazon.com/images/I/71g0cO1m1TL._AC_UX679_.jpg', // Generic anime aesthetic hoodie
-  camiseta: 'https://m.media-amazon.com/images/I/61n1+l3oTmL._AC_UX679_.jpg', // Generic anime aesthetic shirt
+  // Use the safe, local, high-quality images downloaded to web/public/merch
+  figura: '/merch/categoria_figura.jpg',
+  llavero: '/merch/categoria_figura.jpg', // can reuse since we don't have a keychain card anymore
+  sudadera: '/merch/categoria_ropa.jpg',
+  camiseta: '/merch/categoria_ropa.jpg',
 }
 
 export const findMerchForTitle = (title: string) => {
