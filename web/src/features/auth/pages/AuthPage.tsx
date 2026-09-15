@@ -38,11 +38,14 @@ export const AuthPage: React.FC = () => {
     try {
       if (modo === 'login') {
         await signIn(email, password)
-        navigate('/')
+        // No navegamos manualmente aquí para evitar race conditions.
+        // El useEffect se encargará de redirigir cuando 'estaAutenticado' cambie.
         exitoso = true
       } else {
         await signUp(email, password, username, nombre)
-        navigate('/perfil/editar')
+        // Feedback para el usuario en lugar de navegar y que el router nos expulse.
+        alert('¡Cuenta creada exitosamente! Iniciando sesión automáticamente...')
+        // El useEffect redireccionará cuando el store se actualice con la nueva sesión.
         exitoso = true
       }
     } catch (e: any) {
