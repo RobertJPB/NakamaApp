@@ -460,10 +460,6 @@
     padding: var(--space-4) 8px var(--space-16);
   }
 
-  .resenasWrap, .feedActividad {
-    margin: 0 -8px;
-  }
-
   .btnPrimarioPequeño {
     background: var(--color-acento);
     color: #1f2124;
