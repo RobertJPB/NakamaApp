@@ -1,5 +1,5 @@
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
-import { REAL_MERCH, findMerchForTitle } from './MerchandisingImages'
+import { findMerchForTitle } from './MerchandisingImages'
 
 export class AmazonMockProvider implements MerchandisingProvider {
   readonly name = 'Amazon (Proxy)'
@@ -10,7 +10,6 @@ export class AmazonMockProvider implements MerchandisingProvider {
     fallbackImg?: string
   ): Promise<MerchandisingItem[]> {
     const q = encodeURIComponent(query);
-    const titleKey = query.toLowerCase();
 
     // Obtener imágenes reales de productos físicos si existen en nuestra base de datos, 
     // sino usar fallback genérico

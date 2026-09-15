@@ -10,7 +10,6 @@ export class CrunchyrollMockProvider implements MerchandisingProvider {
     _fallbackImg?: string
   ): Promise<MerchandisingItem[]> {
     const q = encodeURIComponent(query);
-    const titleKey = query.toLowerCase();
     
     const merch = findMerchForTitle(query);
 
