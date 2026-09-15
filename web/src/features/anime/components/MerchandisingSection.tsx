@@ -51,7 +51,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
       try {
         setCargando(true)
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000'
-        const res = await fetch(`${baseUrl}/api/merchandising/search?q=${encodeURIComponent(tituloAnime)}&limit=8`)
+        const res = await fetch(`${baseUrl}/api/merchandising/search?q=${encodeURIComponent(tituloAnime)}&img=${encodeURIComponent(imagenAnime || '')}&limit=8`)
         if (!res.ok) throw new Error('Error fetching merch')
         
         const data = await res.json()

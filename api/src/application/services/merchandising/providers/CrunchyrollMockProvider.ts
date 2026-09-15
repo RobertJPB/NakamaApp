@@ -6,6 +6,10 @@ const CLOTHING_IMAGES: Record<string, string[]> = {
     'https://m.media-amazon.com/images/I/61k1qO1z-DL._AC_UX679_.jpg', // Sudadera / Hoodie
     'https://m.media-amazon.com/images/I/61oI72rR3QL._AC_UX679_.jpg', // Camiseta
   ],
+  'attack on titan': [
+    'https://m.media-amazon.com/images/I/61k1qO1z-DL._AC_UX679_.jpg', // Sudadera / Hoodie
+    'https://m.media-amazon.com/images/I/61oI72rR3QL._AC_UX679_.jpg', // Camiseta
+  ],
   'jujutsu kaisen': [
     'https://m.media-amazon.com/images/I/51rR5p+u7TL._AC_UX679_.jpg', // Hoodie
     'https://m.media-amazon.com/images/I/61+D60Dxy3L._AC_UX679_.jpg', // Camiseta
@@ -31,7 +35,7 @@ const CLOTHING_IMAGES: Record<string, string[]> = {
 export class CrunchyrollMockProvider implements MerchandisingProvider {
   readonly name = 'Crunchyroll Store (Proxy)';
 
-  async searchProducts(query: string, limit: number = 2): Promise<MerchandisingItem[]> {
+  async searchProducts(query: string, limit: number = 2, fallbackImg?: string): Promise<MerchandisingItem[]> {
     await new Promise(resolve => setTimeout(resolve, 600));
 
     const q = encodeURIComponent(query);
@@ -45,6 +49,10 @@ export class CrunchyrollMockProvider implements MerchandisingProvider {
       }
     }
 
+    if (imgArray === CLOTHING_IMAGES.default && fallbackImg) {
+      imgArray = [fallbackImg, fallbackImg];
+    }
+
     const allItems: MerchandisingItem[] = [
       {
         titulo: `Sudadera Exclusiva - ${query}`,
@@ -52,6 +60,7 @@ export class CrunchyrollMockProvider implements MerchandisingProvider {
         url: `https://store.crunchyroll.com/search?q=${q}+hoodie`,
         tienda: this.name,
         imagen: imgArray[0],
+        tipoCss: 'itemSudadera'
       },
       {
         titulo: `Camiseta Oficial - ${query}`,
@@ -59,6 +68,7 @@ export class CrunchyrollMockProvider implements MerchandisingProvider {
         url: `https://store.crunchyroll.com/search?q=${q}+shirt`,
         tienda: this.name,
         imagen: imgArray[1],
+        tipoCss: 'itemCamiseta'
       }
     ];
 

@@ -9,6 +9,13 @@ const REAL_PRODUCT_IMAGES: Record<string, string[]> = {
     'https://m.media-amazon.com/images/I/81tB2OqfCIL._AC_SX679_.jpg', // Artbook
     'https://m.media-amazon.com/images/I/51wN8Q-y2kL._AC_SX679_.jpg', // Llavero
   ],
+  'attack on titan': [
+    'https://m.media-amazon.com/images/I/61Kxg4aLpwL._AC_SX679_.jpg', // Figura
+    'https://m.media-amazon.com/images/I/81xHnC6uPqL._SY466_.jpg', // Manga
+    'https://m.media-amazon.com/images/I/71r-88hG0lL._AC_SX679_.jpg', // Poster
+    'https://m.media-amazon.com/images/I/81tB2OqfCIL._AC_SX679_.jpg', // Artbook
+    'https://m.media-amazon.com/images/I/51wN8Q-y2kL._AC_SX679_.jpg', // Llavero
+  ],
   'jujutsu kaisen': [
     'https://m.media-amazon.com/images/I/61y8B3T6uEL._AC_SX679_.jpg',
     'https://m.media-amazon.com/images/I/81uF4aI+r3L._SY466_.jpg',
@@ -49,7 +56,7 @@ const REAL_PRODUCT_IMAGES: Record<string, string[]> = {
 export class AmazonMockProvider implements MerchandisingProvider {
   readonly name = 'Amazon (Proxy)';
 
-  async searchProducts(query: string, limit: number = 4): Promise<MerchandisingItem[]> {
+  async searchProducts(query: string, limit: number = 4, fallbackImg?: string): Promise<MerchandisingItem[]> {
     // Simulamos latencia de red para demostrar la arquitectura asíncrona
     await new Promise(resolve => setTimeout(resolve, 800));
 
@@ -64,6 +71,10 @@ export class AmazonMockProvider implements MerchandisingProvider {
       }
     }
 
+    if (imgArray === REAL_PRODUCT_IMAGES.default && fallbackImg) {
+      imgArray = [fallbackImg, fallbackImg, fallbackImg, fallbackImg, fallbackImg];
+    }
+
     const allItems: MerchandisingItem[] = [
       {
         titulo: `Figura Coleccionable - ${query}`,
@@ -71,6 +82,7 @@ export class AmazonMockProvider implements MerchandisingProvider {
         url: `https://www.amazon.com/s?k=${q}+figura`,
         tienda: this.name,
         imagen: imgArray[0],
+        tipoCss: 'itemFigura'
       },
       {
         titulo: `Manga Oficial - Tomo 1`,
@@ -78,6 +90,7 @@ export class AmazonMockProvider implements MerchandisingProvider {
         url: `https://www.amazon.com/s?k=${q}+manga`,
         tienda: this.name,
         imagen: imgArray[1],
+        tipoCss: 'itemManga'
       },
       {
         titulo: `Póster HD Original`,
@@ -85,6 +98,7 @@ export class AmazonMockProvider implements MerchandisingProvider {
         url: `https://www.amazon.com/s?k=${q}+poster`,
         tienda: this.name,
         imagen: imgArray[2],
+        tipoCss: 'itemPoster'
       },
       {
         titulo: `Artbook & Ilustraciones`,
@@ -92,6 +106,7 @@ export class AmazonMockProvider implements MerchandisingProvider {
         url: `https://www.amazon.com/s?k=${q}+artbook`,
         tienda: this.name,
         imagen: imgArray[3],
+        tipoCss: 'itemArtbook'
       },
       {
         titulo: `Llavero de Colección`,

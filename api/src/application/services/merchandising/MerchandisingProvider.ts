@@ -18,5 +18,5 @@ export interface MerchandisingProvider {
    * @param query Título o término de búsqueda (ej. "Naruto figure")
    * @param limit Límite aproximado de resultados deseados
    */
-  searchProducts(query: string, limit?: number): Promise<MerchandisingItem[]>;
+  searchProducts(query: string, limit?: number, fallbackImg?: string): Promise<MerchandisingItem[]>;
 }

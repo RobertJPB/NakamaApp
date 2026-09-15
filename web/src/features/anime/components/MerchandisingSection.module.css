@@ -119,6 +119,28 @@
   box-shadow: 0 4px 10px rgba(0,0,0,0.5);
 }
 
+/* Ropa: Efecto de estampado o tela */
+.itemSudadera {
+  background: #2a2a2a;
+}
+.itemSudadera img {
+  object-fit: cover;
+  object-position: center 20%;
+  transform: scale(0.9);
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+.itemCamiseta {
+  background: #eee;
+}
+.itemCamiseta img {
+  object-fit: contain;
+  padding: 10px;
+  transform: scale(0.85);
+  filter: contrast(1.1) drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+}
+
 /* CD / OST: Efecto de disco de vinilo o CD */
 .itemCD img {
   object-fit: cover;

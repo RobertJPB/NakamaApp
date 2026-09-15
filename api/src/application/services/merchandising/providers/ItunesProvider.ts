@@ -3,7 +3,7 @@ import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvid
 export class ItunesProvider implements MerchandisingProvider {
   readonly name = 'Apple Music (OST)';
 
-  async searchProducts(query: string, limit: number = 4): Promise<MerchandisingItem[]> {
+  async searchProducts(query: string, limit: number = 2, fallbackImg?: string): Promise<MerchandisingItem[]> {
     try {
       // Limpiar query para buscar bandas sonoras
       const cleanQuery = query.replace(/figure|manga|poster/gi, '').trim() + ' soundtrack';

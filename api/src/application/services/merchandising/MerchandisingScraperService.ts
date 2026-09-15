@@ -18,7 +18,7 @@ export class MerchandisingScraperService {
    * @param animeTitle Título del anime
    * @param limit Total de ítems a devolver (aprox)
    */
-  async searchMerchandising(animeTitle: string, limit: number = 8): Promise<MerchandisingItem[]> {
+  async searchMerchandising(animeTitle: string, limit: number = 8, img?: string): Promise<MerchandisingItem[]> {
     if (!animeTitle) return [];
 
     try {
@@ -29,7 +29,7 @@ export class MerchandisingScraperService {
       const searchPromises = this.providers.map(provider => {
         // Añadir términos genéricos para encontrar merch variado
         const searchQuery = `${animeTitle} anime figure manga`;
-        return provider.searchProducts(searchQuery, itemsPerProvider);
+        return provider.searchProducts(searchQuery, itemsPerProvider, img);
       });
 
       const results = await Promise.allSettled(searchPromises);
