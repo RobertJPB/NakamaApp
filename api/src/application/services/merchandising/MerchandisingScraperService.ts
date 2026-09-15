@@ -1,13 +1,13 @@
 import { MerchandisingItem, MerchandisingProvider } from './MerchandisingProvider'
 import { ItunesProvider } from './providers/ItunesProvider'
-import { EbayProvider } from './providers/EbayProvider'
+import { StaticCategoryProvider } from './providers/StaticCategoryProvider'
 
 export class MerchandisingScraperService {
   private providers: MerchandisingProvider[] = []
 
   constructor() {
-    // Registrar proveedores reales (cero mocks)
-    this.providers.push(new EbayProvider())
+    // Registrar proveedor de categorías y Apple Music
+    this.providers.push(new StaticCategoryProvider())
     this.providers.push(new ItunesProvider())
   }
 
@@ -26,21 +26,12 @@ export class MerchandisingScraperService {
     try {
       const allResults: MerchandisingItem[] = []
 
-      // Ejecutar búsquedas específicas para asegurar variedad y realismo
-      const queries = [
-        `${animeTitle} figure anime`,
-        `${animeTitle} shirt hoodie`,
-        `${animeTitle} manga volume 1`,
-      ]
-
-      const searchPromises = queries.map((q) => {
-        // Find eBay provider
-        const ebay = this.providers.find((p) => p.name === 'eBay')
-        return ebay ? ebay.searchProducts(q, 2, img) : Promise.resolve([])
+      // Ejecutar búsqueda genérica (el StaticCategoryProvider devuelve las categorías fijas)
+      const itemsPerProvider = Math.ceil(limit / this.providers.length)
+      const searchPromises = this.providers.map((provider) => {
+        const searchQuery = `${animeTitle} anime figure manga`
+        return provider.searchProducts(searchQuery, itemsPerProvider, img)
       })
-
-      const itunes = this.providers.find((p) => p.name === 'Apple Music')
-      if (itunes) searchPromises.push(itunes.searchProducts(animeTitle, 2))
 
       const results = await Promise.allSettled(searchPromises)
 
