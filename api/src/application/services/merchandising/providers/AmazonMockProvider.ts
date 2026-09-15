@@ -35,12 +35,12 @@ export class AmazonMockProvider implements MerchandisingProvider {
       ]);
 
       if (mangaRes.ok && animeRes.ok) {
-        const mangaData = await mangaRes.json();
-        const animeData = await animeRes.json();
+        const mangaData = await mangaRes.json() as any;
+        const animeData = await animeRes.json() as any;
         
-        const mangaCover = mangaData.data[0]?.attributes?.posterImage?.original || fallbackImg || '';
-        const artbookCover = mangaData.data[1]?.attributes?.posterImage?.original || fallbackImg || '';
-        const animePoster = animeData.data[0]?.attributes?.posterImage?.original || fallbackImg || '';
+        const mangaCover = mangaData?.data?.[0]?.attributes?.posterImage?.original || fallbackImg || '';
+        const artbookCover = mangaData?.data?.[1]?.attributes?.posterImage?.original || fallbackImg || '';
+        const animePoster = animeData?.data?.[0]?.attributes?.posterImage?.original || fallbackImg || '';
 
         // Combinar figuras reales con mangas/posters reales de Kitsu
         imgArray = [
