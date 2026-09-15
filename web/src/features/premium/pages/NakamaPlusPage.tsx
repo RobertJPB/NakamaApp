@@ -133,7 +133,7 @@ export const NakamaPlusPage: React.FC = () => {
               { feature: 'Límite de Listas personalizadas', gratis: '5 máx.', plus: 'Ilimitadas' },
               { feature: 'Badge Premium en perfil y reseñas', gratis: false, plus: true },
               { feature: 'Personalización de nombre y colores', gratis: false, plus: true },
-              { feature: 'Fondos y marcos personalizados en perfil', gratis: false, plus: true },
+              { feature: 'Fondos y marcos personalizados exclusivos', gratis: false, plus: true },
               { feature: 'Estadísticas avanzadas de visualización', gratis: false, plus: true },
             ].map((row, i) => (
               <div key={i} className={styles.tablaRow}>
