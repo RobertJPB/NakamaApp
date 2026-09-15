@@ -1,61 +1,36 @@
 /* ══════════════════════════════════════════════
-   NakamaPlusPage.module.css (COHESIVE NAKAMA THEME)
+   NakamaPlusPage.module.css (VIP GOLD AESTHETIC)
    ══════════════════════════════════════════════ */
 
 .page {
   min-height: 100vh;
-  padding: 0 0 100px;
+  padding: 60px 0 100px;
   max-width: 900px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 80px;
-  background-color: transparent;
+  gap: 70px;
+  /* Fondo VIP con un destello dorado muy sutil en la parte superior */
+  background: radial-gradient(circle at 50% -20%, rgba(255, 184, 0, 0.08) 0%, transparent 60%);
   color: var(--color-texto);
   font-family: var(--font-base);
 }
 
-/* ── Hero ── */
-.hero {
-  padding: 80px 24px 0;
+.yaPremiumAlert {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 24px;
-  position: relative;
+  gap: 12px;
+  padding: 40px 24px;
+  background: #050505;
+  border: 1px solid rgba(255, 184, 0, 0.3);
+  border-radius: var(--radius-xl);
+  margin: 0 24px;
+  box-shadow: 0 10px 40px rgba(255, 184, 0, 0.05);
 }
-
-.heroTitle {
-  font-size: clamp(40px, 6vw, 64px);
-  font-weight: 800;
-  color: var(--color-texto);
-  line-height: 1.1;
-  margin: 0;
-  letter-spacing: -1px;
-}
-
-.heroSubtitle {
-  font-size: 16px;
-  color: var(--color-texto-suave);
-  line-height: 1.6;
-  max-width: 500px;
-  margin: 0;
-  font-weight: 400;
-}
-
-.yaPremium {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  background: var(--color-acento-soft);
-  color: var(--color-acento);
-  border-radius: var(--radius-full);
-  font-size: 14px;
-  font-weight: 600;
-  margin-top: 10px;
-}
+.yaPremiumAlert h2 { margin: 0; font-size: 24px; color: var(--color-acento); font-weight: 700; text-shadow: 0 2px 10px rgba(255,184,0,0.2); }
+.yaPremiumAlert p { margin: 0; color: var(--color-texto-suave); font-size: 16px; }
 
 /* ── Secciones Genéricas ── */
 .comparacionSection,
@@ -66,134 +41,235 @@
   gap: 32px;
 }
 
-.sectionTitle {
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--color-texto);
-  margin: 0;
-  letter-spacing: -0.5px;
-  align-self: center;
-}
-
-/* ── Beneficios (Lista Coherente) ── */
-.zenSection {
-  padding: 0 24px;
+.planesHeader {
   display: flex;
   flex-direction: column;
-  gap: 40px;
-}
-
-.zenHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   text-align: center;
+  margin-bottom: 16px;
 }
-
-.zenLabel {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: var(--color-acento);
-}
-
-.zenHeading {
-  font-size: 32px;
-  font-weight: 800;
-  color: var(--color-texto);
+.mainTitle {
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 900;
+  line-height: 1.1;
   margin: 0;
-  letter-spacing: -0.5px;
+  letter-spacing: -1.5px;
+  /* Texto con gradiente dorado y blanco */
+  background: linear-gradient(135deg, #ffffff 40%, var(--color-acento) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 4px 24px rgba(255, 184, 0, 0.1);
+}
+.mainSubtitle {
+  font-size: 16px;
+  color: var(--color-texto-suave);
+  margin: 0;
+  font-weight: 400;
 }
 
-.zenList {
+
+/* ── Planes ── */
+.planesGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.planCard {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 24px;
+  background: #0a0a0a;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  text-align: center;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
 }
 
-.zenItem {
-  position: relative;
+.planCard:hover {
+  border-color: rgba(255, 184, 0, 0.4);
+  background: #0c0c0c;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(255, 184, 0, 0.08);
+}
+
+.planSeleccionado {
+  border-color: var(--color-acento) !important;
+  background: linear-gradient(180deg, #111 0%, #0a0a0a 100%) !important;
+  box-shadow: 
+    0 0 0 1px var(--color-acento),
+    0 20px 40px rgba(255, 184, 0, 0.15), 
+    inset 0 0 30px rgba(255, 184, 0, 0.05) !important;
+  transform: translateY(-4px);
+}
+.planSeleccionado:hover {
+  transform: translateY(-6px);
+}
+
+.popularBadge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(90deg, #d49500, var(--color-acento), #d49500);
+  background-size: 200% 100%;
+  color: #000;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  box-shadow: 0 2px 10px rgba(255, 184, 0, 0.4);
+  animation: goldShimmer 3s infinite linear;
+}
+
+@keyframes goldShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.planNombre {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-texto-suave);
+  margin-bottom: 4px;
+  margin-top: 12px;
+}
+
+.planPrecio {
+  font-size: 46px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -2px;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.planPeriodo {
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0;
+}
+
+.planAhorro {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-acento);
+  margin-top: 8px;
+  background: rgba(255,184,0,0.1);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+}
+
+.planCheck {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  color: var(--color-acento);
+  display: block;
+  filter: drop-shadow(0 0 6px rgba(255,184,0,0.6));
+}
+
+/* ── CTA ── */
+.pagoActionWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+.btnSuscribirse {
   display: flex;
   align-items: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radius-xl);
-  padding: 32px;
-  gap: 24px;
-  transition: var(--transition-base);
-  overflow: hidden;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 18px;
+  /* Glowing Gold Button */
+  background: linear-gradient(135deg, #ffc837 0%, #ff8008 100%);
+  color: #000;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: 0 8px 24px rgba(255, 184, 0, 0.2);
 }
 
-.zenItem:hover {
-  border-color: var(--color-borde-suave);
-  background: var(--color-surface-2);
+.btnSuscribirse:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(255, 184, 0, 0.4);
+  filter: brightness(1.1);
 }
 
-.zenItemNumber {
-  font-size: 64px;
-  line-height: 1;
-  font-weight: 900;
-  color: var(--color-surface-3);
-  position: absolute;
-  right: -10px;
-  bottom: -15px;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.3;
+.btnSuscribirse:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 4px 12px rgba(255, 184, 0, 0.2);
 }
 
-.zenItemMain {
-  position: relative;
-  z-index: 1;
+.btnSuscribirse:disabled {
+  background: #333;
+  color: #777;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.pagoSeguro {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.zenItemIcon {
-  color: var(--color-acento);
-  margin-bottom: 8px;
-}
-
-.zenItemTitle {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--color-texto);
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.4);
   margin: 0;
-}
-
-.zenItemDesc {
-  font-size: 15px;
-  color: var(--color-texto-suave);
-  line-height: 1.6;
-  margin: 0;
+  text-align: center;
 }
 
 /* ── Tabla comparativa ── */
 .tabla {
-  background: var(--color-surface);
-  border: 1px solid var(--color-borde);
+  background: #080808;
+  border: 1px solid rgba(255,255,255,0.06);
   border-radius: var(--radius-xl);
   overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.6);
 }
 
 .tablaHeader {
   display: grid;
   grid-template-columns: 1fr 100px 100px;
-  padding: 16px 20px;
-  background: rgba(255,255,255,0.02);
-  color: var(--color-texto-muted);
-  font-weight: 600;
-  font-size: 13px;
-  border-bottom: 1px solid var(--color-borde);
+  padding: 18px 24px;
+  background: #050505;
+  color: rgba(255,255,255,0.5);
+  font-weight: 700;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 .tablaRow {
   display: grid;
   grid-template-columns: 1fr 100px 100px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--color-borde-suave);
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
   transition: background 0.2s ease;
 }
 
@@ -202,13 +278,15 @@
 }
 
 .tablaRow:hover {
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(255, 184, 0, 0.02);
 }
 
 .tablaFeature {
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-texto);
+  color: #e0e0e0;
+  display: flex;
+  align-items: center;
 }
 
 .tablaPlan {
@@ -220,7 +298,8 @@
 
 .tablaPlanPlus {
   color: var(--color-acento);
-  font-weight: 700;
+  font-weight: 800;
+  text-shadow: 0 0 10px rgba(255,184,0,0.3);
 }
 
 .tablaValue {
@@ -230,173 +309,58 @@
 }
 
 .checkOk {
-  color: var(--color-texto-suave);
+  color: rgba(255,255,255,0.3);
 }
 
 .checkOkPlus {
   color: var(--color-acento);
+  filter: drop-shadow(0 0 4px rgba(255,184,0,0.4));
 }
 
 .checkNo {
-  color: var(--color-texto-muted);
-  opacity: 0.5;
+  color: rgba(255,255,255,0.1);
 }
 
 .tablaText {
   font-size: 13px;
   font-weight: 500;
-  color: var(--color-texto-suave);
+  color: rgba(255,255,255,0.4);
 }
 
 .tablaTextPlus {
   font-size: 13px;
   color: var(--color-acento);
-  font-weight: 600;
-}
-
-/* ── Planes ── */
-.planesGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.planCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 32px 20px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radius-xl);
-  cursor: pointer;
-  transition: var(--transition-base);
-  text-align: center;
-}
-
-.planCard:hover {
-  border-color: rgba(255, 184, 0, 0.3);
-  background: var(--color-surface-2);
-}
-
-.planSeleccionado {
-  border-color: var(--color-acento);
-  background: var(--color-acento-soft);
-}
-
-.popularBadge {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--color-acento);
-  color: #000;
-  font-size: 11px;
   font-weight: 700;
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.planNombre {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-texto-suave);
-  margin-bottom: 4px;
-}
-
-.planPrecio {
-  font-size: 32px;
-  font-weight: 800;
-  color: var(--color-texto);
-  letter-spacing: -1px;
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-}
-
-.planPeriodo {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--color-texto-muted);
-}
-
-.planAhorro {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-acento);
-  margin-top: 8px;
-}
-
-.planCheck {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  color: var(--color-acento);
-  display: block;
-}
-
-/* ── CTA ── */
-.btnSuscribirse {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  padding: 16px;
-  background: var(--color-acento);
-  color: #000;
-  border: none;
-  border-radius: var(--radius-lg);
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: var(--transition-base);
-  margin-top: 10px;
-}
-
-.btnSuscribirse:hover:not(:disabled) {
-  transform: translateY(-2px);
-  background: var(--color-acento-hover);
-  box-shadow: 0 4px 12px var(--color-acento-soft);
-}
-
-.btnSuscribirse:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.pagoSeguro {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-texto-muted);
-  margin: 0;
 }
 
 /* ── Responsive ── */
 @media (max-width: 600px) {
-  .hero {
-    padding-top: 40px;
+  .page {
+    padding-top: 32px;
+    gap: 48px;
   }
   
-  .heroTitle {
+  .mainTitle {
     font-size: 32px;
   }
   
   .planesGrid {
     grid-template-columns: 1fr;
   }
+  
+  .planCard {
+    padding: 32px 20px;
+  }
 
   .tablaHeader,
   .tablaRow {
     grid-template-columns: 1fr 70px 70px;
-    padding: 12px;
+    padding: 14px 16px;
+    gap: 8px;
+  }
+  
+  .tablaFeature {
+    font-size: 13px;
+    line-height: 1.3;
   }
 }
