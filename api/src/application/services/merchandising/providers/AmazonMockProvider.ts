@@ -1,15 +1,5 @@
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
-
-// Simulamos una base de datos de productos reales para la demo.
-const REAL_PRODUCT_IMAGES: Record<string, string[]> = {
-  default: [
-    'https://images.unsplash.com/photo-1608889175123-8ee362201f81?w=400&q=80', // Generic Anime Fig
-    'https://images.unsplash.com/photo-1612487528505-d2338264c821?w=400&q=80', // Generic Manga
-    'https://images.unsplash.com/photo-1581022295087-35e593704911?w=400&q=80', // Generic Poster
-    'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80', // Generic Artbook
-    'https://images.unsplash.com/photo-1590736969955-71cc94801759?w=400&q=80', // Generic Llavero
-  ],
-}
+import { REAL_MERCH } from './MerchandisingImages'
 
 export class AmazonMockProvider implements MerchandisingProvider {
   readonly name = 'Amazon (Proxy)'
@@ -19,22 +9,50 @@ export class AmazonMockProvider implements MerchandisingProvider {
     limit: number = 4,
     fallbackImg?: string
   ): Promise<MerchandisingItem[]> {
-    // Simulamos latencia de red para demostrar la arquitectura asíncrona
-    await new Promise((resolve) => setTimeout(resolve, 800))
+    const q = encodeURIComponent(query);
+    const titleKey = query.toLowerCase();
 
-    const q = encodeURIComponent(query)
-    const titleKey = query.toLowerCase()
+    // Obtener imágenes reales de productos físicos si existen en nuestra base de datos, 
+    // sino usar fallback genérico
+    const merch = (REAL_MERCH as any)[titleKey] || REAL_MERCH.default;
 
-    let imgArray = REAL_PRODUCT_IMAGES.default
-    for (const key of Object.keys(REAL_PRODUCT_IMAGES)) {
-      if (titleKey.includes(key)) {
-        imgArray = REAL_PRODUCT_IMAGES[key]
-        break
+    let imgArray = [
+      merch.figura,
+      fallbackImg || '', // Manga se sobreescribirá con Kitsu
+      fallbackImg || '', // Poster se sobreescribirá con Kitsu
+      fallbackImg || '', // Artbook se sobreescribirá con Kitsu
+      merch.llavero
+    ];
+
+    try {
+      // Búsqueda dinámica en Kitsu SOLO para obtener Mangas y Posters (ya que son productos impresos 2D reales)
+      const mUrl = `https://kitsu.io/api/edge/manga?filter[text]=${q}`;
+      const aUrl = `https://kitsu.io/api/edge/anime?filter[text]=${q}`;
+      
+      const [mangaRes, animeRes] = await Promise.all([
+        fetch(mUrl),
+        fetch(aUrl)
+      ]);
+
+      if (mangaRes.ok && animeRes.ok) {
+        const mangaData = await mangaRes.json();
+        const animeData = await animeRes.json();
+        
+        const mangaCover = mangaData.data[0]?.attributes?.posterImage?.original || fallbackImg || '';
+        const artbookCover = mangaData.data[1]?.attributes?.posterImage?.original || fallbackImg || '';
+        const animePoster = animeData.data[0]?.attributes?.posterImage?.original || fallbackImg || '';
+
+        // Combinar figuras reales con mangas/posters reales de Kitsu
+        imgArray = [
+          merch.figura, // Figura REAL
+          mangaCover,   // Manga REAL (portada original)
+          animePoster,  // Poster REAL (arte oficial)
+          artbookCover, // Artbook REAL (portada original)
+          merch.llavero // Llavero REAL
+        ];
       }
-    }
-
-    if (imgArray === REAL_PRODUCT_IMAGES.default && fallbackImg) {
-      imgArray = [fallbackImg, fallbackImg, fallbackImg, fallbackImg, fallbackImg]
+    } catch (e) {
+      console.error('[AmazonMockProvider] Error fetching dynamic images:', e);
     }
 
     const allItems: MerchandisingItem[] = [

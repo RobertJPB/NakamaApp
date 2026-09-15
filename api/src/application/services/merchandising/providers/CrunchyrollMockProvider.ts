@@ -1,12 +1,5 @@
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
-
-// Imágenes de ropa genéricas y reales simuladas
-const CLOTHING_IMAGES: Record<string, string[]> = {
-  default: [
-    'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400&q=80', // Generic Hoodie
-    'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80', // Generic T-Shirt
-  ],
-}
+import { REAL_MERCH } from './MerchandisingImages'
 
 export class CrunchyrollMockProvider implements MerchandisingProvider {
   readonly name = 'Crunchyroll Store (Proxy)'
@@ -14,24 +7,14 @@ export class CrunchyrollMockProvider implements MerchandisingProvider {
   async searchProducts(
     query: string,
     limit: number = 2,
-    fallbackImg?: string
+    _fallbackImg?: string
   ): Promise<MerchandisingItem[]> {
-    await new Promise((resolve) => setTimeout(resolve, 600))
+    const q = encodeURIComponent(query);
+    const titleKey = query.toLowerCase();
+    
+    const merch = (REAL_MERCH as any)[titleKey] || REAL_MERCH.default;
 
-    const q = encodeURIComponent(query)
-    const titleKey = query.toLowerCase()
-
-    let imgArray = CLOTHING_IMAGES.default
-    for (const key of Object.keys(CLOTHING_IMAGES)) {
-      if (titleKey.includes(key)) {
-        imgArray = CLOTHING_IMAGES[key]
-        break
-      }
-    }
-
-    if (imgArray === CLOTHING_IMAGES.default && fallbackImg) {
-      imgArray = [fallbackImg, fallbackImg]
-    }
+    const imgArray = [merch.sudadera, merch.camiseta];
 
     const allItems: MerchandisingItem[] = [
       {
