@@ -75,80 +75,111 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
       {/* Contenido principal */}
       <div className={styles.entradaContenido}>
         {/* Header: username + anime */}
-        <p className={styles.entradaTexto}>
-          <Link to={`/perfil/${resena.usuario?.username}`} className={styles.entradaUsuario} style={{ display: 'inline-flex', alignItems: 'center' }}>
-            @{resena.usuario?.username}
-            {resena.usuario?.logroDestacado && (
-              <span 
-                style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 14, height: 14 }}
-                title={resena.usuario.logroDestacado.nombre}
-                dangerouslySetInnerHTML={{ __html: getPixelSvgForLogro(resena.usuario.logroDestacado) }}
-              />
-            )}
-          </Link>
-          {!hideAnimeContext && (
-            <>
-              {' '}<span className={styles.entradaAccion}>dejó una reseña de</span>{' '}
-              {resena.anime && (
-                <Link to={`/anime/${resena.anime.externalId}`} className={styles.entradaAnime}>
-                  {resena.anime.titulo}
-                </Link>
+        <div className={styles.entradaHeader}>
+          <p className={styles.entradaTexto}>
+            <Link to={`/perfil/${resena.usuario?.username}`} className={styles.entradaUsuario} style={{ display: 'inline-flex', alignItems: 'center' }}>
+              @{resena.usuario?.username}
+              {resena.usuario?.logroDestacado && (
+                <span 
+                  style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 14, height: 14 }}
+                  title={resena.usuario.logroDestacado.nombre}
+                  dangerouslySetInnerHTML={{ __html: getPixelSvgForLogro(resena.usuario.logroDestacado) }}
+                />
               )}
-            </>
-          )}
-        </p>
-        {resena.esPublica === false && (
-          <span className={styles.badgePrivada} title="Reseña privada">
-            <Lock size={13} /> <span className={styles.textoPrivada}>Solo tú</span>
-          </span>
-        )}
-
-        {/* Contenido / spoiler */}
-        {resena.contenido && (
-          <div className={styles.entradaDetalle}>
-            {resena.contieneSpoiler && !spoiler ? (
-              <div className={styles.spoilerWrap}>
-                <p className={styles.spoilerAviso}>⚠ Esta reseña contiene spoilers</p>
-                <button className={styles.spoilerBtn} onClick={() => setSpoiler(true)}>
-                  Mostrar de todas formas
-                </button>
-              </div>
-            ) : (
+            </Link>
+            {!hideAnimeContext && (
               <>
-                <p ref={textRef} className={`${styles.entradaResena} ${expanded ? styles.expanded : ''}`}>
-                  {resena.contenido}
-                </p>
-                {showVerMas && !expanded && (
-                  <button className={styles.verMasTextBtn} onClick={() => setExpanded(true)}>
-                    Ver más
-                  </button>
+                {' '}<span className={styles.entradaAccion}>dejó una reseña de</span>{' '}
+                {resena.anime && (
+                  <Link to={`/anime/${resena.anime.externalId}`} className={styles.entradaAnime}>
+                    {resena.anime.titulo}
+                  </Link>
                 )}
               </>
             )}
-          </div>
-        )}
-
-        {/* Etiquetas */}
-        {resena.etiquetas && resena.etiquetas.length > 0 && (
-          <div className={styles.etiquetasWrap}>
-            {resena.etiquetas.map((t: string) => <span key={t} className={styles.etiqueta}>{t}</span>)}
-          </div>
-        )}
-
-        {/* Fecha */}
-        <p className={styles.entradaFecha}>
-          <span>Publicado el {new Date(resena.creadoEn).toLocaleDateString('es-DO', {
-            year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-          })}</span>
-          {resena.editadoEn && <span className={styles.editado}>(editado)</span>}
-          {resena.fechaVisto && (
-            <span className={styles.badgeVisto}>
-              Visto en: {new Date(resena.fechaVisto).toLocaleDateString('es-DO')}
+          </p>
+          {resena.esPublica === false && (
+            <span className={styles.badgePrivada} title="Reseña privada">
+              <Lock size={13} /> <span className={styles.textoPrivada}>Solo tú</span>
             </span>
           )}
-        </p>
+        </div>
 
-        {/* Interacciones (likes/comentarios) */}
+        {/* Mid: Textos y Media (lado a lado) */}
+        <div className={styles.entradaMid}>
+          <div className={styles.entradaTextos}>
+            {/* Contenido / spoiler */}
+            {resena.contenido && (
+              <div className={styles.entradaDetalle}>
+                {resena.contieneSpoiler && !spoiler ? (
+                  <div className={styles.spoilerWrap}>
+                    <p className={styles.spoilerAviso}>⚠ Esta reseña contiene spoilers</p>
+                    <button className={styles.spoilerBtn} onClick={() => setSpoiler(true)}>
+                      Mostrar de todas formas
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p ref={textRef} className={`${styles.entradaResena} ${expanded ? styles.expanded : ''}`}>
+                      {resena.contenido}
+                    </p>
+                    {showVerMas && !expanded && (
+                      <button className={styles.verMasTextBtn} onClick={() => setExpanded(true)}>
+                        Ver más
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Etiquetas */}
+            {resena.etiquetas && resena.etiquetas.length > 0 && (
+              <div className={styles.etiquetasWrap}>
+                {resena.etiquetas.map((t: string) => <span key={t} className={styles.etiqueta}>{t}</span>)}
+              </div>
+            )}
+
+            {/* Fecha */}
+            <p className={styles.entradaFecha}>
+              <span>Publicado el {new Date(resena.creadoEn).toLocaleDateString('es-DO', {
+                year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+              })}</span>
+              {resena.editadoEn && <span className={styles.editado}>(editado)</span>}
+              {resena.fechaVisto && (
+                <span className={styles.badgeVisto}>
+                  Visto en: {new Date(resena.fechaVisto).toLocaleDateString('es-DO')}
+                </span>
+              )}
+            </p>
+          </div>
+
+          {/* Imagen del anime + estrellas */}
+          {((resena.anime?.imagenUrl && !hideAnimeContext) || resena.calificacion) && (
+            <div className={styles.entradaMedia}>
+              {resena.anime?.imagenUrl && !hideAnimeContext && (
+                <Link to={`/anime/${resena.anime.externalId}`} className={styles.entradaThumb}>
+                  <img src={resena.anime.imagenUrl} alt={resena.anime.titulo} />
+                </Link>
+              )}
+              {resena.calificacion && (
+                <div className={styles.entradaRatingBox}>
+                  <span className={styles.entradaEstrellas} style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+                    {Array.from({ length: 5 }).map((_, i) => {
+                      const val = (resena.calificacion / 10) * 5
+                      if (val >= i + 1) return <Star key={i} size={14} fill="currentColor" strokeWidth={0} />
+                      if (val >= i + 0.5) return <StarHalf key={i} size={14} fill="currentColor" strokeWidth={0} />
+                      return <Star key={i} size={14} fill="#4b5563" strokeWidth={0} />
+                    })}
+                  </span>
+                  <span className={styles.entradaCalificacion}>{resena.calificacion}/10</span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Interacciones (likes/comentarios) - Ocupa todo el ancho abajo */}
         <div className={styles.interaccionesWrap}>
           <FeedItemInteractions
             itemId={resena.id}
@@ -163,30 +194,6 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
           />
         </div>
       </div>
-
-      {/* Imagen del anime + estrellas (a la derecha, fuera del contenido) */}
-      {((resena.anime?.imagenUrl && !hideAnimeContext) || resena.calificacion) && (
-        <div className={styles.entradaMedia}>
-          {resena.anime?.imagenUrl && !hideAnimeContext && (
-            <Link to={`/anime/${resena.anime.externalId}`} className={styles.entradaThumb}>
-              <img src={resena.anime.imagenUrl} alt={resena.anime.titulo} />
-            </Link>
-          )}
-          {resena.calificacion && (
-            <div className={styles.entradaRatingBox}>
-              <span className={styles.entradaEstrellas} style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
-                {Array.from({ length: 5 }).map((_, i) => {
-                  const val = (resena.calificacion / 10) * 5
-                  if (val >= i + 1) return <Star key={i} size={14} fill="currentColor" strokeWidth={0} />
-                  if (val >= i + 0.5) return <StarHalf key={i} size={14} fill="currentColor" strokeWidth={0} />
-                  return <Star key={i} size={14} fill="#4b5563" strokeWidth={0} />
-                })}
-              </span>
-              <span className={styles.entradaCalificacion}>{resena.calificacion}/10</span>
-            </div>
-          )}
-        </div>
-      )}
 
       {/* Menú 3 puntos (solo para el dueño) */}
       {isOwner && (

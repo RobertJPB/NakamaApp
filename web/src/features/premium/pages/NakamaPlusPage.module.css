@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════
-   NakamaPlusPage.module.css (ZEN EDITORIAL)
+   NakamaPlusPage.module.css (COHESIVE NAKAMA THEME)
    ══════════════════════════════════════════════ */
 
 .page {
@@ -9,58 +9,52 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 120px;
-  background-color: #0a0a0a;
-  color: #e0e0e0;
+  gap: 80px;
+  background-color: transparent;
+  color: var(--color-texto);
+  font-family: var(--font-base);
 }
 
 /* ── Hero ── */
 .hero {
-  padding: 120px 24px 40px;
+  padding: 80px 24px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 32px;
+  gap: 24px;
   position: relative;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
 }
 
 .heroTitle {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(48px, 8vw, 90px);
-  font-weight: 400;
-  color: #ffffff;
-  line-height: 1;
+  font-size: clamp(40px, 6vw, 64px);
+  font-weight: 800;
+  color: var(--color-texto);
+  line-height: 1.1;
   margin: 0;
-  letter-spacing: -2px;
-  font-style: italic;
+  letter-spacing: -1px;
 }
 
 .heroSubtitle {
-  font-family: 'Inter', system-ui, sans-serif;
   font-size: 16px;
-  color: #888888;
-  line-height: 1.8;
-  max-width: 460px;
+  color: var(--color-texto-suave);
+  line-height: 1.6;
+  max-width: 500px;
   margin: 0;
-  font-weight: 300;
-  letter-spacing: 0.5px;
+  font-weight: 400;
 }
 
 .yaPremium {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 24px;
-  background: transparent;
-  color: #e63946; /* Crimson accent */
-  border: 1px solid #e63946;
-  font-size: 13px;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  font-family: 'Inter', sans-serif;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--color-acento-soft);
+  color: var(--color-acento);
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 10px;
 }
 
 /* ── Secciones Genéricas ── */
@@ -69,88 +63,84 @@
   padding: 0 24px;
   display: flex;
   flex-direction: column;
-  gap: 40px;
-  font-family: 'Inter', sans-serif;
+  gap: 32px;
 }
 
 .sectionTitle {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 32px;
-  font-weight: 400;
-  color: #ffffff;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-texto);
   margin: 0;
+  letter-spacing: -0.5px;
   align-self: center;
-  font-style: italic;
 }
 
-/* ── Beneficios (Zen Editorial) ── */
+/* ── Beneficios (Lista Coherente) ── */
 .zenSection {
   padding: 0 24px;
   display: flex;
   flex-direction: column;
-  gap: 80px;
+  gap: 40px;
 }
 
 .zenHeader {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
   text-align: center;
 }
 
 .zenLabel {
-  font-family: 'Inter', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 4px;
-  color: #e63946;
+  letter-spacing: 2px;
+  color: var(--color-acento);
 }
 
 .zenHeading {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(32px, 5vw, 48px);
-  font-weight: 400;
-  color: #fff;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--color-texto);
   margin: 0;
+  letter-spacing: -0.5px;
 }
 
 .zenList {
   display: flex;
   flex-direction: column;
-  gap: 60px;
+  gap: 24px;
 }
 
 .zenItem {
   position: relative;
   display: flex;
   align-items: center;
-  max-width: 500px;
-  width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  gap: 24px;
+  transition: var(--transition-base);
+  overflow: hidden;
 }
 
-.zenItemOffset {
-  margin-left: auto;
-  text-align: right;
-  flex-direction: row-reverse;
+.zenItem:hover {
+  border-color: var(--color-borde-suave);
+  background: var(--color-surface-2);
 }
 
 .zenItemNumber {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 140px;
+  font-size: 64px;
   line-height: 1;
-  font-weight: 300;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.05);
+  font-weight: 900;
+  color: var(--color-surface-3);
   position: absolute;
-  left: -40px;
-  top: -40px;
+  right: -10px;
+  bottom: -15px;
   z-index: 0;
   pointer-events: none;
-}
-
-.zenItemOffset .zenItemNumber {
-  left: auto;
-  right: -40px;
+  opacity: 0.3;
 }
 
 .zenItemMain {
@@ -158,75 +148,79 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.zenItemOffset .zenItemMain {
-  align-items: flex-end;
+  gap: 8px;
 }
 
 .zenItemIcon {
-  color: var(--zen-color, #e63946);
-  opacity: 0.8;
+  color: var(--color-acento);
+  margin-bottom: 8px;
 }
 
 .zenItemTitle {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 24px;
-  font-weight: 400;
-  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-texto);
   margin: 0;
 }
 
 .zenItemDesc {
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  color: #888;
-  line-height: 1.8;
+  font-size: 15px;
+  color: var(--color-texto-suave);
+  line-height: 1.6;
   margin: 0;
-  font-weight: 300;
 }
 
-/* ── Tabla comparativa (Minimalista) ── */
+/* ── Tabla comparativa ── */
 .tabla {
-  background: transparent;
-  border-top: 1px solid rgba(255,255,255,0.1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
 }
 
 .tablaHeader {
   display: grid;
   grid-template-columns: 1fr 100px 100px;
-  padding: 24px 0;
-  color: #666;
-  font-weight: 400;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding: 16px 20px;
+  background: rgba(255,255,255,0.02);
+  color: var(--color-texto-muted);
+  font-weight: 600;
+  font-size: 13px;
+  border-bottom: 1px solid var(--color-borde);
 }
 
 .tablaRow {
   display: grid;
   grid-template-columns: 1fr 100px 100px;
-  padding: 24px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-borde-suave);
+  transition: background 0.2s ease;
+}
+
+.tablaRow:last-child {
+  border-bottom: none;
+}
+
+.tablaRow:hover {
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .tablaFeature {
   font-size: 14px;
-  font-weight: 300;
-  color: #ccc;
+  font-weight: 500;
+  color: var(--color-texto);
 }
 
 .tablaPlan {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .tablaPlanPlus {
-  color: #e63946;
+  color: var(--color-acento);
+  font-weight: 700;
 }
 
 .tablaValue {
@@ -236,32 +230,35 @@
 }
 
 .checkOk {
-  color: #666;
+  color: var(--color-texto-suave);
 }
 
 .checkOkPlus {
-  color: #e63946;
+  color: var(--color-acento);
 }
 
 .checkNo {
-  color: #333;
+  color: var(--color-texto-muted);
+  opacity: 0.5;
 }
 
 .tablaText {
   font-size: 13px;
-  color: #666;
+  font-weight: 500;
+  color: var(--color-texto-suave);
 }
 
 .tablaTextPlus {
   font-size: 13px;
-  color: #e63946;
+  color: var(--color-acento);
+  font-weight: 600;
 }
 
-/* ── Planes (Zen) ── */
+/* ── Planes ── */
 .planesGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
+  gap: 16px;
 }
 
 .planCard {
@@ -269,73 +266,77 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 40px 24px;
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.1);
+  gap: 8px;
+  padding: 32px 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-xl);
   cursor: pointer;
-  transition: all 0.4s ease;
+  transition: var(--transition-base);
   text-align: center;
-  font-family: 'Inter', sans-serif;
 }
 
 .planCard:hover {
-  border-color: rgba(230, 57, 70, 0.4);
+  border-color: rgba(255, 184, 0, 0.3);
+  background: var(--color-surface-2);
 }
 
 .planSeleccionado {
-  border-color: #e63946;
+  border-color: var(--color-acento);
+  background: var(--color-acento-soft);
 }
 
 .popularBadge {
   position: absolute;
-  top: -10px;
+  top: -12px;
   left: 50%;
   transform: translateX(-50%);
-  background: #e63946;
-  color: #fff;
-  font-size: 9px;
-  font-weight: 600;
-  padding: 4px 16px;
+  background: var(--color-acento);
+  color: #000;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
   text-transform: uppercase;
-  letter-spacing: 2px;
+  letter-spacing: 0.5px;
 }
 
 .planNombre {
-  font-size: 12px;
-  font-weight: 300;
-  color: #888;
-  text-transform: uppercase;
-  letter-spacing: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-texto-suave);
+  margin-bottom: 4px;
 }
 
 .planPrecio {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 40px;
-  font-weight: 400;
-  color: #fff;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--color-texto);
+  letter-spacing: -1px;
   display: flex;
   align-items: baseline;
   gap: 4px;
 }
 
 .planPeriodo {
-  font-family: 'Inter', sans-serif;
-  font-size: 12px;
-  font-weight: 300;
-  color: #666;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-texto-muted);
 }
 
 .planAhorro {
-  font-size: 11px;
-  font-weight: 400;
-  color: #e63946;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-acento);
   margin-top: 8px;
-  letter-spacing: 1px;
 }
 
 .planCheck {
-  display: none;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: var(--color-acento);
+  display: block;
 }
 
 /* ── CTA ── */
@@ -343,29 +344,28 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  padding: 20px;
-  background: #fff;
+  padding: 16px;
+  background: var(--color-acento);
   color: #000;
   border: none;
-  font-size: 14px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 2px;
+  border-radius: var(--radius-lg);
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.3s ease;
-  margin-top: 24px;
-  font-family: 'Inter', sans-serif;
+  transition: var(--transition-base);
+  margin-top: 10px;
 }
 
 .btnSuscribirse:hover:not(:disabled) {
-  background: #e63946;
-  color: #fff;
+  transform: translateY(-2px);
+  background: var(--color-acento-hover);
+  box-shadow: 0 4px 12px var(--color-acento-soft);
 }
 
 .btnSuscribirse:disabled {
-  opacity: 0.3;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -373,37 +373,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 300;
-  color: #555;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-texto-muted);
   margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 1px;
 }
 
 /* ── Responsive ── */
-@media (max-width: 768px) {
+@media (max-width: 600px) {
+  .hero {
+    padding-top: 40px;
+  }
+  
   .heroTitle {
-    font-size: 48px;
+    font-size: 32px;
   }
   
-  .zenItem {
-    max-width: 100%;
-    margin-left: 0;
-    text-align: left;
-    flex-direction: row;
-  }
-  
-  .zenItemOffset .zenItemMain {
-    align-items: flex-start;
-  }
-  
-  .zenItemOffset .zenItemNumber {
-    left: -20px;
-    right: auto;
-  }
-
   .planesGrid {
     grid-template-columns: 1fr;
   }
@@ -411,5 +397,6 @@
   .tablaHeader,
   .tablaRow {
     grid-template-columns: 1fr 70px 70px;
+    padding: 12px;
   }
 }
