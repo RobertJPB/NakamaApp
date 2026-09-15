@@ -132,9 +132,9 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
   }
 
   async findByIdRaw(id: string): Promise<any | null> {
-    return prisma.usuario.findUnique({ 
+    return prisma.usuario.findUnique({
       where: { id },
-      include: { logroDestacado: true }
+      include: { logroDestacado: true },
     })
   }
 

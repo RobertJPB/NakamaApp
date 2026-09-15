@@ -5,7 +5,9 @@ import { Reporte } from '../../domain/entities/Reporte'
 export class ReporteRepository implements IReporteRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async create(data: Omit<Reporte, 'id' | 'estado' | 'creadoEn' | 'actualizadoEn'>): Promise<Reporte> {
+  async create(
+    data: Omit<Reporte, 'id' | 'estado' | 'creadoEn' | 'actualizadoEn'>
+  ): Promise<Reporte> {
     const res = await this.prisma.reporte.create({
       data: {
         reportadorId: data.reportadorId,

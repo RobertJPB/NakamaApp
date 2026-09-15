@@ -43,13 +43,27 @@ export class PrismaResenaRepository implements IResenaRepository {
       orderBy: { creadoEn: 'desc' },
       include: {
         usuario: {
-          select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true, logroDestacado: true },
+          select: {
+            username: true,
+            nombreDisplay: true,
+            avatarUrl: true,
+            marcoUrl: true,
+            logroDestacado: true,
+          },
         },
         anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
         reacciones: { take: 0 },
         comentarios: {
           include: {
-            usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true, logroDestacado: true } },
+            usuario: {
+              select: {
+                id: true,
+                nombreDisplay: true,
+                username: true,
+                avatarUrl: true,
+                logroDestacado: true,
+              },
+            },
           },
           orderBy: { creadoEn: 'asc' },
         },
@@ -247,7 +261,15 @@ export class PrismaResenaRepository implements IResenaRepository {
           where: { padreId: null },
           take: 3,
           include: {
-            usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true, logroDestacado: true } },
+            usuario: {
+              select: {
+                id: true,
+                nombreDisplay: true,
+                username: true,
+                avatarUrl: true,
+                logroDestacado: true,
+              },
+            },
           },
           orderBy: { creadoEn: 'asc' },
         },
@@ -346,7 +368,13 @@ export class PrismaResenaRepository implements IResenaRepository {
       include: {
         anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
         usuario: {
-          select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true, logroDestacado: true },
+          select: {
+            username: true,
+            nombreDisplay: true,
+            avatarUrl: true,
+            marcoUrl: true,
+            logroDestacado: true,
+          },
         },
       },
     })
@@ -367,7 +395,13 @@ export class PrismaResenaRepository implements IResenaRepository {
       include: {
         anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
         usuario: {
-          select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true, logroDestacado: true },
+          select: {
+            username: true,
+            nombreDisplay: true,
+            avatarUrl: true,
+            marcoUrl: true,
+            logroDestacado: true,
+          },
         },
       },
     })
@@ -392,7 +426,15 @@ export class PrismaResenaRepository implements IResenaRepository {
         reacciones: viewerId ? { where: { usuarioId: viewerId } } : { take: 0 },
         comentarios: {
           include: {
-            usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true, logroDestacado: true } },
+            usuario: {
+              select: {
+                id: true,
+                nombreDisplay: true,
+                username: true,
+                avatarUrl: true,
+                logroDestacado: true,
+              },
+            },
           },
           orderBy: { creadoEn: 'asc' },
         },
@@ -420,12 +462,26 @@ export class PrismaResenaRepository implements IResenaRepository {
       include: {
         anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
         usuario: {
-          select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true, logroDestacado: true },
+          select: {
+            username: true,
+            nombreDisplay: true,
+            avatarUrl: true,
+            marcoUrl: true,
+            logroDestacado: true,
+          },
         },
         reacciones: viewerId ? { where: { usuarioId: viewerId } } : { take: 0 },
         comentarios: {
           include: {
-            usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true, logroDestacado: true } },
+            usuario: {
+              select: {
+                id: true,
+                nombreDisplay: true,
+                username: true,
+                avatarUrl: true,
+                logroDestacado: true,
+              },
+            },
           },
           orderBy: { creadoEn: 'asc' },
         },

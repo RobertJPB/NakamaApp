@@ -16,14 +16,17 @@ export class EvaluadorLogrosService {
     try {
       const todosLosLogros = await container.logrosUseCases.obtenerTodosLosLogros()
       const logrosUsuario = await container.logrosUseCases.obtenerLogrosUsuario(usuarioId)
-      
+
       const logrosDesbloqueadosIds = new Set(
         logrosUsuario.filter((lu: any) => lu.desbloqueado).map((lu: any) => lu.id)
       )
 
       for (const logro of todosLosLogros) {
         if (!logrosDesbloqueadosIds.has(logro.id)) {
-          const desbloqueado = await container.logrosUseCases.verificarYOtorgarLogro(usuarioId, logro.condicion)
+          const desbloqueado = await container.logrosUseCases.verificarYOtorgarLogro(
+            usuarioId,
+            logro.condicion
+          )
           if (desbloqueado) {
             // Emitir evento por WebSocket si está configurado
             if (this.io) {
@@ -31,14 +34,17 @@ export class EvaluadorLogrosService {
                 logroId: desbloqueado.id,
                 nombre: desbloqueado.nombre,
                 descripcion: desbloqueado.descripcion,
-                imagenUrl: desbloqueado.imagenUrl
+                imagenUrl: desbloqueado.imagenUrl,
               })
             }
           }
         }
       }
     } catch (error) {
-      console.error(`[EvaluadorLogros] Error al evaluar logros para el usuario ${usuarioId}:`, error)
+      console.error(
+        `[EvaluadorLogros] Error al evaluar logros para el usuario ${usuarioId}:`,
+        error
+      )
     }
   }
 }

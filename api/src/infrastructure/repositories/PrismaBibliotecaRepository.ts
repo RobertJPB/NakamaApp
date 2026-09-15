@@ -118,12 +118,18 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     usuarioId: string,
     dto: { nombre: string; descripcion?: string; imagenUrl?: string }
   ): Promise<any> {
-    const user = await prisma.usuario.findUnique({ where: { id: usuarioId }, select: { esPremium: true } })
+    const user = await prisma.usuario.findUnique({
+      where: { id: usuarioId },
+      select: { esPremium: true },
+    })
     const count = await prisma.columnaKanban.count({ where: { usuarioId } })
-    
+
     // 4 listas por defecto + 10 listas personalizadas = 14
     if (!user?.esPremium && count >= 14) {
-      throw new AppError('Has alcanzado el límite de 10 listas personalizadas. Obtén Premium para crear listas ilimitadas.', 403)
+      throw new AppError(
+        'Has alcanzado el límite de 10 listas personalizadas. Obtén Premium para crear listas ilimitadas.',
+        403
+      )
     }
 
     return prisma.columnaKanban.create({

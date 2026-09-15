@@ -37,7 +37,10 @@ export class ActualizarPerfil implements IUseCase<ActualizarPerfilDTO, any> {
     }
 
     if (input.nameStyleConfig && !usuario.isPlus) {
-      throw new AppError('Solo los usuarios de Nakama Plus pueden personalizar el estilo de su nombre', 403)
+      throw new AppError(
+        'Solo los usuarios de Nakama Plus pueden personalizar el estilo de su nombre',
+        403
+      )
     }
 
     const { usuarioId, ...campos } = input

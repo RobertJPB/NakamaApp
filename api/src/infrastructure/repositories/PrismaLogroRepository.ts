@@ -50,26 +50,26 @@ export class PrismaLogroRepository implements ILogroRepository {
       }
       case 'COMPLETADOS_20': {
         const a = await this.prisma.listaUsuario.count({
-          where: { usuarioId, estados: { has: 'Completado' } }
+          where: { usuarioId, estados: { has: 'Completado' } },
         })
         return a >= 20
       }
       case 'COMPLETADOS_100': {
         const a = await this.prisma.listaUsuario.count({
-          where: { usuarioId, estados: { has: 'Completado' } }
+          where: { usuarioId, estados: { has: 'Completado' } },
         })
         return a >= 100
       }
       case 'DROPPED_5': {
         const a = await this.prisma.listaUsuario.count({
-          where: { usuarioId, estados: { has: 'Abandonado' } } // O 'Dropped' dependiendo del schema
+          where: { usuarioId, estados: { has: 'Abandonado' } }, // O 'Dropped' dependiendo del schema
         })
         return a >= 5
       }
       case 'VIENDO_MENOS_5': {
         // Logro curioso: tener menos de 5 viendo. Solo se evalúa si tiene animes.
         const a = await this.prisma.listaUsuario.count({
-          where: { usuarioId, estados: { has: 'Viendo' } }
+          where: { usuarioId, estados: { has: 'Viendo' } },
         })
         const total = await this.prisma.listaUsuario.count({ where: { usuarioId } })
         return total > 0 && a < 5
@@ -79,10 +79,10 @@ export class PrismaLogroRepository implements ILogroRepository {
         // Asumo que se simplifica a tener 5 animes si no podemos hacer el join facil.
         // Mejor intentar el join si podemos:
         const a = await this.prisma.listaUsuario.count({
-          where: { 
-            usuarioId, 
-            anime: { tipo: 'Movie' } 
-          }
+          where: {
+            usuarioId,
+            anime: { tipo: 'Movie' },
+          },
         })
         return a >= 5
       }
@@ -152,13 +152,13 @@ export class PrismaLogroRepository implements ILogroRepository {
         // Por simplicidad para este demo, chequeamos si ha modificado 3 listas en los ultimos 7 dias
         const sieteDiasAtras = new Date()
         sieteDiasAtras.setDate(sieteDiasAtras.getDate() - 7)
-        
+
         const a = await this.prisma.listaUsuario.count({
-          where: { 
-            usuarioId, 
+          where: {
+            usuarioId,
             estados: { has: 'Completado' },
-            actualizadoEn: { gte: sieteDiasAtras }
-          }
+            actualizadoEn: { gte: sieteDiasAtras },
+          },
         })
         return a >= 3
       }
