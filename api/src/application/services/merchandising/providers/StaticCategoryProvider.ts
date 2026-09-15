@@ -6,7 +6,7 @@ const prisma = new PrismaClient()
 export class StaticCategoryProvider implements MerchandisingProvider {
   readonly name = 'Nakama Shop'
 
-  async searchProducts(query: string, limit: number = 20, fallbackImg?: string): Promise<MerchandisingItem[]> {
+  async searchProducts(query: string, limit: number = 20, _fallbackImg?: string): Promise<MerchandisingItem[]> {
     const title = query.replace(/anime figure manga/gi, '').trim().toLowerCase()
     
     try {
