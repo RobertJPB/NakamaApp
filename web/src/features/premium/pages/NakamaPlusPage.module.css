@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════
-   NakamaPlusPage.module.css (MANGA / NEO-TOKYO THEME)
+   NakamaPlusPage.module.css (MINIMALIST THEME)
    ══════════════════════════════════════════════ */
 
 .page {
@@ -9,7 +9,8 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 80px;
+  gap: 60px;
+  font-family: inherit;
 }
 
 /* ── Hero ── */
@@ -19,33 +20,29 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 30px;
+  gap: 24px;
   position: relative;
 }
 
 .hero::after {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 2px, transparent 2px);
-  background-size: 12px 12px;
+  top: -100px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(255, 193, 7, 0.15) 0%, rgba(0,0,0,0) 70%);
   z-index: -1;
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);
+  pointer-events: none;
 }
 
 .heroTitle {
-  font-size: clamp(40px, 6vw, 64px);
-  font-weight: 900;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 800;
   color: var(--color-texto);
-  line-height: 1;
+  line-height: 1.1;
   margin: 0;
-  text-transform: uppercase;
-  font-style: italic;
-  letter-spacing: -2px;
-  /* Neo-Tokyo text shadow */
-  text-shadow: 4px 4px 0 #ffc107, 8px 8px 0 rgba(255, 193, 7, 0.2);
-  transform: skewX(-5deg);
+  letter-spacing: -1px;
 }
 
 .heroSubtitle {
@@ -54,25 +51,20 @@
   line-height: 1.6;
   max-width: 500px;
   margin: 0;
-  font-weight: 600;
-  background: #111;
-  padding: 10px 20px;
-  border-left: 4px solid #ffc107;
+  font-weight: 400;
 }
 
 .yaPremium {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 24px;
-  background: var(--color-texto);
-  color: var(--color-bg);
-  border: 2px solid var(--color-texto);
-  font-size: 15px;
-  font-weight: 900;
-  text-transform: uppercase;
-  transform: skewX(-5deg);
-  box-shadow: 4px 4px 0 #ffc107;
+  padding: 8px 16px;
+  background: rgba(255, 193, 7, 0.1);
+  color: #ffc107;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 10px;
 }
 
 /* ── Secciones ── */
@@ -82,30 +74,23 @@
   padding: 0 24px;
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 24px;
 }
 
 .sectionTitle {
-  font-size: 28px;
-  font-weight: 900;
+  font-size: 24px;
+  font-weight: 700;
   color: var(--color-texto);
   margin: 0;
-  text-transform: uppercase;
-  font-style: italic;
-  display: inline-block;
-  padding: 4px 12px;
-  background: var(--color-texto);
-  color: var(--color-bg);
-  transform: skewX(-5deg);
-  align-self: flex-start;
-  box-shadow: 4px 4px 0 #ffc107;
+  letter-spacing: -0.5px;
+  align-self: center;
 }
 
-/* ── Beneficios (Manga Panels) ── */
+/* ── Beneficios (Bento Box Minimalista) ── */
 .beneficiosGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 24px;
+  gap: 16px;
 }
 
 .beneficioCard {
@@ -113,48 +98,34 @@
   display: flex;
   flex-direction: column;
   padding: 24px;
-  background: var(--color-bg);
-  border: 3px solid var(--color-texto);
-  /* Hard offset shadow */
-  box-shadow: 6px 6px 0 var(--hover-color, #fff);
-  transition: transform 0.15s, box-shadow 0.15s;
+  background: var(--color-surface);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 16px;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   overflow: hidden;
 }
 
-/* Manga halftone pattern on hover */
-.beneficioCard::after {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-image: radial-gradient(var(--hover-color) 2px, transparent 2px);
-  background-size: 8px 8px;
-  opacity: 0;
-  transition: opacity 0.2s;
-  z-index: 0;
-  pointer-events: none;
-}
-
 .beneficioCard:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 9px 9px 0 var(--hover-color, #fff);
-}
-
-.beneficioCard:hover::after {
-  opacity: 0.15;
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.3);
 }
 
 .beneficioIcon {
-  width: 50px;
-  height: 50px;
-  background: var(--color-texto);
-  color: var(--color-bg);
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--hover-color, var(--color-acento));
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0; /* Sharp corners */
+  border-radius: 12px;
   margin-bottom: 20px;
-  transform: skewX(-5deg);
-  z-index: 1;
+  transition: transform 0.3s ease;
+}
+
+.beneficioCard:hover .beneficioIcon {
+  transform: scale(1.05);
 }
 
 .beneficioContent {
@@ -163,11 +134,10 @@
 }
 
 .beneficioTitulo {
-  font-size: 20px;
-  font-weight: 900;
+  font-size: 17px;
+  font-weight: 600;
   color: var(--color-texto);
-  margin: 0 0 10px;
-  text-transform: uppercase;
+  margin: 0 0 8px;
 }
 
 .beneficioDesc {
@@ -175,37 +145,39 @@
   color: var(--color-texto-suave);
   margin: 0;
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 400;
 }
 
-/* Special grid spans for manga panels */
+/* Special grid spans for bento layout */
 .bentoWide { grid-column: span 2; }
 .bentoSquare { grid-column: span 1; }
 .bentoFull { grid-column: span 2; }
 
 /* ── Tabla comparativa ── */
 .tabla {
-  background: var(--color-bg);
-  border: 3px solid var(--color-texto);
-  box-shadow: 6px 6px 0 #ffc107;
+  background: var(--color-surface);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 16px;
+  overflow: hidden;
 }
 
 .tablaHeader {
   display: grid;
   grid-template-columns: 1fr 100px 100px;
-  padding: 16px;
-  background: var(--color-texto);
-  color: var(--color-bg);
-  font-weight: 900;
-  text-transform: uppercase;
+  padding: 16px 20px;
+  background: rgba(255,255,255,0.02);
+  color: var(--color-texto-muted);
+  font-weight: 600;
+  font-size: 13px;
+  border-bottom: 1px solid var(--color-borde-suave);
 }
 
 .tablaRow {
   display: grid;
   grid-template-columns: 1fr 100px 100px;
-  padding: 16px;
-  border-bottom: 2px solid var(--color-texto);
-  transition: background 0.15s;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.2s ease;
 }
 
 .tablaRow:last-child {
@@ -213,17 +185,16 @@
 }
 
 .tablaRow:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .tablaFeature {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-texto);
 }
 
 .tablaPlan {
-  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -231,7 +202,8 @@
 }
 
 .tablaPlanPlus {
-  color: #ffc107;
+  color: var(--color-acento);
+  font-weight: 700;
 }
 
 .tablaValue {
@@ -241,36 +213,35 @@
 }
 
 .checkOk {
-  color: var(--color-texto);
+  color: var(--color-texto-suave);
 }
 
 .checkOkPlus {
-  color: #ffc107;
-  filter: drop-shadow(2px 2px 0px rgba(255, 193, 7, 0.3));
+  color: var(--color-acento);
 }
 
 .checkNo {
   color: var(--color-texto-muted);
-  font-weight: 900;
+  opacity: 0.5;
 }
 
 .tablaText {
   font-size: 13px;
-  font-weight: 800;
-  color: var(--color-texto);
+  font-weight: 500;
+  color: var(--color-texto-suave);
 }
 
 .tablaTextPlus {
   font-size: 13px;
-  color: #ffc107;
-  font-weight: 900;
+  color: var(--color-acento);
+  font-weight: 600;
 }
 
 /* ── Planes ── */
 .planesGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
+  gap: 16px;
 }
 
 .planCard {
@@ -279,83 +250,75 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 30px 20px;
-  background: var(--color-bg);
-  border: 3px solid var(--color-texto);
-  box-shadow: 6px 6px 0 var(--color-texto);
+  padding: 32px 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 16px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
   text-align: center;
 }
 
 .planCard:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 9px 9px 0 #ffc107;
+  border-color: rgba(255, 193, 7, 0.3);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .planSeleccionado {
-  border-color: #ffc107;
-  box-shadow: 6px 6px 0 #ffc107;
-  background: #1a1a1a;
+  border-color: var(--color-acento);
+  background: rgba(255, 193, 7, 0.05);
 }
 
 .popularBadge {
   position: absolute;
-  top: -14px;
+  top: -12px;
   left: 50%;
-  transform: translateX(-50%) skewX(-10deg);
-  background: #ffc107;
-  color: #000;
-  font-size: 12px;
-  font-weight: 900;
-  padding: 4px 16px;
+  transform: translateX(-50%);
+  background: var(--color-acento);
+  color: #111;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
   text-transform: uppercase;
-  border: 2px solid #000;
+  letter-spacing: 0.5px;
 }
 
 .planNombre {
-  font-size: 16px;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: var(--color-texto);
-  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-texto-suave);
+  margin-bottom: 4px;
 }
 
 .planPrecio {
-  font-size: 36px;
-  font-weight: 900;
+  font-size: 32px;
+  font-weight: 700;
   color: var(--color-texto);
-  letter-spacing: -2px;
+  letter-spacing: -1px;
   display: flex;
   align-items: baseline;
   gap: 4px;
-  font-style: italic;
 }
 
 .planPeriodo {
   font-size: 14px;
-  font-style: normal;
-  color: var(--color-texto-suave);
-  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--color-texto-muted);
 }
 
 .planAhorro {
   font-size: 12px;
-  font-weight: 900;
-  color: #000;
-  background: #ffc107;
-  padding: 4px 10px;
-  text-transform: uppercase;
-  transform: skewX(-5deg);
-  margin-top: 10px;
+  font-weight: 600;
+  color: var(--color-acento);
+  margin-top: 8px;
 }
 
 .planCheck {
   position: absolute;
   top: 16px;
   right: 16px;
-  color: #ffc107;
+  color: var(--color-acento);
 }
 
 /* ── CTA ── */
@@ -363,32 +326,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  padding: 20px;
-  background: #ffc107;
-  color: #000;
-  border: 3px solid #fff;
-  font-size: 20px;
-  font-weight: 900;
-  text-transform: uppercase;
+  padding: 16px;
+  background: var(--color-acento);
+  color: #111;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  transform: skewX(-5deg);
-  box-shadow: 6px 6px 0 #fff;
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 .btnSuscribirse:hover:not(:disabled) {
-  transform: skewX(-5deg) translate(-2px, -2px);
-  box-shadow: 8px 8px 0 #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 193, 7, 0.3);
   background: #ffcf4d;
 }
 
 .btnSuscribirse:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  box-shadow: 4px 4px 0 #fff;
 }
 
 .pagoSeguro {
@@ -396,15 +356,18 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--color-texto-muted);
-  text-transform: uppercase;
   margin: 0;
 }
 
 /* ── Responsive ── */
 @media (max-width: 600px) {
+  .hero {
+    padding-top: 40px;
+  }
+  
   .heroTitle {
     font-size: 32px;
   }
@@ -425,9 +388,5 @@
   .tablaRow {
     grid-template-columns: 1fr 70px 70px;
     padding: 12px;
-  }
-  
-  .btnSuscribirse {
-    font-size: 16px;
   }
 }

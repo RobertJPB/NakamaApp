@@ -1,6 +1,7 @@
 import { MerchandisingItem, MerchandisingProvider } from './MerchandisingProvider';
 import { ItunesProvider } from './providers/ItunesProvider';
 import { AmazonMockProvider } from './providers/AmazonMockProvider';
+import { CrunchyrollMockProvider } from './providers/CrunchyrollMockProvider';
 
 export class MerchandisingScraperService {
   private providers: MerchandisingProvider[] = [];
@@ -8,6 +9,7 @@ export class MerchandisingScraperService {
   constructor() {
     // Registrar proveedores activos
     this.providers.push(new AmazonMockProvider());
+    this.providers.push(new CrunchyrollMockProvider());
     this.providers.push(new ItunesProvider());
   }
 
@@ -39,8 +41,6 @@ export class MerchandisingScraperService {
         }
       });
 
-      // Mezclar (shuffle) resultados si hay de múltiples proveedores
-      this.shuffleArray(allResults);
 
       return allResults.slice(0, limit);
     } catch (error) {

@@ -23,8 +23,9 @@ const TIENDA_COLORS: Record<string, string> = {
   'amazon (proxy)': '#ff9900',
   amazon: '#ff9900',
   'amazon.co.jp': '#ff9900',
-  ebay: '#86B817', // Color clásico de eBay o similar
+  ebay: '#86B817',
   crunchyroll: '#f47521',
+  'crunchyroll store (proxy)': '#f47521',
   'apple music (ost)': '#fa243c',
   default: 'var(--color-acento)',
 }

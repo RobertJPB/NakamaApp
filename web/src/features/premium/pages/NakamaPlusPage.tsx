@@ -100,12 +100,10 @@ export const NakamaPlusPage: React.FC = () => {
         {/* ── Hero ── */}
         <div className={styles.hero}>
           <h1 className={styles.heroTitle}>
-            Eleva tu experiencia<br />
-            al siguiente nivel
+            Nakama Plus
           </h1>
           <p className={styles.heroSubtitle}>
-            Desbloquea funciones exclusivas, personalización total y una experiencia
-            sin interrupciones por menos de lo que cuesta un café al mes.
+            Disfruta de una experiencia sin límites. Navega sin anuncios, personaliza tu perfil y apoya el desarrollo de la plataforma.
           </p>
 
           {esPremium && (

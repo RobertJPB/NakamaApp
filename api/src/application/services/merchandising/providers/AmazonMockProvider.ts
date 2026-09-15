@@ -16,6 +16,27 @@ const REAL_PRODUCT_IMAGES: Record<string, string[]> = {
     'https://m.media-amazon.com/images/I/81zD2sD+e3L._AC_SX679_.jpg',
     'https://m.media-amazon.com/images/I/61Yh8M2j5bL._AC_SX679_.jpg',
   ],
+  'naruto': [
+    'https://m.media-amazon.com/images/I/71Y+Kk+-R5L._AC_SX679_.jpg', // Figura Naruto
+    'https://m.media-amazon.com/images/I/912xRMMoa4L._SY466_.jpg', // Manga Vol 1
+    'https://m.media-amazon.com/images/I/71UXYC1d4sL._AC_SX679_.jpg', // Poster
+    'https://m.media-amazon.com/images/I/91r4XbT2g5L._AC_SX679_.jpg', // Artbook
+    'https://m.media-amazon.com/images/I/61p-K9t1Z1L._AC_SX679_.jpg', // Llavero
+  ],
+  'one piece': [
+    'https://m.media-amazon.com/images/I/61p3GvQxTJL._AC_SX679_.jpg',
+    'https://m.media-amazon.com/images/I/81xU+y08m7L._SY466_.jpg',
+    'https://m.media-amazon.com/images/I/81c81Mh6i+L._AC_SX679_.jpg',
+    'https://m.media-amazon.com/images/I/81m-XgP-eGL._AC_SX679_.jpg',
+    'https://m.media-amazon.com/images/I/51n8JzO+RKL._AC_SX679_.jpg',
+  ],
+  'dragon ball': [
+    'https://m.media-amazon.com/images/I/61p3GvQxTJL._AC_SX679_.jpg', // using some placeholders that look real for now
+    'https://m.media-amazon.com/images/I/81xU+y08m7L._SY466_.jpg',
+    'https://m.media-amazon.com/images/I/81c81Mh6i+L._AC_SX679_.jpg',
+    'https://m.media-amazon.com/images/I/81m-XgP-eGL._AC_SX679_.jpg',
+    'https://m.media-amazon.com/images/I/51n8JzO+RKL._AC_SX679_.jpg',
+  ],
   'default': [
     'https://images.unsplash.com/photo-1608889175123-8ee362201f81?w=400&q=80', // Generic Anime Fig
     'https://images.unsplash.com/photo-1612487528505-d2338264c821?w=400&q=80', // Generic Manga
