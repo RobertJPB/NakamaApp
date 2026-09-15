@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { api } from '../../../lib/axios'
-import { PageContainer } from '../../../components/layout/PageContainer'
+import { Layout } from '../../../components/shared/Layout'
 import { Plus, Edit2, Trash2, Search, Tag, Image as ImageIcon, Link as LinkIcon, Save, X } from 'lucide-react'
 import styles from './AdminMerchPage.module.css'
 import toast from 'react-hot-toast'
@@ -90,7 +90,7 @@ export const AdminMerchPage = () => {
   }
 
   return (
-    <PageContainer>
+    <Layout>
       <div className={styles.adminContainer}>
         <div className={styles.header}>
           <div>
@@ -269,6 +269,6 @@ export const AdminMerchPage = () => {
           </div>
         </div>
       )}
-    </PageContainer>
+    </Layout>
   )
 }

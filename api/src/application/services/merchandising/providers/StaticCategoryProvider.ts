@@ -23,10 +23,10 @@ export class StaticCategoryProvider implements MerchandisingProvider {
       // Mapear al tipo esperado si es necesario, Prisma devuelve los campos correctos.
       return items.map(item => ({
         titulo: item.titulo,
-        precio: item.precio || undefined,
-        imagen: item.imagenUrl || undefined,
+        precio: item.precio || '',
+        imagen: item.imagenUrl || '',
         url: item.url,
-        tienda: item.tienda || undefined,
+        tienda: item.tienda || '',
         categoria: item.categoria as any
       }))
     } catch (error) {
