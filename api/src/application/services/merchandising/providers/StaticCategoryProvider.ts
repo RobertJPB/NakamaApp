@@ -27,6 +27,20 @@ export class StaticCategoryProvider implements MerchandisingProvider {
       }
     }
 
+    // Buscar portada de manga real (no usar el póster del anime para el manga)
+    let mangaUrl = posterUrl
+    try {
+      const mangaRes = await fetch(`https://kitsu.io/api/edge/manga?filter[text]=${urlTitle}&sort=-userCount`)
+      if (mangaRes.ok) {
+        const mangaData = await mangaRes.json() as any
+        if (mangaData?.data?.[0]?.attributes?.posterImage?.large) {
+          mangaUrl = mangaData.data[0].attributes.posterImage.large
+        }
+      }
+    } catch (e) {
+      console.error('StaticCategoryProvider manga kitsu fetch error', e)
+    }
+
     // Obtener imágenes reales específicas si existen en la BD (ej. AOT, Naruto)
     const realMerch = findMerchForTitle(title)
 
@@ -34,7 +48,7 @@ export class StaticCategoryProvider implements MerchandisingProvider {
       {
         titulo: `Mangas de ${title}`,
         precio: 'Ver en Amazon',
-        imagen: posterUrl,
+        imagen: mangaUrl,
         url: `https://www.amazon.com/s?k=${urlTitle}+manga+volume+1`,
         tienda: 'Amazon (Oficial)',
         tipoCss: 'itemManga'
