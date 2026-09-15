@@ -2,30 +2,6 @@ import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvid
 
 // Imágenes de ropa genéricas y reales simuladas
 const CLOTHING_IMAGES: Record<string, string[]> = {
-  'shingeki no kyojin': [
-    'https://m.media-amazon.com/images/I/61k1qO1z-DL._AC_UX679_.jpg', // Sudadera / Hoodie
-    'https://m.media-amazon.com/images/I/61oI72rR3QL._AC_UX679_.jpg', // Camiseta
-  ],
-  'attack on titan': [
-    'https://m.media-amazon.com/images/I/61k1qO1z-DL._AC_UX679_.jpg', // Sudadera / Hoodie
-    'https://m.media-amazon.com/images/I/61oI72rR3QL._AC_UX679_.jpg', // Camiseta
-  ],
-  'jujutsu kaisen': [
-    'https://m.media-amazon.com/images/I/51rR5p+u7TL._AC_UX679_.jpg', // Hoodie
-    'https://m.media-amazon.com/images/I/61+D60Dxy3L._AC_UX679_.jpg', // Camiseta
-  ],
-  'naruto': [
-    'https://m.media-amazon.com/images/I/61m1hI83i9L._AC_UX679_.jpg', // Hoodie
-    'https://m.media-amazon.com/images/I/61y8nQ3W0CL._AC_UX679_.jpg', // Camiseta
-  ],
-  'one piece': [
-    'https://m.media-amazon.com/images/I/71R2QZIfn2L._AC_UX679_.jpg', // Hoodie
-    'https://m.media-amazon.com/images/I/51R+P8NnSdL._AC_UX679_.jpg', // Camiseta
-  ],
-  'dragon ball': [
-    'https://m.media-amazon.com/images/I/61oI72rR3QL._AC_UX679_.jpg', // Hoodie (reused placeholder)
-    'https://m.media-amazon.com/images/I/61k1qO1z-DL._AC_UX679_.jpg', // Camiseta (reused placeholder)
-  ],
   'default': [
     'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400&q=80', // Generic Hoodie
     'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80', // Generic T-Shirt

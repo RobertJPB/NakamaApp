@@ -1,209 +1,232 @@
 /* ══════════════════════════════════════════════
-   NakamaPlusPage.module.css (MINIMALIST THEME)
+   NakamaPlusPage.module.css (ZEN EDITORIAL)
    ══════════════════════════════════════════════ */
 
 .page {
   min-height: 100vh;
   padding: 0 0 100px;
-  max-width: 800px;
+  max-width: 900px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 60px;
-  font-family: inherit;
+  gap: 120px;
+  background-color: #0a0a0a;
+  color: #e0e0e0;
 }
 
 /* ── Hero ── */
 .hero {
-  padding: 80px 24px 0;
+  padding: 120px 24px 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 24px;
+  gap: 32px;
   position: relative;
-}
-
-.hero::after {
-  content: '';
-  position: absolute;
-  top: -100px; left: 50%;
-  transform: translateX(-50%);
-  width: 600px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(255, 193, 7, 0.15) 0%, rgba(0,0,0,0) 70%);
-  z-index: -1;
-  pointer-events: none;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
 }
 
 .heroTitle {
-  font-size: clamp(36px, 5vw, 56px);
-  font-weight: 800;
-  color: var(--color-texto);
-  line-height: 1.1;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(48px, 8vw, 90px);
+  font-weight: 400;
+  color: #ffffff;
+  line-height: 1;
   margin: 0;
-  letter-spacing: -1px;
+  letter-spacing: -2px;
+  font-style: italic;
 }
 
 .heroSubtitle {
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 16px;
-  color: var(--color-texto-suave);
-  line-height: 1.6;
-  max-width: 500px;
+  color: #888888;
+  line-height: 1.8;
+  max-width: 460px;
   margin: 0;
-  font-weight: 400;
+  font-weight: 300;
+  letter-spacing: 0.5px;
 }
 
 .yaPremium {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  background: rgba(255, 193, 7, 0.1);
-  color: #ffc107;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 600;
-  margin-top: 10px;
+  gap: 12px;
+  padding: 12px 24px;
+  background: transparent;
+  color: #e63946; /* Crimson accent */
+  border: 1px solid #e63946;
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-family: 'Inter', sans-serif;
 }
 
-/* ── Secciones ── */
-.beneficiosSection,
+/* ── Secciones Genéricas ── */
 .comparacionSection,
 .planesSection {
   padding: 0 24px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 40px;
+  font-family: 'Inter', sans-serif;
 }
 
 .sectionTitle {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--color-texto);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 32px;
+  font-weight: 400;
+  color: #ffffff;
   margin: 0;
-  letter-spacing: -0.5px;
   align-self: center;
+  font-style: italic;
 }
 
-/* ── Beneficios (Bento Box Minimalista) ── */
-.beneficiosGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+/* ── Beneficios (Zen Editorial) ── */
+.zenSection {
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 80px;
+}
+
+.zenHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+}
+
+.zenLabel {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  color: #e63946;
+}
+
+.zenHeading {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 400;
+  color: #fff;
+  margin: 0;
+}
+
+.zenList {
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+
+.zenItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 500px;
+  width: 100%;
+}
+
+.zenItemOffset {
+  margin-left: auto;
+  text-align: right;
+  flex-direction: row-reverse;
+}
+
+.zenItemNumber {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 140px;
+  line-height: 1;
+  font-weight: 300;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.05);
+  position: absolute;
+  left: -40px;
+  top: -40px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.zenItemOffset .zenItemNumber {
+  left: auto;
+  right: -40px;
+}
+
+.zenItemMain {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 
-.beneficioCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: 16px;
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-  overflow: hidden;
+.zenItemOffset .zenItemMain {
+  align-items: flex-end;
 }
 
-.beneficioCard:hover {
-  transform: translateY(-4px);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+.zenItemIcon {
+  color: var(--zen-color, #e63946);
+  opacity: 0.8;
 }
 
-.beneficioIcon {
-  width: 48px;
-  height: 48px;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--hover-color, var(--color-acento));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  margin-bottom: 20px;
-  transition: transform 0.3s ease;
-}
-
-.beneficioCard:hover .beneficioIcon {
-  transform: scale(1.05);
-}
-
-.beneficioContent {
-  position: relative;
-  z-index: 1;
-}
-
-.beneficioTitulo {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--color-texto);
-  margin: 0 0 8px;
-}
-
-.beneficioDesc {
-  font-size: 14px;
-  color: var(--color-texto-suave);
-  margin: 0;
-  line-height: 1.5;
+.zenItemTitle {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 24px;
   font-weight: 400;
+  color: #fff;
+  margin: 0;
 }
 
-/* Special grid spans for bento layout */
-.bentoWide { grid-column: span 2; }
-.bentoSquare { grid-column: span 1; }
-.bentoFull { grid-column: span 2; }
+.zenItemDesc {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: #888;
+  line-height: 1.8;
+  margin: 0;
+  font-weight: 300;
+}
 
-/* ── Tabla comparativa ── */
+/* ── Tabla comparativa (Minimalista) ── */
 .tabla {
-  background: var(--color-surface);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: 16px;
-  overflow: hidden;
+  background: transparent;
+  border-top: 1px solid rgba(255,255,255,0.1);
 }
 
 .tablaHeader {
   display: grid;
   grid-template-columns: 1fr 100px 100px;
-  padding: 16px 20px;
-  background: rgba(255,255,255,0.02);
-  color: var(--color-texto-muted);
-  font-weight: 600;
-  font-size: 13px;
-  border-bottom: 1px solid var(--color-borde-suave);
+  padding: 24px 0;
+  color: #666;
+  font-weight: 400;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
 }
 
 .tablaRow {
   display: grid;
   grid-template-columns: 1fr 100px 100px;
-  padding: 16px 20px;
-  border-bottom: 1px solid rgba(255,255,255,0.03);
-  transition: background 0.2s ease;
-}
-
-.tablaRow:last-child {
-  border-bottom: none;
-}
-
-.tablaRow:hover {
-  background: rgba(255, 255, 255, 0.02);
+  padding: 24px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
 }
 
 .tablaFeature {
   font-size: 14px;
-  font-weight: 500;
-  color: var(--color-texto);
+  font-weight: 300;
+  color: #ccc;
 }
 
 .tablaPlan {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .tablaPlanPlus {
-  color: var(--color-acento);
-  font-weight: 700;
+  color: #e63946;
 }
 
 .tablaValue {
@@ -213,35 +236,32 @@
 }
 
 .checkOk {
-  color: var(--color-texto-suave);
+  color: #666;
 }
 
 .checkOkPlus {
-  color: var(--color-acento);
+  color: #e63946;
 }
 
 .checkNo {
-  color: var(--color-texto-muted);
-  opacity: 0.5;
+  color: #333;
 }
 
 .tablaText {
   font-size: 13px;
-  font-weight: 500;
-  color: var(--color-texto-suave);
+  color: #666;
 }
 
 .tablaTextPlus {
   font-size: 13px;
-  color: var(--color-acento);
-  font-weight: 600;
+  color: #e63946;
 }
 
-/* ── Planes ── */
+/* ── Planes (Zen) ── */
 .planesGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 24px;
 }
 
 .planCard {
@@ -249,76 +269,73 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 32px 20px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: 16px;
+  gap: 12px;
+  padding: 40px 24px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.1);
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.4s ease;
   text-align: center;
+  font-family: 'Inter', sans-serif;
 }
 
 .planCard:hover {
-  border-color: rgba(255, 193, 7, 0.3);
-  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(230, 57, 70, 0.4);
 }
 
 .planSeleccionado {
-  border-color: var(--color-acento);
-  background: rgba(255, 193, 7, 0.05);
+  border-color: #e63946;
 }
 
 .popularBadge {
   position: absolute;
-  top: -12px;
+  top: -10px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--color-acento);
-  color: #111;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 20px;
+  background: #e63946;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 4px 16px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 2px;
 }
 
 .planNombre {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-texto-suave);
-  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 300;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 2px;
 }
 
 .planPrecio {
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--color-texto);
-  letter-spacing: -1px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 40px;
+  font-weight: 400;
+  color: #fff;
   display: flex;
   align-items: baseline;
   gap: 4px;
 }
 
 .planPeriodo {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--color-texto-muted);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 300;
+  color: #666;
 }
 
 .planAhorro {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-acento);
+  font-size: 11px;
+  font-weight: 400;
+  color: #e63946;
   margin-top: 8px;
+  letter-spacing: 1px;
 }
 
 .planCheck {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  color: var(--color-acento);
+  display: none;
 }
 
 /* ── CTA ── */
@@ -326,28 +343,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  padding: 16px;
-  background: var(--color-acento);
-  color: #111;
+  padding: 20px;
+  background: #fff;
+  color: #000;
   border: none;
-  border-radius: 12px;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 2px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  margin-top: 10px;
+  transition: all 0.3s ease;
+  margin-top: 24px;
+  font-family: 'Inter', sans-serif;
 }
 
 .btnSuscribirse:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(255, 193, 7, 0.3);
-  background: #ffcf4d;
+  background: #e63946;
+  color: #fff;
 }
 
 .btnSuscribirse:disabled {
-  opacity: 0.5;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 
@@ -355,29 +373,35 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-texto-muted);
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 300;
+  color: #555;
   margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 /* ── Responsive ── */
-@media (max-width: 600px) {
-  .hero {
-    padding-top: 40px;
-  }
-  
+@media (max-width: 768px) {
   .heroTitle {
-    font-size: 32px;
+    font-size: 48px;
   }
   
-  .beneficiosGrid {
-    grid-template-columns: 1fr;
+  .zenItem {
+    max-width: 100%;
+    margin-left: 0;
+    text-align: left;
+    flex-direction: row;
   }
   
-  .bentoWide, .bentoSquare, .bentoFull {
-    grid-column: span 1;
+  .zenItemOffset .zenItemMain {
+    align-items: flex-start;
+  }
+  
+  .zenItemOffset .zenItemNumber {
+    left: -20px;
+    right: auto;
   }
 
   .planesGrid {
@@ -387,6 +411,5 @@
   .tablaHeader,
   .tablaRow {
     grid-template-columns: 1fr 70px 70px;
-    padding: 12px;
   }
 }

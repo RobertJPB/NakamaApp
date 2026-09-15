@@ -114,21 +114,25 @@ export const NakamaPlusPage: React.FC = () => {
           )}
         </div>
 
-        {/* ── Beneficios (Bento Box) ── */}
-        <section className={styles.beneficiosSection}>
-          <div className={styles.beneficiosGrid}>
+        {/* ── Beneficios (Zen Editorial) ── */}
+        <section className={styles.zenSection}>
+          <div className={styles.zenHeader}>
+            <span className={styles.zenLabel}>LA EXPERIENCIA</span>
+            <h2 className={styles.zenHeading}>Más anime, menos ruido.</h2>
+          </div>
+
+          <div className={styles.zenList}>
             {BENEFICIOS.map((b, i) => (
               <div 
                 key={i} 
-                className={`${styles.beneficioCard} ${styles[b.className]}`}
-                style={{ '--hover-color': b.color } as React.CSSProperties}
+                className={`${styles.zenItem} ${i % 2 !== 0 ? styles.zenItemOffset : ''}`}
+                style={{ '--zen-color': b.color } as React.CSSProperties}
               >
-                <div className={styles.beneficioIcon}>
-                  {b.icon}
-                </div>
-                <div className={styles.beneficioContent}>
-                  <h3 className={styles.beneficioTitulo}>{b.titulo}</h3>
-                  <p className={styles.beneficioDesc}>{b.desc}</p>
+                <div className={styles.zenItemNumber}>0{i + 1}</div>
+                <div className={styles.zenItemMain}>
+                  <div className={styles.zenItemIcon}>{b.icon}</div>
+                  <h3 className={styles.zenItemTitle}>{b.titulo}</h3>
+                  <p className={styles.zenItemDesc}>{b.desc}</p>
                 </div>
               </div>
             ))}
