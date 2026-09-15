@@ -1,5 +1,5 @@
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
-import { REAL_MERCH } from './MerchandisingImages'
+import { REAL_MERCH, findMerchForTitle } from './MerchandisingImages'
 
 export class AmazonMockProvider implements MerchandisingProvider {
   readonly name = 'Amazon (Proxy)'
@@ -14,7 +14,7 @@ export class AmazonMockProvider implements MerchandisingProvider {
 
     // Obtener imágenes reales de productos físicos si existen en nuestra base de datos, 
     // sino usar fallback genérico
-    const merch = (REAL_MERCH as any)[titleKey] || REAL_MERCH.default;
+    const merch = findMerchForTitle(query);
 
     let imgArray = [
       merch.figura,
@@ -38,9 +38,9 @@ export class AmazonMockProvider implements MerchandisingProvider {
         const mangaData = await mangaRes.json() as any;
         const animeData = await animeRes.json() as any;
         
-        const mangaCover = mangaData?.data?.[0]?.attributes?.posterImage?.original || fallbackImg || '';
-        const artbookCover = mangaData?.data?.[1]?.attributes?.posterImage?.original || fallbackImg || '';
-        const animePoster = animeData?.data?.[0]?.attributes?.posterImage?.original || fallbackImg || '';
+        const mangaCover = mangaData?.data?.[0]?.attributes?.posterImage?.large || fallbackImg || '';
+        const artbookCover = mangaData?.data?.[1]?.attributes?.posterImage?.large || fallbackImg || '';
+        const animePoster = animeData?.data?.[0]?.attributes?.posterImage?.large || fallbackImg || '';
 
         // Combinar figuras reales con mangas/posters reales de Kitsu
         imgArray = [

@@ -1,5 +1,5 @@
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
-import { REAL_MERCH } from './MerchandisingImages'
+import { findMerchForTitle } from './MerchandisingImages'
 
 export class CrunchyrollMockProvider implements MerchandisingProvider {
   readonly name = 'Crunchyroll Store (Proxy)'
@@ -12,7 +12,7 @@ export class CrunchyrollMockProvider implements MerchandisingProvider {
     const q = encodeURIComponent(query);
     const titleKey = query.toLowerCase();
     
-    const merch = (REAL_MERCH as any)[titleKey] || REAL_MERCH.default;
+    const merch = findMerchForTitle(query);
 
     const imgArray = [merch.sudadera, merch.camiseta];
 
