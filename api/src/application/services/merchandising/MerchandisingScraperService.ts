@@ -27,10 +27,9 @@ export class MerchandisingScraperService {
       const allResults: MerchandisingItem[] = []
 
       // Ejecutar búsqueda genérica (el StaticCategoryProvider devuelve las categorías fijas)
-      const itemsPerProvider = Math.ceil(limit / this.providers.length)
       const searchPromises = this.providers.map((provider) => {
         const searchQuery = `${animeTitle} anime figure manga`
-        return provider.searchProducts(searchQuery, itemsPerProvider, img)
+        return provider.searchProducts(searchQuery, limit, img)
       })
 
       const results = await Promise.allSettled(searchPromises)
@@ -42,7 +41,7 @@ export class MerchandisingScraperService {
         }
       })
 
-      return allResults.slice(0, limit)
+      return allResults
     } catch (error) {
       console.error('[MerchandisingScraperService] Global search error:', error)
       return []

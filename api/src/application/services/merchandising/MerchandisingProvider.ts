@@ -5,6 +5,7 @@ export interface MerchandisingItem {
   url: string
   tienda: string
   tipoCss?: string
+  categoria?: 'mangas' | 'posters' | 'figuras' | 'ropa'
 }
 
 export interface MerchandisingProvider {

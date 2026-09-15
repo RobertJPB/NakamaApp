@@ -182,3 +182,26 @@ export const authOpcional = async (req: AuthRequest, _res: Response, next: NextF
   }
   next()
 }
+
+export const requireAdmin = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  // Primero debe estar autenticado (llamar authMiddleware antes o confiar en que req.userId existe)
+  if (!req.userId) {
+    return res.status(401).json({ error: 'No autenticado' })
+  }
+
+  try {
+    const usuario = await prisma.usuario.findUnique({
+      where: { id: req.userId },
+      select: { rol: true }
+    })
+
+    if (!usuario || usuario.rol !== 'ADMIN') {
+      return res.status(403).json({ error: 'No tienes permisos de administrador' })
+    }
+
+    next()
+  } catch (error) {
+    console.error('[requireAdmin] Error:', error)
+    res.status(500).json({ error: 'Error verificando permisos' })
+  }
+}

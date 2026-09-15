@@ -21,6 +21,7 @@ import reporteRoutes from './routes/reporte.routes'
 import logroRoutes from './routes/logro.routes'
 import recomendacionRoutes from './routes/recomendacion.routes'
 import recordatorioRoutes from './routes/recordatorios.routes'
+import adminRoutes from './routes/admin.routes'
 import merchandisingRoutes from './routes/merchandising.routes'
 
 import { RecordatoriosJob } from './jobs/RecordatoriosJob'
@@ -98,6 +99,7 @@ app.use('/api/recomendaciones', recomendacionRoutes)
 app.use('/api/recordatorios', recordatorioRoutes)
 app.use('/api/mangas', mangaRoutes)
 app.use('/api/merchandising', merchandisingRoutes)
+app.use('/api/admin', adminRoutes)
 
 // Inicializar Jobs
 RecordatoriosJob.init()

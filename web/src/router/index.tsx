@@ -23,6 +23,7 @@ const AjustesPage      = lazy(() => import('../features/configuracion/pages/Ajus
 const RuletaPage       = lazy(() => import('../features/ruleta/pages/RuletaPage').then(m => ({ default: m.RuletaPage })))
 const TierListPage     = lazy(() => import('../features/tierlist/pages/TierListPage').then(m => ({ default: m.TierListPage })))
 const NakamaPlusPage   = lazy(() => import('../features/premium/pages/NakamaPlusPage').then(m => ({ default: m.NakamaPlusPage })))
+const AdminMerchPage   = lazy(() => import('../features/admin/pages/AdminMerchPage').then(m => ({ default: m.AdminMerchPage })))
 
 const PageSkeleton = () => (
   <div style={{ minHeight: '100vh', background: 'var(--color-bg)' }} />
@@ -39,6 +40,18 @@ const RutaPrivada: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       return <Navigate to="/" replace />
     }
     return <Navigate to="/auth" state={{ message: 'Debes iniciar sesión para acceder a esta función' }} replace />
+  }
+  
+  return <>{children}</>
+}
+
+// Ruta protegida para administradores
+const RutaAdmin: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { estaAutenticado, usuario, cargando } = useAuth()
+  if (cargando) return <PageSkeleton />
+  
+  if (!estaAutenticado || usuario?.rol !== 'ADMIN') {
+    return <Navigate to="/" replace />
   }
   
   return <>{children}</>
@@ -93,6 +106,9 @@ export const AppRouter: React.FC = () => (
           <Route path="/lista/invite/:columnaId" element={<RutaPrivada><InvitacionPage /></RutaPrivada>} />
           <Route path="/perfil/editar"  element={<RutaPrivada><EditarPerfilPage /></RutaPrivada>} />
           <Route path="/configuracion"  element={<RutaPrivada><AjustesPage /></RutaPrivada>} />
+
+          {/* Admin */}
+          <Route path="/admin/merchandising" element={<RutaAdmin><AdminMerchPage /></RutaAdmin>} />
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />

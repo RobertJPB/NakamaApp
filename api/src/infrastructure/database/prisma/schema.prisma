@@ -131,6 +131,23 @@ model Anime {
   @@schema("catalogo")
 }
 
+model MerchandisingItem {
+  id          String   @id @default(uuid())
+  animeTitulo String   @map("anime_titulo") @db.VarChar(255)
+  titulo      String   @db.VarChar(255)
+  precio      String?  @db.VarChar(50)
+  imagenUrl   String?  @map("imagen_url")
+  url         String   @db.Text
+  tienda      String?  @db.VarChar(100)
+  categoria   String?  @db.VarChar(50) // mangas, posters, figuras, ropa
+  creadoEn    DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  @@index([animeTitulo])
+  @@map("merchandising_items")
+  @@schema("catalogo")
+}
+
 model Manga {
   id                   String   @id @default(uuid())
   externalId           String   @unique @map("external_id")

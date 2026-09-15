@@ -1,74 +1,55 @@
-// Base de datos de imágenes de productos reales para dar una experiencia "profesional y coherente"
-// Dado que no podemos hacer scraping directo a Amazon/Crunchyroll por bloqueos de bots (Cloudflare),
-// almacenamos aquí enlaces a imágenes en S3/Amazon de productos físicos reales.
+import { MerchandisingItem } from './MerchandisingProvider'
 
-export const REAL_MERCH = [
+export interface AnimeMerchCatalog {
+  keywords: string[]
+  mangas: MerchandisingItem[]
+  posters: MerchandisingItem[]
+  figuras: MerchandisingItem[]
+  ropa: MerchandisingItem[]
+}
+
+// Aquí puedes añadir todos los productos manualmente. Solo busca las imágenes, pon el título y el enlace.
+export const REAL_MERCH_CATALOG: AnimeMerchCatalog[] = [
   {
     keywords: ['attack on titan', 'shingeki', 'aot', 'kyojin'],
-    figura: 'https://m.media-amazon.com/images/I/317ANRfD2hL._SL500_.jpg',
-    llavero: 'https://m.media-amazon.com/images/I/61tndFceqoL._AC_SL1500_.jpg',
-    sudadera: 'https://m.media-amazon.com/images/I/61EkvBBGNgL._AC_SL1500_.jpg',
-    camiseta:
-      'https://m.media-amazon.com/images/I/B1pppR4gVKL._CLa%7C2140%2C2000%7C81xxj6ZFZYL.png%7C0%2C0%2C2140%2C2000%2B0.0%2C0.0%2C2140.0%2C2000.0_AC_SL1500_.png',
+    mangas: [
+      { titulo: 'Attack on Titan Box Set 1', precio: '$43.99', imagen: 'https://m.media-amazon.com/images/I/719h1E3t8hL._SL1500_.jpg', url: 'https://amazon.com', tienda: 'Amazon', categoria: 'mangas' },
+      { titulo: 'Attack on Titan Omnibus 1', precio: '$19.99', imagen: 'https://m.media-amazon.com/images/I/81h89rGqbdL._SL1500_.jpg', url: 'https://amazon.com', tienda: 'Amazon', categoria: 'mangas' }
+    ],
+    posters: [
+      { titulo: 'Póster Oficial Temporada Final', precio: '$14.99', imagen: 'https://m.media-amazon.com/images/I/71R2D+v63BL._AC_SL1500_.jpg', url: 'https://amazon.com', tienda: 'Amazon', categoria: 'posters' }
+    ],
+    figuras: [
+      { titulo: 'Eren Yeager Pop Up Parade', precio: '$35.00', imagen: 'https://m.media-amazon.com/images/I/317ANRfD2hL._SL500_.jpg', url: 'https://amazon.com', tienda: 'Good Smile', categoria: 'figuras' }
+    ],
+    ropa: [
+      { titulo: 'Sudadera Legión de Reconocimiento', precio: '$49.99', imagen: 'https://m.media-amazon.com/images/I/61EkvBBGNgL._AC_SL1500_.jpg', url: 'https://amazon.com', tienda: 'Amazon', categoria: 'ropa' },
+      { titulo: 'Camiseta Oficial AOT', precio: '$25.00', imagen: 'https://m.media-amazon.com/images/I/B1pppR4gVKL._AC_SL1500_.png', url: 'https://amazon.com', tienda: 'Amazon', categoria: 'ropa' }
+    ]
   },
   {
     keywords: ['naruto', 'boruto', 'shippuden'],
-    figura: 'https://m.media-amazon.com/images/I/61aJ-T6w-pL._AC_SL1500_.jpg',
-    llavero: 'https://m.media-amazon.com/images/I/51BqjU0n4DL._AC_SL1000_.jpg',
-    sudadera: 'https://m.media-amazon.com/images/I/61xO5B8x4-L._AC_UX679_.jpg',
-    camiseta: 'https://m.media-amazon.com/images/I/61H6iV6x9SL._AC_UX679_.jpg',
-  },
-  {
-    keywords: ['one piece', 'luffy', 'zoro'],
-    figura: 'https://m.media-amazon.com/images/I/61T0fB+c5fL._AC_SL1500_.jpg',
-    llavero: 'https://m.media-amazon.com/images/I/71Y+R6-f3HL._AC_SL1500_.jpg',
-    sudadera: 'https://m.media-amazon.com/images/I/61H0H-w6R3L._AC_UX679_.jpg',
-    camiseta: 'https://m.media-amazon.com/images/I/61L-t6-c9-L._AC_UX679_.jpg',
-  },
-  {
-    keywords: ['demon slayer', 'kimetsu', 'tanjiro', 'nezuko'],
-    figura: 'https://m.media-amazon.com/images/I/61xXG748sNL._AC_SL1500_.jpg',
-    llavero: 'https://m.media-amazon.com/images/I/618x+4O+T3L._AC_SL1500_.jpg',
-    sudadera: 'https://m.media-amazon.com/images/I/61q3rO-k8rL._AC_UX679_.jpg',
-    camiseta: 'https://m.media-amazon.com/images/I/61sI+-pT1YL._AC_UX679_.jpg',
-  },
-  {
-    keywords: ['jujutsu kaisen', 'jjk', 'gojo', 'itadori'],
-    figura: 'https://m.media-amazon.com/images/I/61C2rP60Z-L._AC_SL1500_.jpg',
-    llavero: 'https://m.media-amazon.com/images/I/61o68s39R1L._AC_SL1500_.jpg',
-    sudadera: 'https://m.media-amazon.com/images/I/61q-E73p3nL._AC_UX679_.jpg',
-    camiseta: 'https://m.media-amazon.com/images/I/61Vd1FpP0pL._AC_UX679_.jpg',
-  },
-  {
-    keywords: ['dragon ball', 'goku', 'dbz', 'vegeta'],
-    figura: 'https://m.media-amazon.com/images/I/61e86N8B2kL._AC_SL1500_.jpg',
-    llavero: 'https://m.media-amazon.com/images/I/61-7iV+yRPL._AC_SL1500_.jpg',
-    sudadera: 'https://m.media-amazon.com/images/I/71W4T6j3f8L._AC_UX679_.jpg',
-    camiseta: 'https://m.media-amazon.com/images/I/71+Fq8xH+iL._AC_UX679_.jpg',
-  },
-  {
-    keywords: ['my hero academia', 'boku no hero', 'deku'],
-    figura: 'https://m.media-amazon.com/images/I/71kX1N38vHL._AC_SL1500_.jpg',
-    llavero: 'https://m.media-amazon.com/images/I/61r59D2+tUL._AC_SL1500_.jpg',
-    sudadera: 'https://m.media-amazon.com/images/I/61wL3j3x+vL._AC_UX679_.jpg',
-    camiseta: 'https://m.media-amazon.com/images/I/61r3-l+3j+L._AC_UX679_.jpg',
-  },
+    mangas: [
+      { titulo: 'Naruto Box Set 1', precio: '$129.99', imagen: 'https://m.media-amazon.com/images/I/81v7qI6ZfCL._SL1500_.jpg', url: 'https://amazon.com', tienda: 'Amazon', categoria: 'mangas' }
+    ],
+    posters: [
+      { titulo: 'Póster Naruto Team 7', precio: '$12.99', imagen: 'https://m.media-amazon.com/images/I/71qK8XbJ0yL._AC_SL1500_.jpg', url: 'https://amazon.com', tienda: 'Amazon', categoria: 'posters' }
+    ],
+    figuras: [
+      { titulo: 'Naruto Uzumaki S.H.Figuarts', precio: '$45.00', imagen: 'https://m.media-amazon.com/images/I/61aJ-T6w-pL._AC_SL1500_.jpg', url: 'https://amazon.com', tienda: 'Amazon', categoria: 'figuras' }
+    ],
+    ropa: [
+      { titulo: 'Sudadera Akatsuki', precio: '$45.00', imagen: 'https://m.media-amazon.com/images/I/61xO5B8x4-L._AC_UX679_.jpg', url: 'https://amazon.com', tienda: 'Amazon', categoria: 'ropa' }
+    ]
+  }
 ]
 
-export const DEFAULT_MERCH = {
-  // Use the safe, local, high-quality images downloaded to web/public/merch
-  figura: '/merch/categoria_figura.jpg',
-  llavero: '/merch/categoria_figura.jpg', // can reuse since we don't have a keychain card anymore
-  sudadera: '/merch/categoria_ropa.jpg',
-  camiseta: '/merch/categoria_ropa.jpg',
-}
-
-export const findMerchForTitle = (title: string) => {
+export const findMerchForTitle = (title: string): AnimeMerchCatalog | null => {
   const t = title.toLowerCase()
-  for (const merch of REAL_MERCH) {
-    if (merch.keywords.some((kw) => t.includes(kw))) {
-      return merch
+  for (const catalog of REAL_MERCH_CATALOG) {
+    if (catalog.keywords.some((kw) => t.includes(kw))) {
+      return catalog
     }
   }
-  return DEFAULT_MERCH
+  return null
 }
