@@ -124,10 +124,10 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     })
     const count = await prisma.columnaKanban.count({ where: { usuarioId } })
 
-    // 4 listas por defecto + 10 listas personalizadas = 14
-    if (!user?.esPremium && count >= 14) {
+    // 4 listas por defecto + 5 listas personalizadas = 9
+    if (!user?.esPremium && count >= 9) {
       throw new AppError(
-        'Has alcanzado el límite de 10 listas personalizadas. Obtén Premium para crear listas ilimitadas.',
+        'Has alcanzado el límite de 5 listas personalizadas. Obtén Premium para crear listas ilimitadas.',
         403
       )
     }
