@@ -194,22 +194,40 @@
    ══════════════════════════════════════════ */
 @media (max-width: 768px) {
   .entrada {
-    padding: var(--space-4);
-    gap: var(--space-3);
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 8px 12px;
+    padding: var(--space-4) 16px;
+    align-items: start;
   }
   .entradaAvatarWrap {
+    grid-column: 1;
+    grid-row: 1;
     width: 36px;
     height: 36px;
   }
   .marcoOverlay { width: 16px; height: 16px; top: -3px; right: -3px; }
 
+  .entradaContenido {
+    display: contents;
+  }
+  .entradaHeader {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
   .entradaMid {
+    grid-column: 1 / -1;
+    grid-row: 2;
     gap: var(--space-3);
   }
-
+  .interaccionesWrap {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: var(--space-2);
+  }
   .entradaMedia {
     width: 90px;
   }
-
-  .menuWrapAbsolute { top: 8px; right: 8px; }
+  .menuWrapAbsolute { top: 16px; right: 16px; }
 }

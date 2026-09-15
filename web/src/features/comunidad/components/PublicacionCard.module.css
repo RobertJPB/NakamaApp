@@ -26,7 +26,7 @@
 .metaComunidad:hover { text-decoration: underline; }
 
 .titulo   { font-size: var(--text-xl); font-weight: 800; color: var(--color-texto); letter-spacing: -0.3px; margin: 0; }
-.contenido { font-size: var(--text-base); color: var(--color-texto-suave); line-height: 1.6; margin: 0; }
+.contenido { font-size: 16px; color: var(--color-texto-suave); line-height: 1.6; margin: 0; }
 
 .imagen {
   width: 100%; max-height: 500px; object-fit: cover;
@@ -135,6 +135,7 @@
   align-self: flex-start;
   gap: var(--space-5);
   margin-top: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 .resenaAnimeInfo { display: flex; align-items: center; gap: var(--space-3); }
 .resenaImg { width: 40px; height: 56px; border-radius: var(--radius-sm); object-fit: cover; }
