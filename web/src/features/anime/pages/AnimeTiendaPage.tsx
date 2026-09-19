@@ -6,7 +6,7 @@ import { useAuth } from '../../../hooks/useAuth'
 import { api } from '../../../lib/axios'
 import toast from 'react-hot-toast'
 import {
-  Search, Book, Box, Shirt, Image as ImageIcon,
+  Search, Book, Box, Shirt, Image as ImageIcon, Music,
   ShoppingBag, ExternalLink, ArrowLeft, Loader2,
   LayoutGrid, List, Tag, Store, Pencil, X, Save, Trash2
 } from 'lucide-react'
@@ -43,6 +43,7 @@ const CATEGORIAS_DEF = [
   { id: 'mangas_en', label: 'Mangas 🇺🇸', icon: <Book size={14} /> },
   { id: 'ropa', label: 'Ropa', icon: <Shirt size={14} /> },
   { id: 'posters', label: 'Pósters', icon: <ImageIcon size={14} /> },
+  { id: 'musica', label: 'Música', icon: <Music size={14} /> },
 ]
 
 // ── Modal de edición rápida para admins ───────────────────────────────────
@@ -298,7 +299,7 @@ export const AnimeTiendaPage: React.FC = () => {
     let list = sanitizedProductos
     if (categoriaActiva !== 'todos') {
       list = list.filter(p => {
-        const pCat = p.categoria || ({ itemManga: 'mangas', itemPoster: 'posters', itemFigura: 'figuras', itemCamiseta: 'ropa' }[p.tipoCss || ''])
+        const pCat = p.categoria || ({ itemManga: 'mangas', itemPoster: 'posters', itemFigura: 'figuras', itemCamiseta: 'ropa', itemCD: 'musica' }[p.tipoCss || ''])
 
         if (categoriaActiva === 'mangas_es') return pCat === 'mangas' && p.lang === 'es'
         if (categoriaActiva === 'mangas_en') return pCat === 'mangas' && p.lang === 'en'
@@ -322,7 +323,7 @@ export const AnimeTiendaPage: React.FC = () => {
     sanitizedProductos.forEach(p => {
       const cat =
         p.categoria ||
-        ({ itemManga: 'mangas', itemPoster: 'posters', itemFigura: 'figuras', itemCamiseta: 'ropa' }[
+        ({ itemManga: 'mangas', itemPoster: 'posters', itemFigura: 'figuras', itemCamiseta: 'ropa', itemCD: 'musica' }[
           p.tipoCss || ''
         ] as string | undefined)
       if (cat) {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import {
-  Search, Box, Book, Shirt, Image as ImageIcon,
+  Search, Box, Book, Shirt, Image as ImageIcon, Music,
   ShoppingBag, ExternalLink, Loader2, LayoutGrid,
   List, Tag, ChevronLeft, ChevronRight, Store,
 } from 'lucide-react'
@@ -19,6 +19,7 @@ const CATEGORIAS = [
   { id: 'mangas',  label: 'Mangas',   icon: <Book    size={13} /> },
   { id: 'ropa',    label: 'Ropa',     icon: <Shirt   size={13} /> },
   { id: 'posters', label: 'Pósters',  icon: <ImageIcon size={13} /> },
+  { id: 'musica',  label: 'Música',   icon: <Music   size={13} /> },
 ]
 
 interface Item {

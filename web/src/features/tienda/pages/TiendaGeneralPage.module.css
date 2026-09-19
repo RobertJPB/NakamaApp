@@ -220,6 +220,20 @@
   object-fit: cover;
   transition: transform 0.3s;
 }
+
+.itemFigura .cardImg img,
+.itemPoster .cardImg img,
+.itemManga .cardImg img,
+.itemFigura img,
+.itemPoster img,
+.itemManga img {
+  object-fit: contain;
+}
+
+.itemFigura {}
+.itemPoster {}
+.itemManga {}
+
 .card:hover .cardImg img { transform: scale(1.06); }
 
 .noImg { color: var(--color-texto-muted); opacity: 0.35; }
