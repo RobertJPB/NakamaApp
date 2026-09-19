@@ -22,6 +22,7 @@ export interface MerchandisingItem {
   tienda?: string
   tipoCss?: string
   categoria?: 'mangas' | 'posters' | 'figuras' | 'ropa'
+  lang?: 'en' | 'es'
 }
 
 const TIENDA_COLORS: Record<string, string> = {
@@ -39,6 +40,8 @@ const CATEGORIAS_DEF = [
   { id: 'todos', label: 'Todo', icon: <LayoutGrid size={14} /> },
   { id: 'figuras', label: 'Figuras', icon: <Box size={14} /> },
   { id: 'mangas', label: 'Mangas', icon: <Book size={14} /> },
+  { id: 'mangas_es', label: 'Mangas 🇪🇸', icon: <Book size={14} /> },
+  { id: 'mangas_en', label: 'Mangas 🇺🇸', icon: <Book size={14} /> },
   { id: 'ropa', label: 'Ropa', icon: <Shirt size={14} /> },
   { id: 'posters', label: 'Pósters', icon: <ImageIcon size={14} /> },
 ]
@@ -276,14 +279,12 @@ export const AnimeTiendaPage: React.FC = () => {
     let list = productos
     if (categoriaActiva !== 'todos') {
       list = list.filter(p => {
-        if (p.categoria) return p.categoria === categoriaActiva
-        const cssMap: Record<string, string> = {
-          figuras: 'itemFigura',
-          mangas: 'itemManga',
-          ropa: 'itemCamiseta',
-          posters: 'itemPoster',
-        }
-        return p.tipoCss === cssMap[categoriaActiva]
+        const pCat = p.categoria || ({ itemManga: 'mangas', itemPoster: 'posters', itemFigura: 'figuras', itemCamiseta: 'ropa' }[p.tipoCss || ''])
+
+        if (categoriaActiva === 'mangas_es') return pCat === 'mangas' && p.lang === 'es'
+        if (categoriaActiva === 'mangas_en') return pCat === 'mangas' && p.lang === 'en'
+        
+        return pCat === categoriaActiva
       })
     }
     if (searchTerm.trim()) {
@@ -305,7 +306,11 @@ export const AnimeTiendaPage: React.FC = () => {
         ({ itemManga: 'mangas', itemPoster: 'posters', itemFigura: 'figuras', itemCamiseta: 'ropa' }[
           p.tipoCss || ''
         ] as string | undefined)
-      if (cat) c[cat] = (c[cat] || 0) + 1
+      if (cat) {
+        c[cat] = (c[cat] || 0) + 1
+        if (cat === 'mangas' && p.lang === 'es') c['mangas_es'] = (c['mangas_es'] || 0) + 1
+        if (cat === 'mangas' && p.lang === 'en') c['mangas_en'] = (c['mangas_en'] || 0) + 1
+      }
     })
     return c
   }, [productos])
@@ -345,7 +350,11 @@ export const AnimeTiendaPage: React.FC = () => {
               )}
             </div>
             <div className={styles.listInfo}>
-              <span className={styles.listTitle}>{item.titulo}</span>
+              <span className={styles.listTitle}>
+                {item.titulo}
+                {item.lang === 'es' && <span style={{fontSize: '0.65rem', marginLeft: 6}}>🇪🇸</span>}
+                {item.lang === 'en' && <span style={{fontSize: '0.65rem', marginLeft: 6}}>🇺🇸</span>}
+              </span>
               {item.tienda && (
                 <span className={styles.listStore} style={{ color: tiendaColor }}>
                   {item.tienda}
@@ -386,7 +395,11 @@ export const AnimeTiendaPage: React.FC = () => {
             )}
           </div>
           <div className={styles.cardBody}>
-            <p className={styles.cardTitle}>{item.titulo}</p>
+            <p className={styles.cardTitle}>
+              {item.titulo}
+              {item.lang === 'es' && <span style={{fontSize: '0.65rem', marginLeft: 4}}>🇪🇸</span>}
+              {item.lang === 'en' && <span style={{fontSize: '0.65rem', marginLeft: 4}}>🇺🇸</span>}
+            </p>
             <div className={styles.cardMeta}>
               {item.precio && <span className={styles.cardPrice}>{item.precio}</span>}
               {item.tienda && (
@@ -433,7 +446,7 @@ export const AnimeTiendaPage: React.FC = () => {
                 <Store size={16} className={styles.titleIcon} />
                 Tienda oficial
               </h1>
-              <p className={styles.pageSubtitle}>{anime?.titulo || 'Cargando...'}</p>
+              {anime?.titulo && <p className={styles.pageSubtitle}>{anime.titulo}</p>}
             </div>
           </div>
 
@@ -492,12 +505,7 @@ export const AnimeTiendaPage: React.FC = () => {
 
         {/* ── CONTENT ── */}
         <div className={styles.content}>
-          {isAdmin && (
-            <div className={styles.adminBanner}>
-              <Pencil size={13} />
-              <span>Modo admin — Los productos de la BD muestran el botón <strong>editar</strong>. Los generados automáticamente no son editables aquí.</span>
-            </div>
-          )}
+
 
           {isLoading ? (
             <div className={styles.loadingState}>

@@ -18,6 +18,7 @@ import {
   Calendar,
   Crown,
   Shield,
+  ShoppingBag,
 } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { useAuth } from '../../hooks/useAuth'
@@ -92,6 +93,9 @@ export const Sidebar: React.FC = () => {
         </Link>
         <Link to="/ranking" onMouseEnter={() => prefetch('/ranking')} className={`${styles.menuLink} ${isActive('/ranking') ? styles.menuLinkActive : ''}`} title="Ranking">
           <Trophy className={styles.menuIcon} size={16} />
+        </Link>
+        <Link to="/tienda" className={`${styles.menuLink} ${isActive('/tienda') ? styles.menuLinkActive : ''}`} title="Tienda">
+          <ShoppingBag className={styles.menuIcon} size={16} />
         </Link>
 
         <div className={styles.menuDivider} />

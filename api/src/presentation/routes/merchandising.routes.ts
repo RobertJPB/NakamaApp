@@ -5,5 +5,6 @@ const router = Router()
 const merchandisingController = new MerchandisingController()
 
 router.get('/search', merchandisingController.search)
+router.get('/all',    merchandisingController.all)
 
 export default router

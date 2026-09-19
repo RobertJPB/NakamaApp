@@ -40,10 +40,25 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         `[MangaVolumesProvider] Raw results → EN: ${docsEn.length}, ES: ${docsEs.length}`
       )
 
-      // ── 2. Filtrar por relevancia en cada conjunto ──
+      // ── 2. Filtrar por relevancia — excluir ruido ──
       const titleLower = animeTitle.toLowerCase()
+
+      // Palabras que indican que NO es un tomo del manga
+      const NOISE_KEYWORDS = [
+        'coloring', 'colouring', 'colorear', 'journal', 'diary', 'notebook',
+        'artbook', 'art book', 'sketchbook', 'sketch', 'guide', 'cookbook',
+        'coloriage', 'livre de coloriage', 'activity', 'puzzle', 'sticker',
+        'fanfiction', 'fan fiction', 'unofficial', 'unauthorized', 'quiz',
+        'trivia', 'crossword', 'word search', 'composition', 'planner',
+      ]
+
       const filter = (doc: any) => {
         const dt: string = (doc.title || '').toLowerCase()
+
+        // Descartar si contiene palabras de ruido
+        if (NOISE_KEYWORDS.some(kw => dt.includes(kw))) return false
+
+        // El título del doc debe contener el título del anime (o todas sus palabras clave)
         return (
           dt.includes(titleLower) ||
           titleLower
@@ -106,18 +121,15 @@ export class MangaVolumesProvider implements MerchandisingProvider {
           ? `https://www.amazon.com/s?k=${encodeURIComponent(isbn)}`
           : `https://www.amazon.com/s?k=${encodeURIComponent(doc.title + ' manga')}`
 
-        // Añadir badge de idioma al título para distinguirlos visualmente
-        const langLabel = doc._lang === 'es' ? ' 🇪🇸' : ' 🇺🇸'
-        const titulo = doc.title + langLabel
-
         items.push({
-          titulo,
+          titulo: doc.title,          // título limpio sin emoji
           precio: '',
           imagen: coverUrl,
           url: buyUrl,
           tienda: this.name,
           categoria: 'mangas',
           tipoCss: 'itemManga',
+          lang: doc._lang === 'spa' ? 'es' : 'en',
         })
       }
 

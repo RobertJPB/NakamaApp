@@ -25,6 +25,7 @@ const RuletaPage       = lazy(() => import('../features/ruleta/pages/RuletaPage'
 const TierListPage     = lazy(() => import('../features/tierlist/pages/TierListPage').then(m => ({ default: m.TierListPage })))
 const NakamaPlusPage   = lazy(() => import('../features/premium/pages/NakamaPlusPage').then(m => ({ default: m.NakamaPlusPage })))
 const AdminMerchPage   = lazy(() => import('../features/admin/pages/AdminMerchPage').then(m => ({ default: m.AdminMerchPage })))
+const TiendaGeneralPage = lazy(() => import('../features/tienda/pages/TiendaGeneralPage').then(m => ({ default: m.TiendaGeneralPage })))
 
 const PageSkeleton = () => (
   <div style={{ minHeight: '100vh', background: 'var(--color-bg)' }} />
@@ -89,6 +90,7 @@ export const AppRouter: React.FC = () => (
           <Route path="/buscar"              element={<SearchPage />} />
           <Route path="/ranking"             element={<RankingPage />} />
           <Route path="/calendario"          element={<CalendarioPage />} />
+          <Route path="/tienda"              element={<TiendaGeneralPage />} />
           <Route path="/anime/:id"           element={<AnimePage />} />
           <Route path="/anime/:id/tienda"    element={<AnimeTiendaPage />} />
           <Route path="/manga/:id"           element={<MangaPage />} />
