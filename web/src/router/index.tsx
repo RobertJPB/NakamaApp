@@ -11,6 +11,7 @@ const CalendarioPage   = lazy(() => import('../features/anime/pages/CalendarioPa
 const EstadisticasPage = lazy(() => import('../features/perfil/pages/EstadisticasPage').then(m => ({ default: m.EstadisticasPage })))
 const RankingPage      = lazy(() => import('../features/ranking/pages/RankingPage').then(m => ({ default: m.RankingPage })))
 const AuthPage         = lazy(() => import('../features/auth/pages/AuthPage').then(m => ({ default: m.AuthPage })))
+const AnimeTiendaPage  = lazy(() => import('../features/anime/pages/AnimeTiendaPage').then(m => ({ default: m.AnimeTiendaPage })))
 const DescubrirPage    = lazy(() => import('../features/anime/pages/DescubrirPage').then(m => ({ default: m.DescubrirPage })))
 const SearchPage       = lazy(() => import('../features/search/pages/SearchPage').then(m => ({ default: m.SearchPage })))
 const BibliotecaPage   = lazy(() => import('../features/biblioteca/pages/BibliotecaPage').then(m => ({ default: m.BibliotecaPage })))
@@ -89,6 +90,7 @@ export const AppRouter: React.FC = () => (
           <Route path="/ranking"             element={<RankingPage />} />
           <Route path="/calendario"          element={<CalendarioPage />} />
           <Route path="/anime/:id"           element={<AnimePage />} />
+          <Route path="/anime/:id/tienda"    element={<AnimeTiendaPage />} />
           <Route path="/manga/:id"           element={<MangaPage />} />
           <Route path="/perfil/:username"    element={<PerfilPage />} />
           <Route path="/perfil/:username/estadisticas" element={<EstadisticasPage />} />

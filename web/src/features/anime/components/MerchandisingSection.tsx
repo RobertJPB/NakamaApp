@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 import styles from './MerchandisingSection.module.css'
 import { ShoppingBag, ExternalLink, Loader2, Book, Box, Shirt, Image as ImageIcon, ChevronDown, ChevronUp, Store, TrendingUp } from 'lucide-react'
-import { MerchandisingModal } from './MerchandisingModal'
 
 export interface MerchandisingItem {
   titulo: string
@@ -15,6 +15,7 @@ export interface MerchandisingItem {
 }
 
 interface MerchandisingSectionProps {
+  animeId: string
   tituloAnime: string
   imagenAnime?: string
   tags?: string[]
@@ -33,18 +34,19 @@ const TIENDA_COLORS: Record<string, string> = {
 }
 
 export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
+  animeId,
   tituloAnime,
   imagenAnime,
   tags,
   items,
 }) => {
+  const navigate = useNavigate()
   const [productos, setProductos] = useState<MerchandisingItem[]>(items || [])
   const [cargando, setCargando] = useState(!items)
   const [error, setError] = useState(false)
   
-  // Estados para la vista expandida (inline) y el Modal
+  // Estados para la vista expandida (inline)
   const [inlineExpanded, setInlineExpanded] = useState(false)
-  const [isModalOpen, setIsModalOpen] = useState(false)
 
   useEffect(() => {
     if (items && items.length > 0) {
@@ -157,7 +159,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
           <div className={styles.headerLeft}>
             <h3 className={styles.sectionTitle}>MERCHANDISING</h3>
           </div>
-          <button className={styles.headerRightBtn} onClick={() => setIsModalOpen(true)}>
+          <button className={styles.headerRightBtn} onClick={() => navigate(`/anime/${animeId}/tienda`, { state: { initialItems: productos } })}>
             <Store size={14} /> Ver Tienda
           </button>
         </div>
@@ -195,7 +197,6 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
               })
             )}
 
-            {/* Botón de control de expansión inferior */}
             <div className={styles.verMasBtnWrap}>
               <button 
                 onClick={() => setInlineExpanded(!inlineExpanded)} 
@@ -211,14 +212,6 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
           </>
         )}
       </section>
-
-      {isModalOpen && (
-        <MerchandisingModal 
-          tituloAnime={tituloAnime} 
-          productos={productos} 
-          onClose={() => setIsModalOpen(false)} 
-        />
-      )}
     </>
   )
 }
