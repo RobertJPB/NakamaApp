@@ -274,8 +274,28 @@ export const AnimeTiendaPage: React.FC = () => {
     fetchMerchandising()
   }, [detalle?.anime?.titulo, detalle?.anime?.imagenUrl, initialItems])
 
+  const sanitizedProductos = useMemo(() => {
+    return productos.map(p => {
+      let lang = p.lang
+      let titulo = p.titulo
+
+      // Si vienen de base de datos sin la columna lang, inferir del título
+      if (!lang && p.categoria === 'mangas') {
+        if (titulo.includes('🇪🇸') || titulo.endsWith(' es')) {
+          lang = 'es'
+          titulo = titulo.replace(/🇪🇸/g, '').replace(/ es$/i, '').trim()
+        } else if (titulo.includes('🇺🇸') || titulo.endsWith(' us')) {
+          lang = 'en'
+          titulo = titulo.replace(/🇺🇸/g, '').replace(/ us$/i, '').trim()
+        }
+      }
+
+      return { ...p, lang, titulo }
+    })
+  }, [productos])
+
   const filtered = useMemo(() => {
-    let list = productos
+    let list = sanitizedProductos
     if (categoriaActiva !== 'todos') {
       list = list.filter(p => {
         const pCat = p.categoria || ({ itemManga: 'mangas', itemPoster: 'posters', itemFigura: 'figuras', itemCamiseta: 'ropa' }[p.tipoCss || ''])
@@ -298,8 +318,8 @@ export const AnimeTiendaPage: React.FC = () => {
   }, [productos, categoriaActiva, searchTerm])
 
   const counts = useMemo(() => {
-    const c: Record<string, number> = { todos: productos.length }
-    productos.forEach(p => {
+    const c: Record<string, number> = { todos: sanitizedProductos.length }
+    sanitizedProductos.forEach(p => {
       const cat =
         p.categoria ||
         ({ itemManga: 'mangas', itemPoster: 'posters', itemFigura: 'figuras', itemCamiseta: 'ropa' }[
