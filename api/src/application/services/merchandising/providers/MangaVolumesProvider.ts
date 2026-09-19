@@ -123,16 +123,17 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         const isbn = this.getBestIsbn(doc.isbn)
         const normalizedTitle = (doc.title || '').toLowerCase().trim()
         const titleKey = `${normalizedTitle}-${doc._lang}`
+        const isbnKey = isbn ? `${isbn}-${doc._lang}` : null
 
         // Deduplicar: si ya tenemos ese ISBN o ese título exacto para este idioma, saltar
-        if (isbn && seenIsbns.has(isbn)) continue
+        if (isbnKey && seenIsbns.has(isbnKey)) continue
         if (seenTitles.has(titleKey)) continue
 
         // Necesitamos portada obligatoriamente para mostrar el producto
         const coverUrl = this.buildCoverUrl(doc)
         if (!coverUrl) continue
 
-        if (isbn) seenIsbns.add(isbn)
+        if (isbnKey) seenIsbns.add(isbnKey)
         seenTitles.add(titleKey)
 
         // Link Amazon: por ISBN directo (lo más preciso posible)
