@@ -39,7 +39,6 @@ const TIENDA_COLORS: Record<string, string> = {
 const CATEGORIAS_DEF = [
   { id: 'todos', label: 'Todo', icon: <LayoutGrid size={14} /> },
   { id: 'figuras', label: 'Figuras', icon: <Box size={14} /> },
-  { id: 'mangas', label: 'Mangas', icon: <Book size={14} /> },
   { id: 'mangas_es', label: 'Mangas 🇪🇸', icon: <Book size={14} /> },
   { id: 'mangas_en', label: 'Mangas 🇺🇸', icon: <Book size={14} /> },
   { id: 'ropa', label: 'Ropa', icon: <Shirt size={14} /> },
@@ -307,9 +306,12 @@ export const AnimeTiendaPage: React.FC = () => {
           p.tipoCss || ''
         ] as string | undefined)
       if (cat) {
-        c[cat] = (c[cat] || 0) + 1
-        if (cat === 'mangas' && p.lang === 'es') c['mangas_es'] = (c['mangas_es'] || 0) + 1
-        if (cat === 'mangas' && p.lang === 'en') c['mangas_en'] = (c['mangas_en'] || 0) + 1
+        if (cat === 'mangas') {
+          if (p.lang === 'es') c['mangas_es'] = (c['mangas_es'] || 0) + 1
+          if (p.lang === 'en') c['mangas_en'] = (c['mangas_en'] || 0) + 1
+        } else {
+          c[cat] = (c[cat] || 0) + 1
+        }
       }
     })
     return c

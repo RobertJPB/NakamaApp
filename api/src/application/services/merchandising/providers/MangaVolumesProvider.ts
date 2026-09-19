@@ -83,14 +83,32 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         if (taggedEs[i]) interleaved.push(taggedEs[i])
       }
 
-      // ── 5. Ordenar favoreciendo tomos específicos con portada ──
+      // ── 5. Ordenar numéricamente por volumen y luego por calidad ──
+      const getVolNumber = (t: string): number | null => {
+        // Busca un número que puede estar precedido por vol, volume, tomo, tome
+        const match = t.match(/\b(?:vol\.?|volume|tomo|tome)?\s*(\d+)\b/i)
+        return match ? parseInt(match[1], 10) : null
+      }
+
       const sorted = interleaved.sort((a: any, b: any) => {
         const aTitle: string = (a.title || '').toLowerCase()
         const bTitle: string = (b.title || '').toLowerCase()
-        const aSpecific = /vol|volume|tome|\b\d+\b/.test(aTitle) ? 3 : 0
-        const bSpecific = /vol|volume|tome|\b\d+\b/.test(bTitle) ? 3 : 0
-        const aScore = aSpecific + (a.cover_i ? 2 : 0) + (a.isbn?.length ? 1 : 0)
-        const bScore = bSpecific + (b.cover_i ? 2 : 0) + (b.isbn?.length ? 1 : 0)
+        
+        const aVol = getVolNumber(aTitle)
+        const bVol = getVolNumber(bTitle)
+
+        // Si ambos tienen número de volumen, ordenar numéricamente ascendente
+        if (aVol !== null && bVol !== null) {
+          if (aVol !== bVol) return aVol - bVol
+        }
+        
+        // Priorizar el que sí tiene número de volumen
+        if (aVol !== null && bVol === null) return -1
+        if (bVol !== null && aVol === null) return 1
+
+        // Fallback: si tienen el mismo número o ninguno tiene, ordenar por calidad de metadatos
+        const aScore = (a.cover_i ? 2 : 0) + (a.isbn?.length ? 1 : 0)
+        const bScore = (b.cover_i ? 2 : 0) + (b.isbn?.length ? 1 : 0)
         return bScore - aScore
       })
 
@@ -129,7 +147,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
           tienda: this.name,
           categoria: 'mangas',
           tipoCss: 'itemManga',
-          lang: doc._lang === 'spa' ? 'es' : 'en',
+          lang: doc._lang,
         })
       }
 
