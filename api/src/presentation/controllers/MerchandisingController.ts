@@ -71,7 +71,10 @@ export class MerchandisingController {
       const [items, total] = await Promise.all([
         prisma.merchandisingItem.findMany({
           where,
-          orderBy: { creadoEn: 'desc' },
+          orderBy: [
+            { categoria: 'asc' },
+            { creadoEn: 'desc' }
+          ],
           skip,
           take: limit,
         }),
