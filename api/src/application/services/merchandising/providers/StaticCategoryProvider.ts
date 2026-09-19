@@ -32,6 +32,7 @@ export class StaticCategoryProvider implements MerchandisingProvider {
 
       // Mapear al tipo esperado si es necesario, Prisma devuelve los campos correctos.
       return filteredItems.map(item => ({
+        id: item.id,          // Pasar el ID de BD para que los admins puedan editar
         titulo: item.titulo,
         precio: item.precio || '',
         imagen: item.imagenUrl || '',

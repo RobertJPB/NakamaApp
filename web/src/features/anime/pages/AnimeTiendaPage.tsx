@@ -1,11 +1,19 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { Layout } from '../../../components/shared/Layout'
 import { useAnimeDetalle } from '../../../hooks/useAnime'
-import { Search, Book, Box, Shirt, Image as ImageIcon, ShoppingBag, ExternalLink, ArrowLeft, Loader2 } from 'lucide-react'
+import { useAuth } from '../../../hooks/useAuth'
+import { api } from '../../../lib/axios'
+import toast from 'react-hot-toast'
+import {
+  Search, Book, Box, Shirt, Image as ImageIcon,
+  ShoppingBag, ExternalLink, ArrowLeft, Loader2,
+  LayoutGrid, List, Tag, Store, Pencil, X, Save, Trash2
+} from 'lucide-react'
 import styles from './AnimeTiendaPage.module.css'
 
 export interface MerchandisingItem {
+  id?: string
   titulo: string
   descripcion?: string
   precio?: string
@@ -27,37 +35,234 @@ const TIENDA_COLORS: Record<string, string> = {
   default: 'var(--color-acento)',
 }
 
+const CATEGORIAS_DEF = [
+  { id: 'todos', label: 'Todo', icon: <LayoutGrid size={14} /> },
+  { id: 'figuras', label: 'Figuras', icon: <Box size={14} /> },
+  { id: 'mangas', label: 'Mangas', icon: <Book size={14} /> },
+  { id: 'ropa', label: 'Ropa', icon: <Shirt size={14} /> },
+  { id: 'posters', label: 'Pósters', icon: <ImageIcon size={14} /> },
+]
+
+// ── Modal de edición rápida para admins ───────────────────────────────────
+interface EditModalProps {
+  item: MerchandisingItem
+  onClose: () => void
+  onSaved: (updated: MerchandisingItem) => void
+  onDeleted: (id: string) => void
+}
+
+const EditModal: React.FC<EditModalProps> = ({ item, onClose, onSaved, onDeleted }) => {
+  const [form, setForm] = useState({
+    titulo: item.titulo,
+    precio: item.precio || '',
+    imagenUrl: item.imagen || '',
+    url: item.url,
+    tienda: item.tienda || '',
+    categoria: item.categoria || 'figuras',
+  })
+  const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      setSaving(true)
+      await api.put(`/api/admin/merchandising/${item.id}`, {
+        titulo: form.titulo,
+        precio: form.precio,
+        imagenUrl: form.imagenUrl,
+        url: form.url,
+        tienda: form.tienda,
+        categoria: form.categoria,
+      })
+      toast.success('Producto actualizado')
+      onSaved({
+        ...item,
+        titulo: form.titulo,
+        precio: form.precio,
+        imagen: form.imagenUrl,
+        url: form.url,
+        tienda: form.tienda,
+        categoria: form.categoria as any,
+      })
+      onClose()
+    } catch {
+      toast.error('Error al guardar')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!window.confirm('¿Eliminar este producto de la tienda?')) return
+    try {
+      setDeleting(true)
+      await api.delete(`/api/admin/merchandising/${item.id}`)
+      toast.success('Producto eliminado')
+      onDeleted(item.id!)
+      onClose()
+    } catch {
+      toast.error('Error al eliminar')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  return (
+    <div className={styles.modalOverlay} onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className={styles.editModal}>
+        <div className={styles.editModalHeader}>
+          <div className={styles.editModalTitle}>
+            <Pencil size={14} />
+            <span>Editar producto</span>
+          </div>
+          <button className={styles.editModalClose} onClick={onClose}><X size={16} /></button>
+        </div>
+
+        <form onSubmit={handleSave} className={styles.editForm}>
+          <div className={styles.editFormRow}>
+            {/* Preview de imagen */}
+            <div className={styles.editPreview}>
+              {form.imagenUrl ? (
+                <img src={form.imagenUrl} alt="Preview" className={styles.editPreviewImg} />
+              ) : (
+                <ShoppingBag size={32} className={styles.noImg} />
+              )}
+            </div>
+            <div className={styles.editFields}>
+              <div className={styles.editGroup}>
+                <label>Nombre del producto</label>
+                <input
+                  required
+                  value={form.titulo}
+                  onChange={e => setForm(f => ({ ...f, titulo: e.target.value }))}
+                  placeholder="Figura Eren Yeager..."
+                  className={styles.editInput}
+                />
+              </div>
+              <div className={styles.editGroupRow}>
+                <div className={styles.editGroup}>
+                  <label>Precio</label>
+                  <input
+                    value={form.precio}
+                    onChange={e => setForm(f => ({ ...f, precio: e.target.value }))}
+                    placeholder="$29.99"
+                    className={styles.editInput}
+                  />
+                </div>
+                <div className={styles.editGroup}>
+                  <label>Tienda</label>
+                  <input
+                    value={form.tienda}
+                    onChange={e => setForm(f => ({ ...f, tienda: e.target.value }))}
+                    placeholder="Amazon"
+                    className={styles.editInput}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.editGroup}>
+            <label>URL de imagen</label>
+            <input
+              type="url"
+              value={form.imagenUrl}
+              onChange={e => setForm(f => ({ ...f, imagenUrl: e.target.value }))}
+              placeholder="https://..."
+              className={styles.editInput}
+            />
+          </div>
+
+          <div className={styles.editGroup}>
+            <label>URL de compra</label>
+            <input
+              required
+              type="url"
+              value={form.url}
+              onChange={e => setForm(f => ({ ...f, url: e.target.value }))}
+              placeholder="https://amazon.com/..."
+              className={styles.editInput}
+            />
+          </div>
+
+          <div className={styles.editGroup}>
+            <label>Categoría</label>
+            <select
+              value={form.categoria}
+              onChange={e => setForm(f => ({ ...f, categoria: e.target.value as any }))}
+              className={styles.editSelect}
+            >
+              <option value="figuras">Figuras y Coleccionables</option>
+              <option value="mangas">Mangas y Novelas</option>
+              <option value="ropa">Ropa y Accesorios</option>
+              <option value="posters">Pósters y Arte</option>
+            </select>
+          </div>
+
+          <div className={styles.editActions}>
+            <button
+              type="button"
+              className={styles.editBtnDelete}
+              onClick={handleDelete}
+              disabled={deleting}
+            >
+              {deleting ? <Loader2 size={14} className={styles.spinner} /> : <Trash2 size={14} />}
+              Eliminar
+            </button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className={styles.editBtnCancel} onClick={onClose}>
+                Cancelar
+              </button>
+              <button type="submit" className={styles.editBtnSave} disabled={saving}>
+                {saving ? <Loader2 size={14} className={styles.spinner} /> : <Save size={14} />}
+                Guardar
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+// ── Página principal ───────────────────────────────────────────────────────
 export const AnimeTiendaPage: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const location = useLocation()
   const { detalle, cargando: animeCargando } = useAnimeDetalle(id ?? null)
-  
-  // Si venimos de la pagina de anime, podemos tener los items iniciales
+  const { usuario } = useAuth()
+  const isAdmin = usuario?.rol === 'ADMIN'
+
   const { initialItems } = location.state || {}
-  
+
   const [productos, setProductos] = useState<MerchandisingItem[]>(initialItems || [])
-  const [cargando, setCargando] = useState(!initialItems)
+  const [cargando, setCargando] = useState(!initialItems || initialItems.length === 0)
   const [error, setError] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
+  const [categoriaActiva, setCategoriaActiva] = useState<string>('todos')
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  const [editingItem, setEditingItem] = useState<MerchandisingItem | null>(null)
 
   useEffect(() => {
-    if (initialItems && initialItems.length > 0) return
+    if (initialItems && initialItems.length > 0) {
+      setCargando(false)
+      return
+    }
     if (!detalle?.anime?.titulo) return
 
     const fetchMerchandising = async () => {
       try {
         setCargando(true)
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000'
-        const res = await fetch(`${baseUrl}/api/merchandising/search?q=${encodeURIComponent(detalle.anime.titulo)}&img=${encodeURIComponent(detalle.anime.imagenUrl || '')}&limit=50`)
+        const res = await fetch(
+          `${baseUrl}/api/merchandising/search?q=${encodeURIComponent(detalle.anime.titulo)}&img=${encodeURIComponent(detalle.anime.imagenUrl || '')}&limit=50`
+        )
         if (!res.ok) throw new Error('Error fetching merch')
-        
         const data = await res.json()
-        if (data && data.data) {
-          setProductos(data.data)
-        }
-      } catch (err) {
-        console.error(err)
+        if (data?.data) setProductos(data.data)
+      } catch {
         setError(true)
       } finally {
         setCargando(false)
@@ -67,117 +272,265 @@ export const AnimeTiendaPage: React.FC = () => {
     fetchMerchandising()
   }, [detalle?.anime?.titulo, detalle?.anime?.imagenUrl, initialItems])
 
-  const filteredProducts = productos.filter(p => 
-    p.titulo.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    (p.tienda || '').toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const filtered = useMemo(() => {
+    let list = productos
+    if (categoriaActiva !== 'todos') {
+      list = list.filter(p => {
+        if (p.categoria) return p.categoria === categoriaActiva
+        const cssMap: Record<string, string> = {
+          figuras: 'itemFigura',
+          mangas: 'itemManga',
+          ropa: 'itemCamiseta',
+          posters: 'itemPoster',
+        }
+        return p.tipoCss === cssMap[categoriaActiva]
+      })
+    }
+    if (searchTerm.trim()) {
+      const q = searchTerm.toLowerCase()
+      list = list.filter(
+        p =>
+          p.titulo.toLowerCase().includes(q) ||
+          (p.tienda || '').toLowerCase().includes(q)
+      )
+    }
+    return list
+  }, [productos, categoriaActiva, searchTerm])
 
-  const mangas = filteredProducts.filter(p => p.categoria === 'mangas' || (!p.categoria && p.tipoCss === 'itemManga'))
-  const posters = filteredProducts.filter(p => p.categoria === 'posters' || (!p.categoria && p.tipoCss === 'itemPoster'))
-  const figuras = filteredProducts.filter(p => p.categoria === 'figuras' || (!p.categoria && p.tipoCss === 'itemFigura'))
-  const ropa = filteredProducts.filter(p => p.categoria === 'ropa' || (!p.categoria && p.tipoCss === 'itemCamiseta'))
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { todos: productos.length }
+    productos.forEach(p => {
+      const cat =
+        p.categoria ||
+        ({ itemManga: 'mangas', itemPoster: 'posters', itemFigura: 'figuras', itemCamiseta: 'ropa' }[
+          p.tipoCss || ''
+        ] as string | undefined)
+      if (cat) c[cat] = (c[cat] || 0) + 1
+    })
+    return c
+  }, [productos])
 
-  const categorias = [
-    { id: 'mangas', titulo: 'Mangas y Novelas Ligeras', icon: <Book size={20} />, items: mangas },
-    { id: 'posters', titulo: 'Pósters y Arte', icon: <ImageIcon size={20} />, items: posters },
-    { id: 'ropa', titulo: 'Ropa y Accesorios', icon: <Shirt size={20} />, items: ropa },
-    { id: 'figuras', titulo: 'Figuras y Coleccionables', icon: <Box size={20} />, items: figuras },
-  ].filter(c => c.items.length > 0)
+  // Actualizar un producto en el estado local tras edición
+  const handleSaved = (updated: MerchandisingItem) => {
+    setProductos(prev => prev.map(p => p.id === updated.id ? updated : p))
+  }
+
+  // Eliminar un producto del estado local tras borrado
+  const handleDeleted = (deletedId: string) => {
+    setProductos(prev => prev.filter(p => p.id !== deletedId))
+  }
+
+  const anime = detalle?.anime
+  const isLoading = cargando || animeCargando
+
+  const renderCard = (item: MerchandisingItem, i: number) => {
+    const tiendaKey = (item.tienda || '').toLowerCase()
+    const tiendaColor = TIENDA_COLORS[tiendaKey] || TIENDA_COLORS.default
+    const canEdit = isAdmin && !!item.id
+
+    if (viewMode === 'list') {
+      return (
+        <div key={i} className={styles.listCardWrap}>
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.listCard}
+          >
+            <div className={styles.listImage}>
+              {item.imagen ? (
+                <img src={item.imagen} alt={item.titulo} loading="lazy" />
+              ) : (
+                <ShoppingBag size={20} className={styles.noImg} />
+              )}
+            </div>
+            <div className={styles.listInfo}>
+              <span className={styles.listTitle}>{item.titulo}</span>
+              {item.tienda && (
+                <span className={styles.listStore} style={{ color: tiendaColor }}>
+                  {item.tienda}
+                </span>
+              )}
+            </div>
+            <div className={styles.listRight}>
+              {item.precio && <span className={styles.listPrice}>{item.precio}</span>}
+              <ExternalLink size={13} className={styles.extIcon} />
+            </div>
+          </a>
+          {canEdit && (
+            <button
+              className={styles.listEditBtn}
+              onClick={() => setEditingItem(item)}
+              title="Editar producto"
+            >
+              <Pencil size={13} />
+            </button>
+          )}
+        </div>
+      )
+    }
+
+    return (
+      <div key={i} className={styles.cardWrap}>
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.card}
+        >
+          <div className={`${styles.cardImg} ${item.tipoCss ? styles[item.tipoCss] : ''}`}>
+            {item.imagen ? (
+              <img src={item.imagen} alt={item.titulo} loading="lazy" />
+            ) : (
+              <ShoppingBag size={24} className={styles.noImg} />
+            )}
+          </div>
+          <div className={styles.cardBody}>
+            <p className={styles.cardTitle}>{item.titulo}</p>
+            <div className={styles.cardMeta}>
+              {item.precio && <span className={styles.cardPrice}>{item.precio}</span>}
+              {item.tienda && (
+                <span className={styles.cardStore} style={{ color: tiendaColor }}>
+                  {item.tienda}
+                  <ExternalLink size={9} style={{ marginLeft: 2 }} />
+                </span>
+              )}
+            </div>
+          </div>
+        </a>
+
+        {/* Botón de edición — solo admins, solo items de BD (tienen id) */}
+        {canEdit && (
+          <button
+            className={styles.cardEditBtn}
+            onClick={e => { e.preventDefault(); setEditingItem(item) }}
+            title="Editar producto"
+          >
+            <Pencil size={12} />
+          </button>
+        )}
+      </div>
+    )
+  }
 
   return (
     <Layout>
-      <div className={styles.pageContainer}>
-        <div className={styles.header}>
-          <div className={styles.titleRow}>
-            <button className={styles.backBtn} onClick={() => navigate(-1)} title="Volver">
-              <ArrowLeft size={24} />
-            </button>
-            <div className={styles.titleInfo}>
-              <h2>Tienda de {detalle?.anime?.titulo || 'Cargando...'}</h2>
-              <p>Merchandising, figuras y ropa oficial</p>
+      <div className={styles.page}>
+
+        {/* ── TOP BAR ── */}
+        <div className={styles.topBar}>
+          <button className={styles.backBtn} onClick={() => navigate(-1)}>
+            <ArrowLeft size={16} />
+            <span>Volver</span>
+          </button>
+
+          <div className={styles.topCenter}>
+            {anime?.imagenUrl && (
+              <img src={anime.imagenUrl} alt={anime.titulo} className={styles.animeThumb} />
+            )}
+            <div>
+              <h1 className={styles.pageTitle}>
+                <Store size={16} className={styles.titleIcon} />
+                Tienda oficial
+              </h1>
+              <p className={styles.pageSubtitle}>{anime?.titulo || 'Cargando...'}</p>
             </div>
           </div>
-          
-          <div className={styles.searchBar}>
-            <Search size={20} className={styles.searchIcon} />
-            <input 
-              type="text" 
-              placeholder="Buscar figuras, mangas, ropa..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className={styles.searchInput}
-              autoFocus
-            />
+
+          <div className={styles.statsChip}>
+            <Tag size={13} />
+            <span>{filtered.length} producto{filtered.length !== 1 ? 's' : ''}</span>
           </div>
         </div>
 
+        {/* ── TOOLBAR ── */}
+        <div className={styles.toolbar}>
+          <div className={styles.searchWrap}>
+            <Search size={15} className={styles.searchIcon} />
+            <input
+              type="text"
+              placeholder="Buscar productos..."
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              className={styles.searchInput}
+            />
+          </div>
+
+          <div className={styles.catFilters}>
+            {CATEGORIAS_DEF.map(cat => (
+              <button
+                key={cat.id}
+                className={`${styles.catBtn} ${categoriaActiva === cat.id ? styles.catBtnActive : ''}`}
+                onClick={() => setCategoriaActiva(cat.id)}
+              >
+                {cat.icon}
+                <span>{cat.label}</span>
+                {counts[cat.id] != null && counts[cat.id] > 0 && (
+                  <span className={styles.catCount}>{counts[cat.id]}</span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <div className={styles.viewToggle}>
+            <button
+              className={`${styles.viewBtn} ${viewMode === 'grid' ? styles.viewBtnActive : ''}`}
+              onClick={() => setViewMode('grid')}
+              title="Vista cuadrícula"
+            >
+              <LayoutGrid size={15} />
+            </button>
+            <button
+              className={`${styles.viewBtn} ${viewMode === 'list' ? styles.viewBtnActive : ''}`}
+              onClick={() => setViewMode('list')}
+              title="Vista lista"
+            >
+              <List size={15} />
+            </button>
+          </div>
+        </div>
+
+        {/* ── CONTENT ── */}
         <div className={styles.content}>
-          {(cargando || animeCargando) ? (
+          {isAdmin && (
+            <div className={styles.adminBanner}>
+              <Pencil size={13} />
+              <span>Modo admin — Los productos de la BD muestran el botón <strong>editar</strong>. Los generados automáticamente no son editables aquí.</span>
+            </div>
+          )}
+
+          {isLoading ? (
             <div className={styles.loadingState}>
-              <Loader2 className={styles.spinner} size={32} />
-              <p>Buscando merchandising en tiendas asociadas...</p>
+              <Loader2 className={styles.spinner} size={28} />
+              <p>Buscando productos...</p>
             </div>
           ) : error ? (
             <div className={styles.emptyState}>
-              <ShoppingBag size={48} />
-              <p>Ocurrió un error al cargar el merchandising. Intenta nuevamente más tarde.</p>
+              <ShoppingBag size={40} strokeWidth={1.5} />
+              <p>No se pudo cargar el catálogo.</p>
             </div>
-          ) : categorias.length === 0 ? (
+          ) : filtered.length === 0 ? (
             <div className={styles.emptyState}>
-              <ShoppingBag size={48} />
-              <p>No se encontraron productos para "{searchTerm}".</p>
+              <ShoppingBag size={40} strokeWidth={1.5} />
+              <p>Sin resultados{searchTerm ? ` para "${searchTerm}"` : ''}.</p>
             </div>
           ) : (
-            categorias.map(cat => (
-              <div key={cat.id} className={styles.categoryGroup}>
-                <div className={styles.categoryHeader}>
-                  {cat.icon}
-                  <h3 className={styles.categoryTitle}>{cat.titulo}</h3>
-                  <span style={{ color: 'var(--color-text-dim)', fontSize: '0.9rem', marginLeft: 8 }}>({cat.items.length})</span>
-                </div>
-
-                <div className={styles.grid}>
-                  {cat.items.map((item, i) => {
-                    const tiendaKey = (item.tienda || '').toLowerCase()
-                    const tiendaColor = TIENDA_COLORS[tiendaKey] || TIENDA_COLORS.default
-
-                    return (
-                      <a
-                        key={i}
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.productCard}
-                      >
-                        <div className={`${styles.productImage} ${item.tipoCss ? styles[item.tipoCss] : ''}`}>
-                          {item.imagen ? (
-                            <img src={item.imagen} alt={item.titulo} loading="lazy" />
-                          ) : (
-                            <ShoppingBag size={32} className={styles.productIcon} />
-                          )}
-                        </div>
-                        <div className={styles.productInfo}>
-                          <span className={styles.productTitle} title={item.titulo}>{item.titulo}</span>
-                          <div className={styles.productFooter}>
-                            {item.precio && (
-                              <span className={styles.productPrice}>{item.precio}</span>
-                            )}
-                            {item.tienda && (
-                              <span className={styles.productStore} style={{ color: tiendaColor }}>
-                                {item.tienda} <ExternalLink size={10} style={{ marginLeft: 2, display: 'inline-block' }} />
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </a>
-                    )
-                  })}
-                </div>
-              </div>
-            ))
+            <div className={viewMode === 'grid' ? styles.grid : styles.listView}>
+              {filtered.map((item, i) => renderCard(item, i))}
+            </div>
           )}
         </div>
       </div>
+
+      {/* ── MODAL DE EDICIÓN ── */}
+      {editingItem && (
+        <EditModal
+          item={editingItem}
+          onClose={() => setEditingItem(null)}
+          onSaved={handleSaved}
+          onDeleted={handleDeleted}
+        />
+      )}
     </Layout>
   )
 }

@@ -1,0 +1,195 @@
+import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
+
+/**
+ * MangaVolumesProvider
+ * ────────────────────
+ * Busca volúmenes de manga en Open Library en paralelo:
+ *   - Ediciones en inglés  (lang=eng)
+ *   - Ediciones en español (lang=spa)
+ *
+ * Por cada tomo construye:
+ *   - Portada real desde covers.openlibrary.org (cover_i o ISBN)
+ *   - Link de compra en Amazon usando el ISBN del tomo
+ *
+ * API docs: https://openlibrary.org/dev/docs/api
+ * No requiere API key, es completamente gratuita y pública.
+ */
+export class MangaVolumesProvider implements MerchandisingProvider {
+  readonly name = 'Amazon'
+
+  /** Resultados por idioma que pedimos a Open Library */
+  private readonly OL_FETCH_LIMIT = 30
+
+  async searchProducts(
+    query: string,
+    limit: number = 20,
+    _fallbackImg?: string
+  ): Promise<MerchandisingItem[]> {
+    // Limpiar el sufijo que agrega MerchandisingScraperService
+    const animeTitle = query.replace(/anime figure manga/gi, '').trim()
+    if (!animeTitle) return []
+
+    try {
+      // ── 1. Dos búsquedas en paralelo: inglés + español ──
+      const [docsEn, docsEs] = await Promise.all([
+        this.fetchFromOpenLibrary(animeTitle, 'eng'),
+        this.fetchFromOpenLibrary(animeTitle, 'spa'),
+      ])
+
+      console.log(
+        `[MangaVolumesProvider] Raw results → EN: ${docsEn.length}, ES: ${docsEs.length}`
+      )
+
+      // ── 2. Filtrar por relevancia en cada conjunto ──
+      const titleLower = animeTitle.toLowerCase()
+      const filter = (doc: any) => {
+        const dt: string = (doc.title || '').toLowerCase()
+        return (
+          dt.includes(titleLower) ||
+          titleLower
+            .split(' ')
+            .filter((w: string) => w.length > 2)
+            .every((w: string) => dt.includes(w))
+        )
+      }
+
+      const relevantEn = docsEn.filter(filter)
+      const relevantEs = docsEs.filter(filter)
+
+      // ── 3. Etiquetar cada doc con su idioma ──
+      const taggedEn = relevantEn.map((d: any) => ({ ...d, _lang: 'en' }))
+      const taggedEs = relevantEs.map((d: any) => ({ ...d, _lang: 'es' }))
+
+      // ── 4. Intercalar: en, es, en, es… para mezclar ambos idiomas ──
+      const interleaved: any[] = []
+      const maxLen = Math.max(taggedEn.length, taggedEs.length)
+      for (let i = 0; i < maxLen; i++) {
+        if (taggedEn[i]) interleaved.push(taggedEn[i])
+        if (taggedEs[i]) interleaved.push(taggedEs[i])
+      }
+
+      // ── 5. Ordenar favoreciendo tomos específicos con portada ──
+      const sorted = interleaved.sort((a: any, b: any) => {
+        const aTitle: string = (a.title || '').toLowerCase()
+        const bTitle: string = (b.title || '').toLowerCase()
+        const aSpecific = /vol|volume|tome|\b\d+\b/.test(aTitle) ? 3 : 0
+        const bSpecific = /vol|volume|tome|\b\d+\b/.test(bTitle) ? 3 : 0
+        const aScore = aSpecific + (a.cover_i ? 2 : 0) + (a.isbn?.length ? 1 : 0)
+        const bScore = bSpecific + (b.cover_i ? 2 : 0) + (b.isbn?.length ? 1 : 0)
+        return bScore - aScore
+      })
+
+      // ── 6. Construir items, deduplicando por ISBN y título ──
+      const items: MerchandisingItem[] = []
+      const seenIsbns = new Set<string>()
+      const seenTitles = new Set<string>()
+
+      for (const doc of sorted) {
+        if (items.length >= limit) break
+
+        const isbn = this.getBestIsbn(doc.isbn)
+        const normalizedTitle = (doc.title || '').toLowerCase().trim()
+
+        // Deduplicar: si ya tenemos ese ISBN o ese título exacto, saltar
+        if (isbn && seenIsbns.has(isbn)) continue
+        if (seenTitles.has(normalizedTitle)) continue
+
+        // Necesitamos portada obligatoriamente para mostrar el producto
+        const coverUrl = this.buildCoverUrl(doc)
+        if (!coverUrl) continue
+
+        if (isbn) seenIsbns.add(isbn)
+        seenTitles.add(normalizedTitle)
+
+        // Link Amazon: por ISBN directo (lo más preciso posible)
+        const buyUrl = isbn
+          ? `https://www.amazon.com/s?k=${encodeURIComponent(isbn)}`
+          : `https://www.amazon.com/s?k=${encodeURIComponent(doc.title + ' manga')}`
+
+        // Añadir badge de idioma al título para distinguirlos visualmente
+        const langLabel = doc._lang === 'es' ? ' 🇪🇸' : ' 🇺🇸'
+        const titulo = doc.title + langLabel
+
+        items.push({
+          titulo,
+          precio: '',
+          imagen: coverUrl,
+          url: buyUrl,
+          tienda: this.name,
+          categoria: 'mangas',
+          tipoCss: 'itemManga',
+        })
+      }
+
+      console.log(`[MangaVolumesProvider] Final: ${items.length} volumes for "${animeTitle}"`)
+      return items
+
+    } catch (error) {
+      console.error(`[MangaVolumesProvider] Error for "${animeTitle}":`, error)
+      return []
+    }
+  }
+
+  /**
+   * Llama a la API de Open Library filtrada por idioma.
+   * @param title  Título del anime/manga
+   * @param lang   Código ISO 639-2: 'eng' (inglés) o 'spa' (español)
+   */
+  private async fetchFromOpenLibrary(title: string, lang: 'eng' | 'spa'): Promise<any[]> {
+    const url =
+      `https://openlibrary.org/search.json` +
+      `?q=${encodeURIComponent(title + ' manga')}` +
+      `&lang=${lang}` +
+      `&subject=manga` +
+      `&fields=key,title,isbn,cover_i,language` +
+      `&limit=${this.OL_FETCH_LIMIT}`
+
+    const response = await fetch(url, {
+      headers: {
+        'User-Agent': 'NakamaApp/1.0 (contact@nakama.app)',
+        Accept: 'application/json',
+      },
+    })
+
+    if (!response.ok) {
+      console.warn(`[MangaVolumesProvider] Open Library [${lang}] responded ${response.status}`)
+      return []
+    }
+
+    const data: any = await response.json()
+    return data?.docs ?? []
+  }
+
+  /**
+   * Construye la URL de portada de Open Library.
+   *
+   * Prioridad:
+   *   1. cover_i  → URL directa, siempre 200 con imagen real  ✅
+   *   2. ISBN     → puede redirigir a archive.org; añadimos ?default=false
+   *                 para que devuelva 404 si no hay portada en lugar de
+   *                 la imagen "en blanco" genérica de Open Library.
+   */
+  private buildCoverUrl(doc: any): string | null {
+    if (doc.cover_i) {
+      return `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`
+    }
+
+    const isbn = this.getBestIsbn(doc.isbn)
+    if (isbn) {
+      // ?default=false → 404 si no hay portada (el frontend lo maneja mostrando el ícono)
+      return `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`
+    }
+
+    return null
+  }
+
+  /**
+   * Devuelve el mejor ISBN disponible.
+   * Prefiere ISBN-13 (empieza con 978 o 979) sobre ISBN-10.
+   */
+  private getBestIsbn(isbns: string[] | undefined): string | null {
+    if (!isbns || isbns.length === 0) return null
+    const isbn13 = isbns.find((i) => i.startsWith('978') || i.startsWith('979'))
+    return isbn13 || isbns[0]
+  }
+}

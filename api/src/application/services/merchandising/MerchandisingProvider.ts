@@ -1,4 +1,5 @@
 export interface MerchandisingItem {
+  id?: string           // Solo presente en items que vienen de la BD (no en los generados dinámicamente)
   titulo: string
   precio: string
   imagen: string
