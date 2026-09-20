@@ -107,7 +107,6 @@ export const TiendaGeneralPage: React.FC = () => {
         {/* ── HEADER ── */}
         <div className={styles.header}>
           <div className={styles.headerTop}>
-            <div className={styles.pageIcon}><Store size={18} /></div>
             <div className={styles.pageTitleBlock}>
               <h1>Tienda General</h1>
               <p>Todos los productos de merchandising de la plataforma</p>
