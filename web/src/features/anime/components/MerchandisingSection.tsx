@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import styles from './MerchandisingSection.module.css'
-import { ShoppingBag, ExternalLink, Loader2, Book, Box, Shirt, Image as ImageIcon, ChevronDown, ChevronUp, Store, TrendingUp } from 'lucide-react'
+import { ShoppingBag, ExternalLink, Loader2, Book, Box, Shirt, Image as ImageIcon, ChevronDown, ChevronUp, Store, TrendingUp, Music } from 'lucide-react'
 
 export interface MerchandisingItem {
   titulo: string
@@ -30,8 +30,15 @@ const TIENDA_COLORS: Record<string, string> = {
   crunchyroll: '#f47521',
   'crunchyroll store (proxy)': '#f47521',
   'apple music (ost)': '#fa243c',
+  bbts: '#1a73e8',
   default: 'var(--color-acento)',
 }
+
+/** Determina si un item es música (Apple Music / iTunes) */
+const esMusica = (item: MerchandisingItem) =>
+  (item.tienda || '').toLowerCase().includes('apple music') ||
+  (item.tienda || '').toLowerCase().includes('itunes') ||
+  item.tipoCss === 'itemCD'
 
 export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
   animeId,
@@ -44,8 +51,6 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
   const [productos, setProductos] = useState<MerchandisingItem[]>(items || [])
   const [cargando, setCargando] = useState(!items)
   const [error, setError] = useState(false)
-  
-  // Estados para la vista expandida (inline)
   const [inlineExpanded, setInlineExpanded] = useState(false)
 
   useEffect(() => {
@@ -61,11 +66,8 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
         const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000'
         const res = await fetch(`${baseUrl}/api/merchandising/search?q=${encodeURIComponent(tituloAnime)}&img=${encodeURIComponent(imagenAnime || '')}&limit=50`)
         if (!res.ok) throw new Error('Error fetching merch')
-        
         const data = await res.json()
-        if (data && data.data) {
-          setProductos(data.data)
-        }
+        if (data && data.data) setProductos(data.data)
       } catch (err) {
         console.error(err)
         setError(true)
@@ -77,45 +79,52 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
     fetchMerchandising()
   }, [tituloAnime, items, imagenAnime])
 
-  // Categorías base
-  const mangas = productos.filter(p => p.categoria === 'mangas' || (!p.categoria && p.tipoCss === 'itemManga'))
-  const posters = productos.filter(p => p.categoria === 'posters' || (!p.categoria && p.tipoCss === 'itemPoster'))
-  const figuras = productos.filter(p => p.categoria === 'figuras' || (!p.categoria && p.tipoCss === 'itemFigura'))
-  const ropa = productos.filter(p => p.categoria === 'ropa' || (!p.categoria && p.tipoCss === 'itemCamiseta'))
+  // ── Categorías (música explícitamente separada y excluida de otras) ────────
+  const musica  = productos.filter(esMusica)
+  const mangas  = productos.filter(p => !esMusica(p) && (p.categoria === 'mangas'  || p.tipoCss === 'itemManga'))
+  const figuras = productos.filter(p => !esMusica(p) && (p.categoria === 'figuras' || p.tipoCss === 'itemFigura'))
+  const ropa    = productos.filter(p => !esMusica(p) && (p.categoria === 'ropa'    || p.tipoCss === 'itemCamiseta' || p.tipoCss === 'itemSudadera'))
+  const posters = productos.filter(p => !esMusica(p) && (p.categoria === 'posters' || p.tipoCss === 'itemPoster'))
 
+  // Las categorías que se muestran en la vista expandida (máx 5 items c/u — fila simétrica)
   const categorias = [
-    { id: 'mangas', titulo: 'Mangas y Novelas Ligeras', icon: <Book size={18} />, items: mangas },
-    { id: 'figuras', titulo: 'Figuras y Coleccionables', icon: <Box size={18} />, items: figuras },
-    { id: 'ropa', titulo: 'Ropa y Accesorios', icon: <Shirt size={18} />, items: ropa },
-    { id: 'posters', titulo: 'Pósters y Arte', icon: <ImageIcon size={18} />, items: posters },
+    { id: 'mangas',  titulo: 'Mangas y Novelas Ligeras',  icon: <Book    size={18} />, items: mangas  },
+    { id: 'figuras', titulo: 'Figuras y Coleccionables',  icon: <Box     size={18} />, items: figuras },
+    { id: 'ropa',    titulo: 'Ropa y Accesorios',         icon: <Shirt   size={18} />, items: ropa    },
+    { id: 'posters', titulo: 'Pósters y Arte',            icon: <ImageIcon size={18} />, items: posters },
+    { id: 'musica',  titulo: 'Música y Bandas Sonoras',   icon: <Music   size={18} />, items: musica  },
   ].filter(c => c.items.length > 0)
 
-  // Selección "En tendencia": 1 manga, 2 figuras, 2 ropa (o lo que haya disponible hasta 5 items)
+  // ── "En tendencia": 3 figuras + 1 manga + 1 ropa ─────────────────────────
+  // Si falta alguna categoría, se rellena con posters (nunca con música)
   const tendenciaItems = useMemo(() => {
     const seleccion: MerchandisingItem[] = []
+
+    // 1. Hasta 3 figuras
+    figuras.slice(0, 3).forEach(f => seleccion.push(f))
+
+    // 2. 1 manga
     if (mangas.length > 0) seleccion.push(mangas[0])
-    
-    const figsToAdd = Math.min(2, figuras.length)
-    for(let i=0; i<figsToAdd; i++) seleccion.push(figuras[i])
-      
-    const ropaToAdd = Math.min(2, ropa.length)
-    for(let i=0; i<ropaToAdd; i++) seleccion.push(ropa[i])
-      
-    // Si faltan para llegar a 5, rellenamos con posters o lo que sobre
+
+    // 3. 1 ropa
+    if (ropa.length > 0) seleccion.push(ropa[0])
+
+    // 4. Relleno con posters si faltan para llegar a 5 (nunca con música)
     if (seleccion.length < 5) {
-      const restantes = productos.filter(p => !seleccion.includes(p))
+      const usedUrls = new Set(seleccion.map(i => i.url))
+      const candidatos = [...figuras, ...posters].filter(p => !usedUrls.has(p.url))
       const faltantes = 5 - seleccion.length
-      seleccion.push(...restantes.slice(0, faltantes))
+      seleccion.push(...candidatos.slice(0, faltantes))
     }
-    
-    return seleccion
-  }, [mangas, figuras, ropa, productos])
+
+    return seleccion.slice(0, 5)
+  }, [mangas, figuras, ropa, posters])
 
   if ((error && productos.length === 0) || (!cargando && productos.length === 0)) {
     return null
   }
 
-  const renderProductCard = (item: MerchandisingItem, i: number, isInSlider: boolean = false) => {
+  const renderProductCard = (item: MerchandisingItem, i: number, isInSlider = false) => {
     const tiendaKey = (item.tienda || '').toLowerCase()
     const tiendaColor = TIENDA_COLORS[tiendaKey] || TIENDA_COLORS.default
 
@@ -172,24 +181,26 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
         ) : (
           <>
             {!inlineExpanded ? (
-              /* VISTA COLAPSADA: En tendencia */
+              /* VISTA COLAPSADA: En tendencia (3 figuras + 1 manga + 1 ropa) */
               <div className={styles.categoryGroup}>
-                <h4 className={styles.tendenciaTitle}><TrendingUp size={16} color="var(--color-acento)" /> En tendencia</h4>
+                <h4 className={styles.tendenciaTitle}>
+                  <TrendingUp size={16} color="var(--color-acento)" /> En tendencia
+                </h4>
                 <div className={styles.slider}>
                   {tendenciaItems.map((item, i) => renderProductCard(item, i, true))}
                 </div>
               </div>
             ) : (
-              /* VISTA EXPANDIDA: Por categorías, max 6 */
+              /* VISTA EXPANDIDA: Por categorías, exactamente 5 items (fila simétrica) */
               categorias.map(cat => {
-                const itemsToShow = cat.items.slice(0, 6)
+                const itemsToShow = cat.items.slice(0, 5)
                 return (
                   <div key={cat.id} className={styles.categoryGroup}>
                     <div className={styles.categoryHeader}>
                       {cat.icon}
                       <h4 className={styles.categoryTitle}>{cat.titulo}</h4>
                     </div>
-                    <div className={styles.grid}>
+                    <div className={styles.gridFive}>
                       {itemsToShow.map((item, i) => renderProductCard(item, i, false))}
                     </div>
                   </div>
@@ -198,8 +209,8 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
             )}
 
             <div className={styles.verMasBtnWrap}>
-              <button 
-                onClick={() => setInlineExpanded(!inlineExpanded)} 
+              <button
+                onClick={() => setInlineExpanded(!inlineExpanded)}
                 className={styles.verMasBtn}
               >
                 {inlineExpanded ? (
@@ -215,3 +226,4 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
     </>
   )
 }
+

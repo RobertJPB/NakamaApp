@@ -142,7 +142,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
           : `https://www.amazon.com/s?k=${encodeURIComponent(doc.title + ' manga')}`
 
         items.push({
-          titulo: doc.title + (doc._lang === 'es' ? ' 🇪🇸' : ' 🇺🇸'),
+          titulo: doc.title,
           precio: '',
           imagen: coverUrl,
           url: buyUrl,

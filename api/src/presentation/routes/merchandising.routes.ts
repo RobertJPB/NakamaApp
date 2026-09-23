@@ -4,7 +4,8 @@ import { MerchandisingController } from '../controllers/MerchandisingController'
 const router = Router()
 const merchandisingController = new MerchandisingController()
 
-router.get('/search', merchandisingController.search)
-router.get('/all',    merchandisingController.all)
+router.get('/search',           merchandisingController.search)
+router.get('/all',              merchandisingController.all)
+router.get('/mangas-por-anime', merchandisingController.mangasPorAnime)
 
 export default router

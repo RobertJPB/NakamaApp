@@ -13,6 +13,9 @@ const TIENDA_COLORS: Record<string, string> = {
   'apple music (ost)': '#fa243c', default: 'var(--color-acento)',
 }
 
+/** Elimina emojis de bandera legacy que pudieron quedar en la BD */
+const cleanTitle = (t: string) => t.replace(/\s*[🇦-🇿]{2}/g, '').trim()
+
 const CATEGORIAS = [
   { id: '',        label: 'Todo',     icon: <Store   size={13} /> },
   { id: 'figuras', label: 'Figuras',  icon: <Box     size={13} /> },
@@ -115,43 +118,49 @@ export const TiendaGeneralPage: React.FC = () => {
 
           {/* Toolbar */}
           <div className={styles.toolbar}>
-            <div className={styles.searchWrap}>
-              <Search size={15} className={styles.searchIcon} />
-              <input
-                type="text"
-                placeholder="Buscar producto o anime..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className={styles.searchInput}
-              />
+            {/* Fila 1: buscador + toggle de vista */}
+            <div className={styles.toolbarRow1}>
+              <div className={styles.searchWrap}>
+                <Search size={15} className={styles.searchIcon} />
+                <input
+                  type="text"
+                  placeholder="Buscar producto o anime..."
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  className={styles.searchInput}
+                />
+              </div>
+
+              <div className={styles.rightControls}>
+                <span className={styles.statsChip}>
+                  <Tag size={12} /> {total} producto{total !== 1 ? 's' : ''}
+                </span>
+                <div className={styles.viewToggle}>
+                  <button
+                    className={`${styles.viewBtn} ${viewMode === 'grid' ? styles.viewBtnActive : ''}`}
+                    onClick={() => setViewMode('grid')} title="Cuadrícula"
+                  ><LayoutGrid size={14} /></button>
+                  <button
+                    className={`${styles.viewBtn} ${viewMode === 'list' ? styles.viewBtnActive : ''}`}
+                    onClick={() => setViewMode('list')} title="Lista"
+                  ><List size={14} /></button>
+                </div>
+              </div>
             </div>
 
-            <div className={styles.catFilters}>
-              {CATEGORIAS.map(cat => (
-                <button
-                  key={cat.id}
-                  className={`${styles.catBtn} ${categoria === cat.id ? styles.catBtnActive : ''}`}
-                  onClick={() => setCategoria(cat.id)}
-                >
-                  {cat.icon}
-                  <span>{cat.label}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className={styles.rightControls}>
-              <span className={styles.statsChip}>
-                <Tag size={12} /> {total} producto{total !== 1 ? 's' : ''}
-              </span>
-              <div className={styles.viewToggle}>
-                <button
-                  className={`${styles.viewBtn} ${viewMode === 'grid' ? styles.viewBtnActive : ''}`}
-                  onClick={() => setViewMode('grid')} title="Cuadrícula"
-                ><LayoutGrid size={14} /></button>
-                <button
-                  className={`${styles.viewBtn} ${viewMode === 'list' ? styles.viewBtnActive : ''}`}
-                  onClick={() => setViewMode('list')} title="Lista"
-                ><List size={14} /></button>
+            {/* Fila 2: filtros de categoría (scroll horizontal en móvil) */}
+            <div className={styles.toolbarRow2}>
+              <div className={styles.catFilters}>
+                {CATEGORIAS.map(cat => (
+                  <button
+                    key={cat.id}
+                    className={`${styles.catBtn} ${categoria === cat.id ? styles.catBtnActive : ''}`}
+                    onClick={() => setCategoria(cat.id)}
+                  >
+                    {cat.icon}
+                    <span>{cat.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -197,7 +206,7 @@ export const TiendaGeneralPage: React.FC = () => {
                         )}
                       </div>
                       <div className={styles.cardBody}>
-                        <p className={styles.cardTitle}>{item.titulo}</p>
+                        <p className={styles.cardTitle}>{cleanTitle(item.titulo)}</p>
                         <div className={styles.cardMeta}>
                           {item.precio && <span className={styles.cardPrice}>{item.precio}</span>}
                           {item.tienda && (
@@ -227,7 +236,7 @@ export const TiendaGeneralPage: React.FC = () => {
                       )}
                     </div>
                     <div className={styles.listInfo}>
-                      <span className={styles.listTitle}>{item.titulo}</span>
+                      <span className={styles.listTitle}>{cleanTitle(item.titulo)}</span>
                       {item.animeTitulo && (
                         <span className={styles.listAnime}>{item.animeTitulo}</span>
                       )}

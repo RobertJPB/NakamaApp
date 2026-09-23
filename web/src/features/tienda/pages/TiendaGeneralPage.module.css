@@ -53,9 +53,22 @@
 /* ── TOOLBAR ── */
 .toolbar {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-  flex-wrap: wrap;
+}
+
+.toolbarRow1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.toolbarRow2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
 }
 
 .searchWrap {
@@ -65,9 +78,9 @@
   border: 1px solid var(--color-borde);
   border-radius: 7px;
   padding: 0 10px;
-  height: 34px;
-  min-width: 220px;
+  height: 36px;
   flex: 1;
+  min-width: 0;
   transition: border-color 0.15s;
 }
 .searchWrap:focus-within { border-color: var(--color-acento); }
@@ -92,8 +105,14 @@
 .catFilters {
   display: flex;
   gap: 5px;
-  flex-wrap: wrap;
+  flex: 1;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 2px;
 }
+.catFilters::-webkit-scrollbar { display: none; }
 
 .catBtn {
   display: flex;
@@ -136,7 +155,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .statsChip {
@@ -427,8 +446,39 @@
 
 /* ── RESPONSIVE ── */
 @media (max-width: 768px) {
-  .page { padding: 12px 12px 40px; }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
-  .searchWrap { min-width: 100%; }
-  .rightControls { width: 100%; justify-content: flex-end; }
+  .page { padding: 12px 10px 40px; }
+
+  .toolbar { gap: 8px; }
+
+  .toolbarRow1 { gap: 8px; }
+
+  .toolbarRow2 {
+    gap: 6px;
+    /* Alinear filtros a la izquierda, toggle a la derecha */
+  }
+
+  /* Grid: 2 columnas fijas en móvil para mejor UX */
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  /* Chip de estadísticas se oculta en pantallas muy pequeñas */
+  .statsChip { display: none; }
+
+  /* Título más compacto */
+  .pageTitleBlock h1 { font-size: 1rem; }
+  .pageTitleBlock p { display: none; }
+
+  /* Lista: imagen y texto más compactos */
+  .listCard { padding: 8px 10px; gap: 10px; }
+  .listImage { width: 38px; height: 38px; }
+  .listTitle { font-size: 0.8rem; }
+}
+
+@media (max-width: 400px) {
+  .page { padding: 10px 8px 40px; }
+  .grid { gap: 6px; }
+  .catBtn { padding: 5px 8px; font-size: 0.74rem; }
+  .catBtn span { display: none; }   /* Solo iconos en pantallas muy pequeñas */
 }
