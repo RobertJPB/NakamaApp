@@ -14,7 +14,7 @@ const TIENDA_COLORS: Record<string, string> = {
 }
 
 /** Elimina emojis de bandera legacy que pudieron quedar en la BD */
-const cleanTitle = (t: string) => t.replace(/\s*[🇦-🇿]{2}/g, '').trim()
+const cleanTitle = (t: string) => t.replace(/\s*[\u{1F1E6}-\u{1F1FF}]{2}/gu, '').trim()
 
 const CATEGORIAS = [
   { id: '',        label: 'Todo',     icon: <Store   size={13} /> },
