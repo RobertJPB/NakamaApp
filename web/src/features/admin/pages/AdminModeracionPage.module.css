@@ -1,0 +1,247 @@
+.wrap {
+  padding: var(--space-8) 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: var(--space-4);
+}
+
+.titulo {
+  font-size: 2rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px 0;
+  color: var(--color-texto);
+}
+
+.subtitulo {
+  color: var(--color-texto-suave);
+  margin: 0;
+  font-size: 1rem;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+
+.tab {
+  background: transparent;
+  border: none;
+  color: var(--color-texto-muted);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 0 0 12px 0;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.tab:hover {
+  color: var(--color-texto);
+}
+
+.tabActive {
+  color: var(--color-texto);
+}
+
+.tabActive::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-acento);
+  border-radius: 3px 3px 0 0;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: var(--space-4);
+}
+
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-borde-suave);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cardType {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-texto-suave);
+  text-transform: uppercase;
+}
+
+.date {
+  font-size: 12px;
+  color: var(--color-texto-muted);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1;
+}
+
+.motivo {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-texto);
+}
+
+.descripcion {
+  font-size: 0.95rem;
+  color: var(--color-texto-suave);
+  margin: 0;
+  font-style: italic;
+  background: rgba(0,0,0,0.2);
+  padding: 12px;
+  border-radius: 8px;
+  border-left: 3px solid var(--color-borde-suave);
+}
+
+.users {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-borde-suave);
+}
+
+.userBox {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.userLabel {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--color-texto-muted);
+  font-weight: 700;
+}
+
+.userLink {
+  color: var(--color-acento);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+.userLink:hover { text-decoration: underline; }
+
+.userLinkError {
+  color: #ff4757;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+.userLinkError:hover { text-decoration: underline; }
+
+.cardActions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.btnDescartar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--color-texto-suave);
+  border: 1px solid var(--color-borde-suave);
+  padding: 8px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btnDescartar:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-texto);
+}
+
+.btnResolver {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #43b581;
+  color: #fff;
+  border: none;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btnResolver:hover {
+  background: #3ca374;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 0;
+  color: var(--color-texto-suave);
+  text-align: center;
+}
+
+.emptyIcon {
+  color: #43b581;
+  margin-bottom: 16px;
+  opacity: 0.8;
+}
+
+.empty p {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  color: var(--color-texto);
+}
+
+@media (max-width: 768px) {
+  .wrap {
+    padding: var(--space-4) 16px;
+  }
+  .list {
+    grid-template-columns: 1fr;
+  }
+}

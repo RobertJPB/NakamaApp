@@ -11,10 +11,13 @@ export interface Logro {
 import styles from './LogroCard.module.css'
 
 interface LogroCardProps {
-  logro: Logro
+  logro: Logro | any
+  esMio?: boolean
+  equipado?: boolean
+  onEquipar?: () => void
 }
 
-export const LogroCard: React.FC<LogroCardProps> = ({ logro }) => {
+export const LogroCard: React.FC<LogroCardProps> = ({ logro, esMio, equipado, onEquipar }) => {
   const isBloqueado = !logro.obtenido
 
   return (
@@ -33,6 +36,20 @@ export const LogroCard: React.FC<LogroCardProps> = ({ logro }) => {
           <span className={styles.fecha}>
             Obtenido el {new Date(logro.obtenidoEn).toLocaleDateString()}
           </span>
+        )}
+        
+        {/* Lógica de Equipar */}
+        {!isBloqueado && esMio && onEquipar && (
+          <button 
+            className={`${styles.btnEquipar} ${equipado ? styles.btnEquipado : ''}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              onEquipar()
+            }}
+            style={{ marginTop: 8, padding: '4px 8px', fontSize: '0.75rem', cursor: 'pointer', borderRadius: 4, border: 'none', background: equipado ? 'var(--color-surface-3)' : 'var(--color-primario)', color: '#fff' }}
+          >
+            {equipado ? 'Desequipar' : 'Equipar'}
+          </button>
         )}
       </div>
     </div>

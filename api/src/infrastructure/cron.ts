@@ -1,5 +1,7 @@
 import cron from 'node-cron'
 import { NewsScraperService } from './services/NewsScraperService'
+import { SyncJikanJob } from '../presentation/jobs/SyncJikanJob'
+import { RecordatoriosJob } from '../presentation/jobs/RecordatoriosJob'
 
 const newsScraper = new NewsScraperService()
 
@@ -21,4 +23,10 @@ export function initCronJobs() {
       console.warn('[Keep-alive] Ping fallido — servidor posiblemente dormido')
     }
   })
+
+  // Sincronización con Jikan API
+  SyncJikanJob.init()
+
+  // Recordatorios de estreno
+  RecordatoriosJob.init()
 }

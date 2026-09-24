@@ -18,6 +18,7 @@ import notificacionRoutes from './routes/notificacion.routes'
 import noticiasRoutes from './routes/noticias.routes'
 import plantillaRoutes from './routes/plantilla.routes'
 import reporteRoutes from './routes/reporte.routes'
+import pagosRoutes from './routes/pagos.routes'
 import logroRoutes from './routes/logro.routes'
 import recomendacionRoutes from './routes/recomendacion.routes'
 import recordatorioRoutes from './routes/recordatorios.routes'
@@ -94,6 +95,7 @@ app.use('/api/notificaciones', notificacionRoutes)
 app.use('/api/noticias', noticiasRoutes)
 app.use('/api/plantillas', plantillaRoutes)
 app.use('/api/reportes', reporteRoutes)
+app.use('/api/pagos', pagosRoutes)
 app.use('/api/logros', logroRoutes)
 app.use('/api/recomendaciones', recomendacionRoutes)
 app.use('/api/recordatorios', recordatorioRoutes)

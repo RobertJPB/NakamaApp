@@ -300,8 +300,8 @@
   }
   .entrada {
     display: grid;
-    grid-template-columns: 36px 1fr 110px;
-    gap: var(--space-2) 12px;
+    grid-template-columns: 32px 1fr 85px;
+    gap: var(--space-2) 10px;
     padding: var(--space-4) 0;
     border: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -316,8 +316,8 @@
   .entradaAvatarWrap {
     grid-column: 1;
     grid-row: 1;
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
   }
   .marcoOverlay {
     width: 14px;
@@ -374,7 +374,7 @@
     gap: var(--space-2);
   }
   .entradaThumb {
-    width: 110px;
+    width: 85px;
     flex-shrink: 0;
   }
   .entradaRatingBox {
@@ -397,8 +397,8 @@
   .entrada:has(.entradaMedia):has(.expanded) .entradaDetalle::before {
     content: "";
     float: right;
-    width: 122px; /* 110px de la imagen + 12px de gap */
-    height: 220px; /* Suficiente para la imagen y las estrellas */
+    width: 95px; /* 85px de la imagen + 10px de gap */
+    height: 180px; /* Suficiente para la imagen y las estrellas */
   }
 
   .entrada:has(.expanded) .entradaMedia {

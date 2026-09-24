@@ -14,6 +14,7 @@ import { translateToSpanish } from '../../../lib/translate'
 import { Eye, Heart, Clock, Star, Share2, Users, Edit3, ChevronLeft, ChevronRight } from 'lucide-react'
 import { DondeVerPanel }        from '../components/DondeVerPanel'
 import { MerchandisingSection } from '../components/MerchandisingSection'
+import { SEO } from '../../../components/shared/SEO'
 
 export const AnimePage: React.FC = () => {
   const { id }                    = useParams<{ id: string }>()
@@ -245,6 +246,11 @@ export const AnimePage: React.FC = () => {
 
   return (
     <Layout>
+      <SEO 
+        title={anime.titulo}
+        description={anime.sinopsis || 'Descubre los detalles, personajes y reseñas de este anime en Nakama.'}
+        image={anime.imagenUrl || anime.bannerUrl}
+      />
       <div className={styles.pageWrapper}>
         {/* Backdrop Banner */}
         {anime.bannerUrl && (
@@ -531,7 +537,7 @@ export const AnimePage: React.FC = () => {
           animeId={anime.id}
           onClose={() => setPersonajeSeleccionado(null)}
           onSaved={(resena) => {
-            console.log('Reseña guardada', resena)
+            // Reseña guardada
             setPersonajeSeleccionado(null)
           }}
         />

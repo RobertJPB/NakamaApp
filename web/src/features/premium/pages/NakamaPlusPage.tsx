@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import { useAuth } from '../../../hooks/useAuth'
 import { useNavigate } from 'react-router-dom'
+import { api } from '../../../lib/axios'
 import styles from './NakamaPlusPage.module.css'
 import {
   Sparkles,
@@ -47,11 +48,18 @@ export const NakamaPlusPage: React.FC = () => {
       return
     }
     setProcesando(true)
-    // TODO: integrar con Stripe Checkout
-    setTimeout(() => {
+    try {
+      const res = await api.post('/api/pagos/checkout', {
+        planId: planSeleccionado
+      })
+      if (res.data.url) {
+        window.location.href = res.data.url
+      }
+    } catch (err) {
+      console.error(err)
+      alert('Error al inicializar el pago con Stripe.')
       setProcesando(false)
-      alert('Integración con Stripe próximamente disponible.')
-    }, 1200)
+    }
   }
 
   const esPremium = (usuario as any)?.esPremium || (usuario as any)?.isPlus

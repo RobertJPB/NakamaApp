@@ -195,20 +195,24 @@
 @media (max-width: 768px) {
   .entrada {
     padding: var(--space-4) 16px;
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
   .entradaAvatarWrap {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
   }
-  .marcoOverlay { width: 16px; height: 16px; top: -3px; right: -3px; }
+  .marcoOverlay { width: 14px; height: 14px; top: -2px; right: -2px; }
 
   .entradaMid {
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
 
   .entradaMedia {
-    width: 90px;
+    width: 75px;
+  }
+
+  .entradaResena {
+    font-size: 13px;
   }
 
   .menuWrapAbsolute { top: 8px; right: 8px; }

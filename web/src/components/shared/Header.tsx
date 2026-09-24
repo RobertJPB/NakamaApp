@@ -440,6 +440,13 @@ export const Header: React.FC = () => {
                 <Link to="/configuracion" className={styles.dropdownItem}>
                   Configuración
                 </Link>
+                {usuario?.rol === 'ADMIN' && (
+                  <>
+                    <div className={styles.dropdownDivider}></div>
+                    <Link to="/admin/moderacion" className={styles.dropdownItem}>Panel de Moderación</Link>
+                    <Link to="/admin/merchandising" className={styles.dropdownItem}>Panel de Merchandising</Link>
+                  </>
+                )}
                 <div className={styles.dropdownDivider}></div>
                 <button onClick={async () => {
                   sessionStorage.setItem('isLoggingOut', 'true')

@@ -25,6 +25,7 @@ const RuletaPage       = lazy(() => import('../features/ruleta/pages/RuletaPage'
 const TierListPage     = lazy(() => import('../features/tierlist/pages/TierListPage').then(m => ({ default: m.TierListPage })))
 const NakamaPlusPage   = lazy(() => import('../features/premium/pages/NakamaPlusPage').then(m => ({ default: m.NakamaPlusPage })))
 const AdminMerchPage   = lazy(() => import('../features/admin/pages/AdminMerchPage').then(m => ({ default: m.AdminMerchPage })))
+const AdminModeracionPage = lazy(() => import('../features/admin/pages/AdminModeracionPage').then(m => ({ default: m.AdminModeracionPage })))
 const TiendaGeneralPage = lazy(() => import('../features/tienda/pages/TiendaGeneralPage').then(m => ({ default: m.TiendaGeneralPage })))
 
 const PageSkeleton = () => (
@@ -113,6 +114,7 @@ export const AppRouter: React.FC = () => (
 
           {/* Admin */}
           <Route path="/admin/merchandising" element={<RutaAdmin><AdminMerchPage /></RutaAdmin>} />
+          <Route path="/admin/moderacion" element={<RutaAdmin><AdminModeracionPage /></RutaAdmin>} />
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />

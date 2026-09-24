@@ -1,12 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { api }             from '../../../lib/axios'
 import styles              from './ResenaCard.module.css'
-import { Star, StarHalf, Lock, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { Star, StarHalf, Lock, MoreHorizontal, Pencil, Trash2, AlertTriangle } from 'lucide-react'
 import { Link }            from 'react-router-dom'
 import { getPixelSvgForLogro } from '../../../lib/achievements'
 import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions'
 import { useAuth } from '../../../hooks/useAuth'
 import { ReviewModal } from './ReviewModal'
+import { ReportarModal } from '../../../components/shared/ReportarModal'
 
 interface ResenaCardProps { 
   resena: any; 
@@ -23,6 +24,7 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
   const [showVerMas, setShowVerMas] = useState(false)
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [modalEditAbierto, setModalEditAbierto] = useState(false)
+  const [modalReporteAbierto, setModalReporteAbierto] = useState(false)
   const textRef = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
@@ -195,24 +197,30 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
         </div>
       </div>
 
-      {/* Menú 3 puntos (solo para el dueño) */}
-      {isOwner && (
-        <div className={styles.menuWrapAbsolute}>
-          <button className={styles.btnMore} onClick={() => setMenuAbierto(!menuAbierto)} title="Opciones">
-            <MoreHorizontal size={14} />
-          </button>
-          {menuAbierto && (
-            <div className={styles.dropdown}>
-              <button className={styles.dropdownItem} onClick={() => { setModalEditAbierto(true); setMenuAbierto(false); }}>
-                <Pencil size={14} /> Editar
+      {/* Menú 3 puntos (disponible para todos) */}
+      <div className={styles.menuWrapAbsolute}>
+        <button className={styles.btnMore} onClick={() => setMenuAbierto(!menuAbierto)} title="Opciones">
+          <MoreHorizontal size={14} />
+        </button>
+        {menuAbierto && (
+          <div className={styles.dropdown}>
+            {isOwner ? (
+              <>
+                <button className={styles.dropdownItem} onClick={() => { setModalEditAbierto(true); setMenuAbierto(false); }}>
+                  <Pencil size={14} /> Editar
+                </button>
+                <button className={`${styles.dropdownItem} ${styles.dropdownDanger}`} onClick={() => { handleEliminar(); setMenuAbierto(false); }}>
+                  <Trash2 size={14} /> Eliminar
+                </button>
+              </>
+            ) : (
+              <button className={`${styles.dropdownItem} ${styles.dropdownDanger}`} onClick={() => { setModalReporteAbierto(true); setMenuAbierto(false); }}>
+                <AlertTriangle size={14} /> Reportar
               </button>
-              <button className={`${styles.dropdownItem} ${styles.dropdownDanger}`} onClick={() => { handleEliminar(); setMenuAbierto(false); }}>
-                <Trash2 size={14} /> Eliminar
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Modal de edición */}
       {modalEditAbierto && (
@@ -236,6 +244,15 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
           }}
         />
       )}
+
+      {/* Modal de Reporte */}
+      <ReportarModal
+        isOpen={modalReporteAbierto}
+        onClose={() => setModalReporteAbierto(false)}
+        tipoContenido="RESENA"
+        contenidoId={resena.id}
+        reportadoId={resena.usuarioId}
+      />
     </article>
   )
 }

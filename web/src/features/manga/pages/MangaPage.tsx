@@ -513,7 +513,7 @@ export const MangaPage: React.FC = () => {
           animeId={anime.id}
           onClose={() => setPersonajeSeleccionado(null)}
           onSaved={(resena) => {
-            console.log('Reseña guardada', resena)
+            // Reseña guardada
             setPersonajeSeleccionado(null)
           }}
         />
