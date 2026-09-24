@@ -197,6 +197,24 @@
   align-items: center;
   justify-content: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  position: relative;
+}
+
+/* Badge categoría en la imagen (top right) */
+.catBadge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--color-acento);
+  color: #000;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  z-index: 2;
 }
 
 .productImage img {

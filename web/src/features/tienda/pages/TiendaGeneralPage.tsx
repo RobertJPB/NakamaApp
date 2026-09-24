@@ -184,21 +184,20 @@ export const TiendaGeneralPage: React.FC = () => {
             </div>
           ) : viewMode === 'grid' ? (
             <div className={styles.grid}>
-              {items.map(item => {
+              {items.filter(item => item.imagenUrl && !brokenImgs.has(item.imagenUrl)).map(item => {
                 const tiendaColor = TIENDA_COLORS[(item.tienda || '').toLowerCase()] || TIENDA_COLORS.default
                 return (
                   <div key={item.id} className={styles.cardWrap}>
                     <a href={item.url} target="_blank" rel="noopener noreferrer" className={styles.card}>
                       <div className={styles.cardImg}>
-                        {item.imagenUrl && !brokenImgs.has(item.imagenUrl) ? (
-                          <img
-                            src={item.imagenUrl}
-                            alt={item.titulo}
-                            loading="lazy"
-                            onError={() => markBroken(item.imagenUrl!)}
-                          />
-                        ) : (
-                          <Book size={24} className={styles.noImg} />
+                        <img
+                          src={item.imagenUrl}
+                          alt={item.titulo}
+                          loading="lazy"
+                          onError={() => markBroken(item.imagenUrl!)}
+                        />
+                        {item.categoria && (
+                          <span className={styles.catBadge}>{item.categoria}</span>
                         )}
                         {item.animeTitulo && (
                           <span className={styles.animeBadge}>{item.animeTitulo}</span>
@@ -223,21 +222,17 @@ export const TiendaGeneralPage: React.FC = () => {
             </div>
           ) : (
             <div className={styles.listView}>
-              {items.map(item => {
+              {items.filter(item => item.imagenUrl && !brokenImgs.has(item.imagenUrl)).map(item => {
                 const tiendaColor = TIENDA_COLORS[(item.tienda || '').toLowerCase()] || TIENDA_COLORS.default
                 return (
                   <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" className={styles.listCard}>
                     <div className={styles.listImage}>
-                      {item.imagenUrl && !brokenImgs.has(item.imagenUrl) ? (
-                        <img
-                          src={item.imagenUrl}
-                          alt={item.titulo}
-                          loading="lazy"
-                          onError={() => markBroken(item.imagenUrl!)}
-                        />
-                      ) : (
-                        <Book size={18} className={styles.noImg} />
-                      )}
+                      <img
+                        src={item.imagenUrl}
+                        alt={item.titulo}
+                        loading="lazy"
+                        onError={() => markBroken(item.imagenUrl!)}
+                      />
                     </div>
                     <div className={styles.listInfo}>
                       <span className={styles.listTitle}>{cleanTitle(item.titulo)}</span>

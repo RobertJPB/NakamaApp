@@ -143,14 +143,13 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
         style={isInSlider ? { minWidth: 160, maxWidth: 160 } : {}}
       >
         <div className={`${styles.productImage} ${item.tipoCss ? styles[item.tipoCss] : ''}`}>
-          {item.imagen && !brokenImages.has(item.imagen) ? (
-            <img
-              src={item.imagen}
-              alt={item.titulo}
-              onError={() => markBroken(item.imagen!)}
-            />
-          ) : (
-            <Book size={32} className={styles.productIcon} />
+          <img
+            src={item.imagen!}
+            alt={item.titulo}
+            onError={() => markBroken(item.imagen!)}
+          />
+          {item.categoria && (
+            <span className={styles.catBadge}>{item.categoria}</span>
           )}
         </div>
         <div className={styles.productInfo}>
@@ -196,7 +195,9 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
                   <TrendingUp size={16} color="var(--color-acento)" /> En tendencia
                 </h4>
                 <div className={styles.slider}>
-                  {tendenciaItems.map((item, i) => renderProductCard(item, i, true))}
+                  {tendenciaItems
+                    .filter(item => item.imagen && !brokenImages.has(item.imagen))
+                    .map((item, i) => renderProductCard(item, i, true))}
                 </div>
               </div>
             ) : (
@@ -210,7 +211,9 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
                       <h4 className={styles.categoryTitle}>{cat.titulo}</h4>
                     </div>
                     <div className={styles.gridFive}>
-                      {itemsToShow.map((item, i) => renderProductCard(item, i, false))}
+                      {itemsToShow
+                        .filter(item => item.imagen && !brokenImages.has(item.imagen))
+                        .map((item, i) => renderProductCard(item, i, false))}
                     </div>
                   </div>
                 )
