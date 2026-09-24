@@ -8,14 +8,14 @@ async function main() {
     where: {
       username: {
         equals: adminUsername,
-        mode: 'insensitive'
-      }
-    }
+        mode: 'insensitive',
+      },
+    },
   })
 
   if (!usuario) {
     console.log('No se encontró al usuario con username "RobertAdmin".')
-    
+
     // List all users to see if they registered with a different username
     const allUsers = await prisma.usuario.findMany({ select: { username: true, email: true } })
     console.log('Usuarios actuales en DB:', allUsers)
@@ -26,13 +26,13 @@ async function main() {
     where: { id: usuario.id },
     data: {
       rol: 'ADMIN',
-      perfilPrivado: true
-    }
+      perfilPrivado: true,
+    },
   })
 
   console.log(`¡Usuario ${usuario.username} actualizado exitosamente a ADMIN y perfil oculto!`)
 }
 
 main()
-  .catch(e => console.error(e))
+  .catch((e) => console.error(e))
   .finally(() => prisma.$disconnect())

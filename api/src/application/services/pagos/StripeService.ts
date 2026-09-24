@@ -44,8 +44,8 @@ export class StripeService {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session
       const usuarioId = session.client_reference_id
-      const customerId = session.customer as string
-      const subscriptionId = session.subscription as string
+      const _customerId = session.customer as string
+      const _subscriptionId = session.subscription as string
 
       if (usuarioId) {
         // En producción: inyectar el repositorio para actualizar la BD
