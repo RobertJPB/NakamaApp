@@ -200,7 +200,7 @@
 /* ── GRID ── */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
   gap: 14px;
 }
 
@@ -420,17 +420,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 24px 0 0;
+  gap: 5px;
+  padding: 24px 0;
+  margin-bottom: 24px;
 }
 
 .pageBtn {
   background: var(--color-surface);
   border: 1px solid var(--color-borde);
   color: var(--color-texto-suave);
-  border-radius: 7px;
-  padding: 6px 12px;
-  font-size: 0.8rem;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s;
