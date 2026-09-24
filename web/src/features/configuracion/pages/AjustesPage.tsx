@@ -9,7 +9,7 @@ import styles from './AjustesPage.module.css'
 
 export const AjustesPage: React.FC = () => {
   const { usuario, signOut } = useAuth()
-  const [activeTab, setActiveTab] = useState<'cuenta' | 'privacidad' | 'notificaciones' | 'apariencia'>('cuenta')
+  const [activeTab, setActiveTab] = useState<'cuenta' | 'privacidad' | 'notificaciones' | 'apariencia' | 'legal'>('cuenta')
 
   const handleLogout = async () => {
     sessionStorage.setItem('isLoggingOut', 'true')
@@ -51,6 +51,12 @@ export const AjustesPage: React.FC = () => {
             >
               <Palette size={18} /> Apariencia
             </button>
+            <button 
+              className={`${styles.tab} ${activeTab === 'legal' ? styles.tabActive : ''}`}
+              onClick={() => setActiveTab('legal')}
+            >
+              <Shield size={18} /> Legal
+            </button>
           </aside>
 
           <main className={styles.content}>
@@ -58,6 +64,7 @@ export const AjustesPage: React.FC = () => {
             {activeTab === 'privacidad' && <AjustesPrivacidad />}
             {activeTab === 'notificaciones' && <AjustesNotificaciones />}
             {activeTab === 'apariencia' && <AjustesApariencia />}
+            {activeTab === 'legal' && <AjustesLegal />}
           </main>
 
         </div>
@@ -360,6 +367,36 @@ const AjustesApariencia = () => {
             <span className={styles.toggleThumb} style={{ opacity: 0 }} />
           </button>
         </div>
+      </div>
+    </section>
+  )
+}
+
+const AjustesLegal = () => {
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.sectionTitle}>Acuerdos y Políticas</h2>
+      <p style={{ fontSize: '14px', color: 'var(--color-texto-suave)', marginBottom: '24px' }}>
+        A continuación, puedes revisar los términos de servicio y políticas de privacidad que rigen el uso de Nakama.
+      </p>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <a 
+          href="/terminos" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', background: 'var(--color-surface-2)', borderRadius: '8px', textDecoration: 'none', color: 'var(--color-texto)', fontWeight: 500, border: '1px solid var(--color-borde)' }}
+        >
+          📄 Términos y Condiciones de Uso
+        </a>
+        <a 
+          href="/privacidad" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', background: 'var(--color-surface-2)', borderRadius: '8px', textDecoration: 'none', color: 'var(--color-texto)', fontWeight: 500, border: '1px solid var(--color-borde)' }}
+        >
+          🔒 Política de Privacidad
+        </a>
       </div>
     </section>
   )

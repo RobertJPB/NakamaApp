@@ -27,6 +27,8 @@ const NakamaPlusPage   = lazy(() => import('../features/premium/pages/NakamaPlus
 const AdminMerchPage   = lazy(() => import('../features/admin/pages/AdminMerchPage').then(m => ({ default: m.AdminMerchPage })))
 const AdminModeracionPage = lazy(() => import('../features/admin/pages/AdminModeracionPage').then(m => ({ default: m.AdminModeracionPage })))
 const TiendaGeneralPage = lazy(() => import('../features/tienda/pages/TiendaGeneralPage').then(m => ({ default: m.TiendaGeneralPage })))
+const TerminosPage     = lazy(() => import('../features/legal/pages/TerminosPage').then(m => ({ default: m.TerminosPage })))
+const PrivacidadPage   = lazy(() => import('../features/legal/pages/PrivacidadPage').then(m => ({ default: m.PrivacidadPage })))
 
 const PageSkeleton = () => (
   <div style={{ minHeight: '100vh', background: 'var(--color-bg)' }} />
@@ -104,6 +106,8 @@ export const AppRouter: React.FC = () => (
           <Route path="/tierlist"            element={<TierListPage />} />
           <Route path="/ruleta"              element={<RutaPrivada><RuletaPage /></RutaPrivada>} />
           <Route path="/premium"             element={<NakamaPlusPage />} />
+          <Route path="/terminos"            element={<TerminosPage />} />
+          <Route path="/privacidad"          element={<PrivacidadPage />} />
 
           {/* Privadas */}
           <Route path="/feed"           element={<RutaPrivada><FeedPage /></RutaPrivada>} />
