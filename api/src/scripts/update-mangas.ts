@@ -8,21 +8,21 @@ async function run() {
   // Obtener todos los animes que actualmente tienen merchandising en la BD
   const animes = await prisma.merchandisingItem.findMany({
     select: { animeTitulo: true },
-    distinct: ['animeTitulo']
+    distinct: ['animeTitulo'],
   })
 
   console.log(`Se encontraron ${animes.length} animes con merchandising en la BD.`)
 
   for (const { animeTitulo } of animes) {
-    if (!animeTitulo) continue;
+    if (!animeTitulo) continue
 
     console.log(`\n===========================================`)
     console.log(`Procesando: ${animeTitulo}`)
     console.log(`===========================================`)
-    
+
     // 1. Borramos los mangas antiguos (que estaban solo en inglés)
     const borrados = await prisma.merchandisingItem.deleteMany({
-      where: { animeTitulo, categoria: 'mangas' }
+      where: { animeTitulo, categoria: 'mangas' },
     })
     console.log(`> Eliminados ${borrados.count} mangas antiguos.`)
 
@@ -30,7 +30,7 @@ async function run() {
     console.log(`> Scrapeando nuevos volúmenes...`)
     const items = await scraper.searchMerchandising(animeTitulo, 20)
 
-    let agregados = 0;
+    let agregados = 0
     // 3. Insertar los nuevos mangas en la BD
     for (const item of items) {
       if (item.categoria === 'mangas') {
@@ -42,10 +42,10 @@ async function run() {
             imagenUrl: item.imagen || '',
             url: item.url,
             tienda: item.tienda || 'Amazon',
-            categoria: 'mangas'
-          }
+            categoria: 'mangas',
+          },
         })
-        agregados++;
+        agregados++
       }
     }
     console.log(`> Agregados ${agregados} nuevos mangas (mezclados EN/ES).`)
@@ -54,4 +54,6 @@ async function run() {
   console.log(`\n¡Actualización completada exitosamente!`)
 }
 
-run().catch(console.error).finally(() => prisma.$disconnect())
+run()
+  .catch(console.error)
+  .finally(() => prisma.$disconnect())

@@ -36,27 +36,47 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         this.fetchFromOpenLibrary(animeTitle, 'spa'),
       ])
 
-      console.log(
-        `[MangaVolumesProvider] Raw results → EN: ${docsEn.length}, ES: ${docsEs.length}`
-      )
+      console.log(`[MangaVolumesProvider] Raw results → EN: ${docsEn.length}, ES: ${docsEs.length}`)
 
       // ── 2. Filtrar por relevancia — excluir ruido ──
       const titleLower = animeTitle.toLowerCase()
 
       // Palabras que indican que NO es un tomo del manga
       const NOISE_KEYWORDS = [
-        'coloring', 'colouring', 'colorear', 'journal', 'diary', 'notebook',
-        'artbook', 'art book', 'sketchbook', 'sketch', 'guide', 'cookbook',
-        'coloriage', 'livre de coloriage', 'activity', 'puzzle', 'sticker',
-        'fanfiction', 'fan fiction', 'unofficial', 'unauthorized', 'quiz',
-        'trivia', 'crossword', 'word search', 'composition', 'planner',
+        'coloring',
+        'colouring',
+        'colorear',
+        'journal',
+        'diary',
+        'notebook',
+        'artbook',
+        'art book',
+        'sketchbook',
+        'sketch',
+        'guide',
+        'cookbook',
+        'coloriage',
+        'livre de coloriage',
+        'activity',
+        'puzzle',
+        'sticker',
+        'fanfiction',
+        'fan fiction',
+        'unofficial',
+        'unauthorized',
+        'quiz',
+        'trivia',
+        'crossword',
+        'word search',
+        'composition',
+        'planner',
       ]
 
       const filter = (doc: any) => {
         const dt: string = (doc.title || '').toLowerCase()
 
         // Descartar si contiene palabras de ruido
-        if (NOISE_KEYWORDS.some(kw => dt.includes(kw))) return false
+        if (NOISE_KEYWORDS.some((kw) => dt.includes(kw))) return false
 
         // El título del doc debe contener el título del anime (o todas sus palabras clave)
         return (
@@ -93,7 +113,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
       const sorted = interleaved.sort((a: any, b: any) => {
         const aTitle: string = (a.title || '').toLowerCase()
         const bTitle: string = (b.title || '').toLowerCase()
-        
+
         const aVol = getVolNumber(aTitle)
         const bVol = getVolNumber(bTitle)
 
@@ -101,7 +121,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         if (aVol !== null && bVol !== null) {
           if (aVol !== bVol) return aVol - bVol
         }
-        
+
         // Priorizar el que sí tiene número de volumen
         if (aVol !== null && bVol === null) return -1
         if (bVol !== null && aVol === null) return 1
@@ -155,7 +175,6 @@ export class MangaVolumesProvider implements MerchandisingProvider {
 
       console.log(`[MangaVolumesProvider] Final: ${items.length} volumes for "${animeTitle}"`)
       return items
-
     } catch (error) {
       console.error(`[MangaVolumesProvider] Error for "${animeTitle}":`, error)
       return []

@@ -1,5 +1,5 @@
 export interface MerchandisingItem {
-  id?: string           // Solo presente en items que vienen de la BD
+  id?: string // Solo presente en items que vienen de la BD
   titulo: string
   precio: string
   imagen: string
@@ -7,7 +7,7 @@ export interface MerchandisingItem {
   tienda: string
   tipoCss?: string
   categoria?: 'mangas' | 'posters' | 'figuras' | 'ropa'
-  lang?: 'en' | 'es'   // Idioma de la edición (solo manga volúmenes auto)
+  lang?: 'en' | 'es' // Idioma de la edición (solo manga volúmenes auto)
 }
 
 export interface MerchandisingProvider {

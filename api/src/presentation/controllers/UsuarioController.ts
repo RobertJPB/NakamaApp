@@ -239,7 +239,7 @@ export class UsuarioController {
     try {
       const userId = req.userId
       if (!userId) throw new AppError('No autorizado', 401)
-      
+
       const { fcmToken, plataforma, modelo } = req.body
       if (!fcmToken) throw new AppError('FCM token requerido', 400)
 
@@ -249,14 +249,14 @@ export class UsuarioController {
           usuarioId: userId,
           plataforma,
           modelo,
-          ultimoAcceso: new Date()
+          ultimoAcceso: new Date(),
         },
         create: {
           fcmToken,
           usuarioId: userId,
           plataforma,
-          modelo
-        }
+          modelo,
+        },
       })
 
       res.json({ success: true, dispositivo: result })

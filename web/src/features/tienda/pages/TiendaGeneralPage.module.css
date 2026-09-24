@@ -226,6 +226,9 @@
     padding: 10px;
     gap: 10px;
   }
+  .emoji {
+    display: none;
+  }
 }
 
 /* ── GRID ── */

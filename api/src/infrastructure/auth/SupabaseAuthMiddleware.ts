@@ -192,7 +192,7 @@ export const requireAdmin = async (req: AuthRequest, res: Response, next: NextFu
   try {
     const usuario = await prisma.usuario.findUnique({
       where: { id: req.userId },
-      select: { rol: true }
+      select: { rol: true },
     })
 
     if (!usuario || usuario.rol !== 'ADMIN') {

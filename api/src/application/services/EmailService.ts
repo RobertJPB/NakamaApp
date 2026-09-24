@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer'
 
-// Configuración genérica SMTP. 
+// Configuración genérica SMTP.
 // En producción, el usuario configurará estas variables en el archivo .env
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.mailtrap.io',

@@ -45,18 +45,18 @@ export class MerchandisingController {
    */
   all = async (req: Request, res: Response): Promise<void> => {
     try {
-      const q         = (req.query.q         as string) || ''
+      const q = (req.query.q as string) || ''
       const categoria = (req.query.categoria as string) || ''
-      const anime     = (req.query.anime     as string) || ''
-      const page      = Math.max(1, parseInt(req.query.page  as string) || 1)
-      const limit     = Math.min(96, parseInt(req.query.limit as string) || 48)
-      const skip      = (page - 1) * limit
+      const anime = (req.query.anime as string) || ''
+      const page = Math.max(1, parseInt(req.query.page as string) || 1)
+      const limit = Math.min(96, parseInt(req.query.limit as string) || 48)
+      const skip = (page - 1) * limit
 
       const where: any = {}
 
       if (q) {
         where.OR = [
-          { titulo:      { contains: q, mode: 'insensitive' } },
+          { titulo: { contains: q, mode: 'insensitive' } },
           { animeTitulo: { contains: q, mode: 'insensitive' } },
         ]
       }
@@ -77,7 +77,7 @@ export class MerchandisingController {
             // 'musica' va antes de null alfabéticamente, pero las ponemos al final
             // manualmente reordenando: primero no-musica, luego musica, luego null
             { categoria: { sort: 'asc', nulls: 'last' } },
-            { creadoEn: 'desc' }
+            { creadoEn: 'desc' },
           ],
           skip,
           take: limit,
@@ -91,11 +91,13 @@ export class MerchandisingController {
       // la próxima vez.
       if (categoria === 'mangas' && items.length === 0) {
         const searchTerm = q || anime || 'manga'
-        console.log(`[MerchandisingController] Manga fallback → buscando "${searchTerm}" en Open Library`)
+        console.log(
+          `[MerchandisingController] Manga fallback → buscando "${searchTerm}" en Open Library`
+        )
 
         try {
           const dynamicItems = await mangaProvider.searchProducts(searchTerm, limit)
-          const mangaItems = dynamicItems.filter(it => it.categoria === 'mangas')
+          const mangaItems = dynamicItems.filter((it) => it.categoria === 'mangas')
 
           if (mangaItems.length > 0) {
             // Persistir en BD para acelerar futuras consultas
@@ -106,12 +108,12 @@ export class MerchandisingController {
                 const created = await prisma.merchandisingItem.create({
                   data: {
                     animeTitulo: searchTerm.toLowerCase(),
-                    titulo:      item.titulo,
-                    precio:      item.precio || '',
-                    imagenUrl:   item.imagen || '',
-                    url:         item.url,
-                    tienda:      item.tienda || 'Amazon',
-                    categoria:   'mangas',
+                    titulo: item.titulo,
+                    precio: item.precio || '',
+                    imagenUrl: item.imagen || '',
+                    url: item.url,
+                    tienda: item.tienda || 'Amazon',
+                    categoria: 'mangas',
                   },
                 })
                 inserted.push(created)
@@ -130,7 +132,7 @@ export class MerchandisingController {
       }
 
       res.json({
-        data:  items,
+        data: items,
         total,
         page,
         limit,
@@ -163,7 +165,7 @@ export class MerchandisingController {
       const dbItems = await prisma.merchandisingItem.findMany({
         where: {
           animeTitulo: { contains: anime, mode: 'insensitive' },
-          categoria:   'mangas',
+          categoria: 'mangas',
         },
         orderBy: { creadoEn: 'asc' },
         take: limit,
@@ -177,11 +179,11 @@ export class MerchandisingController {
 
       // 3. Fallback: Open Library en tiempo real
       const dynamicItems = await mangaProvider.searchProducts(anime, limit)
-      const mangaItems   = dynamicItems.filter(it => it.categoria === 'mangas')
+      const mangaItems = dynamicItems.filter((it) => it.categoria === 'mangas')
 
       // 4. Persistir nuevos en BD
       const saved: typeof dbItems = [...dbItems]
-      const existingUrls = new Set(dbItems.map(i => i.url))
+      const existingUrls = new Set(dbItems.map((i) => i.url))
 
       for (const item of mangaItems) {
         if (existingUrls.has(item.url)) continue
@@ -189,17 +191,19 @@ export class MerchandisingController {
           const created = await prisma.merchandisingItem.create({
             data: {
               animeTitulo: anime.toLowerCase(),
-              titulo:      item.titulo,
-              precio:      item.precio || '',
-              imagenUrl:   item.imagen || '',
-              url:         item.url,
-              tienda:      item.tienda || 'Amazon',
-              categoria:   'mangas',
+              titulo: item.titulo,
+              precio: item.precio || '',
+              imagenUrl: item.imagen || '',
+              url: item.url,
+              tienda: item.tienda || 'Amazon',
+              categoria: 'mangas',
             },
           })
           saved.push(created)
           existingUrls.add(item.url)
-        } catch { /* ignorar duplicados de race condition */ }
+        } catch {
+          /* ignorar duplicados de race condition */
+        }
       }
 
       res.json({ data: saved.slice(0, limit), source: 'dynamic' })
@@ -210,7 +214,7 @@ export class MerchandisingController {
   }
 
   /**
-   * Obtiene los productos en tendencia: 3 figuras, 1 manga, 1 ropa.
+   * Obtiene los productos en tendencia: 4 figuras, 1 manga, 1 ropa (6 en total para simetría).
    * GET /api/merchandising/tendencias
    */
   tendencias = async (req: Request, res: Response): Promise<void> => {
@@ -219,7 +223,7 @@ export class MerchandisingController {
         prisma.merchandisingItem.findMany({
           where: { categoria: 'figuras', imagenUrl: { not: null } },
           orderBy: { creadoEn: 'desc' },
-          take: 3,
+          take: 4,
         }),
         prisma.merchandisingItem.findMany({
           where: { categoria: 'mangas', imagenUrl: { not: null } },
@@ -235,7 +239,7 @@ export class MerchandisingController {
 
       // Interleave items (mix them up a bit)
       const tendencias = [...figuras]
-      if (mangas[0]) tendencias.splice(1, 0, mangas[0]) // Put manga after 1st figure
+      if (mangas[0]) tendencias.splice(2, 0, mangas[0]) // Put manga in the middle
       if (ropa[0]) tendencias.push(ropa[0]) // Put clothing at the end
 
       res.json({ data: tendencias })
@@ -245,4 +249,3 @@ export class MerchandisingController {
     }
   }
 }
-

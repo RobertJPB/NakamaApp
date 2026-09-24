@@ -25,7 +25,7 @@ export class PagosController {
     }
   }
 
-  webhook = async (req: any, res: Response, next: NextFunction) => {
+  webhook = async (req: any, res: Response, _next: NextFunction) => {
     try {
       const signature = req.headers['stripe-signature'] as string
       // Necesitamos el body sin procesar (raw) para que stripe verifique la firma

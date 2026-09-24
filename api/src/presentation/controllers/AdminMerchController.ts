@@ -4,22 +4,23 @@ import { PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient()
 
 export class AdminMerchController {
-  
   // Listar items, opcionalmente filtrados por anime
   list = async (req: Request, res: Response): Promise<void> => {
     try {
       const animeTitulo = req.query.anime as string
-      
+
       const items = await prisma.merchandisingItem.findMany({
-        where: animeTitulo ? {
-          animeTitulo: {
-            contains: animeTitulo,
-            mode: 'insensitive'
-          }
-        } : undefined,
-        orderBy: { creadoEn: 'desc' }
+        where: animeTitulo
+          ? {
+              animeTitulo: {
+                contains: animeTitulo,
+                mode: 'insensitive',
+              },
+            }
+          : undefined,
+        orderBy: { creadoEn: 'desc' },
       })
-      
+
       res.json({ data: items })
     } catch (error) {
       console.error('[AdminMerchController] List error:', error)
@@ -45,8 +46,8 @@ export class AdminMerchController {
           imagenUrl,
           url,
           tienda,
-          categoria
-        }
+          categoria,
+        },
       })
 
       res.status(201).json({ data: newItem })
@@ -71,8 +72,8 @@ export class AdminMerchController {
           imagenUrl,
           url,
           tienda,
-          categoria
-        }
+          categoria,
+        },
       })
 
       res.json({ data: updatedItem })
@@ -88,7 +89,7 @@ export class AdminMerchController {
       const { id } = req.params
 
       await prisma.merchandisingItem.delete({
-        where: { id }
+        where: { id },
       })
 
       res.status(204).send()

@@ -22,7 +22,7 @@ export class StripeService {
         success_url: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/premium?success=true`,
         cancel_url: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/premium?canceled=true`,
       })
-      
+
       return session.url
     } catch (error) {
       console.error('[StripeService] Error creando checkout:', error)

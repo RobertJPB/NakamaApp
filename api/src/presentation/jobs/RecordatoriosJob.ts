@@ -50,7 +50,7 @@ export class RecordatoriosJob {
             // Obtener el email del usuario para enviarle el correo
             const user = await prisma.usuario.findUnique({
               where: { id: recordatorio.usuarioId },
-              select: { email: true }
+              select: { email: true },
             })
             if (user && user.email) {
               const linkAnime = `${process.env.FRONTEND_URL || 'https://nakama-app.com'}/anime/${recordatorio.externalId}`

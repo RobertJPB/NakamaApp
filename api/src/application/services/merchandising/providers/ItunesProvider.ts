@@ -33,7 +33,7 @@ export class ItunesProvider implements MerchandisingProvider {
           if (items.length >= limit) break
 
           const albumTitle: string = (album.collectionName || '').toLowerCase()
-          const artistName: string = (album.artistName  || '').toLowerCase()
+          const artistName: string = (album.artistName || '').toLowerCase()
 
           // Filtro de relevancia: el título del álbum O el artista deben contener
           // al menos una palabra significativa del anime (evita Tarzan, Cars, Toy Story…)
@@ -52,7 +52,7 @@ export class ItunesProvider implements MerchandisingProvider {
             imagen: album.artworkUrl100
               ? album.artworkUrl100.replace('100x100bb', '600x600bb')
               : '',
-            url:    album.collectionViewUrl,
+            url: album.collectionViewUrl,
             tienda: this.name,
             tipoCss: 'itemCD',
             categoria: 'musica' as any,

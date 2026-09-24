@@ -196,7 +196,7 @@ export const TiendaGeneralPage: React.FC = () => {
           {/* ── TENDENCIAS SECTION ── */}
           {!cargandoTendencias && tendencias.length > 0 && !search && !categoria && page === 1 && (
             <div className={styles.tendenciasSection}>
-              <h2 className={styles.sectionTitle}>🔥 En Tendencia</h2>
+              <h2 className={styles.sectionTitle}><span className={styles.emoji}>🔥 </span>En Tendencia</h2>
               <div className={styles.tendenciasGrid}>
                 {tendencias.filter(item => item.imagenUrl && !brokenImgs.has(item.imagenUrl)).map(item => {
                   const tiendaColor = TIENDA_COLORS[(item.tienda || '').toLowerCase()] || TIENDA_COLORS.default
@@ -234,7 +234,7 @@ export const TiendaGeneralPage: React.FC = () => {
                   )
                 })}
               </div>
-              <h2 className={styles.sectionTitle} style={{ marginTop: '2rem' }}>📦 Todos los Productos</h2>
+              <h2 className={styles.sectionTitle} style={{ marginTop: '2rem' }}><span className={styles.emoji}>📦 </span>Todos los Productos</h2>
             </div>
           )}
 

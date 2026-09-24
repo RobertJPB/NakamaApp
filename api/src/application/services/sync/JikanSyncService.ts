@@ -8,7 +8,7 @@ export class JikanSyncService {
    */
   async syncTemporadaActual(): Promise<{ agregados: number; actualizados: number }> {
     console.log('[JikanSyncService] Iniciando sincronización de temporada actual...')
-    
+
     let page = 1
     let hasNextPage = true
     let agregados = 0
@@ -17,11 +17,11 @@ export class JikanSyncService {
     try {
       while (hasNextPage) {
         // Pausar 1 segundo entre peticiones para respetar rate limit de Jikan (3 requests / seg)
-        await new Promise(r => setTimeout(r, 1000))
+        await new Promise((r) => setTimeout(r, 1000))
 
         console.log(`[JikanSyncService] Fetching página ${page}...`)
         const res = await fetch(`https://api.jikan.moe/v4/seasons/now?page=${page}`)
-        
+
         if (!res.ok) {
           throw new Error(`Jikan API Error: ${res.status} ${res.statusText}`)
         }
@@ -32,11 +32,12 @@ export class JikanSyncService {
 
         for (const item of animes) {
           const externalId = item.mal_id.toString()
-          
+
           // Formatear datos
           const titulo = item.title_english || item.title
           const tituloJapones = item.title_japanese || ''
-          const imagenUrl = item.images?.webp?.large_image_url || item.images?.jpg?.large_image_url || null
+          const imagenUrl =
+            item.images?.webp?.large_image_url || item.images?.jpg?.large_image_url || null
           const sinopsis = item.synopsis || null
           const estadoEmision = item.status || 'Currently Airing'
           const episodios = item.episodes || null
@@ -45,10 +46,10 @@ export class JikanSyncService {
           const anio = item.year || null
           const tipo = item.type || 'TV'
           const estudio = item.studios?.[0]?.name || null
-          
+
           // Verificar si existe
           const existente = await prisma.anime.findUnique({
-            where: { externalId }
+            where: { externalId },
           })
 
           if (existente) {
@@ -59,9 +60,9 @@ export class JikanSyncService {
                 estadoEmision,
                 episodios,
                 // Solo actualizar imagen si no había (para respetar personalizaciones de admin)
-                ...( !existente.imagenUrl && imagenUrl ? { imagenUrl } : {} ),
-                ...( !existente.sinopsis && sinopsis ? { sinopsis } : {} ),
-              }
+                ...(!existente.imagenUrl && imagenUrl ? { imagenUrl } : {}),
+                ...(!existente.sinopsis && sinopsis ? { sinopsis } : {}),
+              },
             })
             actualizados++
           } else {
@@ -82,8 +83,8 @@ export class JikanSyncService {
                 estudio,
                 calificacionPromedio: 0,
                 totalResenas: 0,
-                totalEnListas: 0
-              }
+                totalEnListas: 0,
+              },
             })
             agregados++
           }
@@ -93,9 +94,10 @@ export class JikanSyncService {
         page++
       }
 
-      console.log(`[JikanSyncService] Sincronización completada. Agregados: ${agregados}, Actualizados: ${actualizados}`)
+      console.log(
+        `[JikanSyncService] Sincronización completada. Agregados: ${agregados}, Actualizados: ${actualizados}`
+      )
       return { agregados, actualizados }
-
     } catch (error) {
       console.error('[JikanSyncService] Error crítico durante la sincronización:', error)
       throw error
