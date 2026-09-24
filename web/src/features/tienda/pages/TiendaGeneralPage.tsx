@@ -57,6 +57,10 @@ export const TiendaGeneralPage: React.FC = () => {
   const markBroken = (url: string) =>
     setBrokenImgs(prev => new Set([...prev, url]))
 
+  // Tendencias state
+  const [tendencias, setTendencias] = useState<Item[]>([])
+  const [cargandoTendencias, setCargandoTendencias] = useState(true)
+
   // Debounce del search
   const [debouncedSearch, setDebouncedSearch] = useState('')
   useEffect(() => {
@@ -91,6 +95,23 @@ export const TiendaGeneralPage: React.FC = () => {
   }, [page, debouncedSearch, categoria])
 
   useEffect(() => { fetchItems() }, [fetchItems])
+
+  const fetchTendencias = useCallback(async () => {
+    try {
+      setCargandoTendencias(true)
+      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000'
+      const res = await fetch(`${baseUrl}/api/merchandising/tendencias`)
+      if (!res.ok) throw new Error('fetch failed')
+      const json = await res.json()
+      setTendencias(json.data)
+    } catch {
+      setTendencias([])
+    } finally {
+      setCargandoTendencias(false)
+    }
+  }, [])
+
+  useEffect(() => { fetchTendencias() }, [fetchTendencias])
 
   const renderPageNumbers = () => {
     const nums: number[] = []
@@ -172,6 +193,51 @@ export const TiendaGeneralPage: React.FC = () => {
 
         {/* ── CONTENT ── */}
         <div className={styles.content}>
+          {/* ── TENDENCIAS SECTION ── */}
+          {!cargandoTendencias && tendencias.length > 0 && !search && !categoria && page === 1 && (
+            <div className={styles.tendenciasSection}>
+              <h2 className={styles.sectionTitle}>🔥 En Tendencia</h2>
+              <div className={styles.tendenciasGrid}>
+                {tendencias.filter(item => item.imagenUrl && !brokenImgs.has(item.imagenUrl)).map(item => {
+                  const tiendaColor = TIENDA_COLORS[(item.tienda || '').toLowerCase()] || TIENDA_COLORS.default
+                  return (
+                    <div key={item.id} className={styles.cardWrap}>
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className={styles.card}>
+                        <div className={styles.cardImg}>
+                          <img
+                            src={item.imagenUrl}
+                            alt={item.titulo}
+                            loading="lazy"
+                            onError={() => markBroken(item.imagenUrl!)}
+                          />
+                          {item.categoria && (
+                            <span className={styles.catBadge}>{item.categoria}</span>
+                          )}
+                          {item.animeTitulo && (
+                            <span className={styles.animeBadge}>{item.animeTitulo}</span>
+                          )}
+                        </div>
+                        <div className={styles.cardBody}>
+                          <p className={styles.cardTitle}>{cleanTitle(item.titulo)}</p>
+                          <div className={styles.cardMeta}>
+                            {item.precio && <span className={styles.cardPrice}>{item.precio}</span>}
+                            {item.tienda && (
+                              <span className={styles.cardStore} style={{ color: tiendaColor }}>
+                                {item.tienda}
+                                <ExternalLink size={9} style={{ marginLeft: 2 }} />
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </a>
+                    </div>
+                  )
+                })}
+              </div>
+              <h2 className={styles.sectionTitle} style={{ marginTop: '2rem' }}>📦 Todos los Productos</h2>
+            </div>
+          )}
+
           {cargando ? (
             <div className={styles.loadingState}>
               <Loader2 size={28} className={styles.spinner} />

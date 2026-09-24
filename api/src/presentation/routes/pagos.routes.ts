@@ -1,13 +1,13 @@
 import { Router } from 'express'
 import express from 'express'
 import { PagosController } from '../controllers/PagosController'
-import { requireAuth } from '../../infrastructure/auth/SupabaseAuthMiddleware'
+import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 
 const router = Router()
 const ctrl = new PagosController()
 
 // Endpoint para crear sesión de pago
-router.post('/checkout', requireAuth, ctrl.crearCheckout)
+router.post('/checkout', authMiddleware, ctrl.crearCheckout)
 
 // Webhook de Stripe (debe usar raw express.raw() para que la firma funcione, usualmente se configura en app.ts)
 // pero lo exportaremos aquí

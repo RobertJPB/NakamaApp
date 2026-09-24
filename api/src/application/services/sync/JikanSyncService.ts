@@ -26,7 +26,7 @@ export class JikanSyncService {
           throw new Error(`Jikan API Error: ${res.status} ${res.statusText}`)
         }
 
-        const data = await res.json()
+        const data: any = await res.json()
         const animes = data.data || []
         const pagination = data.pagination
 

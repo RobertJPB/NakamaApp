@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
+import { prisma } from '../../infrastructure/database/prisma/client'
 import { AppError } from '../middlewares/error.middleware'
 
 export class UsuarioController {
@@ -229,6 +230,36 @@ export class UsuarioController {
         .map(({ timestamp: _timestamp, ...rest }) => rest)
 
       res.json(feed)
+    } catch (err) {
+      next(err)
+    }
+  }
+
+  registrarDispositivo = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.userId
+      if (!userId) throw new AppError('No autorizado', 401)
+      
+      const { fcmToken, plataforma, modelo } = req.body
+      if (!fcmToken) throw new AppError('FCM token requerido', 400)
+
+      const result = await prisma.dispositivo.upsert({
+        where: { fcmToken },
+        update: {
+          usuarioId: userId,
+          plataforma,
+          modelo,
+          ultimoAcceso: new Date()
+        },
+        create: {
+          fcmToken,
+          usuarioId: userId,
+          plataforma,
+          modelo
+        }
+      })
+
+      res.json({ success: true, dispositivo: result })
     } catch (err) {
       next(err)
     }

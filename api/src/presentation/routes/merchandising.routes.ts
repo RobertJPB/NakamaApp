@@ -7,5 +7,6 @@ const merchandisingController = new MerchandisingController()
 router.get('/search',           merchandisingController.search)
 router.get('/all',              merchandisingController.all)
 router.get('/mangas-por-anime', merchandisingController.mangasPorAnime)
+router.get('/tendencias',       merchandisingController.tendencias)
 
 export default router

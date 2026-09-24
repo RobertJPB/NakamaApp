@@ -208,5 +208,41 @@ export class MerchandisingController {
       res.status(500).json({ error: 'Internal server error' })
     }
   }
+
+  /**
+   * Obtiene los productos en tendencia: 3 figuras, 1 manga, 1 ropa.
+   * GET /api/merchandising/tendencias
+   */
+  tendencias = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const [figuras, mangas, ropa] = await Promise.all([
+        prisma.merchandisingItem.findMany({
+          where: { categoria: 'figuras', imagenUrl: { not: null } },
+          orderBy: { creadoEn: 'desc' },
+          take: 3,
+        }),
+        prisma.merchandisingItem.findMany({
+          where: { categoria: 'mangas', imagenUrl: { not: null } },
+          orderBy: { creadoEn: 'desc' },
+          take: 1,
+        }),
+        prisma.merchandisingItem.findMany({
+          where: { categoria: 'ropa', imagenUrl: { not: null } },
+          orderBy: { creadoEn: 'desc' },
+          take: 1,
+        }),
+      ])
+
+      // Interleave items (mix them up a bit)
+      const tendencias = [...figuras]
+      if (mangas[0]) tendencias.splice(1, 0, mangas[0]) // Put manga after 1st figure
+      if (ropa[0]) tendencias.push(ropa[0]) // Put clothing at the end
+
+      res.json({ data: tendencias })
+    } catch (error) {
+      console.error('[MerchandisingController] Tendencias error:', error)
+      res.status(500).json({ error: 'Internal server error' })
+    }
+  }
 }
 

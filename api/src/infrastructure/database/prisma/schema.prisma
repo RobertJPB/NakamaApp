@@ -321,8 +321,25 @@ model Usuario {
   reportesEnviados        Reporte[]               @relation("ReportesEnviados")
   reportesRecibidos       Reporte[]               @relation("ReportesRecibidos")
   reportesResueltos       Reporte[]               @relation("ReportesResueltos")
+  dispositivos            Dispositivo[]
 
   @@map("usuarios")
+  @@schema("social")
+}
+
+model Dispositivo {
+  id           String   @id @default(uuid())
+  usuarioId    String   @map("usuario_id")
+  fcmToken     String   @unique @map("fcm_token")
+  plataforma   String?  @db.VarChar(50) // 'ios', 'android', 'web'
+  modelo       String?  @db.VarChar(100)
+  creadoEn     DateTime @default(now()) @map("creado_en")
+  ultimoAcceso DateTime @default(now()) @updatedAt @map("ultimo_acceso")
+
+  usuario      Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("dispositivos")
   @@schema("social")
 }
 

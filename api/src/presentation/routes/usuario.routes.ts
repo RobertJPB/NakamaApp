@@ -21,5 +21,6 @@ router.put('/me', authMiddleware, validate(actualizarPerfilSchema), ctrl.actuali
 router.post('/:id/seguir', authMiddleware, ctrl.toggleSeguir)
 router.get('/:id/seguidores', ctrl.seguidores)
 router.get('/:id/siguiendo', ctrl.siguiendo)
+router.post('/dispositivos', authMiddleware, ctrl.registrarDispositivo)
 
 export default router
