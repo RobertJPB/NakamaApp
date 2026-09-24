@@ -19,7 +19,8 @@
     "db:seed": "tsx src/infrastructure/database/prisma/seed.ts",
     "seed:tienda": "tsx src/scripts/populate-tienda.ts",
     "seed:mangas-populares": "tsx src/scripts/seed-popular-mangas.ts",
-    "seed:update-mangas": "tsx src/scripts/update-mangas.ts"
+    "seed:update-mangas": "tsx src/scripts/update-mangas.ts",
+    "fix:music-categories": "tsx src/scripts/fix-music-categories.ts"
   },
   "prisma": {
     "schema": "src/infrastructure/database/prisma/schema.prisma"

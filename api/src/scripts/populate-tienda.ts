@@ -34,6 +34,11 @@ async function run() {
       })
 
       if (!exists) {
+        // Determinar categoría correcta: no asumir 'figuras' para items de música
+        const esMusica = (item.tienda || '').toLowerCase().includes('apple music') ||
+                         (item.tienda || '').toLowerCase().includes('itunes')
+        const categoriaFinal = item.categoria || (esMusica ? 'musica' : 'figuras')
+
         await prisma.merchandisingItem.create({
           data: {
             animeTitulo: animeTituloNormalized,
@@ -42,7 +47,7 @@ async function run() {
             imagenUrl: item.imagen || '',
             url: item.url,
             tienda: item.tienda || 'Amazon',
-            categoria: item.categoria || 'figuras'
+            categoria: categoriaFinal
           }
         })
         agregados++;

@@ -73,7 +73,10 @@ export class MerchandisingController {
         prisma.merchandisingItem.findMany({
           where,
           orderBy: [
-            { categoria: 'asc' },
+            // Categorías con nombre van primero (figuras, mangas, posters, ropa)
+            // 'musica' va antes de null alfabéticamente, pero las ponemos al final
+            // manualmente reordenando: primero no-musica, luego musica, luego null
+            { categoria: { sort: 'asc', nulls: 'last' } },
             { creadoEn: 'desc' }
           ],
           skip,

@@ -5,33 +5,57 @@ export class ItunesProvider implements MerchandisingProvider {
 
   async searchProducts(
     query: string,
-    limit: number = 2,
+    limit: number = 3,
     _fallbackImg?: string
   ): Promise<MerchandisingItem[]> {
     try {
-      // Limpiar query para buscar bandas sonoras
-      const cleanQuery = query.replace(/figure|manga|poster/gi, '').trim() + ' soundtrack'
-      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanQuery)}&entity=album&limit=${limit}`
+      // Limpiar el sufijo que agrega MerchandisingScraperService
+      const animeTitle = query.replace(/anime figure manga/gi, '').trim()
+      if (!animeTitle) return []
+
+      // Palabras clave significativas del título (≥3 letras)
+      const titleWords = animeTitle
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((w: string) => w.length >= 3)
+
+      const searchQuery = `${animeTitle} anime soundtrack`
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(searchQuery)}&entity=album&limit=${limit * 4}`
 
       const response = await fetch(url)
-
-      if (!response.ok) {
-        throw new Error(`iTunes responded with status ${response.status}`)
-      }
+      if (!response.ok) throw new Error(`iTunes responded with status ${response.status}`)
 
       const data: any = await response.json()
-
       const items: MerchandisingItem[] = []
 
       if (data && data.results) {
-        for (const item of data.results) {
+        for (const album of data.results) {
+          if (items.length >= limit) break
+
+          const albumTitle: string = (album.collectionName || '').toLowerCase()
+          const artistName: string = (album.artistName  || '').toLowerCase()
+
+          // Filtro de relevancia: el título del álbum O el artista deben contener
+          // al menos una palabra significativa del anime (evita Tarzan, Cars, Toy Story…)
+          const isRelevant = titleWords.some(
+            (w: string) => albumTitle.includes(w) || artistName.includes(w)
+          )
+          if (!isRelevant) continue
+
+          // Excluir singles/EPs con precio 0
+          const price: number = album.collectionPrice ?? 0
+          if (price <= 0) continue
+
           items.push({
-            titulo: item.collectionName,
-            precio: `$${item.collectionPrice || 9.99}`,
-            imagen: item.artworkUrl100 ? item.artworkUrl100.replace('100x100bb', '600x600bb') : '',
-            url: item.collectionViewUrl,
+            titulo: album.collectionName,
+            precio: `$${price.toFixed(2)}`,
+            imagen: album.artworkUrl100
+              ? album.artworkUrl100.replace('100x100bb', '600x600bb')
+              : '',
+            url:    album.collectionViewUrl,
             tienda: this.name,
-            tipoCss: 'itemCD', // Reutilizamos nuestro estilo CSS para CDs
+            tipoCss: 'itemCD',
+            categoria: 'musica' as any,
           })
         }
       }

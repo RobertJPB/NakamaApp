@@ -52,6 +52,11 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
   const [cargando, setCargando] = useState(!items)
   const [error, setError] = useState(false)
   const [inlineExpanded, setInlineExpanded] = useState(false)
+  // URLs de imágenes que fallaron al cargar (para mostrar fallback)
+  const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set())
+
+  const markBroken = (url: string) =>
+    setBrokenImages(prev => new Set([...prev, url]))
 
   useEffect(() => {
     if (items && items.length > 0) {
@@ -138,10 +143,14 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
         style={isInSlider ? { minWidth: 160, maxWidth: 160 } : {}}
       >
         <div className={`${styles.productImage} ${item.tipoCss ? styles[item.tipoCss] : ''}`}>
-          {item.imagen ? (
-            <img src={item.imagen} alt={item.titulo} />
+          {item.imagen && !brokenImages.has(item.imagen) ? (
+            <img
+              src={item.imagen}
+              alt={item.titulo}
+              onError={() => markBroken(item.imagen!)}
+            />
           ) : (
-            <ShoppingBag size={32} className={styles.productIcon} />
+            <Book size={32} className={styles.productIcon} />
           )}
         </div>
         <div className={styles.productInfo}>
