@@ -35,7 +35,7 @@ export const PrivacidadPage: React.FC = () => {
           <section className={styles.section}>
             <h2>3. Retención y Eliminación de Datos</h2>
             <p>Retendremos su información personal solo durante el tiempo necesario para los fines establecidos en esta Política de Privacidad.</p>
-            <p><strong>Derecho al Olvido (Eliminación de Cuenta):</strong> Usted tiene el derecho a eliminar su cuenta en cualquier momento. Esto puede hacerlo directamente desde la sección "Ajustes -> Cuenta" en la aplicación. Al solicitar la eliminación de su cuenta, todos sus datos personales, credenciales, tokens de notificación y contenido asociado serán eliminados de nuestras bases de datos de forma permanente e irreversible.</p>
+            <p><strong>Derecho al Olvido (Eliminación de Cuenta):</strong> Usted tiene el derecho a eliminar su cuenta en cualquier momento. Esto puede hacerlo directamente desde la sección "Ajustes -&gt; Cuenta" en la aplicación. Al solicitar la eliminación de su cuenta, todos sus datos personales, credenciales, tokens de notificación y contenido asociado serán eliminados de nuestras bases de datos de forma permanente e irreversible.</p>
           </section>
 
           <section className={styles.section}>
