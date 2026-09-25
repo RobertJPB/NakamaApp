@@ -280,14 +280,16 @@ export const AnimeTiendaPage: React.FC = () => {
       let lang = p.lang
       let titulo = p.titulo
 
-      // Si vienen de base de datos sin la columna lang, inferir del título
+      // Limpiar siempre las banderas del título (vengan del backend o no)
+      titulo = titulo.replace(/🇪🇸/g, '').replace(/🇺🇸/g, '').trim()
+
+      // Si no hay lang, intentar inferirlo del título original
       if (!lang && p.categoria === 'mangas') {
-        if (titulo.includes('🇪🇸') || titulo.endsWith(' es')) {
+        const orig = p.titulo
+        if (orig.includes('🇪🇸') || orig.endsWith(' es')) {
           lang = 'es'
-          titulo = titulo.replace(/🇪🇸/g, '').replace(/ es$/i, '').trim()
-        } else if (titulo.includes('🇺🇸') || titulo.endsWith(' us')) {
+        } else if (orig.includes('🇺🇸') || orig.endsWith(' us')) {
           lang = 'en'
-          titulo = titulo.replace(/🇺🇸/g, '').replace(/ us$/i, '').trim()
         }
       }
 
