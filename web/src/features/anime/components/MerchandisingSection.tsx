@@ -91,7 +91,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
   const ropa    = productos.filter(p => !esMusica(p) && (p.categoria === 'ropa'    || p.tipoCss === 'itemCamiseta' || p.tipoCss === 'itemSudadera'))
   const posters = productos.filter(p => !esMusica(p) && (p.categoria === 'posters' || p.tipoCss === 'itemPoster'))
 
-  // Las categorías que se muestran en la vista expandida (máx 5 items c/u — fila simétrica)
+  // Las categorías que se muestran en la vista expandida (máx 6 items c/u — fila simétrica)
   const categorias = [
     { id: 'mangas',  titulo: 'Mangas y Novelas Ligeras',  icon: <Book    size={18} />, items: mangas  },
     { id: 'figuras', titulo: 'Figuras y Coleccionables',  icon: <Box     size={18} />, items: figuras },
@@ -122,7 +122,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
       seleccion.push(...candidatos.slice(0, faltantes))
     }
 
-    return seleccion.slice(0, 5)
+    return seleccion.slice(0, 6)
   }, [mangas, figuras, ropa, posters])
 
   if ((error && productos.length === 0) || (!cargando && productos.length === 0)) {
@@ -203,14 +203,14 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
             ) : (
               /* VISTA EXPANDIDA: Por categorías, exactamente 5 items (fila simétrica) */
               categorias.map(cat => {
-                const itemsToShow = cat.items.slice(0, 5)
-                return (
-                  <div key={cat.id} className={styles.categoryGroup}>
-                    <div className={styles.categoryHeader}>
-                      {cat.icon}
-                      <h4 className={styles.categoryTitle}>{cat.titulo}</h4>
-                    </div>
-                    <div className={styles.gridFive}>
+                  const itemsToShow = cat.items.slice(0, 6)
+                  return (
+                    <div key={cat.id} className={styles.categoryGroup}>
+                      <div className={styles.categoryHeader}>
+                        {cat.icon}
+                        <h4 className={styles.categoryTitle}>{cat.titulo}</h4>
+                      </div>
+                      <div className={styles.gridSix}>
                       {itemsToShow
                         .filter(item => item.imagen && !brokenImages.has(item.imagen))
                         .map((item, i) => renderProductCard(item, i, false))}
