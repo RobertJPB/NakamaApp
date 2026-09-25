@@ -34,6 +34,9 @@ const TIENDA_COLORS: Record<string, string> = {
   default: 'var(--color-acento)',
 }
 
+/** Limpia emojis de banderas y espacios extra del título */
+const cleanTitle = (t: string) => t.replace(/\s*[\u{1F1E6}-\u{1F1FF}]{2}/gu, '').trim()
+
 /** Determina si un item es música (Apple Music / iTunes) */
 const esMusica = (item: MerchandisingItem) =>
   (item.tienda || '').toLowerCase().includes('apple music') ||
@@ -153,7 +156,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
           )}
         </div>
         <div className={styles.productInfo}>
-          <span className={styles.productTitle} title={item.titulo}>{item.titulo}</span>
+          <span className={styles.productTitle} title={cleanTitle(item.titulo)}>{cleanTitle(item.titulo)}</span>
           <div className={styles.productFooter}>
             {item.precio && (
               <span className={styles.productPrice}>{item.precio}</span>
@@ -201,19 +204,20 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
                 </div>
               </div>
             ) : (
-              /* VISTA EXPANDIDA: Por categorías, exactamente 5 items (fila simétrica) */
+              /* VISTA EXPANDIDA: Por categorías, 6 items válidos (simétrico en móvil) */
               categorias.map(cat => {
-                  const itemsToShow = cat.items.slice(0, 6)
-                  return (
-                    <div key={cat.id} className={styles.categoryGroup}>
-                      <div className={styles.categoryHeader}>
-                        {cat.icon}
-                        <h4 className={styles.categoryTitle}>{cat.titulo}</h4>
-                      </div>
-                      <div className={styles.gridSix}>
-                      {itemsToShow
-                        .filter(item => item.imagen && !brokenImages.has(item.imagen))
-                        .map((item, i) => renderProductCard(item, i, false))}
+                // Primero filtrar los rotos, luego tomar 6 exactos
+                const itemsToShow = cat.items
+                  .filter(item => item.imagen && !brokenImages.has(item.imagen))
+                  .slice(0, 6)
+                return (
+                  <div key={cat.id} className={styles.categoryGroup}>
+                    <div className={styles.categoryHeader}>
+                      {cat.icon}
+                      <h4 className={styles.categoryTitle}>{cat.titulo}</h4>
+                    </div>
+                    <div className={styles.gridSix}>
+                      {itemsToShow.map((item, i) => renderProductCard(item, i, false))}
                     </div>
                   </div>
                 )
