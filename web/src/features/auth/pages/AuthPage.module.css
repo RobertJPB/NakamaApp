@@ -3,7 +3,7 @@
   width: 100%;
   background: var(--color-bg);
   color: #fff;
-  overflow: hidden;
+  overflow-x: hidden;
   margin: 0;
 }
 
@@ -11,9 +11,10 @@
   min-height: 100vh;
   width: 100%;
   position: relative;
-  display: grid;
-  place-items: center;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
   background: url('/hero-anime-bg.svg') center / cover no-repeat;
 }
 
@@ -27,12 +28,12 @@
 
 .heroPanel {
   position: relative;
-  width: min(560px, 90%);
+  width: 100%;
+  max-width: 480px;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: 32px 40px;
-  margin-top: 80px;
+  padding: 28px 32px 32px;
   background: rgba(7, 9, 11, 0.75);
   border: 1px solid rgba(255,255,255,0.08);
   border-radius: var(--radius-3xl);
@@ -81,6 +82,7 @@
   border: none;
   box-shadow: 0 20px 40px rgba(0,0,0,0.16);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  cursor: pointer;
 }
 
 .googleIcon {
@@ -94,6 +96,7 @@
   background: #f4f4f4;
   border-radius: 50%;
   color: #4285f4;
+  flex-shrink: 0;
 }
 
 .googleBtn:hover:not(:disabled) {
@@ -118,13 +121,22 @@
 }
 
 .toggle {
-  display: flex; background: rgba(255,255,255,0.04);
-  border-radius: var(--radius-xl); padding: 4px;
+  display: flex;
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--radius-xl);
+  padding: 4px;
 }
 .toggleBtn {
-  flex: 1; padding: var(--space-3); border-radius: var(--radius-lg);
-  font-size: var(--text-sm); font-weight: 600; color: var(--color-texto-muted);
+  flex: 1;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-texto-muted);
   transition: all var(--transition-fast);
+  cursor: pointer;
+  background: none;
+  border: none;
 }
 .toggleActivo {
   background: rgba(255,183,0,0.15);
@@ -133,10 +145,16 @@
 
 .campos { display: flex; flex-direction: column; gap: var(--space-3); }
 .input {
-  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
-  border-radius: var(--radius-xl); padding: var(--space-4); font-size: var(--text-sm);
-  color: var(--color-texto); outline: none; transition: border-color var(--transition-fast), background var(--transition-fast);
-  width: 100%; font-family: var(--font-base);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-texto);
+  outline: none;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+  width: 100%;
+  font-family: var(--font-base);
 }
 .input::placeholder { color: rgba(255,255,255,0.55); }
 .input:focus { border-color: rgba(255,183,0,0.7); background: rgba(255,255,255,0.06); }
@@ -145,10 +163,65 @@
 
 .btn {
   background: linear-gradient(135deg, #ffb700, #f2994a);
-  color: #1f2124; font-weight: 700; font-size: var(--text-base);
-  padding: var(--space-3); border-radius: var(--radius-xl);
+  color: #1f2124;
+  font-weight: 700;
+  font-size: var(--text-base);
+  padding: var(--space-3);
+  border-radius: var(--radius-xl);
   transition: background var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
   width: 100%;
+  border: none;
+  cursor: pointer;
 }
 .btn:hover:not(:disabled) { background: linear-gradient(135deg, #f9a700, #e78a35); transform: translateY(-1px); }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ── MÓVIL ── */
+@media (max-width: 600px) {
+  .hero {
+    align-items: flex-start;
+    padding-top: 32px;
+  }
+
+  .heroPanel {
+    padding: 24px 20px 28px;
+    border-radius: 20px;
+    gap: 14px;
+  }
+
+  .logoTexto {
+    font-size: 2rem;
+  }
+
+  .tagline {
+    font-size: 0.85rem;
+  }
+
+  .googleBtn {
+    padding: 12px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 600px) {
+  .hero {
+    padding-top: 16px;
+  }
+
+  .heroPanel {
+    gap: 10px;
+    padding: 20px 18px 24px;
+  }
+
+  .brand {
+    gap: 4px;
+  }
+
+  .logoTexto {
+    font-size: 1.75rem;
+  }
+
+  .tagline {
+    display: none;
+  }
+}
