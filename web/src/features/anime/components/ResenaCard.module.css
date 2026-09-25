@@ -212,7 +212,12 @@
   }
 
   .entradaResena {
-    font-size: 13px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .interaccionesWrap {
+    margin-top: -8px; /* Acercar más los botones al texto */
   }
 
   .menuWrapAbsolute { top: 8px; right: 8px; }

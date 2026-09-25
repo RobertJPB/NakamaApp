@@ -339,6 +339,10 @@
     grid-row: 2;
     margin-top: 4px;
   }
+  .entradaResena {
+    font-size: 15px;
+    line-height: 1.5;
+  }
   .entrada:has(.entradaMedia) .entradaDetalle {
     grid-column: 1 / 3;
   }

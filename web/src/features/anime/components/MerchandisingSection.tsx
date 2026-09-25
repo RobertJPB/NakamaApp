@@ -88,19 +88,19 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
   }, [tituloAnime, items, imagenAnime])
 
   // ── Categorías (música explícitamente separada y excluida de otras) ────────
-  const musica  = productos.filter(esMusica)
-  const mangas  = productos.filter(p => !esMusica(p) && (p.categoria === 'mangas'  || p.tipoCss === 'itemManga'))
+  const musica = productos.filter(esMusica)
+  const mangas = productos.filter(p => !esMusica(p) && (p.categoria === 'mangas' || p.tipoCss === 'itemManga'))
   const figuras = productos.filter(p => !esMusica(p) && (p.categoria === 'figuras' || p.tipoCss === 'itemFigura'))
-  const ropa    = productos.filter(p => !esMusica(p) && (p.categoria === 'ropa'    || p.tipoCss === 'itemCamiseta' || p.tipoCss === 'itemSudadera'))
+  const ropa = productos.filter(p => !esMusica(p) && (p.categoria === 'ropa' || p.tipoCss === 'itemCamiseta' || p.tipoCss === 'itemSudadera'))
   const posters = productos.filter(p => !esMusica(p) && (p.categoria === 'posters' || p.tipoCss === 'itemPoster'))
 
   // Las categorías que se muestran en la vista expandida (máx 6 items c/u — fila simétrica)
   const categorias = [
-    { id: 'mangas',  titulo: 'Mangas y Novelas Ligeras',  icon: <Book    size={18} />, items: mangas  },
-    { id: 'figuras', titulo: 'Figuras y Coleccionables',  icon: <Box     size={18} />, items: figuras },
-    { id: 'ropa',    titulo: 'Ropa y Accesorios',         icon: <Shirt   size={18} />, items: ropa    },
-    { id: 'posters', titulo: 'Pósters y Arte',            icon: <ImageIcon size={18} />, items: posters },
-    { id: 'musica',  titulo: 'Música y Bandas Sonoras',   icon: <Music   size={18} />, items: musica  },
+    { id: 'mangas', titulo: 'Mangas y Novelas Ligeras', icon: <Book size={18} />, items: mangas },
+    { id: 'figuras', titulo: 'Figuras y Coleccionables', icon: <Box size={18} />, items: figuras },
+    { id: 'ropa', titulo: 'Ropa y Accesorios', icon: <Shirt size={18} />, items: ropa },
+    { id: 'posters', titulo: 'Pósters y Arte', icon: <ImageIcon size={18} />, items: posters },
+    { id: 'musica', titulo: 'Música y Bandas Sonoras', icon: <Music size={18} />, items: musica },
   ].filter(c => c.items.length > 0)
 
   // ── "En tendencia": 3 figuras + 1 manga + 1 ropa ─────────────────────────
