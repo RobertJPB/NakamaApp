@@ -5,7 +5,7 @@
   background: var(--color-bg);
   max-width: 1400px;
   margin: 0 auto;
-  padding: 20px 28px 40px;
+  padding: 20px 16px 40px;
   gap: 0;
 }
 
@@ -507,29 +507,31 @@
 @media (max-width: 768px) {
   .page { padding: 12px 10px 40px; }
 
-  .toolbar { gap: 8px; }
-
-  .toolbarRow1 { gap: 8px; }
-
-  .toolbarRow2 {
-    gap: 6px;
-    /* Alinear filtros a la izquierda, toggle a la derecha */
+  .header {
+    padding-bottom: 12px;
+    margin-bottom: 10px;
   }
 
-  /* Grid: 2 columnas fijas en móvil para mejor UX */
+  .toolbar { gap: 6px; }
+  .toolbarRow1 { gap: 6px; }
+  .toolbarRow2 { gap: 5px; }
+
+  .tendenciasGrid {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 8px;
+    gap: 8px;
+  }
+
   .grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
   }
 
-  /* Chip de estadísticas se oculta en pantallas muy pequeñas */
   .statsChip { display: none; }
 
-  /* Título más compacto */
-  .pageTitleBlock h1 { font-size: 1rem; }
+  .pageTitleBlock h1 { font-size: 0.95rem; }
   .pageTitleBlock p { display: none; }
 
-  /* Lista: imagen y texto más compactos */
   .listCard { padding: 8px 10px; gap: 10px; }
   .listImage { width: 38px; height: 38px; }
   .listTitle { font-size: 0.8rem; }
@@ -539,5 +541,4 @@
   .page { padding: 10px 8px 40px; }
   .grid { gap: 6px; }
   .catBtn { padding: 5px 8px; font-size: 0.74rem; }
-  .catBtn span { display: none; }   /* Solo iconos en pantallas muy pequeñas */
 }

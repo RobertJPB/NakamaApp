@@ -39,8 +39,8 @@ const TIENDA_COLORS: Record<string, string> = {
 const CATEGORIAS_DEF = [
   { id: 'todos', label: 'Todo', icon: <LayoutGrid size={14} /> },
   { id: 'figuras', label: 'Figuras', icon: <Box size={14} /> },
-  { id: 'mangas_es', label: <>Mangas <span className={styles.flagEmoji}>🇪🇸</span></>, icon: <Book size={14} /> },
-  { id: 'mangas_en', label: <>Mangas <span className={styles.flagEmoji}>🇺🇸</span></>, icon: <Book size={14} /> },
+  { id: 'mangas_es', label: 'Mangas ES', icon: <Book size={14} /> },
+  { id: 'mangas_en', label: 'Mangas EN', icon: <Book size={14} /> },
   { id: 'ropa', label: 'Ropa', icon: <Shirt size={14} /> },
   { id: 'posters', label: 'Pósters', icon: <ImageIcon size={14} /> },
   { id: 'musica', label: 'Música', icon: <Music size={14} /> },
@@ -380,8 +380,6 @@ export const AnimeTiendaPage: React.FC = () => {
             <div className={styles.listInfo}>
               <span className={styles.listTitle}>
                 {item.titulo}
-                {item.lang === 'es' && <span className={styles.flagEmoji} style={{fontSize: '0.65rem', marginLeft: 6}}>🇪🇸</span>}
-                {item.lang === 'en' && <span className={styles.flagEmoji} style={{fontSize: '0.65rem', marginLeft: 6}}>🇺🇸</span>}
               </span>
               {item.tienda && (
                 <span className={styles.listStore} style={{ color: tiendaColor }}>
@@ -435,8 +433,6 @@ export const AnimeTiendaPage: React.FC = () => {
           <div className={styles.cardBody}>
             <p className={styles.cardTitle}>
               {item.titulo}
-              {item.lang === 'es' && <span className={styles.flagEmoji} style={{fontSize: '0.65rem', marginLeft: 4}}>🇪🇸</span>}
-              {item.lang === 'en' && <span className={styles.flagEmoji} style={{fontSize: '0.65rem', marginLeft: 4}}>🇺🇸</span>}
             </p>
             <div className={styles.cardMeta}>
               {item.precio && <span className={styles.cardPrice}>{item.precio}</span>}
