@@ -39,8 +39,8 @@ const TIENDA_COLORS: Record<string, string> = {
 const CATEGORIAS_DEF = [
   { id: 'todos', label: 'Todo', icon: <LayoutGrid size={14} /> },
   { id: 'figuras', label: 'Figuras', icon: <Box size={14} /> },
-  { id: 'mangas_es', label: 'Mangas 🇪🇸', icon: <Book size={14} /> },
-  { id: 'mangas_en', label: 'Mangas 🇺🇸', icon: <Book size={14} /> },
+  { id: 'mangas_es', label: <>Mangas <span className={styles.flagEmoji}>🇪🇸</span></>, icon: <Book size={14} /> },
+  { id: 'mangas_en', label: <>Mangas <span className={styles.flagEmoji}>🇺🇸</span></>, icon: <Book size={14} /> },
   { id: 'ropa', label: 'Ropa', icon: <Shirt size={14} /> },
   { id: 'posters', label: 'Pósters', icon: <ImageIcon size={14} /> },
   { id: 'musica', label: 'Música', icon: <Music size={14} /> },
@@ -380,8 +380,8 @@ export const AnimeTiendaPage: React.FC = () => {
             <div className={styles.listInfo}>
               <span className={styles.listTitle}>
                 {item.titulo}
-                {item.lang === 'es' && <span style={{fontSize: '0.65rem', marginLeft: 6}}>🇪🇸</span>}
-                {item.lang === 'en' && <span style={{fontSize: '0.65rem', marginLeft: 6}}>🇺🇸</span>}
+                {item.lang === 'es' && <span className={styles.flagEmoji} style={{fontSize: '0.65rem', marginLeft: 6}}>🇪🇸</span>}
+                {item.lang === 'en' && <span className={styles.flagEmoji} style={{fontSize: '0.65rem', marginLeft: 6}}>🇺🇸</span>}
               </span>
               {item.tienda && (
                 <span className={styles.listStore} style={{ color: tiendaColor }}>
@@ -435,8 +435,8 @@ export const AnimeTiendaPage: React.FC = () => {
           <div className={styles.cardBody}>
             <p className={styles.cardTitle}>
               {item.titulo}
-              {item.lang === 'es' && <span style={{fontSize: '0.65rem', marginLeft: 4}}>🇪🇸</span>}
-              {item.lang === 'en' && <span style={{fontSize: '0.65rem', marginLeft: 4}}>🇺🇸</span>}
+              {item.lang === 'es' && <span className={styles.flagEmoji} style={{fontSize: '0.65rem', marginLeft: 4}}>🇪🇸</span>}
+              {item.lang === 'en' && <span className={styles.flagEmoji} style={{fontSize: '0.65rem', marginLeft: 4}}>🇺🇸</span>}
             </p>
             <div className={styles.cardMeta}>
               {item.precio && <span className={styles.cardPrice}>{item.precio}</span>}
@@ -468,76 +468,81 @@ export const AnimeTiendaPage: React.FC = () => {
     <Layout>
       <div className={styles.page}>
 
-        {/* ── TOP BAR ── */}
-        <div className={styles.topBar}>
-          <button className={styles.backBtn} onClick={() => navigate(-1)}>
-            <ArrowLeft size={16} />
-            <span>Volver</span>
-          </button>
-
-          <div className={styles.topCenter}>
-            {anime?.imagenUrl && (
-              <img src={anime.imagenUrl} alt={anime.titulo} className={styles.animeThumb} />
-            )}
-            <div>
-              <h1 className={styles.pageTitle}>
-                <Store size={16} className={styles.titleIcon} />
-                Tienda oficial
-              </h1>
-              {anime?.titulo && <p className={styles.pageSubtitle}>{anime.titulo}</p>}
+        {/* ── HEADER ── */}
+        <div className={styles.header}>
+          <div className={styles.headerTop}>
+            <button className={styles.backBtn} onClick={() => navigate(-1)}>
+              <ArrowLeft size={16} />
+              <span>Volver</span>
+            </button>
+            <div className={styles.pageIcon}>
+              {anime?.imagenUrl ? (
+                <img src={anime.imagenUrl} alt={anime.titulo} className={styles.animeThumb} />
+              ) : (
+                <Store size={22} />
+              )}
             </div>
-          </div>
-
-          <div className={styles.statsChip}>
-            <Tag size={13} />
-            <span>{filtered.length} producto{filtered.length !== 1 ? 's' : ''}</span>
+            <div className={styles.pageTitleBlock}>
+              <h1>Tienda oficial</h1>
+              <p>{anime?.titulo || 'Cargando catálogo...'}</p>
+            </div>
           </div>
         </div>
 
         {/* ── TOOLBAR ── */}
         <div className={styles.toolbar}>
-          <div className={styles.searchWrap}>
-            <Search size={15} className={styles.searchIcon} />
-            <input
-              type="text"
-              placeholder="Buscar productos..."
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              className={styles.searchInput}
-            />
+          <div className={styles.toolbarRow1}>
+            <div className={styles.searchWrap}>
+              <Search size={15} className={styles.searchIcon} />
+              <input
+                type="text"
+                placeholder="Buscar productos..."
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                className={styles.searchInput}
+              />
+            </div>
+
+            <div className={styles.rightControls}>
+              <div className={styles.statsChip}>
+                <Tag size={13} />
+                <span>{filtered.length} producto{filtered.length !== 1 ? 's' : ''}</span>
+              </div>
+              <div className={styles.viewToggle}>
+                <button
+                  className={`${styles.viewBtn} ${viewMode === 'grid' ? styles.viewBtnActive : ''}`}
+                  onClick={() => setViewMode('grid')}
+                  title="Vista cuadrícula"
+                >
+                  <LayoutGrid size={15} />
+                </button>
+                <button
+                  className={`${styles.viewBtn} ${viewMode === 'list' ? styles.viewBtnActive : ''}`}
+                  onClick={() => setViewMode('list')}
+                  title="Vista lista"
+                >
+                  <List size={15} />
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className={styles.catFilters}>
-            {CATEGORIAS_DEF.map(cat => (
-              <button
-                key={cat.id}
-                className={`${styles.catBtn} ${categoriaActiva === cat.id ? styles.catBtnActive : ''}`}
-                onClick={() => setCategoriaActiva(cat.id)}
-              >
-                {cat.icon}
-                <span>{cat.label}</span>
-                {counts[cat.id] != null && counts[cat.id] > 0 && (
-                  <span className={styles.catCount}>{counts[cat.id]}</span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          <div className={styles.viewToggle}>
-            <button
-              className={`${styles.viewBtn} ${viewMode === 'grid' ? styles.viewBtnActive : ''}`}
-              onClick={() => setViewMode('grid')}
-              title="Vista cuadrícula"
-            >
-              <LayoutGrid size={15} />
-            </button>
-            <button
-              className={`${styles.viewBtn} ${viewMode === 'list' ? styles.viewBtnActive : ''}`}
-              onClick={() => setViewMode('list')}
-              title="Vista lista"
-            >
-              <List size={15} />
-            </button>
+          <div className={styles.toolbarRow2}>
+            <div className={styles.catFilters}>
+              {CATEGORIAS_DEF.map(cat => (
+                <button
+                  key={cat.id}
+                  className={`${styles.catBtn} ${categoriaActiva === cat.id ? styles.catBtnActive : ''}`}
+                  onClick={() => setCategoriaActiva(cat.id)}
+                >
+                  {cat.icon}
+                  <span>{cat.label}</span>
+                  {counts[cat.id] != null && counts[cat.id] > 0 && (
+                    <span className={styles.catCount}>{counts[cat.id]}</span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

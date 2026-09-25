@@ -5,19 +5,23 @@
   gap: 0;
   min-height: calc(100vh - 60px);
   background: var(--color-bg);
-  max-width: 1100px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 20px 20px 40px;
+  padding: 20px 28px 40px;
 }
 
-/* ── TOP BAR ── */
-.topBar {
+/* ── HEADER ── */
+.header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-borde);
+  margin-bottom: 14px;
+}
+
+.headerTop {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 0 14px;
-  border-bottom: 1px solid var(--color-borde);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .backBtn {
@@ -40,46 +44,42 @@
   color: var(--color-acento);
 }
 
-.topCenter {
+.pageIcon {
+  width: 38px;
+  height: 38px;
+  background: var(--color-acento-soft);
+  border: 1px solid rgba(255,184,0,0.3);
+  border-radius: 9px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
+  justify-content: center;
+  color: var(--color-acento);
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
 .animeThumb {
-  width: 32px;
-  height: 44px;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid var(--color-borde);
-  flex-shrink: 0;
 }
 
-.pageTitle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--color-texto-suave);
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-.titleIcon {
-  color: var(--color-acento);
+.pageTitleBlock {
+  flex: 1;
 }
 
-.pageSubtitle {
-  font-size: 1rem;
-  font-weight: 700;
+.pageTitleBlock h1 {
+  font-size: 1.1rem;
+  font-weight: 800;
   color: var(--color-texto);
-  margin: 1px 0 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin: 0 0 2px;
+  letter-spacing: -0.01em;
+}
+
+.pageTitleBlock p {
+  font-size: 0.78rem;
+  color: var(--color-texto-muted);
+  margin: 0;
 }
 
 .statsChip {
@@ -87,25 +87,33 @@
   align-items: center;
   gap: 5px;
   font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-texto-suave);
+  color: var(--color-texto-muted);
   background: var(--color-surface);
   border: 1px solid var(--color-borde);
   padding: 4px 10px;
   border-radius: 20px;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
 /* ── TOOLBAR ── */
 .toolbar {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-  padding: 0 0 14px;
-  border-bottom: 1px solid var(--color-borde);
-  margin-bottom: 16px;
-  flex-wrap: wrap;
+}
+
+.toolbarRow1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.toolbarRow2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
 }
 
 .searchWrap {
@@ -146,8 +154,13 @@
   display: flex;
   gap: 5px;
   flex: 1;
-  flex-wrap: wrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 2px;
 }
+.catFilters::-webkit-scrollbar { display: none; }
 
 .catBtn {
   display: flex;
@@ -188,7 +201,14 @@
   color: #000;
 }
 
-/* ── VIEW TOGGLE ── */
+/* ── VIEW TOGGLE + STATS ── */
+.rightControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .viewToggle {
   display: flex;
   gap: 2px;
@@ -225,7 +245,7 @@
 /* ── GRID ── */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(6, 1fr);
   gap: 12px;
 }
 
@@ -748,17 +768,28 @@
 .editBtnSave:hover { background: var(--color-acento-hover); }
 .editBtnSave:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* ── RESPONSIVE ── */
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 @media (max-width: 768px) {
   .page {
-    padding: 12px 12px 40px;
+    padding: 12px 10px 40px;
   }
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 8px;
   }
   .toolbar {
     gap: 8px;
+  }
+  .toolbarRow1 {
+    gap: 8px;
+  }
+  .toolbarRow2 {
+    gap: 6px;
   }
   .searchWrap {
     min-width: 100%;
@@ -771,11 +802,14 @@
   .viewToggle {
     margin-left: auto;
   }
-  .topBar {
+  .headerTop {
     flex-wrap: wrap;
     gap: 8px;
   }
   .statsChip {
+    display: none;
+  }
+  .flagEmoji {
     display: none;
   }
   .cardEditBtn {
@@ -788,5 +822,14 @@
     width: 100%;
     height: 120px;
   }
+  
+  /* Título más compacto */
+  .pageTitleBlock h1 { font-size: 1rem; }
+  .pageTitleBlock p { display: none; }
+  
+  /* Lista: imagen y texto más compactos */
+  .listCard { padding: 8px 10px; gap: 10px; }
+  .listImage { width: 38px; height: 38px; }
+  .listTitle { font-size: 0.8rem; }
 }
 
