@@ -998,9 +998,11 @@ export class KitsuService implements IAnimeExternalService {
             fetchPageAnimeChars(0),
             fetchPageAnimeChars(20),
             fetchPageAnimeChars(40),
+            fetchPageAnimeChars(60),
             fetchPageCastings(0),
             fetchPageCastings(20),
             fetchPageCastings(40),
+            fetchPageCastings(60),
           ])
 
           const mediaChars = pages.flatMap((p) => p?.data || [])
@@ -1073,7 +1075,7 @@ export class KitsuService implements IAnimeExternalService {
           console.log('DEBUG: animeChars.length before fallback =', animeChars.length)
 
           // Fallback a Shikimori cuando Kitsu no tiene suficientes personajes (< 100) para asegurar cantidad
-          if (animeChars.length < 100 && topAnimeId) {
+          if (animeChars.length < 200 && topAnimeId) {
             try {
               const mappingRes = await fetch(
                 `https://kitsu.io/api/edge/anime/${topAnimeId}/mappings`,
@@ -1099,7 +1101,7 @@ export class KitsuService implements IAnimeExternalService {
                             (r.roles?.includes('Main') || r.roles?.includes('Supporting')) &&
                             r.character?.image?.original
                         )
-                        .slice(0, 80)
+                        .slice(0, 300)
 
                       shikiChars.forEach((r: any) => {
                         const rawName: string = r.character.name || 'Desconocido'

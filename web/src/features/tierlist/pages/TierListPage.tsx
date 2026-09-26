@@ -179,38 +179,73 @@ export const TierListPage: React.FC = () => {
       const data = JSON.parse(e.dataTransfer.getData('text/plain'))
       const { item, sourceId } = data
 
-      if (sourceId === targetId && !dragOverItemInfo) return
+      if (sourceId === targetId && !dragOverItemInfo) {
+        // Fallback: si soltó en sí mismo sin mover, no hacemos nada
+        // pero la lógica de abajo manejará el reordenamiento basado en X
+      }
 
       if (sourceId === 'pool') {
         setPool(prev => prev.filter(i => itemKey(i) !== itemKey(item)))
-      } else {
-        setTiers(prev => prev.map(t =>
-          t.id === sourceId ? { ...t, items: t.items.filter(i => itemKey(i) !== itemKey(item)) } : t
-        ))
       }
+
+      setTiers(prev => {
+        let next = [...prev];
+
+        // 1. Remover de source
+        if (sourceId !== 'pool') {
+          next = next.map(t => t.id === sourceId ? { ...t, items: t.items.filter(i => itemKey(i) !== itemKey(item)) } : t)
+        }
+
+        // 2. Añadir a target
+        if (targetId !== 'pool') {
+          // Calcular posición de inserción dinámicamente si es posible
+          let insertIdx = -1;
+          const tierElement = document.getElementById(`tier-${targetId}`);
+          if (tierElement) {
+             const cards = Array.from(tierElement.querySelectorAll(`[data-item-key]`));
+             for (let i = 0; i < cards.length; i++) {
+               const rect = cards[i].getBoundingClientRect();
+               // Ignorar la card que se está arrastrando si sigue en el DOM (en React a veces se queda fantasma)
+               if (cards[i].getAttribute('data-item-key') === itemKey(item)) continue;
+               
+               if (e.clientX < rect.left + rect.width / 2) {
+                 insertIdx = i;
+                 break;
+               }
+             }
+          }
+
+          next = next.map(t => {
+            if (t.id === targetId) {
+              const cleanItems = [...t.items]; // Ya no contiene 'item' por el paso 1
+              
+              if (insertIdx !== -1) {
+                // Ajustar insertIdx porque si venía de este mismo tier y estaba antes, el índice podría desfasarse,
+                // pero como calculamos el rect visual sobre los elementos presentes, insertIdx será relativo a la lista visual actual.
+                // Sin embargo, iteramos sobre cleanItems:
+                cleanItems.splice(insertIdx, 0, item);
+                return { ...t, items: cleanItems };
+              } else if (dragOverItemInfo && dragOverItemInfo.tierId === targetId) {
+                // Fallback visual
+                const targetIdx = cleanItems.findIndex(i => itemKey(i) === dragOverItemInfo.id)
+                if (targetIdx !== -1) {
+                  const finalIdx = dragOverItemInfo.position === 'left' ? targetIdx : targetIdx + 1
+                  cleanItems.splice(finalIdx, 0, item)
+                  return { ...t, items: cleanItems }
+                }
+              }
+              // Al final si no
+              return { ...t, items: [...cleanItems, item] }
+            }
+            return t;
+          })
+        }
+
+        return next;
+      })
 
       if (targetId === 'pool') {
         setPool(prev => [...prev, item])
-      } else {
-        setTiers(prev => prev.map(t => {
-          if (t.id === targetId) {
-            const newItems = [...t.items]
-            // Ya lo sacamos en el setTiers de arriba si venía de sourceId, pero t.items aquí puede estar desactualizado
-            // Así que filtramos el item de nuevo por si estaba en este tier y se va a reposicionar
-            const cleanItems = newItems.filter(i => itemKey(i) !== itemKey(item))
-
-            if (dragOverItemInfo && dragOverItemInfo.tierId === targetId) {
-              const targetIdx = cleanItems.findIndex(i => itemKey(i) === dragOverItemInfo.id)
-              if (targetIdx !== -1) {
-                const insertIdx = dragOverItemInfo.position === 'left' ? targetIdx : targetIdx + 1
-                cleanItems.splice(insertIdx, 0, item)
-                return { ...t, items: cleanItems }
-              }
-            }
-            return { ...t, items: [...cleanItems, item] }
-          }
-          return t
-        }))
       }
     } catch (err) {}
     setDragOverItemInfo(null)
@@ -391,6 +426,7 @@ export const TierListPage: React.FC = () => {
             <div className={styles.tierBoard} ref={boardRef}>
               {tiers.map((tier) => (
                 <div
+                  id={`tier-${tier.id}`}
                   key={tier.id}
                   className={styles.tierRow}
                   onDragOver={handleDragOver}
@@ -413,6 +449,7 @@ export const TierListPage: React.FC = () => {
                   <div className={styles.tierContent}>
                     {tier.items.map(item => (
                       <div
+                        data-item-key={itemKey(item)}
                         key={itemKey(item)}
                         className={`${styles.animeCard} ${
                           dragOverItemInfo?.id === itemKey(item)
