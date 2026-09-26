@@ -4,6 +4,7 @@ import { AppRouter }      from './router'
 import { useAuthStore }   from './store/authStore'
 import { supabase }       from './lib/supabase'
 import { api }            from './lib/axios'
+import { CookieConsent }    from './components/shared/CookieConsent'
 import './styles/variables.css'
 
 // ─── Cache warm-up: fire API calls immediately on module load ─────────────────
@@ -115,6 +116,7 @@ const App: React.FC = () => {
 
   return (
     <>
+      <CookieConsent />
       <Toaster />
       <AppRouter />
     </>

@@ -1,0 +1,90 @@
+.footer {
+  background-color: var(--color-bg-secundario, #18181b);
+  border-top: 1px solid var(--color-borde, #333);
+  padding: 3rem 1.5rem 1.5rem;
+  margin-top: 3rem;
+}
+
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.topSection {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .topSection {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.brand {
+  max-width: 300px;
+}
+
+.brand h3 {
+  color: var(--color-texto, #f3f4f6);
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem 0;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--color-acento, #3b82f6), #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand p {
+  color: var(--color-texto-secundario, #9ca3af);
+  font-size: 0.875rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.linksSection {
+  display: flex;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+
+.linkGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.linkGroup h4 {
+  color: var(--color-texto, #f3f4f6);
+  font-size: 1rem;
+  margin: 0 0 0.25rem 0;
+  font-weight: 600;
+}
+
+.linkGroup a {
+  color: var(--color-texto-secundario, #9ca3af);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: color 0.2s;
+}
+
+.linkGroup a:hover {
+  color: var(--color-acento, #3b82f6);
+}
+
+.bottomSection {
+  border-top: 1px solid var(--color-borde, #333);
+  padding-top: 1.5rem;
+  text-align: center;
+}
+
+.bottomSection p {
+  margin: 0;
+  color: var(--color-texto-secundario, #9ca3af);
+  font-size: 0.875rem;
+}

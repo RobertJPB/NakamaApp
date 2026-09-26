@@ -157,7 +157,7 @@
 }
 
 .productCard {
-  background: var(--color-fondo);
+  background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: 8px;
   overflow: hidden;
@@ -266,7 +266,7 @@
     border-right: none;
   }
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 12px;
   }
 }
