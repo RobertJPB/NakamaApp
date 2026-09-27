@@ -28,12 +28,14 @@ export const CookieConsent: React.FC = () => {
     <div className={styles.overlay}>
       <div className={styles.modal}>
         <div className={styles.header}>
-          <Info size={24} className={styles.icon} />
-          <h2 className={styles.title}>Consentimiento de Cookies</h2>
+          <Info size={16} className={styles.icon} />
+          <span className={styles.title}>Cookies</span>
         </div>
         <p className={styles.text}>
-          Utilizamos cookies para mejorar su experiencia en nuestra plataforma, analizar el tráfico y personalizar el contenido. 
-          Al hacer clic en "Aceptar", acepta nuestro uso de cookies. Puede leer más sobre cómo las utilizamos en nuestra <a href="/cookies" className={styles.link}>Política de Cookies</a> y <a href="/privacidad" className={styles.link}>Política de Privacidad</a>.
+          Usamos cookies para mejorar tu experiencia.{' '}
+          <a href="/cookies" className={styles.link}>Política de Cookies</a>
+          {' '}y{' '}
+          <a href="/privacidad" className={styles.link}>Privacidad</a>.
         </p>
         <div className={styles.buttons}>
           <button onClick={handleDecline} className={styles.declineBtn}>Rechazar</button>

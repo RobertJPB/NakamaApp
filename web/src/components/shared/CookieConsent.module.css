@@ -4,23 +4,22 @@
   left: 0;
   right: 0;
   z-index: 9999;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  padding: 1.5rem;
   pointer-events: none;
 }
 
 .modal {
-  background-color: var(--color-bg-elevado, #1e1e24);
-  border: 1px solid var(--color-borde, #333);
-  border-radius: 12px;
-  padding: 1.5rem;
-  max-width: 600px;
+  background-color: #0d0d0d;
+  border-top: 1px solid #252525;
+  border-radius: 0;
+  padding: 0.75rem 1.5rem;
   width: 100%;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.7);
   pointer-events: auto;
-  animation: slideUp 0.3s ease-out forwards;
+  animation: slideUp 0.25s ease-out forwards;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 @keyframes slideUp {
@@ -34,33 +33,38 @@
   }
 }
 
+/* En modo horizontal, el header y texto van juntos a la izquierda */
 .header {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: 0.4rem;
+  flex-shrink: 0;
 }
 
 .icon {
-  color: var(--color-acento, #3b82f6);
+  color: var(--color-acento, #e9c46a);
+  flex-shrink: 0;
 }
 
 .title {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--color-texto, #f3f4f6);
+  white-space: nowrap;
 }
 
 .text {
-  margin: 0 0 1.5rem 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--color-texto-secundario, #9ca3af);
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #777;
+  flex: 1;
+  min-width: 200px;
 }
 
 .link {
-  color: var(--color-acento, #3b82f6);
+  color: var(--color-acento, #e9c46a);
   text-decoration: none;
 }
 
@@ -70,38 +74,44 @@
 
 .buttons {
   display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .declineBtn {
   background: transparent;
-  border: 1px solid var(--color-borde, #4b5563);
-  color: var(--color-texto, #f3f4f6);
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  font-size: 0.875rem;
+  border: 1px solid #333;
+  color: #888;
+  padding: 0.3rem 0.75rem;
+  border-radius: 3px;
+  font-size: 0.72rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
+  white-space: nowrap;
 }
 
 .declineBtn:hover {
-  background: var(--color-bg-hover, #374151);
+  border-color: #555;
+  color: #bbb;
 }
 
 .acceptBtn {
-  background: var(--color-acento, #3b82f6);
+  background: var(--color-acento, #e9c46a);
   border: none;
-  color: #fff;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 500;
+  color: #000;
+  padding: 0.3rem 0.75rem;
+  border-radius: 3px;
+  font-size: 0.72rem;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
+  white-space: nowrap;
 }
 
 .acceptBtn:hover {
-  opacity: 0.9;
+  opacity: 0.85;
 }
+
