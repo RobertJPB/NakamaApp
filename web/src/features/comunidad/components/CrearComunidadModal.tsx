@@ -57,15 +57,25 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
       let finalBannerUrl = comunidadToEdit?.bannerUrl || ''
 
       if (imagenFile && usuario?.id) {
-        const path = buildStoragePath(usuario.id, 'comunidad-avatar', imagenFile)
-        finalImagenUrl = await uploadToStorage('comunidades', path, imagenFile)
+        try {
+          const path = buildStoragePath(usuario.id, 'comunidad-avatar', imagenFile)
+          finalImagenUrl = await uploadToStorage('publicaciones', path, imagenFile)
+        } catch (uploadErr: any) {
+          console.warn('No se pudo subir el avatar:', uploadErr?.message)
+          // Continuar sin imagen en lugar de bloquear la creación
+        }
       } else if (!imagenPreview) {
         finalImagenUrl = ''
       }
 
       if (bannerFile && usuario?.id) {
-        const path = buildStoragePath(usuario.id, 'comunidad-banner', bannerFile)
-        finalBannerUrl = await uploadToStorage('comunidades', path, bannerFile)
+        try {
+          const path = buildStoragePath(usuario.id, 'comunidad-banner', bannerFile)
+          finalBannerUrl = await uploadToStorage('publicaciones', path, bannerFile)
+        } catch (uploadErr: any) {
+          console.warn('No se pudo subir el banner:', uploadErr?.message)
+          // Continuar sin banner en lugar de bloquear la creación
+        }
       } else if (!bannerPreview) {
         finalBannerUrl = ''
       }
@@ -86,7 +96,8 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
       onCreated()
       onClose()
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Error al guardar la comunidad')
+      const msg = err.response?.data?.error || err.response?.data?.message || err.message || 'Error al guardar la comunidad'
+      setError(msg)
     } finally {
       setEnviando(false)
     }

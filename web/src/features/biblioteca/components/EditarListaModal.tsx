@@ -40,7 +40,7 @@ export const EditarListaModal: React.FC<EditarListaModalProps> = ({ lista, onClo
       let imagenUrl: string | undefined = lista.imagenUrl
       if (imagenFile && userId) {
         const path = buildStoragePath(userId, 'lista', imagenFile)
-        imagenUrl = await uploadToStorage('listas', path, imagenFile)
+        imagenUrl = await uploadToStorage('publicaciones', path, imagenFile)
       }
       onEditar(lista.id, {
         nombre: nombre.trim(),

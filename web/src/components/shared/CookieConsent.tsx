@@ -2,15 +2,16 @@ import React, { useState, useEffect } from 'react'
 import styles from './CookieConsent.module.css'
 import { Info } from 'lucide-react'
 
-const LEGAL_PAGES = ['/cookies', '/privacidad', '/terminos', '/reembolso']
+// Solo mostrar el aviso en inicio y configuración
+const ALLOWED_PAGES = ['/', '/configuracion']
 
 export const CookieConsent: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
-    // No mostrar en páginas legales — son precisamente las que el usuario lee para decidir
-    const isLegalPage = LEGAL_PAGES.some(p => window.location.pathname.startsWith(p))
-    if (isLegalPage) return
+    const path = window.location.pathname
+    const isAllowed = ALLOWED_PAGES.some(p => path === p)
+    if (!isAllowed) return
 
     try {
       const consent = localStorage.getItem('nakama_cookie_consent')

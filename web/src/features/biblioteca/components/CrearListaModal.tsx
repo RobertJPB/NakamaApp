@@ -31,7 +31,7 @@ export const CrearListaModal: React.FC<CrearListaModalProps> = ({ onClose, onCre
       let imagenUrl: string | undefined
       if (imagenFile && userId) {
         const path = buildStoragePath(userId, 'lista', imagenFile)
-        imagenUrl = await uploadToStorage('listas', path, imagenFile)
+        imagenUrl = await uploadToStorage('publicaciones', path, imagenFile)
       }
       onCrear({
         nombre: nombre.trim(),

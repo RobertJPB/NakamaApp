@@ -117,8 +117,14 @@ export const ConfiguracionPage: React.FC = () => {
     try {
       let finalAvatarUrl = form.avatarUrl
       if (avatarFile && usuarioAuth?.id) {
-        const path = buildStoragePath(usuarioAuth.id, 'avatar', avatarFile)
-        finalAvatarUrl = await uploadToStorage('avatares', path, avatarFile)
+        try {
+          const path = buildStoragePath(usuarioAuth.id, 'avatar', avatarFile)
+          finalAvatarUrl = await uploadToStorage('publicaciones', path, avatarFile)
+        } catch (uploadErr: any) {
+          console.warn('No se pudo subir el avatar:', uploadErr?.message)
+          setError('No se pudo subir la imagen. El perfil se guardará sin cambiar la foto.')
+          // Continuar guardando el resto del perfil sin cambiar el avatar
+        }
       }
 
       const formPayload = {
@@ -145,7 +151,8 @@ export const ConfiguracionPage: React.FC = () => {
       // Redirect to the profile page
       navigate(`/perfil/${data.username}`)
     } catch (err: any) {
-      setError(err?.response?.data?.error ?? 'Error al guardar los cambios')
+      const msg = err?.response?.data?.error || err?.response?.data?.message || err?.message || 'Error al guardar los cambios'
+      setError(msg)
     } finally {
       setGuardando(false)
     }
