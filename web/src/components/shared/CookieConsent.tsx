@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
 import styles from './CookieConsent.module.css'
 import { Info } from 'lucide-react'
 
@@ -34,7 +33,7 @@ export const CookieConsent: React.FC = () => {
         </div>
         <p className={styles.text}>
           Utilizamos cookies para mejorar su experiencia en nuestra plataforma, analizar el tráfico y personalizar el contenido. 
-          Al hacer clic en "Aceptar", acepta nuestro uso de cookies. Puede leer más sobre cómo las utilizamos en nuestra <Link to="/cookies" className={styles.link}>Política de Cookies</Link> y <Link to="/privacidad" className={styles.link}>Política de Privacidad</Link>.
+          Al hacer clic en "Aceptar", acepta nuestro uso de cookies. Puede leer más sobre cómo las utilizamos en nuestra <a href="/cookies" className={styles.link}>Política de Cookies</a> y <a href="/privacidad" className={styles.link}>Política de Privacidad</a>.
         </p>
         <div className={styles.buttons}>
           <button onClick={handleDecline} className={styles.declineBtn}>Rechazar</button>
