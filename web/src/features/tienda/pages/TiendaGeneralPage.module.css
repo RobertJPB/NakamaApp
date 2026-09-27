@@ -200,6 +200,7 @@
 /* ── TENDENCIAS ── */
 .tendenciasSection {
   margin-bottom: 2rem;
+  display: none; /* No se muestra en la tienda general */
 }
 
 .sectionTitle {

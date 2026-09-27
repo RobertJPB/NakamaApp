@@ -132,13 +132,6 @@
   .gridSix { grid-template-columns: repeat(2, 1fr); }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .productImage { height: 170px; }
-  /* Ocultar toda la sección colapsada "En tendencia" en móvil */
-  .tendenciaBlock {
-    display: none;
-  }
-  .tendenciaTitle {
-    display: none;
-  }
 }
 @media (max-width: 500px) {
   .gridSix { grid-template-columns: repeat(2, 1fr); gap: 10px; }
