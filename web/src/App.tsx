@@ -104,9 +104,14 @@ const App: React.FC = () => {
     }
 
     // Sincronizar sesión de Supabase con el store global
-    supabase.auth.getSession().then(({ data }) => {
-      syncUsuario(data.session?.user ?? null)
-    })
+    supabase.auth.getSession()
+      .then(({ data }) => {
+        syncUsuario(data.session?.user ?? null)
+      })
+      .catch((err) => {
+        console.error('Failed to get Supabase session on startup:', err)
+        syncUsuario(null)
+      })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => syncUsuario(session?.user ?? null)

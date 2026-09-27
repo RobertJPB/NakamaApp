@@ -4,8 +4,10 @@ export type Theme = 'dark' | 'light'
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('nakama_theme') as Theme
-    if (saved) return saved
+    try {
+      const saved = localStorage.getItem('nakama_theme') as Theme
+      if (saved) return saved
+    } catch (e) {}
     // Check system preference
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
       return 'light'
@@ -14,7 +16,10 @@ export function useTheme() {
   })
 
   useEffect(() => {
-    localStorage.setItem('nakama_theme', theme)
+    try {
+      localStorage.setItem('nakama_theme', theme)
+    } catch (e) {}
+    
     if (theme === 'light') {
       document.documentElement.setAttribute('data-theme', 'light')
     } else {
