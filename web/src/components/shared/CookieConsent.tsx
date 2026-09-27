@@ -2,23 +2,31 @@ import React, { useState, useEffect } from 'react'
 import styles from './CookieConsent.module.css'
 import { Info } from 'lucide-react'
 
+const LEGAL_PAGES = ['/cookies', '/privacidad', '/terminos', '/reembolso']
+
 export const CookieConsent: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
-    const consent = localStorage.getItem('nakama_cookie_consent')
-    if (!consent) {
-      setIsVisible(true)
-    }
+    // No mostrar en páginas legales — son precisamente las que el usuario lee para decidir
+    const isLegalPage = LEGAL_PAGES.some(p => window.location.pathname.startsWith(p))
+    if (isLegalPage) return
+
+    try {
+      const consent = localStorage.getItem('nakama_cookie_consent')
+      if (!consent) {
+        setIsVisible(true)
+      }
+    } catch (e) {}
   }, [])
 
   const handleAccept = () => {
-    localStorage.setItem('nakama_cookie_consent', 'accepted')
+    try { localStorage.setItem('nakama_cookie_consent', 'accepted') } catch (e) {}
     setIsVisible(false)
   }
 
   const handleDecline = () => {
-    localStorage.setItem('nakama_cookie_consent', 'declined')
+    try { localStorage.setItem('nakama_cookie_consent', 'declined') } catch (e) {}
     setIsVisible(false)
   }
 
