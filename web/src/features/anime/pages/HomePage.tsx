@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Trophy, MessageCircle, Sparkles, Users } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
+import { Footer } from '../../../components/shared/Footer'
 import { NewsSection } from '../../feed/components/NewsSection'
 import { FeaturedCarousel } from '../../anime/components/FeaturedCarousel'
 import styles from './HomePage.module.css'
@@ -239,6 +240,7 @@ export const HomePage: React.FC = () => {
 
       {/* NOTICIAS */}
         <NewsSection />
+        <Footer />
     </Layout>
   )
 }
