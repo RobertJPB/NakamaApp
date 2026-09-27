@@ -193,7 +193,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
           <>
             {!inlineExpanded ? (
               /* VISTA COLAPSADA: En tendencia (3 figuras + 1 manga + 1 ropa) */
-              <div className={styles.categoryGroup}>
+              <div className={`${styles.categoryGroup} ${styles.tendenciaBlock}`}>
                 <h4 className={styles.tendenciaTitle}>
                   <TrendingUp size={16} color="var(--color-acento)" /> En tendencia
                 </h4>

@@ -129,10 +129,21 @@
   .gridSix { grid-template-columns: repeat(4, 1fr); }
 }
 @media (max-width: 700px) {
-  .gridSix { grid-template-columns: repeat(3, 1fr); }
+  .gridSix { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .productImage { height: 170px; }
+  /* Ocultar toda la sección colapsada "En tendencia" en móvil */
+  .tendenciaBlock {
+    display: none;
+  }
+  .tendenciaTitle {
+    display: none;
+  }
 }
 @media (max-width: 500px) {
-  .gridSix { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .gridSix { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .productImage { height: 160px; }
 }
 
 .verMasBtnWrap {
@@ -205,15 +216,15 @@
   position: absolute;
   top: 6px;
   right: 6px;
-  background: var(--color-acento);
-  color: #000;
-  font-size: 0.65rem;
-  font-weight: 800;
-  padding: 3px 7px;
-  border-radius: 5px;
+  background: rgba(0,0,0,0.55);
+  color: rgba(255,255,255,0.75);
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 3px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(4px);
   z-index: 2;
 }
 
