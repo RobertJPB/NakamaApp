@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react'
 import styles from './CookieConsent.module.css'
 import { Info } from 'lucide-react'
 
-// Solo mostrar el aviso en inicio y configuración
-const ALLOWED_PAGES = ['/', '/configuracion']
+// Solo mostrar el aviso en el inicio
+const ALLOWED_PAGES = ['/']
 
 export const CookieConsent: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false)
