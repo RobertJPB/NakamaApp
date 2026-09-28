@@ -1,8 +1,8 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
-import { AppError } from '../middlewares/error.middleware'
-import { invalidateDetalleAnimeCache } from '../../application/usecases/anime/ObtenerDetalleAnime'
+import { AppError } from '../../domain/errors/AppError'
+
 
 /**
  * SRP: solo maneja HTTP (parsear request, llamar caso de uso, devolver response)
@@ -121,7 +121,7 @@ export class ResenaController {
 
       if (resena?.animeId) {
         const anime = await container.animeRepo.findById(resena.animeId)
-        if (anime) invalidateDetalleAnimeCache(anime.externalId)
+        if (anime) container.animeCache.delete(`detalle_exec_${anime.externalId}`)
       }
 
       res.json({ mensaje: 'Reseña eliminada correctamente' })
@@ -145,7 +145,7 @@ export class ResenaController {
 
       if (resena?.animeId) {
         const anime = await container.animeRepo.findById(resena.animeId)
-        if (anime) invalidateDetalleAnimeCache(anime.externalId)
+        if (anime) container.animeCache.delete(`detalle_exec_${anime.externalId}`)
       }
 
       res.json(resena)

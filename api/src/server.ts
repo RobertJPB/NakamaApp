@@ -32,9 +32,14 @@ httpServer.listen(PORT, () => {
 // Manejo de errores no controlados para evitar caídas silenciosas
 process.on('uncaughtException', (err) => {
   logger.error({ err }, 'Excepción no capturada')
-  // No matamos el proceso en desarrollo, en producción podríamos requerir un reinicio
+  if (process.env.NODE_ENV === 'production') {
+    process.exit(1)
+  }
 })
 
 process.on('unhandledRejection', (reason, promise) => {
   logger.error({ reason, promise }, 'Promesa rechazada no manejada')
+  if (process.env.NODE_ENV === 'production') {
+    process.exit(1)
+  }
 })

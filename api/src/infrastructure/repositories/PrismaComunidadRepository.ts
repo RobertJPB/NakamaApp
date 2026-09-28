@@ -1,7 +1,7 @@
 import { prisma } from '../database/prisma/client'
 import { IComunidadRepository } from '../../domain/repositories/IComunidadRepository'
 import { Comunidad } from '../../domain/entities/Comunidad'
-import { AppError } from '../../presentation/middlewares/error.middleware'
+import { AppError } from '../../domain/errors/AppError'
 
 export class PrismaComunidadRepository implements IComunidadRepository {
   private mapear(raw: any): Comunidad {

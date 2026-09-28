@@ -1,30 +1,23 @@
 import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { IAnimeExternalService } from '../../interfaces/IAnimeExternalService'
-import { AppError } from '../../../presentation/middlewares/error.middleware'
-import { PrismaClient } from '@prisma/client'
-import { crearCacheConRespaldoRedis } from '../../../infrastructure/services/RedisCache'
-
-// Cache de resultados completos para evitar DB upsert + counts en cada petición
-const RESULT_CACHE_TTL = 60 * 60 * 1000 // 1 hora
-const resultCache = crearCacheConRespaldoRedis<string, any>(200, RESULT_CACHE_TTL)
-
-export function invalidateDetalleAnimeCache(externalId: string) {
-  resultCache.delete(`detalle_exec_${externalId}`)
-}
+import { AppError } from '../../../domain/errors/AppError'
+import { ICache } from '../../../domain/cache/ICache'
+import { IListaRepository } from '../../../domain/repositories/IListaRepository'
 
 export class ObtenerDetalleAnime {
   constructor(
     private readonly animeRepo: IAnimeRepository,
     private readonly animeService: IAnimeExternalService,
     private readonly resenaRepo: IResenaRepository,
-    private readonly prisma: PrismaClient
+    private readonly listaRepo: IListaRepository,
+    private readonly cache: ICache<string, any>
   ) {}
 
   async execute(externalId: string) {
     // Devolver desde caché si está disponible (evita upsert + 4 queries de BD)
     const cacheKey = `detalle_exec_${externalId}`
-    const cached = resultCache.get(cacheKey)
+    const cached = this.cache.get(cacheKey)
     if (cached !== undefined) {
       return cached
     }
@@ -61,18 +54,16 @@ export class ObtenerDetalleAnime {
 
     const [resenas, viendo, porVer, favoritos] = await Promise.all([
       this.resenaRepo.findByAnime(anime.id, 1, 10),
-      this.prisma.listaUsuario.count({ where: { animeId: anime.id, estados: { has: 'Viendo' } } }),
-      this.prisma.listaUsuario.count({ where: { animeId: anime.id, estados: { has: 'Por ver' } } }),
-      this.prisma.listaUsuario.count({
-        where: { animeId: anime.id, estados: { has: 'Me gusta' } },
-      }),
+      this.listaRepo.countByAnimeAndState(anime.id, 'Viendo'),
+      this.listaRepo.countByAnimeAndState(anime.id, 'Por ver'),
+      this.listaRepo.countByAnimeAndState(anime.id, 'Me gusta'),
     ])
 
     ;(anime as any).resenas = resenas
     ;(anime as any).stats = { viendo, porVer, favoritos }
 
     const result = { anime, personajes }
-    resultCache.set(cacheKey, result)
+    this.cache.set(cacheKey, result)
     return result
   }
 }

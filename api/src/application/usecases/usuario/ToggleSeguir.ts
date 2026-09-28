@@ -1,5 +1,5 @@
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
-import { AppError } from '../../../presentation/middlewares/error.middleware'
+import { AppError } from '../../../domain/errors/AppError'
 
 export interface ToggleSeguirDTO {
   seguidorId: string

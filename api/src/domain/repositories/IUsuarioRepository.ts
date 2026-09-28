@@ -27,4 +27,5 @@ export interface IUsuarioRepository {
     cursor: string | null,
     limit: number
   ): Promise<{ publicaciones: any[]; resenas: any[] }>
+  upsertDispositivo(usuarioId: string, fcmToken: string, plataforma?: string, modelo?: string): Promise<any>
 }

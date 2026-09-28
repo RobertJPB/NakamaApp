@@ -3,10 +3,7 @@ import { CrearResena } from '../application/usecases/resena/CrearResena'
 import { IResenaRepository } from '../domain/repositories/IResenaRepository'
 import { IFeedCache } from '../domain/cache/IFeedCache'
 
-// Silenciar el módulo de invalidación de caché (importa deps de infraestructura)
-vi.mock('../application/usecases/anime/ObtenerDetalleAnime', () => ({
-  invalidateDetalleAnimeCache: vi.fn(),
-}))
+import { ICache } from '../domain/cache/ICache'
 
 const makeRepo = (overrides: Partial<IResenaRepository> = {}): IResenaRepository => ({
   findById: vi.fn().mockResolvedValue(null),
@@ -32,6 +29,12 @@ const makeFeedCache = (): IFeedCache => ({
   invalidate: vi.fn().mockResolvedValue(undefined),
 })
 
+const makeAnimeCache = (): ICache<string, any> => ({
+  get: vi.fn().mockReturnValue(undefined),
+  set: vi.fn(),
+  delete: vi.fn(),
+})
+
 describe('CrearResena', () => {
   const baseInput = {
     usuarioId: 'u1',
@@ -44,13 +47,13 @@ describe('CrearResena', () => {
 
   it('lanza AppError si la calificación es menor a 1', async () => {
     const repo = makeRepo()
-    const uc = new CrearResena(repo, makeFeedCache())
+    const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
     await expect(uc.execute({ ...baseInput, calificacion: 0 })).rejects.toThrow()
   })
 
   it('lanza AppError si la calificación es mayor a 10', async () => {
     const repo = makeRepo()
-    const uc = new CrearResena(repo, makeFeedCache())
+    const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
     await expect(uc.execute({ ...baseInput, calificacion: 11 })).rejects.toThrow()
   })
 
@@ -58,14 +61,14 @@ describe('CrearResena', () => {
     const repo = makeRepo({
       findByUsuarioYAnime: vi.fn().mockResolvedValue({ id: 'existente' }),
     })
-    const uc = new CrearResena(repo, makeFeedCache())
+    const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
     await expect(uc.execute(baseInput)).rejects.toMatchObject({ statusCode: 409 })
   })
 
   it('crea la reseña correctamente y llama a upsert', async () => {
     const upsert = vi.fn().mockResolvedValue({ id: 'r1', calificacion: 8 })
     const repo = makeRepo({ upsert })
-    const uc = new CrearResena(repo, makeFeedCache())
+    const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
 
     const result = await uc.execute(baseInput)
 

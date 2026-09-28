@@ -136,24 +136,32 @@ async function asegurarUsuarioDB(user: any) {
   }
 }
 
+export async function verifyToken(token: string): Promise<string | null> {
+  try {
+    const cachedId = getCachedUserId(token)
+    if (cachedId) return cachedId
+
+    const { data, error } = await supabase.auth.getUser(token)
+    if (error || !data.user) return null
+
+    await asegurarUsuarioDB(data.user)
+
+    setCachedUserId(token, data.user.id)
+    return data.user.id
+  } catch {
+    return null
+  }
+}
+
 export const authMiddleware = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const token = req.headers.authorization?.replace('Bearer ', '')
   if (!token) return res.status(401).json({ error: 'Token requerido' })
 
   try {
-    const cachedId = getCachedUserId(token)
-    if (cachedId) {
-      req.userId = cachedId
-      return next()
-    }
-
-    const { data, error } = await supabase.auth.getUser(token)
-    if (error || !data.user) return res.status(401).json({ error: 'Token inválido o expirado' })
-
-    await asegurarUsuarioDB(data.user)
-
-    setCachedUserId(token, data.user.id)
-    req.userId = data.user.id
+    const userId = await verifyToken(token)
+    if (!userId) return res.status(401).json({ error: 'Token inválido o expirado' })
+    
+    req.userId = userId
     next()
   } catch (err) {
     next(err)

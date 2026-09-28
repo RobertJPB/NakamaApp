@@ -185,4 +185,50 @@ export class PrismaAnimeRepository implements IAnimeRepository {
       }
     })
   }
+
+  async limpiarSinopsisTodas(): Promise<string[]> {
+    const animes = await prisma.anime.findMany({ select: { externalId: true } })
+    await prisma.anime.updateMany({ data: { sinopsis: null } })
+    return animes.map((a: any) => a.externalId).filter(Boolean) as string[]
+  }
+
+  async upsertFromJikan(externalId: string, data: Partial<Anime>): Promise<{ operacion: 'agregado' | 'actualizado' }> {
+    const existente = await prisma.anime.findUnique({
+      where: { externalId },
+    })
+
+    if (existente) {
+      await prisma.anime.update({
+        where: { externalId },
+        data: {
+          estadoEmision: data.estadoEmision,
+          episodios: data.episodios,
+          ...(!existente.imagenUrl && data.imagenUrl ? { imagenUrl: data.imagenUrl } : {}),
+          ...(!existente.sinopsis && data.sinopsis ? { sinopsis: data.sinopsis } : {}),
+        },
+      })
+      return { operacion: 'actualizado' }
+    } else {
+      await prisma.anime.create({
+        data: {
+          externalId,
+          titulo: data.titulo || '',
+          tituloJapones: data.tituloJapones || '',
+          imagenUrl: data.imagenUrl || null,
+          sinopsis: data.sinopsis || null,
+          estadoEmision: data.estadoEmision || 'Currently Airing',
+          episodios: data.episodios || null,
+          duracionMin: data.duracionMin || null,
+          temporada: data.temporada || null,
+          anio: data.anio || null,
+          tipo: data.tipo || 'TV',
+          estudio: data.estudio || null,
+          calificacionPromedio: 0,
+          totalResenas: 0,
+          totalEnListas: 0,
+        },
+      })
+      return { operacion: 'agregado' }
+    }
+  }
 }

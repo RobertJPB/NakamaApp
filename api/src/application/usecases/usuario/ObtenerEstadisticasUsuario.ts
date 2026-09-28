@@ -3,7 +3,7 @@ import {
   EstadisticasUsuario,
 } from '../../../domain/repositories/IEstadisticasRepository'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
-import { AppError } from '../../../presentation/middlewares/error.middleware'
+import { AppError } from '../../../domain/errors/AppError'
 
 export class ObtenerEstadisticasUsuario {
   constructor(

@@ -24,4 +24,6 @@ export interface IAnimeRepository {
   getRankingMasVistos(limit: number): Promise<RankingItem[]>
   getRankingMasGustados(limit: number): Promise<RankingItem[]>
   enriquecerConCalificaciones(items: Array<{ externalId: string }>): Promise<void>
+  limpiarSinopsisTodas(): Promise<string[]>
+  upsertFromJikan(externalId: string, data: Partial<Anime>): Promise<{ operacion: 'agregado' | 'actualizado' }>
 }

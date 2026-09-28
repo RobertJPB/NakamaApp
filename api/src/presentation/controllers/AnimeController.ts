@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import { container } from '../../infrastructure/container'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
-import { prisma } from '../../infrastructure/database/prisma/client'
+import { container } from '../../infrastructure/container'
 
 import { RedisJikanCache } from '../../infrastructure/cache/RedisJikanCache'
 
@@ -121,18 +121,15 @@ export class AnimeController {
   clearSynopsis = async (req: Request, res: Response, next: NextFunction) => {
     try {
       // 1. Limpiar sinopsis en la BD
-      const animes = await prisma.anime.findMany({ select: { externalId: true } })
-      await prisma.anime.updateMany({ data: { sinopsis: null } })
+      const animesIds = await container.animeRepo.limpiarSinopsisTodas()
 
       // 2. Invalidar caché en memoria para cada anime (fuerza re-fetch con traducción)
-      const { invalidateDetalleAnimeCache } =
-        await import('../../application/usecases/anime/ObtenerDetalleAnime')
-      for (const a of animes) {
-        if (a.externalId) invalidateDetalleAnimeCache(a.externalId)
+      for (const externalId of animesIds) {
+        if (externalId) container.animeCache.delete(`detalle_exec_${externalId}`)
       }
 
       res.json({
-        message: `Sinopsis limpiadas exitosamente. ${animes.length} animes actualizados. Caché en memoria invalidado.`,
+        message: `Sinopsis limpiadas exitosamente. ${animesIds.length} animes actualizados. Caché en memoria invalidado.`,
       })
     } catch (err) {
       next(err)

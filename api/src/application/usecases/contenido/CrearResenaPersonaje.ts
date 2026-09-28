@@ -1,5 +1,5 @@
 import { IResenaPersonajeRepository } from '../../../domain/repositories/IResenaPersonajeRepository'
-import { AppError } from '../../../presentation/middlewares/error.middleware'
+import { AppError } from '../../../domain/errors/AppError'
 
 interface Input {
   usuarioId: string

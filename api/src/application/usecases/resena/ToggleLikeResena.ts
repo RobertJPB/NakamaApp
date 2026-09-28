@@ -1,6 +1,6 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
-import { AppError } from '../../../presentation/middlewares/error.middleware'
+import { AppError } from '../../../domain/errors/AppError'
 
 export interface ToggleLikeInput {
   usuarioId: string

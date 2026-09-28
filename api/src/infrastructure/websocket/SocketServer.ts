@@ -2,42 +2,45 @@ import { Server as HttpServer } from 'http'
 import { Server, Socket } from 'socket.io'
 import { env } from '../../config/env'
 import { logger } from '../../config/logger'
+import { verifyToken } from '../auth/SupabaseAuthMiddleware'
+
+import { checkCorsOrigin } from '../../config/cors'
 
 export class SocketServer {
   private static instance: SocketServer
   private io: Server
 
   private constructor(server: HttpServer) {
-    const ALLOWED_ORIGINS = [
-      'https://nakama-app-web.vercel.app',
-      env.FRONTEND_URL,
-      'http://localhost:5173',
-      'http://127.0.0.1:5173',
-      'http://localhost:5174',
-      'http://127.0.0.1:5174',
-      ...(env.CORS_ORIGINS
-        ? env.CORS_ORIGINS.split(',')
-            .map((s) => s.trim())
-            .filter(Boolean)
-        : []),
-    ].filter(Boolean) as string[]
-
     this.io = new Server(server, {
       cors: {
-        origin: ALLOWED_ORIGINS,
+        origin: checkCorsOrigin as any,
         credentials: true,
       },
     })
 
-    this.io.on('connection', (socket: Socket) => {
-      // logger.info(`[Socket] Nuevo cliente conectado: ${socket.id}`)
-
-      socket.on('join_user_room', (userId: string) => {
-        if (userId) {
-          socket.join(`user_${userId}`)
-          // logger.info(`[Socket] Cliente ${socket.id} se unió a la sala user_${userId}`)
+    this.io.use(async (socket, next) => {
+      try {
+        const token = socket.handshake.auth.token || socket.handshake.headers.authorization?.replace('Bearer ', '')
+        if (!token) {
+          return next(new Error('Authentication error: Token requerido'))
         }
-      })
+        
+        const userId = await verifyToken(token)
+        if (!userId) {
+          return next(new Error('Authentication error: Token inválido'))
+        }
+        
+        ;(socket as any).userId = userId
+        next()
+      } catch (err) {
+        next(new Error('Authentication error: Error interno'))
+      }
+    })
+
+    this.io.on('connection', (socket: Socket) => {
+      const userId = (socket as any).userId
+      socket.join(`user_${userId}`)
+      // El cliente ya no necesita emitir 'join_user_room', se une automáticamente de forma segura.
 
       socket.on('disconnect', () => {
         // logger.info(`[Socket] Cliente desconectado: ${socket.id}`)

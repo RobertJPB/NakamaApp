@@ -1,6 +1,6 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IReporteRepository } from '../../../domain/repositories/IReporteRepository'
-import { AppError } from '../../../presentation/middlewares/error.middleware'
+import { AppError } from '../../../domain/errors/AppError'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 
 export interface ResolverReporteDTO {

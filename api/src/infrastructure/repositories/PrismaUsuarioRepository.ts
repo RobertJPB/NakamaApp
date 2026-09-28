@@ -343,4 +343,22 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
 
     return { publicaciones, resenas }
   }
+
+  async upsertDispositivo(usuarioId: string, fcmToken: string, plataforma?: string, modelo?: string): Promise<any> {
+    return prisma.dispositivo.upsert({
+      where: { fcmToken },
+      update: {
+        usuarioId,
+        plataforma,
+        modelo,
+        ultimoAcceso: new Date(),
+      },
+      create: {
+        fcmToken,
+        usuarioId,
+        plataforma,
+        modelo,
+      },
+    })
+  }
 }

@@ -52,47 +52,16 @@ supabase.auth.onAuthStateChange((event, session) => {
   }
 })
 
-// ─── In-memory GET cache ─────────────────────────────────────────────────────
-const cache = new Map<string, { data: any; expiresAt: number }>()
-const CACHE_TTL = 5 * 60 * 1000 // 5 minutos — suficiente para que el usuario naviegue sin re-fetches
-
-// Inyectar token de Supabase en cada request y manejar la caché
+// Inyectar token de Supabase en cada request
 api.interceptors.request.use(async (config) => {
   const token = await getToken()
   if (token) config.headers.Authorization = `Bearer ${token}`
-
-  // Si es un GET y está en caché, bypassear la red devolviendo la caché instantáneamente
-  if (config.method === 'get' && config.url) {
-    const key = config.url + JSON.stringify(config.params ?? {})
-    const entry = cache.get(key)
-    if (entry && Date.now() < entry.expiresAt) {
-      config.adapter = () => Promise.resolve({
-        data: entry.data,
-        status: 200,
-        statusText: 'OK',
-        headers: {},
-        config,
-        request: {}
-      } as any)
-    }
-  }
 
   return config
 })
 
 api.interceptors.response.use(
   (res) => {
-    const method = res.config.method?.toLowerCase()
-    
-    // Invalidar caché en cualquier mutación para mantener todo sincronizado
-    if (method && ['post', 'put', 'patch', 'delete'].includes(method)) {
-      cache.clear()
-    }
-    // Guardar GETs exitosos en caché
-    else if (method === 'get' && res.config.url) {
-      const key = res.config.url + JSON.stringify(res.config.params ?? {})
-      cache.set(key, { data: res.data, expiresAt: Date.now() + CACHE_TTL })
-    }
     // ─── Verificación global de logros desbloqueados ───
     if (res.data && res.data.logrosDesbloqueados && Array.isArray(res.data.logrosDesbloqueados)) {
       res.data.logrosDesbloqueados.forEach((logro: any) => {
@@ -129,10 +98,7 @@ api.interceptors.response.use(
   }
 )
 
-// Helper to get cached response before making a request
+// Helper to get cached response (desactivado a favor de React Query)
 export function getCached(url: string, params?: any): any | null {
-  const key = url + JSON.stringify(params ?? {})
-  const entry = cache.get(key)
-  if (entry && Date.now() < entry.expiresAt) return entry.data
   return null
 }

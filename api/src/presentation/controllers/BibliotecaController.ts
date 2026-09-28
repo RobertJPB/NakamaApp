@@ -1,9 +1,8 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
-import { AppError } from '../middlewares/error.middleware'
-import { prisma } from '../../infrastructure/database/prisma/client'
-import { invalidateDetalleAnimeCache } from '../../application/usecases/anime/ObtenerDetalleAnime'
+import { AppError } from '../../domain/errors/AppError'
+
 
 export class BibliotecaController {
   getLista = async (req: Request, res: Response, next: NextFunction) => {
@@ -165,11 +164,8 @@ export class BibliotecaController {
         notasPrivadas: notasPrivadas,
       })
 
-      const animeDb = await prisma.anime.findUnique({
-        where: { id: animeIdEnDb },
-        select: { externalId: true },
-      })
-      if (animeDb?.externalId) invalidateDetalleAnimeCache(animeDb.externalId)
+      const animeDb = await container.animeRepo.findById(animeIdEnDb)
+      if (animeDb?.externalId) container.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
 
       // Evaluar logros de forma asíncrona
       import('../../application/services/EvaluadorLogrosService').then(({ evaluadorLogros }) => {
@@ -238,11 +234,8 @@ export class BibliotecaController {
         animeId: animeIdEnDb,
       })
 
-      const animeDb = await prisma.anime.findUnique({
-        where: { id: animeIdEnDb },
-        select: { externalId: true },
-      })
-      if (animeDb?.externalId) invalidateDetalleAnimeCache(animeDb.externalId)
+      const animeDb = await container.animeRepo.findById(animeIdEnDb)
+      if (animeDb?.externalId) container.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
 
       res.status(204).send()
     } catch (err) {
@@ -256,11 +249,8 @@ export class BibliotecaController {
       const { animeId } = req.params
       const resultado = await container.toggleFavoritoBiblioteca.execute(animeId, req.userId)
 
-      const animeDb = await prisma.anime.findUnique({
-        where: { id: animeId },
-        select: { externalId: true },
-      })
-      if (animeDb?.externalId) invalidateDetalleAnimeCache(animeDb.externalId)
+      const animeDb = await container.animeRepo.findById(animeId)
+      if (animeDb?.externalId) container.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
 
       res.json(resultado)
     } catch (err) {

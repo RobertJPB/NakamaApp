@@ -9,6 +9,7 @@ allowBuilds:
   '3': prisma
   '@prisma/client': true
   '@prisma/engines': true
+  '@sentry/node-cpu-profiler': true
   esbuild: true
   prisma: true
   puppeteer: true

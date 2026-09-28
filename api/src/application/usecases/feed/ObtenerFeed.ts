@@ -1,7 +1,7 @@
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { IFeedCache } from '../../../domain/cache/IFeedCache'
-import { AppError } from '../../../presentation/middlewares/error.middleware'
+import { AppError } from '../../../domain/errors/AppError'
 
 export interface ObtenerFeedDTO {
   usuarioId: string

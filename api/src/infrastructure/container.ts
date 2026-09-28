@@ -15,8 +15,10 @@ import { PrismaResenaPersonajeRepository } from './repositories/PrismaResenaPers
 import { PrismaEstadisticasRepository } from './repositories/PrismaEstadisticasRepository'
 import { PrismaLogroRepository } from './repositories/PrismaLogroRepository'
 import { RedisFeedCache } from './cache/RedisFeedCache'
+import { crearCacheConRespaldoRedis } from './services/RedisCache'
 import { PrismaRecordatorioRepository } from './repositories/PrismaRecordatorioRepository'
 import { ReporteRepository } from './repositories/ReporteRepository'
+import { PrismaMerchandisingRepository } from './repositories/PrismaMerchandisingRepository'
 
 // Servicios
 import { KitsuService } from './external/kitsu/KitsuService'
@@ -108,8 +110,10 @@ const resenaPersonajeRepo = new PrismaResenaPersonajeRepository()
 const estadisticasRepo = new PrismaEstadisticasRepository(prisma)
 const logroRepo = new PrismaLogroRepository(prisma)
 const feedCache = new RedisFeedCache()
+const animeCache = crearCacheConRespaldoRedis<string, any>(200, 60 * 60 * 1000)
 const recordatorioRepo = new PrismaRecordatorioRepository(prisma)
 const reporteRepo = new ReporteRepository(prisma)
+const merchandisingRepo = new PrismaMerchandisingRepository(prisma)
 
 // Servicios instanciados
 const animeService = new KitsuService()
@@ -118,6 +122,7 @@ const recordatorioController = new RecordatorioController()
 // Casos de uso con dependencias inyectadas
 
 export const container = {
+  animeCache,
   // Repositorios expuestos (acceso directo desde controllers sin instanciar)
   listaMangaRepo,
   comunidadRepo,
@@ -130,6 +135,8 @@ export const container = {
   resenaRepo,
   recordatorioRepo,
   reporteRepo,
+  merchandisingRepo,
+  notificacionRepo,
 
   // Servicios
   animeService,
@@ -137,7 +144,7 @@ export const container = {
 
   // Anime
   buscarAnimes: new BuscarAnimes(animeRepo, animeService),
-  obtenerDetalleAnime: new ObtenerDetalleAnime(animeRepo, animeService, resenaRepo, prisma),
+  obtenerDetalleAnime: new ObtenerDetalleAnime(animeRepo, animeService, resenaRepo, listaRepo, animeCache),
 
   // Usuario
   registrarUsuario: new RegistrarUsuario(usuarioRepo),
@@ -161,7 +168,7 @@ export const container = {
   toggleFavoritoBiblioteca: new ToggleFavoritoBiblioteca(bibliotecaRepo),
 
   // Reseñas
-  crearResena: new CrearResena(resenaRepo, feedCache, new LogrosUseCases(logroRepo)),
+  crearResena: new CrearResena(resenaRepo, feedCache, animeCache, new LogrosUseCases(logroRepo)),
   editarResena: new EditarResena(resenaRepo),
   eliminarResena: new EliminarResena(resenaRepo),
   toggleLikeResena: new ToggleLikeResena(resenaRepo),

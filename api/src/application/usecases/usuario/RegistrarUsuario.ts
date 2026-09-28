@@ -1,6 +1,6 @@
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { Username } from '../../../domain/value-objects/Username'
-import { AppError } from '../../../presentation/middlewares/error.middleware'
+import { AppError } from '../../../domain/errors/AppError'
 
 export interface RegistrarUsuarioDTO {
   id: string

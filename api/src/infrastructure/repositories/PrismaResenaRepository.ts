@@ -95,7 +95,7 @@ export class PrismaResenaRepository implements IResenaRepository {
       esPublica: data.esPublica ?? true,
       fechaVisto: data.fechaVisto,
       etiquetas: data.etiquetas ?? [],
-      editadoEn: data.editadoEn ? new Date() : undefined,
+      editadoEn: data.editadoEn,
     }
     const raw = await prisma.resena.upsert({
       where: { usuarioId_animeId: { usuarioId: data.usuarioId!, animeId: data.animeId! } },
@@ -115,38 +115,46 @@ export class PrismaResenaRepository implements IResenaRepository {
     })
 
     if (existente) {
-      await prisma.reaccionResena.delete({
-        where: { usuarioId_resenaId: { usuarioId, resenaId } },
-      })
-      await prisma.resena.update({
-        where: { id: resenaId },
-        data: { totalLikes: { decrement: 1 } },
-      })
+      try {
+        await prisma.reaccionResena.delete({
+          where: { usuarioId_resenaId: { usuarioId, resenaId } },
+        })
+        await prisma.resena.update({
+          where: { id: resenaId },
+          data: { totalLikes: { decrement: 1 } },
+        })
+      } catch (e: any) {
+        if (e.code !== 'P2025') throw e
+      }
       return { accion: 'unliked' as const }
     }
 
-    await prisma.reaccionResena.create({ data: { usuarioId, resenaId } })
-    const resena = await prisma.resena.update({
-      where: { id: resenaId },
-      data: { totalLikes: { increment: 1 } },
-    })
-
-    if (resena.usuarioId !== usuarioId) {
-      const noti = await prisma.notificacion.create({
-        data: {
-          usuarioId: resena.usuarioId,
-          tipo: 'like_resena',
-          actorId: usuarioId,
-          referenciaId: resena.id,
-          mensaje: 'Le dio me gusta a tu reseña.',
-        },
-        include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
+    try {
+      await prisma.reaccionResena.create({ data: { usuarioId, resenaId } })
+      const resena = await prisma.resena.update({
+        where: { id: resenaId },
+        data: { totalLikes: { increment: 1 } },
       })
-      try {
-        SocketServer.getInstance().emitToUser(resena.usuarioId, 'nueva_notificacion', noti)
-      } catch {
-        /* ignorar */
+
+      if (resena.usuarioId !== usuarioId) {
+        const noti = await prisma.notificacion.create({
+          data: {
+            usuarioId: resena.usuarioId,
+            tipo: 'like_resena',
+            actorId: usuarioId,
+            referenciaId: resena.id,
+            mensaje: 'Le dio me gusta a tu reseña.',
+          },
+          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
+        })
+        try {
+          SocketServer.getInstance().emitToUser(resena.usuarioId, 'nueva_notificacion', noti)
+        } catch {
+          /* ignorar */
+        }
       }
+    } catch (e: any) {
+      if (e.code !== 'P2002') throw e
     }
 
     return { accion: 'liked' as const }

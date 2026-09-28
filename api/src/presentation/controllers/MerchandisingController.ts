@@ -1,9 +1,8 @@
 import { Request, Response } from 'express'
 import { MerchandisingScraperService } from '../../application/services/merchandising/MerchandisingScraperService'
 import { MangaVolumesProvider } from '../../application/services/merchandising/providers/MangaVolumesProvider'
-import { PrismaClient } from '@prisma/client'
+import { container } from '../../infrastructure/container'
 
-const prisma = new PrismaClient()
 const mangaProvider = new MangaVolumesProvider()
 
 export class MerchandisingController {
@@ -52,37 +51,9 @@ export class MerchandisingController {
       const limit = Math.min(96, parseInt(req.query.limit as string) || 48)
       const skip = (page - 1) * limit
 
-      const where: any = {}
-
-      if (q) {
-        where.OR = [
-          { titulo: { contains: q, mode: 'insensitive' } },
-          { animeTitulo: { contains: q, mode: 'insensitive' } },
-        ]
-      }
-
-      if (categoria) {
-        where.categoria = { equals: categoria, mode: 'insensitive' }
-      }
-
-      if (anime) {
-        where.animeTitulo = { contains: anime, mode: 'insensitive' }
-      }
-
       let [items, total] = await Promise.all([
-        prisma.merchandisingItem.findMany({
-          where,
-          orderBy: [
-            // Categorías con nombre van primero (figuras, mangas, posters, ropa)
-            // 'musica' va antes de null alfabéticamente, pero las ponemos al final
-            // manualmente reordenando: primero no-musica, luego musica, luego null
-            { categoria: { sort: 'asc', nulls: 'last' } },
-            { creadoEn: 'desc' },
-          ],
-          skip,
-          take: limit,
-        }),
-        prisma.merchandisingItem.count({ where }),
+        container.merchandisingRepo.buscar(q, categoria, anime, skip, limit),
+        container.merchandisingRepo.contar(q, categoria, anime)
       ])
 
       // ── Fallback dinámico para mangas ────────────────────────────────────
@@ -103,18 +74,16 @@ export class MerchandisingController {
             // Persistir en BD para acelerar futuras consultas
             const inserted: typeof items = []
             for (const item of mangaItems) {
-              const exists = await prisma.merchandisingItem.findFirst({ where: { url: item.url } })
+              const exists = await container.merchandisingRepo.findByUrl(item.url)
               if (!exists) {
-                const created = await prisma.merchandisingItem.create({
-                  data: {
-                    animeTitulo: searchTerm.toLowerCase(),
-                    titulo: item.titulo,
-                    precio: item.precio || '',
-                    imagenUrl: item.imagen || '',
-                    url: item.url,
-                    tienda: item.tienda || 'Amazon',
-                    categoria: 'mangas',
-                  },
+                const created = await container.merchandisingRepo.create({
+                  animeTitulo: searchTerm.toLowerCase(),
+                  titulo: item.titulo,
+                  precio: item.precio || '',
+                  imagenUrl: item.imagen || '',
+                  url: item.url,
+                  tienda: item.tienda || 'Amazon',
+                  categoria: 'mangas',
                 })
                 inserted.push(created)
               } else {
@@ -162,14 +131,7 @@ export class MerchandisingController {
       }
 
       // 1. Buscar en BD primero
-      const dbItems = await prisma.merchandisingItem.findMany({
-        where: {
-          animeTitulo: { contains: anime, mode: 'insensitive' },
-          categoria: 'mangas',
-        },
-        orderBy: { creadoEn: 'asc' },
-        take: limit,
-      })
+      const dbItems = await container.merchandisingRepo.findPorAnime(anime, 'mangas', limit)
 
       // 2. Si la BD tiene suficientes, los devolvemos
       if (dbItems.length >= 5) {
@@ -188,16 +150,14 @@ export class MerchandisingController {
       for (const item of mangaItems) {
         if (existingUrls.has(item.url)) continue
         try {
-          const created = await prisma.merchandisingItem.create({
-            data: {
-              animeTitulo: anime.toLowerCase(),
-              titulo: item.titulo,
-              precio: item.precio || '',
-              imagenUrl: item.imagen || '',
-              url: item.url,
-              tienda: item.tienda || 'Amazon',
-              categoria: 'mangas',
-            },
+          const created = await container.merchandisingRepo.create({
+            animeTitulo: anime.toLowerCase(),
+            titulo: item.titulo,
+            precio: item.precio || '',
+            imagenUrl: item.imagen || '',
+            url: item.url,
+            tienda: item.tienda || 'Amazon',
+            categoria: 'mangas',
           })
           saved.push(created)
           existingUrls.add(item.url)
@@ -219,23 +179,7 @@ export class MerchandisingController {
    */
   tendencias = async (req: Request, res: Response): Promise<void> => {
     try {
-      const [figuras, mangas, ropa] = await Promise.all([
-        prisma.merchandisingItem.findMany({
-          where: { categoria: 'figuras', imagenUrl: { not: null } },
-          orderBy: { creadoEn: 'desc' },
-          take: 4,
-        }),
-        prisma.merchandisingItem.findMany({
-          where: { categoria: 'mangas', imagenUrl: { not: null } },
-          orderBy: { creadoEn: 'desc' },
-          take: 1,
-        }),
-        prisma.merchandisingItem.findMany({
-          where: { categoria: 'ropa', imagenUrl: { not: null } },
-          orderBy: { creadoEn: 'desc' },
-          take: 1,
-        }),
-      ])
+      const { figuras, mangas, ropa } = await container.merchandisingRepo.findTendencias()
 
       // Interleave items (mix them up a bit)
       const tendencias = [...figuras]

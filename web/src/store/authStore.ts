@@ -1,10 +1,18 @@
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
+import { UsuarioPerfil } from '@nakama/shared'
+
+export interface UsuarioAutenticado extends UsuarioPerfil {
+  email?: string
+  rol?: string
+  plan?: string
+  [key: string]: any // Permite campos extras dinámicos mientras se formalizan
+}
 
 interface AuthState {
-  usuario:    any | null
+  usuario:    UsuarioAutenticado | null
   cargando:   boolean
-  setUsuario: (usuario: any | null) => void
+  setUsuario: (usuario: UsuarioAutenticado | null) => void
   signOut:    () => Promise<void>
 }
 

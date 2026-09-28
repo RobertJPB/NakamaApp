@@ -1,7 +1,7 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { StripeService } from '../../application/services/pagos/StripeService'
-import { AppError } from '../middlewares/error.middleware'
+import { AppError } from '../../domain/errors/AppError'
 import { container } from '../../infrastructure/container'
 
 const stripeService = new StripeService()

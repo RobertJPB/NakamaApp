@@ -1,10 +1,5 @@
 import cron from 'node-cron'
 import { container } from '../../infrastructure/container'
-import { PrismaClient } from '@prisma/client'
-import { SocketServer } from '../../infrastructure/websocket/SocketServer'
-import { EmailService } from '../../application/services/EmailService'
-
-const prisma = new PrismaClient()
 const emailService = new EmailService()
 
 export class RecordatoriosJob {
@@ -25,7 +20,7 @@ export class RecordatoriosJob {
 
         // Crear notificaciones masivamente o una por una
         for (const recordatorio of pendientes) {
-          const noti = await prisma.notificacion.create({
+          const noti = await container.notificacionRepo.create({
             data: {
               usuarioId: recordatorio.usuarioId,
               tipo: 'estreno_anime',
@@ -48,10 +43,7 @@ export class RecordatoriosJob {
 
           try {
             // Obtener el email del usuario para enviarle el correo
-            const user = await prisma.usuario.findUnique({
-              where: { id: recordatorio.usuarioId },
-              select: { email: true },
-            })
+            const user = await container.usuarioRepo.findById(recordatorio.usuarioId)
             if (user && user.email) {
               const linkAnime = `${process.env.FRONTEND_URL || 'https://nakama-app.com'}/anime/${recordatorio.externalId}`
               await emailService.notificarEstreno(user.email, recordatorio.titulo, linkAnime)

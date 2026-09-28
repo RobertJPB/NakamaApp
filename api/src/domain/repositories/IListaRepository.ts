@@ -18,4 +18,5 @@ export interface IListaRepository {
   delete(usuarioId: string, animeId: string): Promise<void>
   getStats(usuarioId: string): Promise<Record<string, number>>
   getParaRuleta(usuarioId: string): Promise<EntradaLista[]>
+  countByAnimeAndState(animeId: string, state: string): Promise<number>
 }

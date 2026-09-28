@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { container } from '../../../infrastructure/container'
 
 export class JikanSyncService {
   /**
@@ -47,47 +45,21 @@ export class JikanSyncService {
           const tipo = item.type || 'TV'
           const estudio = item.studios?.[0]?.name || null
 
-          // Verificar si existe
-          const existente = await prisma.anime.findUnique({
-            where: { externalId },
+          const { operacion } = await container.animeRepo.upsertFromJikan(externalId, {
+            titulo,
+            tituloJapones,
+            imagenUrl,
+            sinopsis,
+            estadoEmision,
+            episodios,
+            duracionMin,
+            temporada,
+            anio,
+            tipo,
+            estudio,
           })
-
-          if (existente) {
-            // Actualizar si hay nueva información (ej. nuevo episodio)
-            await prisma.anime.update({
-              where: { externalId },
-              data: {
-                estadoEmision,
-                episodios,
-                // Solo actualizar imagen si no había (para respetar personalizaciones de admin)
-                ...(!existente.imagenUrl && imagenUrl ? { imagenUrl } : {}),
-                ...(!existente.sinopsis && sinopsis ? { sinopsis } : {}),
-              },
-            })
-            actualizados++
-          } else {
-            // Crear nuevo
-            await prisma.anime.create({
-              data: {
-                externalId,
-                titulo,
-                tituloJapones,
-                imagenUrl,
-                sinopsis,
-                estadoEmision,
-                episodios,
-                duracionMin,
-                temporada,
-                anio,
-                tipo,
-                estudio,
-                calificacionPromedio: 0,
-                totalResenas: 0,
-                totalEnListas: 0,
-              },
-            })
-            agregados++
-          }
+          if (operacion === 'agregado') agregados++
+          if (operacion === 'actualizado') actualizados++
         }
 
         hasNextPage = pagination?.has_next_page || false

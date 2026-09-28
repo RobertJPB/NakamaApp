@@ -1,7 +1,5 @@
 import { Request, Response } from 'express'
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { container } from '../../infrastructure/container'
 
 export class AdminMerchController {
   // Listar items, opcionalmente filtrados por anime
@@ -9,17 +7,7 @@ export class AdminMerchController {
     try {
       const animeTitulo = req.query.anime as string
 
-      const items = await prisma.merchandisingItem.findMany({
-        where: animeTitulo
-          ? {
-              animeTitulo: {
-                contains: animeTitulo,
-                mode: 'insensitive',
-              },
-            }
-          : undefined,
-        orderBy: { creadoEn: 'desc' },
-      })
+      const items = await container.merchandisingRepo.buscar('', '', animeTitulo || '', 0, 1000)
 
       res.json({ data: items })
     } catch (error) {
@@ -38,16 +26,14 @@ export class AdminMerchController {
         return
       }
 
-      const newItem = await prisma.merchandisingItem.create({
-        data: {
-          animeTitulo: animeTitulo.toLowerCase(), // Normalizamos para que coincida en búsquedas
-          titulo,
-          precio,
-          imagenUrl,
-          url,
-          tienda,
-          categoria,
-        },
+      const newItem = await container.merchandisingRepo.create({
+        animeTitulo: animeTitulo.toLowerCase(), // Normalizamos para que coincida en búsquedas
+        titulo,
+        precio,
+        imagenUrl,
+        url,
+        tienda,
+        categoria,
       })
 
       res.status(201).json({ data: newItem })
@@ -63,17 +49,14 @@ export class AdminMerchController {
       const { id } = req.params
       const { animeTitulo, titulo, precio, imagenUrl, url, tienda, categoria } = req.body
 
-      const updatedItem = await prisma.merchandisingItem.update({
-        where: { id },
-        data: {
-          animeTitulo: animeTitulo ? animeTitulo.toLowerCase() : undefined,
-          titulo,
-          precio,
-          imagenUrl,
-          url,
-          tienda,
-          categoria,
-        },
+      const updatedItem = await container.merchandisingRepo.update(id, {
+        animeTitulo: animeTitulo ? animeTitulo.toLowerCase() : undefined,
+        titulo,
+        precio,
+        imagenUrl,
+        url,
+        tienda,
+        categoria,
       })
 
       res.json({ data: updatedItem })
@@ -88,9 +71,7 @@ export class AdminMerchController {
     try {
       const { id } = req.params
 
-      await prisma.merchandisingItem.delete({
-        where: { id },
-      })
+      await container.merchandisingRepo.delete(id)
 
       res.status(204).send()
     } catch (error) {

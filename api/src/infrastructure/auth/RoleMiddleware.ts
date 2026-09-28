@@ -1,6 +1,6 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from './SupabaseAuthMiddleware'
-import { AppError } from '../../presentation/middlewares/error.middleware'
+import { AppError } from '../../domain/errors/AppError'
 import { container } from '../container'
 
 export const requireRole = (allowedRoles: ('ADMIN' | 'MOD' | 'USER')[]) => {

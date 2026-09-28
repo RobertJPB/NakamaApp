@@ -93,4 +93,10 @@ export class PrismaListaRepository implements IListaRepository {
     })
     return rows.map(this.mapear)
   }
+
+  async countByAnimeAndState(animeId: string, state: string): Promise<number> {
+    return prisma.listaUsuario.count({
+      where: { animeId, estados: { has: state } },
+    })
+  }
 }

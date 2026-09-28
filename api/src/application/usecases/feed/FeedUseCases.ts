@@ -1,6 +1,6 @@
 import { IFeedRepository } from '../../../domain/repositories/IFeedRepository'
 import { IFeedCache } from '../../../domain/cache/IFeedCache'
-import { AppError } from '../../../presentation/middlewares/error.middleware'
+import { AppError } from '../../../domain/errors/AppError'
 
 export class CrearPublicacionFeed {
   constructor(

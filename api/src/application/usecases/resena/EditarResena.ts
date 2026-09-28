@@ -1,7 +1,7 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { Calificacion } from '../../../domain/value-objects/Calificacion'
-import { AppError } from '../../../presentation/middlewares/error.middleware'
+import { AppError } from '../../../domain/errors/AppError'
 
 export interface EditarResenaInput {
   resenaId: string
@@ -21,7 +21,7 @@ export class EditarResena implements IUseCase<EditarResenaInput, any> {
     if (!resena) throw new AppError('Reseña no encontrada', 404)
     if (resena.usuarioId !== input.usuarioId) throw new AppError('No autorizado', 403)
 
-    const calificacion = input.calificacion
+    const calificacion = input.calificacion !== undefined
       ? new Calificacion(input.calificacion).value
       : resena.calificacion
 
@@ -32,6 +32,7 @@ export class EditarResena implements IUseCase<EditarResenaInput, any> {
       contieneSpoiler: input.contieneSpoiler ?? resena.contieneSpoiler,
       esPublica: input.esPublica ?? resena.esPublica,
       etiquetas: input.etiquetas ?? resena.etiquetas,
+      editadoEn: new Date(),
     })
   }
 }

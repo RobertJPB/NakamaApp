@@ -1,6 +1,6 @@
 import { prisma } from '../database/prisma/client'
 import { IBibliotecaRepository } from '../../domain/repositories/IBibliotecaRepository'
-import { AppError } from '../../presentation/middlewares/error.middleware'
+import { AppError } from '../../domain/errors/AppError'
 import { env } from '../../config/env'
 
 export class PrismaBibliotecaRepository implements IBibliotecaRepository {

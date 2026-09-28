@@ -19,6 +19,7 @@ const envSchema = z.object({
   REDIS_URL: z.string().optional(),
   RUN_CRON: z.string().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+  SENTRY_DSN: z.string().url().optional(),
 })
 
 const _env = envSchema.safeParse(process.env)

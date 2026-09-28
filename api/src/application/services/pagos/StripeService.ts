@@ -31,7 +31,10 @@ export class StripeService {
   }
 
   async procesarWebhook(firma: string, rawBody: Buffer): Promise<void> {
-    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || 'whsec_mock'
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
+    if (!webhookSecret) {
+      throw new Error('STRIPE_WEBHOOK_SECRET no está configurado en las variables de entorno')
+    }
     let event: Stripe.Event
 
     try {
@@ -48,12 +51,20 @@ export class StripeService {
       const _subscriptionId = session.subscription as string
 
       if (usuarioId) {
-        // En producción: inyectar el repositorio para actualizar la BD
-        // await prisma.usuario.update({
-        //   where: { id: usuarioId },
-        //   data: { rol: 'PREMIUM', stripeCustomerId: customerId, stripeSubscriptionId: subscriptionId }
-        // })
-        console.log(`[Stripe Webhook] Suscripción activada para el usuario ${usuarioId}`)
+        // Activar premium de forma real e idempotente
+        const { prisma } = await import('../../infrastructure/database/prisma/client')
+        const { container } = await import('../../infrastructure/container')
+        const user = await container.usuarioRepo.findById(usuarioId)
+        
+        if (user && !user.isPlus) {
+          await prisma.usuario.update({
+            where: { id: usuarioId },
+            data: { esPremium: true }
+          })
+          console.log(`[Stripe Webhook] Suscripción activada para el usuario ${usuarioId} (Evento: ${event.id})`)
+        } else if (user) {
+          console.log(`[Stripe Webhook] El usuario ${usuarioId} ya era PREMIUM (Evento: ${event.id})`)
+        }
       }
     }
   }

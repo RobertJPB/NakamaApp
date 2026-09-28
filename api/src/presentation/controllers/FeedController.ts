@@ -1,7 +1,7 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
-import { AppError } from '../middlewares/error.middleware'
+import { AppError } from '../../domain/errors/AppError'
 
 export class FeedController {
   getFeed = async (req: AuthRequest, res: Response, next: NextFunction) => {

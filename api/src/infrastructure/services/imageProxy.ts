@@ -1,6 +1,6 @@
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
-import { AppError } from '../../presentation/middlewares/error.middleware'
+import { AppError } from '../../domain/errors/AppError'
 
 const DOMINIOS_PERMITIDOS = [
   'anilist.co',

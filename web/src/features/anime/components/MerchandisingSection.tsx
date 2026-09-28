@@ -106,32 +106,43 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
   // ── "En tendencia": 3 figuras + 1 manga + 1 ropa ─────────────────────────
   // Si falta alguna categoría, se rellena con otros productos
   const tendenciaItems = useMemo(() => {
+    const valid = (p: MerchandisingItem) => !p.imagen || !brokenImages.has(p.imagen)
+    const validFiguras = figuras.filter(valid)
+    const validMangas = mangas.filter(valid)
+    const validRopa = ropa.filter(valid)
+    const validProductos = productos.filter(valid)
+
     const seleccion: MerchandisingItem[] = []
 
     // 1. Hasta 3 figuras
-    figuras.slice(0, 3).forEach(f => seleccion.push(f))
+    validFiguras.slice(0, 3).forEach(f => seleccion.push(f))
 
     // 2. 1 manga
-    if (mangas.length > 0) seleccion.push(mangas[0])
+    if (validMangas.length > 0) seleccion.push(validMangas[0])
 
     // 3. 1 ropa
-    if (ropa.length > 0) seleccion.push(ropa[0])
+    if (validRopa.length > 0) seleccion.push(validRopa[0])
 
     // 4. Relleno con otros productos si faltan para llegar a 5 (preferiblemente no música)
     if (seleccion.length < 5) {
       const usedUrls = new Set(seleccion.map(i => i.url))
-      const candidatos = productos.filter(p => !usedUrls.has(p.url) && !esMusica(p))
+      const candidatos = validProductos.filter(p => !usedUrls.has(p.url) && !esMusica(p))
       const faltantes = 5 - seleccion.length
       seleccion.push(...candidatos.slice(0, faltantes))
     }
 
     // 5. Si la selección sigue completamente vacía (ej. solo hay música), usamos lo que haya
+    if (seleccion.length === 0 && validProductos.length > 0) {
+      seleccion.push(...validProductos.slice(0, 5))
+    }
+
+    // Si aún así no llegamos a llenar, intentamos con CUALQUIER producto disponible sin filtros
     if (seleccion.length === 0 && productos.length > 0) {
-      seleccion.push(...productos.slice(0, 5))
+       seleccion.push(...productos.slice(0, 5))
     }
 
     return seleccion.slice(0, 6)
-  }, [mangas, figuras, ropa, posters, productos])
+  }, [mangas, figuras, ropa, posters, productos, brokenImages])
 
   if ((error && productos.length === 0) || (!cargando && productos.length === 0)) {
     return null
@@ -152,9 +163,9 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
       >
         <div className={`${styles.productImage} ${item.tipoCss ? styles[item.tipoCss] : ''}`}>
           <img
-            src={item.imagen!}
+            src={item.imagen || 'https://via.placeholder.com/150?text=No+Image'}
             alt={item.titulo}
-            onError={() => markBroken(item.imagen!)}
+            onError={() => item.imagen && markBroken(item.imagen)}
           />
           {item.categoria && (
             <span className={styles.catBadge}>{item.categoria}</span>
@@ -203,9 +214,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
                   <TrendingUp size={16} color="var(--color-acento)" /> En tendencia
                 </h4>
                 <div className={styles.slider}>
-                  {tendenciaItems
-                    .filter(item => item.imagen && !brokenImages.has(item.imagen))
-                    .map((item, i) => renderProductCard(item, i, true))}
+                  {tendenciaItems.map((item, i) => renderProductCard(item, i, true))}
                 </div>
               </div>
             ) : (
@@ -213,8 +222,11 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
               categorias.map(cat => {
                 // Primero filtrar los rotos, luego tomar 6 exactos
                 const itemsToShow = cat.items
-                  .filter(item => item.imagen && !brokenImages.has(item.imagen))
+                  .filter(item => !item.imagen || !brokenImages.has(item.imagen))
                   .slice(0, 6)
+                
+                if (itemsToShow.length === 0) return null
+
                 return (
                   <div key={cat.id} className={styles.categoryGroup}>
                     <div className={styles.categoryHeader}>

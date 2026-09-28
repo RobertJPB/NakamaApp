@@ -2,8 +2,8 @@ import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { IFeedCache } from '../../../domain/cache/IFeedCache'
 import { Calificacion } from '../../../domain/value-objects/Calificacion'
-import { AppError } from '../../../presentation/middlewares/error.middleware'
-import { invalidateDetalleAnimeCache } from '../anime/ObtenerDetalleAnime'
+import { AppError } from '../../../domain/errors/AppError'
+import { ICache } from '../../../domain/cache/ICache'
 import { LogrosUseCases } from '../logros/LogrosUseCases'
 
 export interface CrearResenaInput {
@@ -22,6 +22,7 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
   constructor(
     private readonly resenaRepo: IResenaRepository,
     private readonly feedCache: IFeedCache,
+    private readonly animeCache: ICache<string, any>,
     private readonly logrosUseCases?: LogrosUseCases
   ) {}
 
@@ -44,10 +45,10 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
 
     // Invalidate the cache for this anime so the new review appears immediately
     if (input.animeExternalId) {
-      invalidateDetalleAnimeCache(input.animeExternalId)
+      this.animeCache.delete(`detalle_exec_${input.animeExternalId}`)
     } else {
       // Fallback en caso de que se pase el externalId directamente en animeId (por legacy)
-      invalidateDetalleAnimeCache(input.animeId)
+      this.animeCache.delete(`detalle_exec_${input.animeId}`)
     }
 
     let logrosDesbloqueados: any[] = []

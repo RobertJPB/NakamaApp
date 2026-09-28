@@ -24,7 +24,6 @@ coverage/
 *.sqlite3
 
 # Prisma
-api/src/infrastructure/database/prisma/migrations/
 
 # Logs
 *.log

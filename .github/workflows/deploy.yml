@@ -22,7 +22,7 @@ jobs:
           node-version: 20
           cache: pnpm
 
-      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma Client
         run: cd api && pnpm exec prisma generate --schema=src/infrastructure/database/prisma/schema.prisma

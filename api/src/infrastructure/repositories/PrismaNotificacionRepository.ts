@@ -26,4 +26,8 @@ export class PrismaNotificacionRepository implements INotificacionRepository {
       data: { leida: true },
     })
   }
+
+  async create(data: any): Promise<any> {
+    return prisma.notificacion.create(data)
+  }
 }

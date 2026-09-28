@@ -1,7 +1,5 @@
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { container } from '../../../infrastructure/container'
 
 export class StaticCategoryProvider implements MerchandisingProvider {
   readonly name = 'Nakama Shop'
@@ -20,15 +18,7 @@ export class StaticCategoryProvider implements MerchandisingProvider {
     const baseWords = title.split(' ').slice(0, 2).join(' ')
 
     try {
-      const items = await prisma.merchandisingItem.findMany({
-        where: {
-          animeTitulo: {
-            contains: baseWords,
-            mode: 'insensitive',
-          },
-        },
-        take: limit * 2, // Traemos un poco más por si hay falsos positivos
-      })
+      const items = await container.merchandisingRepo.findPorAnime(baseWords, undefined, limit * 2)
 
       // Filtramos en memoria para asegurar que haya una coincidencia razonable bidireccional
       // Ej: "Attack on Titan" incluye a "Attack on Titan", y "Attack on Titan Season 2" incluye a "Attack on Titan"

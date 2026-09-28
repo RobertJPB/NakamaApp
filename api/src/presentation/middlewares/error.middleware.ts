@@ -1,15 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import { logger } from '../../config/logger'
 
-export class AppError extends Error {
-  constructor(
-    public message: string,
-    public statusCode: number = 500
-  ) {
-    super(message)
-    this.name = 'AppError'
-  }
-}
+import { AppError } from '../../domain/errors/AppError'
 
 export const errorMiddleware = (err: Error, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof AppError) {

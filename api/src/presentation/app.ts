@@ -1,9 +1,13 @@
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
+import * as Sentry from '@sentry/node'
+import { nodeProfilingIntegration } from '@sentry/profiling-node'
 import { env } from '../config/env'
 import { limiterGeneral } from './middlewares/rateLimit'
 import { errorMiddleware } from './middlewares/error.middleware'
+import { logger } from '../config/logger'
+import pinoHttp from 'pino-http'
 import animeRoutes from './routes/anime.routes'
 import mangaRoutes from './routes/manga.routes'
 import usuarioRoutes from './routes/usuario.routes'
@@ -29,52 +33,50 @@ import { RecordatoriosJob } from './jobs/RecordatoriosJob'
 
 const app = express()
 
+if (env.SENTRY_DSN) {
+  Sentry.init({
+    dsn: env.SENTRY_DSN,
+    integrations: [
+      nodeProfilingIntegration(),
+    ],
+    tracesSampleRate: 1.0, 
+    profilesSampleRate: 1.0,
+  })
+}
+
+// Sentry Request Handler must be the first middleware
+if (env.SENTRY_DSN) {
+  Sentry.setupExpressErrorHandler(app)
+}
+
 // Necesario en Render (y Vercel/Heroku) para leer correctamente las IPs reales de los usuarios
 // y no la del balanceador de carga (si no, el rate limit bloquea a todo el mundo a la vez)
 app.set('trust proxy', 1)
 
 app.use(helmet())
 
-const ALLOWED_ORIGINS = new Set([
-  'https://nakama-app-web.vercel.app',
-  env.FRONTEND_URL,
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-  'http://localhost:5174',
-  'http://127.0.0.1:5174',
-  ...(env.CORS_ORIGINS
-    ? env.CORS_ORIGINS.split(',')
-        .map((s) => s.trim())
-        .filter(Boolean)
-    : []),
-])
+import { checkCorsOrigin } from '../config/cors'
 
 app.use(
   cors({
-    origin: (origin, cb) => {
-      // Allow requests with no origin (e.g. curl, Postman)
-      if (!origin || ALLOWED_ORIGINS.has(origin)) return cb(null, true)
-
-      // Allow any localhost/127.0.0.1 port for Vite development flexibility
-      if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
-        return cb(null, true)
-      }
-
-      // Los orígenes de producción/preview deben agregarse explícitamente
-      // (FRONTEND_URL o CORS_ORIGINS). Ya no se acepta cualquier subdominio .vercel.app.
-      cb(
-        new Error(
-          `CORS: origin ${origin} not allowed. Allowed: ${Array.from(ALLOWED_ORIGINS).join(', ')}`
-        )
-      )
-    },
+    origin: checkCorsOrigin,
     credentials: true,
   })
 )
 
+// HTTP Logger for structured access logs
+app.use(pinoHttp({ logger }))
+
 // Importante: El limitador de requests debe ir DESPUÉS de CORS para que, si el limitador
 // bloquea una petición, la respuesta de error siga teniendo los headers CORS y el navegador no lance fallo de red.
 app.use(limiterGeneral)
+
+import { PagosController } from './controllers/PagosController'
+const pagosCtrl = new PagosController()
+
+// Endpoint de webhook de Stripe DEBE ir antes del middleware express.json()
+// para que el body llegue en formato raw (Buffer) y la firma se valide correctamente.
+app.post('/api/pagos/webhook', express.raw({ type: 'application/json' }), pagosCtrl.webhook)
 
 app.use(express.json({ limit: '1mb' }))
 app.use(express.urlencoded({ limit: '1mb', extended: true }))
@@ -105,6 +107,9 @@ app.use('/api/admin', adminRoutes)
 
 // Inicializar Jobs
 RecordatoriosJob.init()
+
+// Sentry Error Handler debe ir antes de otros error handlers
+// (Note: setupExpressErrorHandler already sets up the error handler in Sentry 8+)
 
 app.use(errorMiddleware)
 
