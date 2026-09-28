@@ -21,14 +21,6 @@ export function useAuth() {
       }
     })
     if (error) throw new Error(error.message)
-    if (data.user) {
-      // Registrar en nuestra base de datos
-      await fetch(`${import.meta.env.VITE_API_URL}/api/usuarios`, {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ id: data.user.id, email, username, nombre }),
-      })
-    }
   }
 
   const signInWithGoogle = async () => {

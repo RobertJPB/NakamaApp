@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { api, getCached } from '../lib/axios'
+import { api } from '../lib/axios'
 
 export interface AnimeItem {
   externalId: string
@@ -34,16 +34,16 @@ export function useAnimes(): UseAnimesResult {
 
   // Return cached data immediately if available
   const [animes, setAnimes] = useState<AnimeItem[]>(() => {
-    return getCached('/api/animes/populares', params) ?? []
+    return []
   })
   const [cargando, setCargando] = useState(() => {
-    return !getCached('/api/animes/populares', params)
+    return true
   })
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    const cached = getCached('/api/animes/populares', params)
+    const cached = null
 
     if (cached) {
       setAnimes(cached)

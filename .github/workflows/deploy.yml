@@ -36,6 +36,9 @@ jobs:
       - name: Lint API
         run: cd api && pnpm lint
 
+      - name: Lint Web
+        run: cd web && pnpm lint
+
       - name: Test API
         run: cd api && pnpm test
         env:
@@ -46,6 +49,9 @@ jobs:
           DIRECT_URL: postgresql://test:test@localhost:5432/test
           SUPABASE_URL: https://test.supabase.co
           SUPABASE_ANON_KEY: test-anon-key
+
+      - name: Test Web
+        run: cd web && pnpm test
 
   # ── Vercel se encarga del deploy automáticamente ──────────
   # (integración nativa GitHub → Vercel, no requiere secrets en CI)

@@ -3,6 +3,7 @@ import { Usuario } from '../entities/Usuario'
 export interface IUsuarioRepository {
   findById(id: string): Promise<Usuario | null>
   findByUsername(username: string): Promise<Usuario | null>
+  findByStripeCustomerId(customerId: string): Promise<Usuario | null>
   create(data: Partial<Usuario>): Promise<Usuario>
   update(id: string, data: Partial<Usuario>): Promise<Usuario>
   delete(id: string): Promise<void>

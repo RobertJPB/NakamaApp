@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import { Layout }    from '../../../components/shared/Layout'
 import { AnimeCard } from '../../../components/ui/AnimeCard'
-import { api, getCached } from '../../../lib/axios'
+import { api } from '../../../lib/axios'
 import { useBusqueda } from '../../../hooks/useAnime'
 import { useAuth } from '../../../hooks/useAuth'
 import useEmblaCarousel from 'embla-carousel-react'
@@ -168,19 +168,19 @@ export const DescubrirPage: React.FC = () => {
   const [cargando, setCargando] = useState(false)
   const [cargandoCategorias, setCargandoCategorias] = useState(false)
 
-  const [populares,    setPopulares]    = useState<any[]>(() => getCached('/api/animes/populares') ?? [])
+  const [populares,    setPopulares]    = useState<any[]>(() => [])
 
-  const [recomendados, setRecomendados] = useState<any[]>(() => getCached(usuario ? `/api/recomendaciones/usuario/${usuario.id}` : '/api/animes/populares?page=2') ?? [])
-  const [clasicos,     setClasicos]     = useState<any[]>(() => getCached('/api/animes/populares?anio=1998') ?? [])
-  const [romance,      setRomance]      = useState<any[]>(() => getCached('/api/animes/populares?genero=Romance') ?? [])
-  const [accion,       setAccion]       = useState<any[]>(() => getCached('/api/animes/populares?genero=Action') ?? [])
-  const [comedia,      setComedia]      = useState<any[]>(() => getCached('/api/animes/populares?genero=Comedy') ?? [])
-  const [terror,       setTerror]       = useState<any[]>(() => getCached('/api/animes/populares?genero=Horror') ?? [])
-  const [scifi,        setScifi]        = useState<any[]>(() => getCached('/api/animes/populares?genero=Sci-Fi') ?? [])
-  const [fantasia,     setFantasia]     = useState<any[]>(() => getCached('/api/animes/populares?genero=Fantasy') ?? [])
-  const [deportes,     setDeportes]     = useState<any[]>(() => getCached('/api/animes/populares?genero=Sports') ?? [])
-  const [misterio,     setMisterio]     = useState<any[]>(() => getCached('/api/animes/populares?genero=Mystery') ?? [])
-  const [mecha,        setMecha]        = useState<any[]>(() => getCached('/api/animes/populares?genero=Mecha') ?? [])
+  const [recomendados, setRecomendados] = useState<any[]>(() => [])
+  const [clasicos,     setClasicos]     = useState<any[]>(() => [])
+  const [romance,      setRomance]      = useState<any[]>(() => [])
+  const [accion,       setAccion]       = useState<any[]>(() => [])
+  const [comedia,      setComedia]      = useState<any[]>(() => [])
+  const [terror,       setTerror]       = useState<any[]>(() => [])
+  const [scifi,        setScifi]        = useState<any[]>(() => [])
+  const [fantasia,     setFantasia]     = useState<any[]>(() => [])
+  const [deportes,     setDeportes]     = useState<any[]>(() => [])
+  const [misterio,     setMisterio]     = useState<any[]>(() => [])
+  const [mecha,        setMecha]        = useState<any[]>(() => [])
 
 
 
@@ -193,7 +193,7 @@ export const DescubrirPage: React.FC = () => {
     // Each category fetches and renders independently as soon as it arrives
     const fetchAndSet = (url: string, setter: (d: any[]) => void) => {
       // Show cached data immediately
-      const cached = getCached(url)
+      const cached = null
       if (cached && cached.length > 0) setter(cached)
 
       api.get(url)

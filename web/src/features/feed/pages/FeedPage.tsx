@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Layout }   from '../../../components/shared/Layout'
 import { Link, useNavigate }     from 'react-router-dom'
-import { api, getCached } from '../../../lib/axios'
+import { api } from '../../../lib/axios'
 import { useAuthStore } from '../../../store/authStore'
 import { ComposerTrigger } from '../components/ComposerTrigger'
 import { ReviewModal } from '../../anime/components/ReviewModal'
@@ -59,10 +59,10 @@ export const FeedPage: React.FC = () => {
   const usuario              = useAuthStore(s => s.usuario)
 
   // Load from cache immediately if available
-  const [feed, setFeed]  = useState<any[]>(() => getCached('/api/feed') ?? [])
-  const [cargando, setCargando] = useState(() => !getCached('/api/feed'))
+  const [feed, setFeed]  = useState<any[]>(() => [])
+  const [cargando, setCargando] = useState(() => true)
   const [hayMas, setHayMas] = useState<boolean>(() => {
-    const c = getCached('/api/feed')
+    const cached = null
     return !c || c.length >= 20
   })
   const [cargandoMas, setCargandoMas] = useState(false)
@@ -125,7 +125,7 @@ export const FeedPage: React.FC = () => {
   }
 
   useEffect(() => {
-    const cached = getCached('/api/feed')
+    const cached = null
     if (cached) {
       setFeed(cached)
       setHayMas(cached.length >= 20)

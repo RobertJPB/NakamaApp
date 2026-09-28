@@ -7,8 +7,34 @@ Nakama es una plataforma social para entusiastas del anime y el manga. Permite a
 El proyecto es un monorepo gestionado con pnpm y está dividido en tres paquetes principales:
 
 - `api/`: Backend construido con Express.js, usando TypeScript y una Clean Architecture (Domain, Application, Infrastructure, Presentation). Utiliza Prisma como ORM con PostgreSQL.
-- `web/`: Frontend construido con React (Vite) y TypeScript.
+- `web/`: Frontend construido con React (Vite) y TypeScript. Usa Zustand y React Query.
 - `packages/shared`: Tipos e interfaces compartidas entre el frontend y el backend.
+
+## Arquitectura y Decisiones
+
+### Diagrama de Arquitectura
+```mermaid
+graph TD
+    Client[Frontend React / Vite] -->|REST API| API[Backend Express.js]
+    Client -->|WebSocket| Socket[Socket.IO Server]
+    API --> DB[(PostgreSQL / Supabase)]
+    API --> Redis[(Redis Cache)]
+    Socket --> Redis
+    API --> External[Kitsu / Jikan / Stripe]
+```
+
+### Decisiones Clave
+1. **Clean Architecture**: Separación estricta de las capas de negocio, presentación, y repositorios. Los controladores no interactúan directamente con Prisma, sino con casos de uso o repositorios abstractos inyectados.
+2. **Atomicity**: Las operaciones concurrentes (como dar "Like" o seguir a un usuario) se resuelven delegando a los errores de unicidad de la DB (`P2002`) en lugar de bloqueos, para maximizar rendimiento y evitar "race conditions".
+3. **Manejo de Caché**: Las respuestas críticas de la API (como detalles de anime y el feed) están respaldadas por Redis para aliviar a la base de datos. En frontend, React Query maneja las invalidaciones y persistencia en cliente.
+4. **Seguridad**: Zod se utiliza para la validación estricta de variables de entorno y esquemas de petición. CORS está restringido explícitamente a dominios permitidos.
+
+## Capturas de Pantalla
+
+*(Añadir capturas aquí)*
+- **Feed y Home**: `![Home](/screenshots/home.png)`
+- **Perfil de Usuario**: `![Perfil](/screenshots/profile.png)`
+- **Descubrir Anime**: `![Descubrir](/screenshots/discover.png)`
 
 ## Requisitos Previos
 

@@ -10,7 +10,6 @@ const router = Router()
 const ctrl = new UsuarioController()
 const statsCtrl = new EstadisticasController(container.obtenerEstadisticasUsuario)
 
-router.post('/', ctrl.registrar)
 router.get('/me', authMiddleware, ctrl.me)
 router.get('/sugeridos', authOpcional, ctrl.sugeridos)
 router.get('/buscar', authOpcional, ctrl.buscar)

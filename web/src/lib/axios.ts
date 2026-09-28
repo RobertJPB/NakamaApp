@@ -7,26 +7,7 @@ export const api = axios.create({
   timeout: 60000, // 60 second timeout para permitir cold starts en Render
 })
 
-// ─── Deduplicación de peticiones en vuelo (para el prefetch) ──────────────
-const originalGet = api.get.bind(api)
-const inFlightGet = new Map<string, Promise<any>>()
 
-api.get = (url: string, config?: any) => {
-  // If there's an abort signal, don't deduplicate, to avoid StrictMode race conditions
-  if (config?.signal) {
-    return originalGet(url, config)
-  }
-
-  const key = url + JSON.stringify(config?.params ?? {})
-  if (inFlightGet.has(key)) {
-    return inFlightGet.get(key)!
-  }
-  const promise = originalGet(url, config).finally(() => {
-    inFlightGet.delete(key)
-  })
-  inFlightGet.set(key, promise)
-  return promise
-}
 
 // ─── Token cache ────────────────────────────────────────────────────────────
 let cachedToken: string | null = null
@@ -98,7 +79,4 @@ api.interceptors.response.use(
   }
 )
 
-// Helper to get cached response (desactivado a favor de React Query)
-export function getCached(url: string, params?: any): any | null {
-  return null
-}
+

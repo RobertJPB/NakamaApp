@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Layout }    from '../../../components/shared/Layout'
 import { useNavigate } from 'react-router-dom'
-import { api, getCached } from '../../../lib/axios'
+import { api } from '../../../lib/axios'
 import { Star, Eye, Heart, ChevronDown } from 'lucide-react'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
 import styles        from './RankingPage.module.css'
@@ -65,14 +65,14 @@ export const RankingPage: React.FC = () => {
   const navigate = useNavigate()
   const [tab,      setTab]      = useState<Tab>('puntuados')
   const [items,    setItems]    = useState<ReturnType<typeof normalizar>>(() => {
-    const cached = getCached(TAB_CONFIG['puntuados'].endpoint, { limit: 100 })
+    const cached = null
     return cached ? normalizar(Array.isArray(cached) ? cached : [], 'puntuados') : []
   })
-  const [cargando, setCargando] = useState(() => !getCached(TAB_CONFIG['puntuados'].endpoint, { limit: 100 }))
+  const [cargando, setCargando] = useState(() => true)
 
   useEffect(() => {
     const cfg = TAB_CONFIG[tab]
-    const cached = getCached(cfg.endpoint, { limit: 100 })
+    const cached = null
     
     if (cached) {
       setItems(normalizar(Array.isArray(cached) ? cached : [], tab))
@@ -114,7 +114,7 @@ export const RankingPage: React.FC = () => {
               onChange={(e) => {
                 const key = e.target.value as Tab
                 setTab(key)
-                if (!getCached(TAB_CONFIG[key].endpoint, { limit: 100 })) {
+                if (true) {
                   setCargando(true)
                 }
               }}

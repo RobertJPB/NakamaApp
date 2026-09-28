@@ -42,6 +42,11 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     return raw ? this.mapear(raw) : null
   }
 
+  async findByStripeCustomerId(customerId: string): Promise<Usuario | null> {
+    const raw = await prisma.usuario.findFirst({ where: { stripeCustomerId: customerId } })
+    return raw ? this.mapear(raw) : null
+  }
+
   async create(data: Partial<Usuario>): Promise<Usuario> {
     const raw = await prisma.usuario.create({
       data: {

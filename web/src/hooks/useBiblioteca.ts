@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { api, getCached } from '../lib/axios'
+import { api } from '../lib/axios'
 
 export function useBiblioteca(usuarioId: string | null) {
   const [lista,    setLista]    = useState<any[]>(() => {
@@ -17,7 +17,7 @@ export function useBiblioteca(usuarioId: string | null) {
   const [cargando, setCargando] = useState(() => {
     if (!usuarioId) return false
     // Only show loading if nothing is cached
-    return !getCached(`/api/biblioteca/${usuarioId}`)
+    return true
   })
 
   const cargar = useCallback(() => {

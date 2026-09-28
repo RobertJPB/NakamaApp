@@ -15,19 +15,7 @@ export class UsuarioController {
     }
   }
 
-  registrar = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const usuario = await container.registrarUsuario.execute({
-        id: req.body.id,
-        email: req.body.email,
-        username: req.body.username,
-        nombre: req.body.nombre,
-      })
-      res.status(201).json(usuario)
-    } catch (err) {
-      next(err)
-    }
-  }
+
 
   perfil = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {

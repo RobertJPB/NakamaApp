@@ -6,15 +6,7 @@ import * as Sentry from '@sentry/react'
 import App from './App'
 import './styles/variables.css'
 
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000,
-      gcTime: 10 * 60 * 1000,
-      refetchOnWindowFocus: false,
-    },
-  },
-})
+import { queryClient } from './lib/queryClient'
 
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN,

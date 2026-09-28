@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
 import { UsuarioPerfil } from '@nakama/shared'
+import { queryClient } from '../lib/queryClient'
 
 export interface UsuarioAutenticado extends UsuarioPerfil {
   email?: string
@@ -27,8 +28,6 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ usuario: null })
     
     // Limpiar caché de React Query
-    import('../main').then((m) => {
-      m.queryClient.clear()
-    }).catch(console.error)
+    queryClient.clear()
   },
 }))
