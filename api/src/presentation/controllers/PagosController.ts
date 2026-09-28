@@ -4,7 +4,7 @@ import { StripeService } from '../../application/services/pagos/StripeService'
 import { AppError } from '../../domain/errors/AppError'
 import { container } from '../../infrastructure/container'
 
-const stripeService = new StripeService()
+const stripeService = new StripeService(container.usuarioRepo)
 
 export class PagosController {
   crearCheckout = async (req: AuthRequest, res: Response, next: NextFunction) => {

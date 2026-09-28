@@ -21,7 +21,6 @@ export const STATIC_ORIGINS = new Set([
 export const checkCorsOrigin = (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
   if (!origin || STATIC_ORIGINS.has(origin)) return cb(null, true)
   if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) return cb(null, true)
-  if (/^https:\/\/nakama-[a-zA-Z0-9-]+\.vercel\.app$/.test(origin)) return cb(null, true)
 
   cb(new Error(`CORS: origin ${origin} not allowed.`))
 }

@@ -25,5 +25,10 @@ export const useAuthStore = create<AuthState>((set) => ({
   signOut: async () => {
     await supabase.auth.signOut()
     set({ usuario: null })
+    
+    // Limpiar caché de React Query
+    import('../main').then((m) => {
+      m.queryClient.clear()
+    }).catch(console.error)
   },
 }))

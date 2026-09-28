@@ -1,11 +1,15 @@
 import Stripe from 'stripe'
+import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 
-// Inicializamos Stripe con una clave ficticia o de test, en producción esto debe venir de process.env.STRIPE_SECRET_KEY
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_mock_12345', {
+const stripeSecret = process.env.STRIPE_SECRET_KEY
+if (!stripeSecret) throw new Error('STRIPE_SECRET_KEY is missing')
+
+const stripe = new Stripe(stripeSecret, {
   apiVersion: '2023-10-16' as any,
 })
 
 export class StripeService {
+  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
   async crearCheckoutSession(usuarioId: string, email: string): Promise<string | null> {
     try {
       const session = await stripe.checkout.sessions.create({
@@ -15,7 +19,7 @@ export class StripeService {
         client_reference_id: usuarioId,
         line_items: [
           {
-            price: process.env.STRIPE_PRICE_ID || 'price_mock_9999',
+            price: process.env.STRIPE_PRICE_ID,
             quantity: 1,
           },
         ],
@@ -47,23 +51,37 @@ export class StripeService {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session
       const usuarioId = session.client_reference_id
-      const _customerId = session.customer as string
-      const _subscriptionId = session.subscription as string
+      const customerId = session.customer as string
+      const subscriptionId = session.subscription as string
 
       if (usuarioId) {
-        // Activar premium de forma real e idempotente
-        const { prisma } = await import('../../infrastructure/database/prisma/client')
-        const { container } = await import('../../infrastructure/container')
-        const user = await container.usuarioRepo.findById(usuarioId)
-        
+        const user = await this.usuarioRepo.findById(usuarioId)
         if (user && !user.isPlus) {
-          await prisma.usuario.update({
-            where: { id: usuarioId },
-            data: { esPremium: true }
-          })
+          await this.usuarioRepo.update(usuarioId, { 
+            isPlus: true, 
+            stripeCustomerId: customerId, 
+            stripeSubscriptionId: subscriptionId 
+          } as any)
           console.log(`[Stripe Webhook] Suscripción activada para el usuario ${usuarioId} (Evento: ${event.id})`)
         } else if (user) {
           console.log(`[Stripe Webhook] El usuario ${usuarioId} ya era PREMIUM (Evento: ${event.id})`)
+        }
+      }
+    } else if (event.type === 'customer.subscription.deleted' || event.type === 'invoice.payment_failed') {
+      const subscription = event.data.object as Stripe.Subscription | Stripe.Invoice
+      const customerId = subscription.customer as string
+
+      if (customerId) {
+        // En un caso real tendríamos un repo method findByStripeCustomerId
+        // pero podemos buscarlo y actualizar
+        const { prisma } = await import('../../infrastructure/database/prisma/client')
+        const row = await prisma.usuario.findFirst({ where: { stripeCustomerId: customerId } })
+        if (row) {
+           await this.usuarioRepo.update(row.id, { 
+             isPlus: false, 
+             stripeSubscriptionId: undefined 
+           } as any)
+           console.log(`[Stripe Webhook] Suscripción cancelada para el usuario ${row.id}`)
         }
       }
     }

@@ -27,6 +27,8 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       isPlus: raw.esPremium ?? raw.isPlus ?? false,
       plusExpiresAt: raw.premiumHasta ?? raw.plusExpiresAt ?? undefined,
       nameStyleConfig: raw.configuracionNombre ?? raw.nameStyleConfig ?? undefined,
+      stripeCustomerId: raw.stripeCustomerId ?? undefined,
+      stripeSubscriptionId: raw.stripeSubscriptionId ?? undefined,
     }
   }
 
@@ -67,6 +69,10 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
         resenasPublicas: data.resenasPublicas,
         listasPublicas: data.listasPublicas,
         logroDestacadoId: (data as any).logroDestacadoId,
+        esPremium: data.isPlus,
+        premiumHasta: data.plusExpiresAt,
+        stripeCustomerId: data.stripeCustomerId,
+        stripeSubscriptionId: data.stripeSubscriptionId,
       },
     })
     return this.mapear(raw)

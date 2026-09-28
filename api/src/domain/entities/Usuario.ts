@@ -24,4 +24,6 @@ export interface Usuario {
     gradient?: string
     animation?: string
   }
+  stripeCustomerId?: string
+  stripeSubscriptionId?: string
 }

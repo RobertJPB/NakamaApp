@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+const safeUrl = z.string().url().refine(u => /^https?:\/\//.test(u), 'La URL debe usar http o https')
+
 export const registrarUsuarioSchema = z.object({
   id: z.string().min(1, 'El ID de Supabase es requerido'),
   email: z.string().email('Email inválido'),
@@ -8,17 +10,17 @@ export const registrarUsuarioSchema = z.object({
     .min(3, 'El username debe tener al menos 3 caracteres')
     .max(20, 'El username es muy largo'),
   nombreDisplay: z.string().min(1, 'El nombre display es requerido').max(50, 'Nombre muy largo'),
-  avatarUrl: z.string().url().optional().or(z.literal('')),
+  avatarUrl: safeUrl.optional().or(z.literal('')),
 })
 
 export const actualizarPerfilSchema = z.object({
   username: z.string().min(3).max(20).optional(),
   nombreDisplay: z.string().min(1).max(50).optional(),
-  avatarUrl: z.string().url().optional().or(z.literal('')),
-  bannerUrl: z.string().url().optional().or(z.literal('')),
-  marcoUrl: z.string().url().optional().or(z.literal('')),
+  avatarUrl: safeUrl.optional().or(z.literal('')),
+  bannerUrl: safeUrl.optional().or(z.literal('')),
+  marcoUrl: safeUrl.optional().or(z.literal('')),
   bio: z.string().max(500).optional(),
-  sitioWeb: z.string().url().optional().or(z.literal('')),
+  sitioWeb: safeUrl.optional().or(z.literal('')),
   perfilPrivado: z.boolean().optional(),
   resenasPublicas: z.boolean().optional(),
   listasPublicas: z.boolean().optional(),
@@ -48,7 +50,7 @@ export const postFeedSchema = z.object({
   soloAmigos: z.boolean().optional(),
   tipo: z.enum(['texto', 'encuesta', 'imagen']).optional(),
   opciones: z.array(z.string().max(100)).max(10).optional(),
-  imagenUrl: z.string().url().optional().or(z.literal('')),
+  imagenUrl: safeUrl.optional().or(z.literal('')),
   titulo: z.string().max(200).optional(),
   seccion: z.string().optional(),
 })
@@ -56,8 +58,8 @@ export const postFeedSchema = z.object({
 export const crearComunidadSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres').max(50),
   descripcion: z.string().max(2000).optional(),
-  imagenUrl: z.string().url().optional().or(z.literal('')),
-  bannerUrl: z.string().url().optional().or(z.literal('')),
+  imagenUrl: safeUrl.optional().or(z.literal('')),
+  bannerUrl: safeUrl.optional().or(z.literal('')),
   tipo: z.string().optional(),
 })
 

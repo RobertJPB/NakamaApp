@@ -16,7 +16,6 @@
     "@prisma/client",
     "@prisma/engines",
     "esbuild",
-    "prisma",
-    "puppeteer"
+    "prisma"
   ]
 }

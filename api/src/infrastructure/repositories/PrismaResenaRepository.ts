@@ -110,25 +110,6 @@ export class PrismaResenaRepository implements IResenaRepository {
   }
 
   async toggleLike(usuarioId: string, resenaId: string) {
-    const existente = await prisma.reaccionResena.findUnique({
-      where: { usuarioId_resenaId: { usuarioId, resenaId } },
-    })
-
-    if (existente) {
-      try {
-        await prisma.reaccionResena.delete({
-          where: { usuarioId_resenaId: { usuarioId, resenaId } },
-        })
-        await prisma.resena.update({
-          where: { id: resenaId },
-          data: { totalLikes: { decrement: 1 } },
-        })
-      } catch (e: any) {
-        if (e.code !== 'P2025') throw e
-      }
-      return { accion: 'unliked' as const }
-    }
-
     try {
       await prisma.reaccionResena.create({ data: { usuarioId, resenaId } })
       const resena = await prisma.resena.update({
@@ -153,11 +134,25 @@ export class PrismaResenaRepository implements IResenaRepository {
           /* ignorar */
         }
       }
+      return { accion: 'liked' as const }
     } catch (e: any) {
-      if (e.code !== 'P2002') throw e
+      if (e.code === 'P2002') {
+        try {
+          await prisma.reaccionResena.delete({
+            where: { usuarioId_resenaId: { usuarioId, resenaId } },
+          })
+          await prisma.resena.update({
+            where: { id: resenaId },
+            data: { totalLikes: { decrement: 1 } },
+          })
+          return { accion: 'unliked' as const }
+        } catch (err: any) {
+          if (err.code === 'P2025') return { accion: 'unliked' as const }
+          throw err
+        }
+      }
+      throw e
     }
-
-    return { accion: 'liked' as const }
   }
 
   // Cache en memoria para evitar fan-out en cada lectura

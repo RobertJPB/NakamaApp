@@ -51,47 +51,47 @@ export class PrismaFeedRepository implements IFeedRepository {
   }
 
   async toggleLike(id: string, usuarioId: string): Promise<{ accion: 'liked' | 'unliked' }> {
-    const existente = await prisma.reaccionPublicacion.findUnique({
-      where: { usuarioId_publicacionId: { usuarioId, publicacionId: id } },
-    })
-    if (existente) {
-      try {
-        await prisma.reaccionPublicacion.delete({
-          where: { usuarioId_publicacionId: { usuarioId, publicacionId: id } },
+    try {
+      await prisma.reaccionPublicacion.create({ data: { usuarioId, publicacionId: id } })
+      const pub = await prisma.publicacion.update({
+        where: { id },
+        data: { totalLikes: { increment: 1 } },
+      })
+      if (pub.usuarioId !== usuarioId) {
+        const noti = await prisma.notificacion.create({
+          data: {
+            usuarioId: pub.usuarioId,
+            tipo: 'like_resena',
+            actorId: usuarioId,
+            referenciaId: pub.id,
+            mensaje: 'Le dio me gusta a tu publicación.',
+          },
+          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
         })
-        await prisma.publicacion.update({ where: { id }, data: { totalLikes: { decrement: 1 } } })
-      } catch (e: any) {
-        if (e.code !== 'P2025') throw e
-      }
-      return { accion: 'unliked' }
-    } else {
-      try {
-        await prisma.reaccionPublicacion.create({ data: { usuarioId, publicacionId: id } })
-        const pub = await prisma.publicacion.update({
-          where: { id },
-          data: { totalLikes: { increment: 1 } },
-        })
-        if (pub.usuarioId !== usuarioId) {
-          const noti = await prisma.notificacion.create({
-            data: {
-              usuarioId: pub.usuarioId,
-              tipo: 'like_resena',
-              actorId: usuarioId,
-              referenciaId: pub.id,
-              mensaje: 'Le dio me gusta a tu publicación.',
-            },
-            include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
-          })
-          try {
-            SocketServer.getInstance().emitToUser(pub.usuarioId, 'nueva_notificacion', noti)
-          } catch {
-            /* ignorar si el socket server no está inicializado */
-          }
+        try {
+          SocketServer.getInstance().emitToUser(pub.usuarioId, 'nueva_notificacion', noti)
+        } catch {
+          /* ignorar si el socket server no está inicializado */
         }
-      } catch (e: any) {
-        if (e.code !== 'P2002') throw e
       }
       return { accion: 'liked' }
+    } catch (e: any) {
+      if (e.code === 'P2002') {
+        try {
+          await prisma.reaccionPublicacion.delete({
+            where: { usuarioId_publicacionId: { usuarioId, publicacionId: id } },
+          })
+          await prisma.publicacion.update({
+            where: { id },
+            data: { totalLikes: { decrement: 1 } },
+          })
+          return { accion: 'unliked' }
+        } catch (err: any) {
+          if (err.code === 'P2025') return { accion: 'unliked' }
+          throw err
+        }
+      }
+      throw e
     }
   }
 

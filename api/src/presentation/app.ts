@@ -39,14 +39,9 @@ if (env.SENTRY_DSN) {
     integrations: [
       nodeProfilingIntegration(),
     ],
-    tracesSampleRate: 1.0, 
-    profilesSampleRate: 1.0,
+    tracesSampleRate: 0.1, 
+    profilesSampleRate: 0.1,
   })
-}
-
-// Sentry Request Handler must be the first middleware
-if (env.SENTRY_DSN) {
-  Sentry.setupExpressErrorHandler(app)
 }
 
 // Necesario en Render (y Vercel/Heroku) para leer correctamente las IPs reales de los usuarios
@@ -101,7 +96,6 @@ app.use('/api/pagos', pagosRoutes)
 app.use('/api/logros', logroRoutes)
 app.use('/api/recomendaciones', recomendacionRoutes)
 app.use('/api/recordatorios', recordatorioRoutes)
-app.use('/api/mangas', mangaRoutes)
 app.use('/api/merchandising', merchandisingRoutes)
 app.use('/api/admin', adminRoutes)
 
@@ -109,7 +103,10 @@ app.use('/api/admin', adminRoutes)
 RecordatoriosJob.init()
 
 // Sentry Error Handler debe ir antes de otros error handlers
-// (Note: setupExpressErrorHandler already sets up the error handler in Sentry 8+)
+// (setupExpressErrorHandler configura el handler de errores en Sentry 8+ y debe ir DESPUÉS de las rutas)
+if (env.SENTRY_DSN) {
+  Sentry.setupExpressErrorHandler(app)
+}
 
 app.use(errorMiddleware)
 
