@@ -104,7 +104,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
   ].filter(c => c.items.length > 0)
 
   // ── "En tendencia": 3 figuras + 1 manga + 1 ropa ─────────────────────────
-  // Si falta alguna categoría, se rellena con posters (nunca con música)
+  // Si falta alguna categoría, se rellena con otros productos
   const tendenciaItems = useMemo(() => {
     const seleccion: MerchandisingItem[] = []
 
@@ -117,16 +117,21 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
     // 3. 1 ropa
     if (ropa.length > 0) seleccion.push(ropa[0])
 
-    // 4. Relleno con posters si faltan para llegar a 5 (nunca con música)
+    // 4. Relleno con otros productos si faltan para llegar a 5 (preferiblemente no música)
     if (seleccion.length < 5) {
       const usedUrls = new Set(seleccion.map(i => i.url))
-      const candidatos = [...figuras, ...posters].filter(p => !usedUrls.has(p.url))
+      const candidatos = productos.filter(p => !usedUrls.has(p.url) && !esMusica(p))
       const faltantes = 5 - seleccion.length
       seleccion.push(...candidatos.slice(0, faltantes))
     }
 
+    // 5. Si la selección sigue completamente vacía (ej. solo hay música), usamos lo que haya
+    if (seleccion.length === 0 && productos.length > 0) {
+      seleccion.push(...productos.slice(0, 5))
+    }
+
     return seleccion.slice(0, 6)
-  }, [mangas, figuras, ropa, posters])
+  }, [mangas, figuras, ropa, posters, productos])
 
   if ((error && productos.length === 0) || (!cargando && productos.length === 0)) {
     return null
