@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../../../hooks/useAuth'
 import { api } from '../../../lib/axios'
 import { FollowListModal } from '../../perfil/components/FollowListModal'
@@ -10,16 +11,15 @@ interface SuggestedUsersProps {
 }
 
 export const SuggestedUsers: React.FC<SuggestedUsersProps> = ({ forceLoading }) => {
-  const [sugeridos, setSugeridos] = useState<any[]>([])
-  const [cargando, setCargando] = useState(true)
   const { estaAutenticado, usuario } = useAuth()
   
   const [modalAbierto, setModalAbierto] = useState(false)
   const [siguiendo, setSiguiendo] = useState<Record<string, boolean>>({})
 
-  const fetchSugeridos = async (signal?: AbortSignal) => {
-    try {
-      const { data } = await api.get('/api/usuarios/sugeridos', { signal, timeout: 8000 })
+  const { data: sugeridos = [], isLoading } = useQuery({
+    queryKey: ['usuarios-sugeridos', estaAutenticado],
+    queryFn: async () => {
+      const { data } = await api.get('/api/usuarios/sugeridos')
       let users = Array.isArray(data) ? data : []
       // Petición del usuario: ocultar a olasbb de las sugerencias
       users = users.filter((u: any) => {
@@ -27,21 +27,10 @@ export const SuggestedUsers: React.FC<SuggestedUsersProps> = ({ forceLoading }) 
         const nombreDisplay = u.nombreDisplay?.toLowerCase() || ''
         return !username.includes('olasbb') && !nombreDisplay.includes('olasbb')
       })
-      setSugeridos(users)
-    } catch (error: any) {
-      if (error?.name === 'CanceledError' || error?.name === 'AbortError') return
-      console.error('Error fetching suggested users:', error)
-      setSugeridos([])
-    } finally {
-      setCargando(false)
-    }
-  }
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetchSugeridos(controller.signal)
-    return () => controller.abort()
-  }, [estaAutenticado])
+      return users
+    },
+    staleTime: 5 * 60 * 1000
+  })
 
   const handleFollow = async (userId: string) => {
     if (!estaAutenticado) return
@@ -58,7 +47,7 @@ export const SuggestedUsers: React.FC<SuggestedUsersProps> = ({ forceLoading }) 
     }
   }
 
-  if (cargando || forceLoading) {
+  if (isLoading || forceLoading) {
     return (
       <div className={styles.container}>
         <div className={styles.header}>
@@ -100,7 +89,7 @@ export const SuggestedUsers: React.FC<SuggestedUsersProps> = ({ forceLoading }) 
       </div>
 
       <div className={styles.list}>
-        {sugeridos.slice(0, 4).map((user, idx) => {
+        {sugeridos.slice(0, 4).map((user: any) => {
           const isFollowing = siguiendo[user.id]
           
           return (

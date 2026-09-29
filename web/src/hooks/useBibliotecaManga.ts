@@ -1,59 +1,46 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/axios'
 
 export function useBibliotecaManga(usuarioId: string | null) {
-  const [lista,    setLista]    = useState<any[]>(() => {
-    if (!usuarioId) return []
-    return getCached(`/api/biblioteca-manga/${usuarioId}`)?.lista ?? []
-  })
-  const [stats,    setStats]    = useState<any>(() => {
-    if (!usuarioId) return null
-    return getCached(`/api/biblioteca-manga/${usuarioId}/stats`)?.stats ?? null
-  })
-  const [columnas, setColumnas] = useState<any[]>(() => {
-    if (!usuarioId) return []
-    return getCached(`/api/biblioteca-manga/${usuarioId}/columnas`)?.columnas ?? []
-  })
-  const [cargando, setCargando] = useState(() => {
-    if (!usuarioId) return false
-    // Only show loading if nothing is cached
-    return true
+  const queryClient = useQueryClient()
+  const enabled = !!usuarioId
+
+  const { data: lista = [], isLoading: cargandoLista } = useQuery({
+    queryKey: ['biblioteca-manga', usuarioId],
+    queryFn: async () => {
+      const res = await api.get(`/api/biblioteca-manga/${usuarioId}`)
+      return res.data.lista ?? []
+    },
+    enabled
   })
 
-  const cargar = useCallback(() => {
-    if (!usuarioId) return
-    setCargando(true)
-    const timeout = setTimeout(() => setCargando(false), 5000)
-    Promise.all([
-      api.get(`/api/biblioteca-manga/${usuarioId}`),
-      api.get(`/api/biblioteca-manga/${usuarioId}/stats`),
-      api.get(`/api/biblioteca-manga/${usuarioId}/columnas`),
-    ])
-      .then(([listaRes, statsRes, columnasRes]) => {
-        setLista(listaRes.data.lista ?? [])
-        setStats(statsRes.data.stats ?? {})
-        setColumnas(columnasRes.data.columnas ?? [])
-      })
-      .finally(() => {
-        setCargando(false)
-        clearTimeout(timeout)
-      })
-  }, [usuarioId])
+  const { data: stats = null, isLoading: cargandoStats } = useQuery({
+    queryKey: ['biblioteca-manga-stats', usuarioId],
+    queryFn: async () => {
+      const res = await api.get(`/api/biblioteca-manga/${usuarioId}/stats`)
+      return res.data.stats ?? null
+    },
+    enabled
+  })
 
-  useEffect(() => { cargar() }, [cargar])
+  const { data: columnas = [], isLoading: cargandoColumnas } = useQuery({
+    queryKey: ['biblioteca-manga-columnas', usuarioId],
+    queryFn: async () => {
+      const res = await api.get(`/api/biblioteca-manga/${usuarioId}/columnas`)
+      return res.data.columnas ?? []
+    },
+    enabled
+  })
+
+  const cargando = cargandoLista || cargandoStats || cargandoColumnas
+
+  const cargar = () => {
+    queryClient.invalidateQueries({ queryKey: ['biblioteca-manga', usuarioId] })
+    queryClient.invalidateQueries({ queryKey: ['biblioteca-manga-stats', usuarioId] })
+    queryClient.invalidateQueries({ queryKey: ['biblioteca-manga-columnas', usuarioId] })
+  }
 
   const agregar = async (mangaId: string, estado: string, propietarioId?: string, animeInfo?: any) => {
-    // Actualización optimista
-    setLista(prev => {
-      const existe = prev.find(e => e.mangaId === mangaId)
-      if (existe) {
-        const nuevosEstados = existe.estados.includes(estado) ? existe.estados : [...existe.estados, estado]
-        return prev.map(e => e.mangaId === mangaId ? { ...e, estados: nuevosEstados } : e)
-      } else {
-        return [...prev, { mangaId, estados: [estado], episodiosVistos: 0, anime: animeInfo || { id: mangaId } }]
-      }
-    })
-
     await api.post('/api/biblioteca-manga', { mangaId, estado, propietarioId })
     cargar()
   }
@@ -64,11 +51,6 @@ export function useBibliotecaManga(usuarioId: string | null) {
   }
 
   const eliminar = async (mangaId: string, propietarioId?: string, estado?: string) => {
-    // Actualización optimista: Si 'estado' se provee, podríamos quitar solo ese estado, 
-    // pero la API actual de eliminar borra todo el registro del anime.
-    // Así que lo removemos optimísticamente.
-    setLista(prev => prev.filter(e => e.mangaId !== mangaId))
-
     await api.delete(`/api/biblioteca-manga/${mangaId}`, { data: { propietarioId, estado } })
     cargar()
   }

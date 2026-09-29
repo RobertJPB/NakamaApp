@@ -6,6 +6,7 @@ import { AnimeCard } from '../../../components/ui/AnimeCard'
 import { api } from '../../../lib/axios'
 import { useBusqueda } from '../../../hooks/useAnime'
 import { useAuth } from '../../../hooks/useAuth'
+import { useQuery, useQueries } from '@tanstack/react-query'
 import useEmblaCarousel from 'embla-carousel-react'
 import styles        from './DescubrirPage.module.css'
 
@@ -82,7 +83,7 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
   }
 
   const renderCard = (anime: any, i: number) => (
-    <div 
+    <div role="button" tabIndex={0} 
       key={`${anime.id ?? anime.externalId}-${i}`} 
       className={styles.categoriaItem}
       onClick={() => navigate(`/anime/${anime.externalId}`, { state: { initialAnime: anime } })}
@@ -131,14 +132,8 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
 }
 
 export const DescubrirPage: React.FC = () => {
-  const location = useLocation()
   const navigate = useNavigate()
-  const params = new URLSearchParams(location.search)
-  const initialQuery = params.get('q') ?? ''
-  const initialGenero = params.get('genero') ?? ''
-
   const { usuario } = useAuth()
-
   const [searchParams, setSearchParams] = useSearchParams()
 
   const query = searchParams.get('q') ?? ''
@@ -164,81 +159,69 @@ export const DescubrirPage: React.FC = () => {
   const setAnio = (v: string) => updateParam('anio', v)
   const setPage = (v: number) => updateParam('page', v.toString())
   const setVerTodos = (v: boolean) => updateParam('verTodos', v ? 'true' : null)
-  const [animes,   setAnimes]   = useState<any[]>([])
-  const [cargando, setCargando] = useState(false)
-  const [cargandoCategorias, setCargandoCategorias] = useState(false)
 
-  const [populares,    setPopulares]    = useState<any[]>(() => [])
+  const isBuscandoCategorias = !query.trim() && !genero && !tipo && !temporada && !demografia && !verTodos
 
-  const [recomendados, setRecomendados] = useState<any[]>(() => [])
-  const [clasicos,     setClasicos]     = useState<any[]>(() => [])
-  const [romance,      setRomance]      = useState<any[]>(() => [])
-  const [accion,       setAccion]       = useState<any[]>(() => [])
-  const [comedia,      setComedia]      = useState<any[]>(() => [])
-  const [terror,       setTerror]       = useState<any[]>(() => [])
-  const [scifi,        setScifi]        = useState<any[]>(() => [])
-  const [fantasia,     setFantasia]     = useState<any[]>(() => [])
-  const [deportes,     setDeportes]     = useState<any[]>(() => [])
-  const [misterio,     setMisterio]     = useState<any[]>(() => [])
-  const [mecha,        setMecha]        = useState<any[]>(() => [])
+  const queries = useQueries({
+    queries: [
+      { queryKey: ['animes', 'populares'], queryFn: () => api.get('/api/animes/populares').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'recomendados', usuario?.id], queryFn: () => api.get(usuario ? `/api/recomendaciones/usuario/${usuario.id}` : '/api/animes/populares?page=2').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'clasicos'], queryFn: () => api.get('/api/animes/populares?anio=1998').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'romance'], queryFn: () => api.get('/api/animes/populares?genero=Romance').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'accion'], queryFn: () => api.get('/api/animes/populares?genero=Action').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'comedia'], queryFn: () => api.get('/api/animes/populares?genero=Comedy').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'terror'], queryFn: () => api.get('/api/animes/populares?genero=Horror').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'scifi'], queryFn: () => api.get('/api/animes/populares?genero=Sci-Fi').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'fantasia'], queryFn: () => api.get('/api/animes/populares?genero=Fantasy').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'deportes'], queryFn: () => api.get('/api/animes/populares?genero=Sports').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'misterio'], queryFn: () => api.get('/api/animes/populares?genero=Mystery').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'mecha'], queryFn: () => api.get('/api/animes/populares?genero=Mecha').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+    ]
+  })
 
+  const [
+    { data: populares = [] },
+    { data: recomendados = [] },
+    { data: clasicos = [] },
+    { data: romance = [] },
+    { data: accion = [] },
+    { data: comedia = [] },
+    { data: terror = [] },
+    { data: scifi = [] },
+    { data: fantasia = [] },
+    { data: deportes = [] },
+    { data: misterio = [] },
+    { data: mecha = [] }
+  ] = queries
 
+  const cargandoCategorias = queries.some(q => q.isLoading)
 
+  // Búsqueda general por texto (existente)
   const { resultados, cargando: buscando } = useBusqueda(query)
 
-  // Cargar categorías principales si no hay búsqueda activa
-  useEffect(() => {
-    if (query.trim() || genero || tipo || temporada || demografia || verTodos) return;
+  // Búsqueda por filtros locales
+  const hayFiltros = genero || tipo || temporada || demografia || anio || verTodos
 
-    // Each category fetches and renders independently as soon as it arrives
-    const fetchAndSet = (url: string, setter: (d: any[]) => void) => {
-      // Show cached data immediately
-      const cached = null
-      if (cached && cached.length > 0) setter(cached)
+  const { data: animesFiltrados = [], isLoading: cargandoFiltros } = useQuery({
+    queryKey: ['animes', 'filtrados', { genero, tipo, temporada, demografia, anio, page }],
+    queryFn: async () => {
+      const p = new URLSearchParams()
+      if (genero)    p.set('genero',    genero)
+      if (tipo)      p.set('tipo',      tipo)
+      if (temporada) p.set('temporada', temporada)
+      if (demografia) p.set('demografia', demografia)
+      if (anio)       p.set('anio',       anio)
+      p.set('page', page.toString())
+      p.set('perPage', '60')
+      
+      const res = await api.get(`/api/animes/populares?${p.toString()}`)
+      return Array.isArray(res.data) ? res.data : (res.data.animes ?? [])
+    },
+    enabled: !!hayFiltros
+  })
 
-      api.get(url)
-        .then(res => {
-          const data = Array.isArray(res.data) ? res.data : (res.data.animes ?? [])
-          if (data.length > 0) setter(data)
-        })
-        .catch(() => {})
-    }
-
-    fetchAndSet('/api/animes/populares',              setPopulares)
-
-    fetchAndSet(usuario ? `/api/recomendaciones/usuario/${usuario.id}` : '/api/animes/populares?page=2',       setRecomendados)
-    fetchAndSet('/api/animes/populares?anio=1998',    setClasicos)
-    fetchAndSet('/api/animes/populares?genero=Romance', setRomance)
-    fetchAndSet('/api/animes/populares?genero=Action',  setAccion)
-    fetchAndSet('/api/animes/populares?genero=Comedy',  setComedia)
-    fetchAndSet('/api/animes/populares?genero=Horror',  setTerror)
-    fetchAndSet('/api/animes/populares?genero=Sci-Fi',  setScifi)
-    fetchAndSet('/api/animes/populares?genero=Fantasy', setFantasia)
-    fetchAndSet('/api/animes/populares?genero=Sports',  setDeportes)
-    fetchAndSet('/api/animes/populares?genero=Mystery', setMisterio)
-    fetchAndSet('/api/animes/populares?genero=Mecha',   setMecha)
-
-    setCargandoCategorias(false)
-  }, [query, genero, tipo, temporada, demografia, verTodos])
-
-  // Aplicar filtros locales
-  useEffect(() => {
-    if (!genero && !tipo && !temporada && !demografia && !anio && !verTodos) return
-    setCargando(true)
-    const params = new URLSearchParams()
-    if (genero)    params.set('genero',    genero)
-    if (tipo)      params.set('tipo',      tipo)
-    if (temporada) params.set('temporada', temporada)
-    if (demografia) params.set('demografia', demografia)
-    if (anio)       params.set('anio',       anio)
-    params.set('page', page.toString())
-    params.set('perPage', '60')
-    
-    // Usamos populares para que aplique los filtros de género/tipo/temporada/demografía en Kitsu
-    api.get(`/api/animes/populares?${params.toString()}`)
-      .then(({ data }) => setAnimes(Array.isArray(data) ? data : data.animes ?? []))
-      .finally(() => setCargando(false))
-  }, [genero, tipo, temporada, demografia, anio, page, verTodos])
+  const animes = animesFiltrados
+  const cargando = cargandoFiltros
 
   const [mostrarFiltros, setMostrarFiltros] = useState(false)
 
@@ -249,7 +232,6 @@ export const DescubrirPage: React.FC = () => {
   const handleSetAnio = (v: string) => { setAnio(v); setPage(1); setVerTodos(false); }
 
   const limpiarFiltros = () => { setGenero(''); setTipo(''); setTemporada(''); setDemografia(''); setAnio(''); setPage(1); setVerTodos(false); setQuery(''); }
-  const hayFiltros = genero || tipo || temporada || demografia || anio || verTodos
   const mostrar = query.trim() ? resultados : animes
 
   return (

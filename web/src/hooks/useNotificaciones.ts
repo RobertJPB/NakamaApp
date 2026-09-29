@@ -1,36 +1,32 @@
-import React, { useState, useEffect } from 'react'
+import React, { useEffect } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/axios'
 import { useAuth } from './useAuth'
 import { useSocket } from './useSocket'
 
 export function useNotificaciones() {
   const { estaAutenticado } = useAuth()
-  const [notificaciones, setNotificaciones] = useState<any[]>([])
-  const [loading, setLoading] = useState(false)
-
-  const fetchNotificaciones = async () => {
-    if (!estaAutenticado) return
-    try {
-      const res = await api.get('/api/notificaciones')
-      setNotificaciones(res.data)
-    } catch (err) {
-      console.error('Error fetching notificaciones', err)
-    }
-  }
-
+  const queryClient = useQueryClient()
   const socket = useSocket()
 
-  useEffect(() => {
-    if (estaAutenticado) {
-      fetchNotificaciones()
-    }
-  }, [estaAutenticado])
+  const { data: notificaciones = [], isLoading, refetch } = useQuery({
+    queryKey: ['notificaciones'],
+    queryFn: async () => {
+      const res = await api.get('/api/notificaciones')
+      return res.data
+    },
+    enabled: !!estaAutenticado,
+    refetchOnWindowFocus: true
+  })
 
   useEffect(() => {
-    if (!socket) return
+    if (!socket || !estaAutenticado) return
 
     const handleNuevaNotificacion = (noti: any) => {
-      setNotificaciones(prev => [noti, ...prev])
+      queryClient.setQueryData(['notificaciones'], (old: any) => {
+        if (!old) return [noti]
+        return [noti, ...old]
+      })
     }
     
     const handleNuevoLogro = (logro: any) => {
@@ -57,38 +53,38 @@ export function useNotificaciones() {
       socket.off('nueva_notificacion', handleNuevaNotificacion)
       socket.off('nuevo_logro', handleNuevoLogro)
     }
-  }, [socket])
+  }, [socket, estaAutenticado, queryClient])
 
-  const marcarComoLeida = async (id: string) => {
-    try {
-      await api.put(`/api/notificaciones/${id}/leer`)
-      setNotificaciones(prev => 
-        prev.map(n => n.id === id ? { ...n, leida: true } : n)
+  const marcarComoLeidaMutation = useMutation({
+    mutationFn: async (id: string) => api.put(`/api/notificaciones/${id}/leer`),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ['notificaciones'] })
+      queryClient.setQueryData(['notificaciones'], (old: any) => 
+        old?.map((n: any) => n.id === id ? { ...n, leida: true } : n) ?? []
       )
-    } catch (err) {
-      console.error(err)
-    }
-  }
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['notificaciones'] })
+  })
 
-  const marcarTodasComoLeidas = async () => {
-    try {
-      await api.put('/api/notificaciones/leer-todo')
-      setNotificaciones(prev => 
-        prev.map(n => ({ ...n, leida: true }))
+  const marcarTodasComoLeidasMutation = useMutation({
+    mutationFn: async () => api.put('/api/notificaciones/leer-todo'),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['notificaciones'] })
+      queryClient.setQueryData(['notificaciones'], (old: any) => 
+        old?.map((n: any) => ({ ...n, leida: true })) ?? []
       )
-    } catch (err) {
-      console.error(err)
-    }
-  }
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['notificaciones'] })
+  })
 
-  const noLeidas = notificaciones.filter(n => !n.leida).length
+  const noLeidas = notificaciones.filter((n: any) => !n.leida).length
 
   return {
     notificaciones,
     noLeidas,
-    loading,
-    marcarComoLeida,
-    marcarTodasComoLeidas,
-    fetchNotificaciones
+    loading: isLoading,
+    marcarComoLeida: (id: string) => marcarComoLeidaMutation.mutate(id),
+    marcarTodasComoLeidas: () => marcarTodasComoLeidasMutation.mutate(),
+    fetchNotificaciones: refetch
   }
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
 import { api } from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
@@ -155,16 +156,24 @@ const AjustesPrivacidad = () => {
   const [guardando, setGuardando] = useState(false)
   const [msg, setMsg] = useState('')
 
-  // Cargar estado real de la base de datos
+  const { data } = useQuery({
+    queryKey: ['me'],
+    queryFn: async () => {
+      const res = await api.get('/api/usuarios/me')
+      return res.data
+    },
+    staleTime: 5 * 60 * 1000
+  })
+
   useEffect(() => {
-    api.get('/api/usuarios/me').then(({ data }) => {
+    if (data) {
       setForm({
         perfilPrivado: data.perfilPrivado ?? false,
         resenasPublicas: data.resenasPublicas ?? true,
         listasPublicas: data.listasPublicas ?? true,
       })
-    }).catch(console.error)
-  }, [])
+    }
+  }, [data])
 
   const guardar = async () => {
     setGuardando(true)

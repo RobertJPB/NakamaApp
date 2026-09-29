@@ -134,7 +134,7 @@ export const PerfilPage: React.FC = () => {
     </Layout>
   )
 
-  const esMiPerfil = yo && yo.id === perfil.id
+  const esMiPerfil = !!(yo && yo.id === perfil.id)
   const favoritos = listaPublica.filter((x: any) => x.esFavorito)
 
   return (
@@ -198,10 +198,10 @@ export const PerfilPage: React.FC = () => {
             <div className={styles.statItem}>
               <strong>{perfil.totalResenas ?? resenas.length}</strong> reseñas
             </div>
-            <div className={`${styles.statItem} ${styles.statClickable}`} onClick={() => openModal('seguidores')}>
+            <div role="button" tabIndex={0} className={`${styles.statItem} ${styles.statClickable}`} onClick={() => openModal('seguidores')}>
               <strong>{perfil.totalSeguidores ?? 0}</strong> seguidores
             </div>
-            <div className={`${styles.statItem} ${styles.statClickable}`} onClick={() => openModal('siguiendo')}>
+            <div role="button" tabIndex={0} className={`${styles.statItem} ${styles.statClickable}`} onClick={() => openModal('siguiendo')}>
               <strong>{perfil.totalSiguiendo ?? 0}</strong> siguiendo
             </div>
           </div>

@@ -177,7 +177,7 @@ export const MangaPage: React.FC = () => {
   }
 
   React.useEffect(() => {
-    const entrada = lista.find(x => String(x.anime?.externalId) === String(id))
+    const entrada = lista.find((x: any) => String(x.anime?.externalId) === String(id))
     if (entrada) setIsFavoritoLocal(!!entrada.esFavorito)
   }, [lista, id])
 
@@ -462,7 +462,7 @@ export const MangaPage: React.FC = () => {
                       <div className={styles.castGrid} ref={scrollRef} onScroll={handleScroll}>
                         {listaFinal.map((p: any) => (
                           <div key={p.id} className={styles.castItem}>
-                            <div className={styles.castImgWrapper} onClick={() => setPersonajeSeleccionado(p)}>
+                            <div role="button" tabIndex={0} className={styles.castImgWrapper} onClick={() => setPersonajeSeleccionado(p)}>
                               {p.imagenUrl ? (
                                 <img src={p.imagenUrl} alt={p.nombre} loading="lazy" />
                               ) : (

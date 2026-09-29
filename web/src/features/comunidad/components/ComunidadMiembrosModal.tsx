@@ -21,8 +21,8 @@ export const ComunidadMiembrosModal: React.FC<Props> = ({
   if (!isOpen) return null
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={e => e.stopPropagation()}>
+    <div role="button" tabIndex={0} className={styles.overlay} onClick={onClose}>
+      <div role="button" tabIndex={0} className={styles.modal} onClick={e => e.stopPropagation()}>
         <div className={styles.header}>
           <h2>Miembros de la Comunidad</h2>
           <button className={styles.btnClose} onClick={onClose}><X size={20} /></button>

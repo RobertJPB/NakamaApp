@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Layout } from '../../../components/shared/Layout'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
 import { Download, Search, X, User, Tv, Save, Check, Share2, MoreVertical, Trash2, Upload } from 'lucide-react'
 import styles from './TierListPage.module.css'
@@ -33,18 +34,18 @@ const DEFAULT_TIERS: TierRow[] = [
 
 export const TierListPage: React.FC = () => {
   const { usuario } = useAuth()
+  const queryClient = useQueryClient()
   const [tiers, setTiers] = useState<TierRow[]>(DEFAULT_TIERS)
   const [pool, setPool] = useState<TierItem[]>([])
+  
   const [busqueda, setBusqueda] = useState('')
-  const [animesRes, setAnimesRes] = useState<TierItem[]>([])
-  const [personajesRes, setPersonajesRes] = useState<TierItem[]>([])
+  const [debouncedBusqueda, setDebouncedBusqueda] = useState('')
+
   const boardRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [buscando, setBuscando] = useState(false)
   const [exportando, setExportando] = useState(false)
 
   // -- Plantillas --
-  const [plantillas, setPlantillas] = useState<any[]>([])
   const [modalAbierto, setModalAbierto] = useState(false)
   const [modalCompartirAbierto, setModalCompartirAbierto] = useState(false)
   const [tierListImage, setTierListImage] = useState('')
@@ -61,78 +62,60 @@ export const TierListPage: React.FC = () => {
     return `/api/animes/proxy-image?url=${encodeURIComponent(url)}`;
   };
 
-  useEffect(() => {
-    cargarPlantillas()
-  }, [])
-
-  const cargarPlantillas = async () => {
-    try {
+  // Queries para plantillas
+  const { data: plantillas = [], refetch: cargarPlantillas } = useQuery({
+    queryKey: ['tierlist-plantillas'],
+    queryFn: async () => {
       const res = await api.get('/api/plantillas')
-      setPlantillas(res.data)
-    } catch (err) {
-      console.error(err)
+      return res.data
     }
-  }
+  })
 
-  const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const searchSeq = useRef(0)
-
-  // -- Buscador unificado con feedback progresivo --
-  // Cada tipo de resultado (animes / personajes) se muestra en cuanto llega,
-  // y los resultados previos se mantienen visibles (atenuados) mientras la
-  // nueva búsqueda está en curso, para que nunca parezca que no responde.
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value
-    setBusqueda(val)
-
-    if (searchTimeout.current) {
-      clearTimeout(searchTimeout.current)
-    }
-
-    if (val.trim().length < 2) {
-      searchSeq.current++
-      setAnimesRes([])
-      setPersonajesRes([])
-      setBuscando(false)
-      return
-    }
-
-    setBuscando(true)
-    searchTimeout.current = setTimeout(() => {
-      const seq = ++searchSeq.current
-
-      const applyAnimes = (data: any) => {
-        if (searchSeq.current !== seq) return
-        const list = Array.isArray(data) ? data : (data?.animes ?? [])
-        setAnimesRes(list.slice(0, 6))
-      }
-
-      const applyPersonajes = async (data: any) => {
-        if (searchSeq.current !== seq) return
-        let list = (Array.isArray(data) ? data : []).map((c: any) => ({
-          id: `char_${c.id}`,
-          externalId: String(c.id),
-          titulo: c.nombre || 'Desconocido',
-          imagenUrl: c.imagenUrl,
-          esPersonaje: true
-        }))
-
-        setPersonajesRes(list.slice(0, 100))
-      }
-
-      const animeReq = api.get(`/api/animes?busqueda=${encodeURIComponent(val)}&limit=6`)
-        .then(r => applyAnimes(r.data))
-        .catch(() => { if (searchSeq.current === seq) setAnimesRes([]) })
-
-      const personajesReq = api.get(`/api/animes/personajes?busqueda=${encodeURIComponent(val)}`)
-        .then(r => applyPersonajes(r.data))
-        .catch(() => { if (searchSeq.current === seq) setPersonajesRes([]) })
-
-      // Apagar el indicador cuando terminen AMBOS (con el seq correcto)
-      Promise.allSettled([animeReq, personajesReq]).then(() => {
-        if (searchSeq.current === seq) setBuscando(false)
-      })
+  // Debounce de búsqueda
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedBusqueda(busqueda)
     }, 200)
+    return () => clearTimeout(timer)
+  }, [busqueda])
+
+  const isValidSearch = debouncedBusqueda.trim().length >= 2
+
+  const { data: animesRes = [], isLoading: cargandoAnimes } = useQuery({
+    queryKey: ['tierlist-search-animes', debouncedBusqueda],
+    queryFn: async () => {
+      const val = debouncedBusqueda
+      const res = await api.get(`/api/animes?busqueda=${encodeURIComponent(val)}&limit=6`)
+      const data = Array.isArray(res.data) ? res.data : (res.data?.animes ?? [])
+      return data.slice(0, 6)
+    },
+    enabled: isValidSearch,
+    staleTime: 5 * 60 * 1000
+  })
+
+  const { data: personajesRes = [], isLoading: cargandoPersonajes } = useQuery({
+    queryKey: ['tierlist-search-personajes', debouncedBusqueda],
+    queryFn: async () => {
+      const val = debouncedBusqueda
+      const res = await api.get(`/api/animes/personajes?busqueda=${encodeURIComponent(val)}`)
+      const list = (Array.isArray(res.data) ? res.data : []).map((c: any) => ({
+        id: `char_${c.id}`,
+        externalId: String(c.id),
+        titulo: c.nombre || 'Desconocido',
+        imagenUrl: c.imagenUrl,
+        esPersonaje: true,
+        animeTitulo: c.animeTitulo
+      }))
+      return list.slice(0, 100)
+    },
+    enabled: isValidSearch,
+    staleTime: 5 * 60 * 1000
+  })
+
+  const buscando = isValidSearch && (cargandoAnimes || cargandoPersonajes)
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setBusqueda(e.target.value)
   }
 
   const handleAddItem = (item: TierItem) => {
@@ -180,8 +163,7 @@ export const TierListPage: React.FC = () => {
       const { item, sourceId } = data
 
       if (sourceId === targetId && !dragOverItemInfo) {
-        // Fallback: si soltó en sí mismo sin mover, no hacemos nada
-        // pero la lógica de abajo manejará el reordenamiento basado en X
+        // Fallback
       }
 
       if (sourceId === 'pool') {
@@ -198,14 +180,12 @@ export const TierListPage: React.FC = () => {
 
         // 2. Añadir a target
         if (targetId !== 'pool') {
-          // Calcular posición de inserción dinámicamente si es posible
           let insertIdx = -1;
           const tierElement = document.getElementById(`tier-${targetId}`);
           if (tierElement) {
              const cards = Array.from(tierElement.querySelectorAll(`[data-item-key]`));
              for (let i = 0; i < cards.length; i++) {
                const rect = cards[i].getBoundingClientRect();
-               // Ignorar la card que se está arrastrando si sigue en el DOM (en React a veces se queda fantasma)
                if (cards[i].getAttribute('data-item-key') === itemKey(item)) continue;
                
                if (e.clientX < rect.left + rect.width / 2) {
@@ -217,16 +197,12 @@ export const TierListPage: React.FC = () => {
 
           next = next.map(t => {
             if (t.id === targetId) {
-              const cleanItems = [...t.items]; // Ya no contiene 'item' por el paso 1
+              const cleanItems = [...t.items];
               
               if (insertIdx !== -1) {
-                // Ajustar insertIdx porque si venía de este mismo tier y estaba antes, el índice podría desfasarse,
-                // pero como calculamos el rect visual sobre los elementos presentes, insertIdx será relativo a la lista visual actual.
-                // Sin embargo, iteramos sobre cleanItems:
                 cleanItems.splice(insertIdx, 0, item);
                 return { ...t, items: cleanItems };
               } else if (dragOverItemInfo && dragOverItemInfo.tierId === targetId) {
-                // Fallback visual
                 const targetIdx = cleanItems.findIndex(i => itemKey(i) === dragOverItemInfo.id)
                 if (targetIdx !== -1) {
                   const finalIdx = dragOverItemInfo.position === 'left' ? targetIdx : targetIdx + 1
@@ -234,7 +210,6 @@ export const TierListPage: React.FC = () => {
                   return { ...t, items: cleanItems }
                 }
               }
-              // Al final si no
               return { ...t, items: [...cleanItems, item] }
             }
             return t;
@@ -305,11 +280,10 @@ export const TierListPage: React.FC = () => {
     setGuardando(true)
     boardRef.current.classList.add(styles.exporting)
     try {
-      // Capturar la miniatura de la tier list
       const canvas = await html2canvas(boardRef.current, {
         useCORS: true,
         backgroundColor: '#1a1a1a',
-        scale: 0.5 // Menor resolución para la portada
+        scale: 0.5
       })
       const coverImage = canvas.toDataURL('image/jpeg', 0.5)
 
@@ -319,7 +293,7 @@ export const TierListPage: React.FC = () => {
       })
       setModalAbierto(false)
       setNombrePlantilla('')
-      cargarPlantillas()
+      queryClient.invalidateQueries({ queryKey: ['tierlist-plantillas'] })
     } catch (err) {
       console.error(err)
       alert('Hubo un error al guardar la plantilla.')
@@ -350,35 +324,34 @@ export const TierListPage: React.FC = () => {
     }
   }
 
+  const eliminarPlantillaMutation = useMutation({
+    mutationFn: (id: string) => api.delete(`/api/plantillas/${id}`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tierlist-plantillas'] })
+  })
+
   const handleEliminarPlantilla = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
     if (!window.confirm('¿Seguro que deseas eliminar esta plantilla?')) {
       setOpenDropdownId(null)
       return
     }
-    try {
-      await api.delete(`/api/plantillas/${id}`)
-      setPlantillas(prev => prev.filter(p => p.id !== id))
-    } catch (err) {
-      alert('Error al eliminar la plantilla')
-    }
+    eliminarPlantillaMutation.mutate(id, {
+      onError: () => alert('Error al eliminar la plantilla')
+    })
     setOpenDropdownId(null)
   }
 
   const cargarPlantilla = (datosStr: string | any, nombrePlantilla: string) => {
     try {
-      // Soporte para la nueva estructura con coverImage
       let datosACargar = typeof datosStr === 'string' ? JSON.parse(datosStr) : datosStr
       if (datosACargar.filas) {
         setTiers(datosACargar.filas)
       } else {
-        // Formato antiguo (directamente el array de tiers)
         setTiers(datosACargar)
       }
       setPool([])
       setTitulo(nombrePlantilla)
       
-      // Asegurar que suba usando scrollIntoView en el board
       setTimeout(() => {
         if (boardRef.current) {
           boardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -460,15 +433,13 @@ export const TierListPage: React.FC = () => {
                         onDragStart={(e) => handleDragStart(e, item, tier.id)}
                         onDragOver={(e) => {
                           e.preventDefault();
-                          e.stopPropagation(); // Evitar que el contenedor tierRow lo capture
+                          e.stopPropagation(); 
                           const rect = e.currentTarget.getBoundingClientRect();
                           const x = e.clientX - rect.left;
                           const position = x < rect.width / 2 ? 'left' : 'right';
                           setDragOverItemInfo({ id: itemKey(item), tierId: tier.id, position });
                         }}
-                        onDragLeave={() => {
-                          // setDragOverItemInfo(null) se hace en handleDragLeave del tierRow o handleDrop
-                        }}
+                        onDragLeave={() => {}}
                         onDrop={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -476,7 +447,6 @@ export const TierListPage: React.FC = () => {
                         }}
                         title={item.titulo + (item.animeTitulo ? ` (${item.animeTitulo})` : '')}
                       >
-                        {/* Usar el proxy del backend para evitar problemas de CORS con html2canvas y s4.anilist.co */}
                         {item.imagenUrl && (
                           <img 
                             src={getImageUrl(item.imagenUrl)} 
@@ -511,22 +481,20 @@ export const TierListPage: React.FC = () => {
                 <p style={{ color: 'var(--color-texto-muted)', fontSize: 14 }}>Aún no hay plantillas guardadas.</p>
               ) : (
                 <div className={styles.plantillasGrid}>
-                  {plantillas.map(p => {
+                  {plantillas.map((p: any) => {
                     let imagenDestacada = null
                     try {
-                      // Intentar leer la miniatura capturada
                       const d = typeof p.datos === 'string' ? JSON.parse(p.datos) : p.datos
                       if (d.coverImage) {
                         imagenDestacada = d.coverImage
                       } else {
-                        // Fallback antiguo: extraer primera imagen
                         const items = [...(d.pozo || []), ...(d.filas || d || []).flatMap((f:any) => f.items || [])]
-                        imagenDestacada = items.find(i => i && i.imagenUrl)?.imagenUrl || null
+                        imagenDestacada = items.find((i: any) => i && i.imagenUrl)?.imagenUrl || null
                       }
                     } catch (e) {}
 
                     return (
-                      <div key={p.id} className={styles.plantillaCard} onClick={() => cargarPlantilla(p.datos, p.nombre)}>
+                      <div role="button" tabIndex={0} key={p.id} className={styles.plantillaCard} onClick={() => cargarPlantilla(p.datos, p.nombre)}>
                         {usuario && usuario.id === p.usuarioId && (
                           <div className={styles.plantillaOptions}>
                             <button 
@@ -594,12 +562,12 @@ export const TierListPage: React.FC = () => {
               <div className={`${styles.searchResults} ${buscando ? styles.searchResultsLoading : ''}`}>
                 {buscando && personajesRes.length === 0 && animesRes.length === 0 && (
                   <div className={styles.searchStatus}>
-                    <span className={styles.spinner} /> Buscando "{busqueda.trim()}"...
+                    <span className={styles.spinner} /> Buscando "{debouncedBusqueda.trim()}"...
                   </div>
                 )}
                 {!buscando && !hasResults && (
                   <div className={styles.searchStatus}>
-                    Sin resultados para "{busqueda.trim()}"
+                    Sin resultados para "{debouncedBusqueda.trim()}"
                   </div>
                 )}
                 {personajesRes.length > 0 && (
@@ -607,8 +575,8 @@ export const TierListPage: React.FC = () => {
                     <div className={styles.resultSection}>
                       <User size={12} /> Personajes
                     </div>
-                    {personajesRes.map(res => (
-                      <div key={`char_${res.externalId}`} className={styles.resultItem} onClick={() => handleAddItem(res)}>
+                    {personajesRes.map((res: any) => (
+                      <div role="button" tabIndex={0} key={`char_${res.externalId}`} className={styles.resultItem} onClick={() => handleAddItem(res)}>
                         <img src={res.imagenUrl} alt={res.titulo} className={`${styles.resultImg} ${styles.resultImgChar}`} />
                         <div>
                           <span className={styles.resultTitle}>{res.titulo}</span>
@@ -625,8 +593,8 @@ export const TierListPage: React.FC = () => {
                     <div className={styles.resultSection}>
                       <Tv size={12} /> Animes
                     </div>
-                    {animesRes.map(res => (
-                      <div key={res.externalId} className={styles.resultItem} onClick={() => handleAddItem(res)}>
+                    {animesRes.map((res: any) => (
+                      <div role="button" tabIndex={0} key={res.externalId} className={styles.resultItem} onClick={() => handleAddItem(res)}>
                         <img src={res.imagenUrl} alt={res.titulo} className={styles.resultImg} />
                         <span className={styles.resultTitle}>{res.titulo}</span>
                       </div>
@@ -699,8 +667,8 @@ export const TierListPage: React.FC = () => {
 
       {/* Modal Guardar Plantilla */}
       {modalAbierto && (
-        <div className={styles.modalOverlay} onClick={() => setModalAbierto(false)}>
-          <div className={styles.modalContent} onClick={e => e.stopPropagation()}>
+        <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={() => setModalAbierto(false)}>
+          <div role="button" tabIndex={0} className={styles.modalContent} onClick={e => e.stopPropagation()}>
             <h3>Guardar Plantilla</h3>
             <p style={{ fontSize: 14, color: 'var(--color-texto-suave)', marginBottom: 16 }}>
               Dale un nombre a tu plantilla para que otros puedan usarla.

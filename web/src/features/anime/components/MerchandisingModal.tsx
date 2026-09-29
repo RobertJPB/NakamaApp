@@ -56,7 +56,7 @@ export const MerchandisingModal: React.FC<MerchandisingModalProps> = ({
   ].filter(c => c.items.length > 0)
 
   return (
-    <div className={styles.overlay} onClick={handleBackdropClick}>
+    <div role="button" tabIndex={0} className={styles.overlay} onClick={handleBackdropClick}>
       <div className={styles.modal}>
         <div className={styles.header}>
           <div className={styles.titleRow}>

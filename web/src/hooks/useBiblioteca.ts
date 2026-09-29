@@ -1,59 +1,46 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/axios'
 
 export function useBiblioteca(usuarioId: string | null) {
-  const [lista,    setLista]    = useState<any[]>(() => {
-    if (!usuarioId) return []
-    return getCached(`/api/biblioteca/${usuarioId}`)?.lista ?? []
-  })
-  const [stats,    setStats]    = useState<any>(() => {
-    if (!usuarioId) return null
-    return getCached(`/api/biblioteca/${usuarioId}/stats`)?.stats ?? null
-  })
-  const [columnas, setColumnas] = useState<any[]>(() => {
-    if (!usuarioId) return []
-    return getCached(`/api/biblioteca/${usuarioId}/columnas`)?.columnas ?? []
-  })
-  const [cargando, setCargando] = useState(() => {
-    if (!usuarioId) return false
-    // Only show loading if nothing is cached
-    return true
+  const queryClient = useQueryClient()
+  const enabled = !!usuarioId
+
+  const { data: lista = [], isLoading: cargandoLista } = useQuery({
+    queryKey: ['biblioteca', usuarioId],
+    queryFn: async () => {
+      const res = await api.get(`/api/biblioteca/${usuarioId}`)
+      return res.data.lista ?? []
+    },
+    enabled
   })
 
-  const cargar = useCallback(() => {
-    if (!usuarioId) return
-    setCargando(true)
-    const timeout = setTimeout(() => setCargando(false), 5000)
-    Promise.all([
-      api.get(`/api/biblioteca/${usuarioId}`),
-      api.get(`/api/biblioteca/${usuarioId}/stats`),
-      api.get(`/api/biblioteca/${usuarioId}/columnas`),
-    ])
-      .then(([listaRes, statsRes, columnasRes]) => {
-        setLista(listaRes.data.lista ?? [])
-        setStats(statsRes.data.stats ?? {})
-        setColumnas(columnasRes.data.columnas ?? [])
-      })
-      .finally(() => {
-        setCargando(false)
-        clearTimeout(timeout)
-      })
-  }, [usuarioId])
+  const { data: stats = null, isLoading: cargandoStats } = useQuery({
+    queryKey: ['biblioteca-stats', usuarioId],
+    queryFn: async () => {
+      const res = await api.get(`/api/biblioteca/${usuarioId}/stats`)
+      return res.data.stats ?? null
+    },
+    enabled
+  })
 
-  useEffect(() => { cargar() }, [cargar])
+  const { data: columnas = [], isLoading: cargandoColumnas } = useQuery({
+    queryKey: ['biblioteca-columnas', usuarioId],
+    queryFn: async () => {
+      const res = await api.get(`/api/biblioteca/${usuarioId}/columnas`)
+      return res.data.columnas ?? []
+    },
+    enabled
+  })
+
+  const cargando = cargandoLista || cargandoStats || cargandoColumnas
+
+  const cargar = () => {
+    queryClient.invalidateQueries({ queryKey: ['biblioteca', usuarioId] })
+    queryClient.invalidateQueries({ queryKey: ['biblioteca-stats', usuarioId] })
+    queryClient.invalidateQueries({ queryKey: ['biblioteca-columnas', usuarioId] })
+  }
 
   const agregar = async (animeId: string, estado: string, propietarioId?: string, animeInfo?: any) => {
-    // Actualización optimista
-    setLista(prev => {
-      const existe = prev.find(e => e.animeId === animeId)
-      if (existe) {
-        const nuevosEstados = existe.estados.includes(estado) ? existe.estados : [...existe.estados, estado]
-        return prev.map(e => e.animeId === animeId ? { ...e, estados: nuevosEstados } : e)
-      } else {
-        return [...prev, { animeId, estados: [estado], episodiosVistos: 0, anime: animeInfo || { id: animeId } }]
-      }
-    })
-
     await api.post('/api/biblioteca', { animeId, estado, propietarioId })
     cargar()
   }
@@ -64,11 +51,6 @@ export function useBiblioteca(usuarioId: string | null) {
   }
 
   const eliminar = async (animeId: string, propietarioId?: string, estado?: string) => {
-    // Actualización optimista: Si 'estado' se provee, podríamos quitar solo ese estado, 
-    // pero la API actual de eliminar borra todo el registro del anime.
-    // Así que lo removemos optimísticamente.
-    setLista(prev => prev.filter(e => e.animeId !== animeId))
-
     await api.delete(`/api/biblioteca/${animeId}`, { data: { propietarioId, estado } })
     cargar()
   }

@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import { api } from '../../../lib/axios'
 import { Shield, CheckCircle, AlertTriangle, MessageSquare, User, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import styles from './AdminModeracionPage.module.css'
 
 interface Reporte {
@@ -28,36 +29,29 @@ interface Reporte {
 }
 
 export const AdminModeracionPage: React.FC = () => {
-  const [reportes, setReportes] = useState<Reporte[]>([])
-  const [cargando, setCargando] = useState(true)
   const [filtro, setFiltro] = useState<'PENDIENTE' | 'RESUELTO' | 'DESCARTADO'>('PENDIENTE')
+  const queryClient = useQueryClient()
 
-  const fetchReportes = async () => {
-    try {
-      setCargando(true)
+  const { data: reportes = [], isLoading: cargando } = useQuery({
+    queryKey: ['admin-reportes', filtro],
+    queryFn: async () => {
       const res = await api.get(`/api/reportes?estado=${filtro}`)
-      setReportes(res.data)
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setCargando(false)
+      return res.data as Reporte[]
     }
-  }
+  })
 
-  useEffect(() => {
-    fetchReportes()
-  }, [filtro])
+  const resolverMutation = useMutation({
+    mutationFn: async ({ id, estado, notasAdmin }: { id: string, estado: string, notasAdmin: string }) => {
+      await api.put(`/api/reportes/${id}/resolver`, { estado, notasAdmin })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-reportes', filtro] })
+    },
+    onError: () => alert('Error al resolver reporte')
+  })
 
-  const resolverReporte = async (id: string, nuevoEstado: 'RESUELTO' | 'DESCARTADO', notas: string) => {
-    try {
-      await api.put(`/api/reportes/${id}/resolver`, {
-        estado: nuevoEstado,
-        notasAdmin: notas
-      })
-      fetchReportes()
-    } catch (error) {
-      alert('Error al resolver reporte')
-    }
+  const resolverReporte = (id: string, nuevoEstado: 'RESUELTO' | 'DESCARTADO', notas: string) => {
+    resolverMutation.mutate({ id, estado: nuevoEstado, notasAdmin: notas })
   }
 
   const getIconForType = (type: string) => {

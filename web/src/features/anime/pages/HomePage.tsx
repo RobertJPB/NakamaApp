@@ -164,7 +164,7 @@ export const HomePage: React.FC = () => {
               ) : topRanking.length === 0 ? (
                 <p style={{ color: 'var(--color-texto-muted)', fontSize: 'var(--text-sm)', padding: '16px 0', textAlign: 'center' }}>No se pudo cargar el ranking.</p>
               ) : topRanking.map((anime, index) => (
-                <div 
+                <div role="button" tabIndex={0} 
                   key={anime.externalId} 
                   className={styles.rankingItem}
                   onClick={() => navigate(`/anime/${anime.externalId}`)}

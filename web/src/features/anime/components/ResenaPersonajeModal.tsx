@@ -55,8 +55,8 @@ export const ResenaPersonajeModal: React.FC<ResenaPersonajeModalProps> = ({
   }
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+    <div role="button" tabIndex={0} className={styles.overlay} onClick={onClose}>
+      <div role="button" tabIndex={0} className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
           <div className={styles.tabs}>
             <button className={`${styles.tabBtn} ${styles.tabActivo}`}>Reseñar a {personaje.nombre}</button>

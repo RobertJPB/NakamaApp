@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
+import { useQueries } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
 import { api } from '../../../lib/axios'
 import { Search, Tv, User, MessageSquare, Users, Library } from 'lucide-react'
@@ -25,48 +26,64 @@ export const SearchPage: React.FC = () => {
   const navigate = useNavigate()
 
   const [tab, setTab] = useState<Tab>('todo')
-  const [cargando, setCargando] = useState(false)
   
-  const [resultados, setResultados] = useState({
-    animes: [] as any[],
-    usuarios: [] as any[],
-    resenas: [] as any[],
-    comunidades: [] as any[],
-    listas: [] as any[],
+  const query = encodeURIComponent(q)
+  const isSearchValid = q.length >= 2
+
+  const queries = useQueries({
+    queries: [
+      {
+        queryKey: ['search-animes', query],
+        queryFn: async () => {
+          const res = await api.get(`/api/animes?busqueda=${query}&limit=20`).catch(() => ({ data: [] }))
+          return Array.isArray(res.data) ? res.data : (res.data.animes ?? [])
+        },
+        enabled: isSearchValid,
+      },
+      {
+        queryKey: ['search-usuarios', query],
+        queryFn: async () => {
+          const res = await api.get(`/api/usuarios/buscar?q=${query}`).catch(() => ({ data: [] }))
+          return Array.isArray(res.data) ? res.data : []
+        },
+        enabled: isSearchValid,
+      },
+      {
+        queryKey: ['search-resenas', query],
+        queryFn: async () => {
+          const res = await api.get(`/api/resenas/buscar?q=${query}`).catch(() => ({ data: [] }))
+          return Array.isArray(res.data) ? res.data : []
+        },
+        enabled: isSearchValid,
+      },
+      {
+        queryKey: ['search-comunidades', query],
+        queryFn: async () => {
+          const res = await api.get(`/api/comunidades/buscar?q=${query}`).catch(() => ({ data: [] }))
+          return Array.isArray(res.data) ? res.data : []
+        },
+        enabled: isSearchValid,
+      },
+      {
+        queryKey: ['search-colecciones', query],
+        queryFn: async () => {
+          const res = await api.get(`/api/colecciones/buscar?q=${query}`).catch(() => ({ data: [] }))
+          return Array.isArray(res.data) ? res.data : []
+        },
+        enabled: isSearchValid,
+      },
+    ]
   })
 
-  useEffect(() => {
-    if (!q || q.length < 2) {
-      setResultados({ animes: [], usuarios: [], resenas: [], comunidades: [], listas: [] })
-      return
-    }
-
-    const fetchResultados = async () => {
-      setCargando(true)
-      try {
-        const query = encodeURIComponent(q)
-        const [animesResp, usuariosResp, resenasResp, comunidadesResp, listasResp] = await Promise.all([
-          api.get(`/api/animes?busqueda=${query}&limit=20`).catch(() => ({ data: [] })),
-          api.get(`/api/usuarios/buscar?q=${query}`).catch(() => ({ data: [] })),
-          api.get(`/api/resenas/buscar?q=${query}`).catch(() => ({ data: [] })),
-          api.get(`/api/comunidades/buscar?q=${query}`).catch(() => ({ data: [] })),
-          api.get(`/api/colecciones/buscar?q=${query}`).catch(() => ({ data: [] })),
-        ])
-
-        setResultados({
-          animes: Array.isArray(animesResp.data) ? animesResp.data : (animesResp.data.animes ?? []),
-          usuarios: Array.isArray(usuariosResp.data) ? usuariosResp.data : [],
-          resenas: Array.isArray(resenasResp.data) ? resenasResp.data : [],
-          comunidades: Array.isArray(comunidadesResp.data) ? comunidadesResp.data : [],
-          listas: Array.isArray(listasResp.data) ? listasResp.data : [],
-        })
-      } finally {
-        setCargando(false)
-      }
-    }
-
-    fetchResultados()
-  }, [q])
+  const cargando = isSearchValid && queries.some(q => q.isLoading)
+  
+  const resultados = {
+    animes: queries[0].data ?? [],
+    usuarios: queries[1].data ?? [],
+    resenas: queries[2].data ?? [],
+    comunidades: queries[3].data ?? [],
+    listas: queries[4].data ?? [],
+  }
 
   const renderEmpty = (mensaje = 'No se encontraron resultados') => (
     <div className={styles.emptyState}>{mensaje}</div>
@@ -77,7 +94,7 @@ export const SearchPage: React.FC = () => {
     if (list.length === 0) return renderEmpty('No se encontraron animes')
     return (
       <div className={styles.animeGrid}>
-        {list.map(anime => (
+        {list.map((anime: any) => (
           <AnimeCard 
             key={anime.externalId} 
             externalId={anime.externalId}
@@ -98,8 +115,8 @@ export const SearchPage: React.FC = () => {
     if (list.length === 0) return renderEmpty('No se encontraron usuarios')
     return (
       <div className={styles.listContainer}>
-        {list.map(user => (
-          <div key={user.id} className={styles.userRow} onClick={() => navigate(`/perfil/${user.username}`)}>
+        {list.map((user: any) => (
+          <div role="button" tabIndex={0} key={user.id} className={styles.userRow} onClick={() => navigate(`/perfil/${user.username}`)}>
             <div className={styles.avatarWrap}>
               {user.avatarUrl ? (
                 <img src={user.avatarUrl} alt={user.username} className={styles.userAvatar} />
@@ -123,8 +140,8 @@ export const SearchPage: React.FC = () => {
     if (list.length === 0) return renderEmpty('No se encontraron reseñas')
     return (
       <div className={styles.listContainer}>
-        {list.map(resena => (
-          <div key={resena.id} className={`${styles.resenaCard} ${styles.rowCard}`} onClick={() => navigate(`/anime/${resena.anime?.externalId}`)}>
+        {list.map((resena: any) => (
+          <div role="button" tabIndex={0} key={resena.id} className={`${styles.resenaCard} ${styles.rowCard}`} onClick={() => navigate(`/anime/${resena.anime?.externalId}`)}>
             <div className={styles.tipoBadge}><MessageSquare size={15} /></div>
             <div className={styles.cardBody}>
               <div className={styles.resenaHeader}>
@@ -144,8 +161,8 @@ export const SearchPage: React.FC = () => {
     if (list.length === 0) return renderEmpty('No se encontraron comunidades')
     return (
       <div className={styles.listContainer}>
-        {list.map(com => (
-          <div key={com.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onClick={() => navigate(`/comunidades/${com.id}`)}>
+        {list.map((com: any) => (
+          <div role="button" tabIndex={0} key={com.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onClick={() => navigate(`/comunidades/${com.id}`)}>
             <div className={styles.tipoBadge}><Users size={15} /></div>
             <div className={styles.cardBody}>
               <div className={styles.comName}>{com.nombre}</div>
@@ -163,8 +180,8 @@ export const SearchPage: React.FC = () => {
     if (list.length === 0) return renderEmpty('No se encontraron listas')
     return (
       <div className={styles.listContainer}>
-        {list.map(lista => (
-          <div key={lista.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onClick={() => navigate(`/listas/${lista.id}`)}>
+        {list.map((lista: any) => (
+          <div role="button" tabIndex={0} key={lista.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onClick={() => navigate(`/listas/${lista.id}`)}>
             <div className={styles.tipoBadge}><Library size={15} /></div>
             <div className={styles.cardBody}>
               <div className={styles.comName}>{lista.titulo}</div>
@@ -262,7 +279,7 @@ export const SearchPage: React.FC = () => {
 
         {cargando ? (
           <div className={styles.loading}>Buscando...</div>
-        ) : q.length < 2 ? (
+        ) : !isSearchValid ? (
           <div className={styles.emptyState}>Ingresa al menos 2 caracteres para buscar.</div>
         ) : (
           <div className={styles.content}>

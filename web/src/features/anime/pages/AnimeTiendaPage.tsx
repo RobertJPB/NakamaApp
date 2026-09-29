@@ -112,7 +112,7 @@ const EditModal: React.FC<EditModalProps> = ({ item, onClose, onSaved, onDeleted
   }
 
   return (
-    <div className={styles.modalOverlay} onClick={e => e.target === e.currentTarget && onClose()}>
+    <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={e => e.target === e.currentTarget && onClose()}>
       <div className={styles.editModal}>
         <div className={styles.editModalHeader}>
           <div className={styles.editModalTitle}>

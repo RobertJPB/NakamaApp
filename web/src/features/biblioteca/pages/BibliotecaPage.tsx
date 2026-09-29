@@ -204,7 +204,7 @@ export const BibliotecaPage: React.FC = () => {
 
                 
                 return (
-                  <div 
+                  <div role="button" tabIndex={0} 
                     key={col.id} 
                     className={styles.folderCard}
                     onClick={() => setListaSeleccionada(col)}
@@ -450,7 +450,7 @@ export const BibliotecaPage: React.FC = () => {
                       onClick={() => item.externalId && navigate(`/${tipoBiblioteca === 'manga' ? 'manga' : 'anime'}/${item.externalId}`, { state: { initialData: item } })}
                     />
                     <button
-                      onClick={(e) => {
+                      onClick={(e: any) => {
                         e.stopPropagation()
                         setConfirmBiblModal({ animeId: entrada.animeId || entrada.mangaId, propietarioId: listaSeleccionada?.propietario?.id, listaNombre: listaSeleccionada?.nombre })
                       }}
@@ -485,12 +485,12 @@ export const BibliotecaPage: React.FC = () => {
 
         {/* Modal de Búsqueda Flotante */}
         {showSearch && (
-          <div style={{
+          <div role="button" tabIndex={0} style={{
             position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
             background: 'rgba(0,0,0,0.8)', zIndex: 9999,
             display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: '10vh'
           }} onClick={() => setShowSearch(false)}>
-            <div style={{
+            <div role="button" tabIndex={0} style={{
               background: '#121212', padding: '24px', borderRadius: '8px',
               width: '90%', maxWidth: '500px', border: '1px solid var(--color-borde)',
               display: 'flex', flexDirection: 'column', gap: '16px'
@@ -516,13 +516,13 @@ export const BibliotecaPage: React.FC = () => {
                   <p style={{ color: 'var(--color-texto-muted)', textAlign: 'center' }}>Buscando...</p>
                 ) : searchResults.length > 0 ? (
                   searchResults.map(anime => {
-                    const yaEsta = listaSeleccionada ? lista.some(e => 
+                    const yaEsta = listaSeleccionada ? lista.some((e: any) => 
                       (e.animeId === (anime.externalId || anime.id) || e.anime?.externalId === (anime.externalId || anime.id)) &&
                       e.estados?.includes(listaSeleccionada.nombre)
                     ) : false;
 
                     return (
-                    <div 
+                    <div role="button" tabIndex={0} 
                       key={anime.id || anime.externalId || anime.titulo}
                       style={{
                         display: 'flex', gap: '12px', padding: '8px', borderRadius: '4px',
@@ -536,7 +536,7 @@ export const BibliotecaPage: React.FC = () => {
                         src={anime.imagenUrl || anime.coverImage?.large || 'https://placehold.co/40x56/1e2023/5c6066?text=?'} 
                         alt={anime.titulo || anime.title?.romaji || 'Anime'} 
                         style={{ width: '40px', height: '56px', objectFit: 'cover', borderRadius: '4px' }} 
-                        onError={(e) => { e.currentTarget.src = 'https://placehold.co/40x56/1e2023/5c6066?text=?' }}
+                        onError={(e: any) => { e.currentTarget.src = 'https://placehold.co/40x56/1e2023/5c6066?text=?' }}
                       />
                       <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <h4 style={{ fontSize: '0.9rem', margin: 0 }}>{anime.titulo || anime.title?.romaji}</h4>
@@ -600,13 +600,13 @@ export const BibliotecaPage: React.FC = () => {
       )}
       {/* Modal de confirmación para eliminar anime */}
       {confirmBiblModal && (
-        <div style={{
+        <div role="button" tabIndex={0} style={{
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
           background: 'rgba(0,0,0,0.85)', zIndex: 10000,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: '16px'
         }} onClick={() => setConfirmBiblModal(null)}>
-          <div style={{
+          <div role="button" tabIndex={0} style={{
             background: '#1f2124', borderRadius: '12px', padding: '24px',
             width: '100%', maxWidth: '360px', border: '1px solid var(--color-borde)',
             display: 'flex', flexDirection: 'column', gap: '16px',

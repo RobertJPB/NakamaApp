@@ -1,59 +1,46 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/axios'
 
 export function useAnimePopulares(pagina = 1) {
-  const [animes,   setAnimes]   = useState<any[]>([])
-  const [cargando, setCargando] = useState(true)
-  const [error,    setError]    = useState<string | null>(null)
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['anime-populares', pagina],
+    queryFn: async () => {
+      const { data } = await api.get(`/api/animes/populares?page=${pagina}`)
+      return Array.isArray(data) ? data : []
+    }
+  })
 
-  useEffect(() => {
-    setCargando(true)
-    api.get(`/api/animes/populares?page=${pagina}`)
-      .then(({ data }) => setAnimes(data))
-      .catch(() => setError('No se pudo cargar los animes'))
-      .finally(() => setCargando(false))
-  }, [pagina])
-
-  return { animes, cargando, error }
+  return { 
+    animes: data ?? [], 
+    cargando: isLoading, 
+    error: isError ? 'No se pudo cargar los animes' : null 
+  }
 }
 
 export function useAnimeDetalle(externalId: string | null, initialData?: any) {
-  const [detalle,  setDetalle]  = useState<any | null>(
-    initialData ? { anime: initialData, personajes: [], generos: [], stats: {} } : null
-  )
-  const [cargando, setCargando] = useState(!initialData)
-  const [isFetching, setIsFetching] = useState(false)
-  const [error,    setError]    = useState<string | null>(null)
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
+    queryKey: ['anime', externalId],
+    queryFn: async () => {
+      if (!externalId) return null
+      const { data } = await api.get(`/api/animes/${externalId}`)
+      return data
+    },
+    enabled: !!externalId,
+    initialData: initialData ? { anime: initialData, personajes: [], generos: [], stats: {} } : undefined
+  })
 
-  const fetchDetalle = () => {
-    if (!externalId) return
-    
-    // Evitar recarga visual (skeleton) si ya tenemos datos
-    setDetalle((prev: any) => {
-      if (!prev) setCargando(true)
-      return prev
-    })
-    
-    setIsFetching(true)
-    
-    api.get(`/api/animes/${externalId}`)
-      .then(({ data }) => setDetalle(data))
-      .catch(() => setError('No se pudo cargar el anime'))
-      .finally(() => {
-        setCargando(false)
-        setIsFetching(false)
-      })
+  return { 
+    detalle: data ?? (initialData ? { anime: initialData, personajes: [], generos: [], stats: {} } : null), 
+    cargando: isLoading && !initialData, 
+    isFetching, 
+    error: isError ? 'No se pudo cargar el anime' : null, 
+    recargar: refetch 
   }
-
-  useEffect(() => {
-    fetchDetalle()
-  }, [externalId])
-
-  return { detalle, cargando, isFetching, error, recargar: fetchDetalle }
 }
 
 export function prefetchAnimeDetalle(externalId: string) {
-  // Petición silenciosa para llenar la caché de axios antes de que el usuario haga clic
+  // Petición silenciosa para llenar la caché (ahora puede delegarse al queryClient si es posible, pero esto mantiene compatibilidad)
   api.get(`/api/animes/${externalId}`).catch(() => {})
 }
 
@@ -64,6 +51,7 @@ export function usePrefetchAnimeDetalleOnView(maxPrefetch = 12) {
   const observers = useRef(new Map<Element, IntersectionObserver>())
   const prefetched = useRef(new Set<string>())
   const limit = useRef(maxPrefetch)
+  const queryClient = useQueryClient()
 
   const refForCard = useCallback((el: Element | null) => {
     if (!el) return
@@ -74,7 +62,14 @@ export function usePrefetchAnimeDetalleOnView(maxPrefetch = 12) {
     const io = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting && prefetched.current.size < limit.current) {
         prefetched.current.add(externalId)
-        prefetchAnimeDetalle(externalId)
+        // Prefetch with React Query
+        queryClient.prefetchQuery({
+          queryKey: ['anime', externalId],
+          queryFn: async () => {
+            const { data } = await api.get(`/api/animes/${externalId}`)
+            return data
+          }
+        })
         io.disconnect()
         observers.current.delete(el)
       }
@@ -82,7 +77,7 @@ export function usePrefetchAnimeDetalleOnView(maxPrefetch = 12) {
 
     observers.current.set(el, io)
     io.observe(el)
-  }, [])
+  }, [queryClient])
 
   useEffect(() => {
     const obs = observers.current
@@ -93,49 +88,42 @@ export function usePrefetchAnimeDetalleOnView(maxPrefetch = 12) {
 }
 
 export function useBusqueda(query: string) {
-  const [resultados, setResultados] = useState<any[]>([])
-  const [cargando,   setCargando]   = useState(false)
+  const [debouncedQuery, setDebouncedQuery] = useState(query)
 
   useEffect(() => {
-    if (!query.trim()) { setResultados([]); return }
-    const timeout = setTimeout(() => {
-      setCargando(true)
-      api.get(`/api/animes?busqueda=${encodeURIComponent(query)}`)
-        .then(({ data }) => setResultados(data.animes ?? []))
-        .finally(() => setCargando(false))
-    }, 400)
-    return () => clearTimeout(timeout)
+    const timer = setTimeout(() => setDebouncedQuery(query), 400)
+    return () => clearTimeout(timer)
   }, [query])
 
-  return { resultados, cargando }
+  const { data, isLoading } = useQuery({
+    queryKey: ['busqueda-animes', debouncedQuery],
+    queryFn: async () => {
+      if (!debouncedQuery.trim()) return []
+      const { data } = await api.get(`/api/animes?busqueda=${encodeURIComponent(debouncedQuery)}`)
+      return data.animes ?? []
+    },
+    enabled: !!debouncedQuery.trim()
+  })
+
+  return { resultados: data ?? [], cargando: isLoading && !!query.trim() }
 }
 
 export function useMangaDetalle(externalId: string | null, initialData?: any) {
-  const [detalle, setDetalle] = useState<any>(() => initialData ? { manga: initialData, generos: [], personajes: [] } : null)
-  const [cargando, setCargando] = useState(!initialData)
-  const [isFetching, setIsFetching] = useState(false)
-
-  const fetchDetalle = async () => {
-    if (!externalId) return
-    setIsFetching(true)
-    try {
+  const { data, isLoading, isFetching, refetch } = useQuery({
+    queryKey: ['manga', externalId],
+    queryFn: async () => {
+      if (!externalId) return null
       const res = await api.get(`/api/mangas/detalle/${externalId}`)
-      setDetalle(res.data)
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setCargando(false)
-      setIsFetching(false)
-    }
+      return res.data
+    },
+    enabled: !!externalId,
+    initialData: initialData ? { manga: initialData, generos: [], personajes: [] } : undefined
+  })
+
+  return { 
+    detalle: data ?? (initialData ? { manga: initialData, generos: [], personajes: [] } : null), 
+    cargando: isLoading && !initialData, 
+    isFetching, 
+    recargar: refetch 
   }
-
-  useEffect(() => {
-    if (!externalId) return
-    if (!initialData || detalle?.manga?.externalId !== externalId) {
-      setCargando(true)
-    }
-    fetchDetalle()
-  }, [externalId])
-
-  return { detalle, cargando, isFetching, recargar: fetchDetalle }
 }

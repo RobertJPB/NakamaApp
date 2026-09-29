@@ -1,54 +1,58 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/axios'
 
 export function useColeccionesEditoriales() {
-  const [colecciones, setColecciones] = useState<any[]>([])
-  const [cargando,    setCargando]    = useState(true)
-
-  useEffect(() => {
-    api.get('/api/colecciones/editoriales')
-      .then(({ data }) => setColecciones(Array.isArray(data) ? data : []))
-      .finally(() => setCargando(false))
-  }, [])
-
-  return { colecciones, cargando }
+  const { data: colecciones = [], isLoading } = useQuery({
+    queryKey: ['colecciones', 'editoriales'],
+    queryFn: async () => {
+      const res = await api.get('/api/colecciones/editoriales')
+      return Array.isArray(res.data) ? res.data : []
+    },
+    staleTime: 5 * 60 * 1000
+  })
+  return { colecciones, cargando: isLoading }
 }
 
 export function useColeccionDetalle(id: string | undefined) {
-  const [coleccion, setColeccion] = useState<any>(null)
-  const [cargando,  setCargando]  = useState(false)
-
-  const cargar = useCallback(() => {
-    if (!id) return
-    setCargando(true)
-    api.get(`/api/colecciones/${id}`)
-      .then(({ data }) => setColeccion(data))
-      .finally(() => setCargando(false))
-  }, [id])
-
-  useEffect(() => { cargar() }, [cargar])
-
-  return { coleccion, cargando }
+  const { data: coleccion = null, isLoading } = useQuery({
+    queryKey: ['coleccion', id],
+    queryFn: async () => {
+      if (!id) return null
+      const res = await api.get(`/api/colecciones/${id}`)
+      return res.data
+    },
+    enabled: !!id
+  })
+  return { coleccion, cargando: isLoading }
 }
 
 export function useColeccionesUsuario(usuarioId: string | null) {
-  const [colecciones, setColecciones] = useState<any[]>([])
-  const [cargando,    setCargando]    = useState(false)
+  const queryClient = useQueryClient()
+  
+  const { data: colecciones = [], isLoading } = useQuery({
+    queryKey: ['colecciones', 'usuario', usuarioId],
+    queryFn: async () => {
+      if (!usuarioId) return []
+      const res = await api.get(`/api/colecciones/usuario/${usuarioId}`)
+      return Array.isArray(res.data) ? res.data : []
+    },
+    enabled: !!usuarioId
+  })
 
-  const cargar = useCallback(() => {
-    if (!usuarioId) return
-    setCargando(true)
-    api.get(`/api/colecciones/usuario/${usuarioId}`)
-      .then(({ data }) => setColecciones(Array.isArray(data) ? data : []))
-      .finally(() => setCargando(false))
-  }, [usuarioId])
+  const crearMutation = useMutation({
+    mutationFn: async ({ titulo, descripcion }: { titulo: string, descripcion?: string }) => {
+      await api.post('/api/colecciones', { titulo, descripcion })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['colecciones', 'usuario', usuarioId] })
+    }
+  })
 
-  useEffect(() => { cargar() }, [cargar])
-
-  const crear = async (titulo: string, descripcion?: string) => {
-    await api.post('/api/colecciones', { titulo, descripcion })
-    cargar()
+  return { 
+    colecciones, 
+    cargando: isLoading, 
+    crear: async (titulo: string, descripcion?: string) => {
+      await crearMutation.mutateAsync({ titulo, descripcion })
+    }
   }
-
-  return { colecciones, cargando, crear }
 }

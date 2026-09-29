@@ -17,7 +17,7 @@ export const ComposerTrigger: React.FC<ComposerTriggerProps> = ({ onClick }) => 
     : ((usuario.user_metadata?.avatar_url && usuario.user_metadata?.avatar_url !== 'null') ? usuario.user_metadata.avatar_url : null)
 
   return (
-    <div className={styles.container} onClick={onClick}>
+    <div role="button" tabIndex={0} className={styles.container} onClick={onClick}>
       <div className={styles.avatarWrap}>
         <div className={styles.avatar}>
           {avatarSrc && !imgError ? (

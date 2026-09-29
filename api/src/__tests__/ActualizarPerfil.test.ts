@@ -1,0 +1,99 @@
+import { describe, it, expect, vi } from 'vitest'
+import { ActualizarPerfil } from '../application/usecases/usuario/ActualizarPerfil'
+import { IUsuarioRepository } from '../domain/repositories/IUsuarioRepository'
+
+const USUARIO_MOCK = {
+  id: 'u1',
+  username: 'user1',
+  nombreDisplay: 'Usuario 1',
+  isPlus: false,
+}
+
+const makeRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioRepository => ({
+  findById: vi.fn().mockResolvedValue(USUARIO_MOCK),
+  findByUsername: vi.fn().mockResolvedValue(null),
+  create: vi.fn(),
+  update: vi.fn().mockResolvedValue({ ...USUARIO_MOCK }),
+  delete: vi.fn(),
+  getSeguidores: vi.fn().mockResolvedValue([]),
+  getSiguiendo: vi.fn().mockResolvedValue([]),
+  toggleSeguir: vi.fn().mockResolvedValue({ accion: 'seguido' }),
+  findByIdRaw: vi.fn().mockResolvedValue(null),
+  findPerfilPorUsername: vi.fn().mockResolvedValue(null),
+  obtenerEstadoSeguimiento: vi.fn().mockResolvedValue(undefined),
+  findSeguidores: vi.fn().mockResolvedValue([]),
+  findSiguiendo: vi.fn().mockResolvedValue([]),
+  buscarUsuarios: vi.fn().mockResolvedValue([]),
+  findSeguidoIds: vi.fn().mockResolvedValue([]),
+  findSugeridos: vi.fn().mockResolvedValue([]),
+  findActividad: vi.fn().mockResolvedValue({ publicaciones: [], resenas: [] }),
+  ...overrides,
+})
+
+describe('ActualizarPerfil', () => {
+  it('lanza 404 si el usuario no existe', async () => {
+    const repo = makeRepo({ findById: vi.fn().mockResolvedValue(null) })
+    const uc = new ActualizarPerfil(repo)
+    await expect(
+      uc.execute({ usuarioId: 'no-existe', username: 'nuevo' })
+    ).rejects.toMatchObject({ statusCode: 404 })
+  })
+
+  it('lanza 400 si el username ya está en uso por otro usuario', async () => {
+    const repo = makeRepo({
+      findByUsername: vi.fn().mockResolvedValue({ id: 'u2', username: 'tomado' }),
+    })
+    const uc = new ActualizarPerfil(repo)
+    await expect(
+      uc.execute({ usuarioId: 'u1', username: 'tomado' })
+    ).rejects.toMatchObject({ statusCode: 400 })
+  })
+
+  it('no valida username si es el mismo que el actual', async () => {
+    const update = vi.fn().mockResolvedValue(USUARIO_MOCK)
+    // findByUsername no debería impedir si es el mismo usuario
+    const repo = makeRepo({
+      findByUsername: vi.fn().mockResolvedValue(USUARIO_MOCK), // mismo usuario
+      update,
+    })
+    const uc = new ActualizarPerfil(repo)
+    // username igual al actual → no debe lanzar
+    await uc.execute({ usuarioId: 'u1', username: 'user1' })
+    expect(update).toHaveBeenCalled()
+  })
+
+  it('lanza 403 si usuario sin Plus intenta personalizar nombre', async () => {
+    const repo = makeRepo() // isPlus: false
+    const uc = new ActualizarPerfil(repo)
+    await expect(
+      uc.execute({ usuarioId: 'u1', nameStyleConfig: { color: '#ff0000' } })
+    ).rejects.toMatchObject({ statusCode: 403 })
+  })
+
+  it('permite nameStyleConfig si el usuario tiene isPlus', async () => {
+    const update = vi.fn().mockResolvedValue({ ...USUARIO_MOCK, isPlus: true })
+    const repo = makeRepo({
+      findById: vi.fn().mockResolvedValue({ ...USUARIO_MOCK, isPlus: true }),
+      update,
+    })
+    const uc = new ActualizarPerfil(repo)
+    await uc.execute({ usuarioId: 'u1', nameStyleConfig: { color: '#ff0000' } })
+    expect(update).toHaveBeenCalled()
+  })
+
+  it('llama a update con campos correctos (sin usuarioId)', async () => {
+    const update = vi.fn().mockResolvedValue(USUARIO_MOCK)
+    const repo = makeRepo({ update })
+    const uc = new ActualizarPerfil(repo)
+
+    await uc.execute({ usuarioId: 'u1', bio: 'Hola mundo', nombreDisplay: 'Nuevo nombre' })
+
+    expect(update).toHaveBeenCalledWith('u1', expect.objectContaining({
+      bio: 'Hola mundo',
+      nombreDisplay: 'Nuevo nombre',
+    }))
+    // usuarioId no debe estar en los campos
+    const [, campos] = update.mock.calls[0]
+    expect(campos).not.toHaveProperty('usuarioId')
+  })
+})

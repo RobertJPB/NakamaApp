@@ -1,66 +1,67 @@
-import { useState, useCallback } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from './useAuth'
 import { api } from '../lib/axios'
 
 export function useRecordatorios() {
   const { estaAutenticado } = useAuth()
-  const [recordatorios, setRecordatorios] = useState<string[]>([])
-  const [cargando, setCargando] = useState(false)
+  const queryClient = useQueryClient()
 
-  const fetchRecordatorios = useCallback(async () => {
-    if (!estaAutenticado) return
-    try {
-      setCargando(true)
+  const { data: recordatorios = [], isLoading, refetch } = useQuery({
+    queryKey: ['recordatorios'],
+    queryFn: async () => {
       const res = await api.get('/api/recordatorios/mis-recordatorios')
-      setRecordatorios(res.data.map((r: any) => r.externalId))
-    } catch (error) {
-      console.error(error)
-    } finally {
-      setCargando(false)
-    }
-  }, [estaAutenticado])
+      return res.data.map((r: any) => r.externalId)
+    },
+    enabled: !!estaAutenticado
+  })
 
-  const toggleRecordatorio = async (externalId: string, titulo: string, imagenUrl?: string, fechaEstreno?: string) => {
-    if (!estaAutenticado) return false
-    
-    // Actualización optimista
-    const teniaRecordatorio = recordatorios.includes(externalId)
-    setRecordatorios(prev => 
-      teniaRecordatorio ? prev.filter(id => id !== externalId) : [...prev, externalId]
-    )
-
-    try {
+  const toggleMutation = useMutation({
+    mutationFn: async ({ externalId, titulo, imagenUrl, fechaEstreno }: any) => {
       const res = await api.post('/api/recordatorios/toggle', { 
         externalId, 
         titulo, 
         imagenUrl, 
         fechaEstreno 
       })
+      return { externalId, activo: res.data.activo }
+    },
+    onMutate: async ({ externalId }) => {
+      await queryClient.cancelQueries({ queryKey: ['recordatorios'] })
+      const prev = queryClient.getQueryData<string[]>(['recordatorios']) || []
       
-      const data = res.data
-      
-      // Sincronizar estado real si falló la optimista o difiere
-      if (data.activo !== !teniaRecordatorio) {
-        setRecordatorios(prev => 
-          data.activo ? [...new Set([...prev, externalId])] : prev.filter(id => id !== externalId)
-        )
-      }
-      return data.activo
-    } catch (error) {
-      console.error(error)
-      // Revertir en caso de error
-      setRecordatorios(prev => 
-        teniaRecordatorio ? [...prev, externalId] : prev.filter(id => id !== externalId)
+      const teniaRecordatorio = prev.includes(externalId)
+      queryClient.setQueryData(['recordatorios'], 
+        teniaRecordatorio ? prev.filter(id => id !== externalId) : [...prev, externalId]
       )
-      return teniaRecordatorio
+      return { prev, teniaRecordatorio }
+    },
+    onError: (err, variables, context) => {
+      if (context?.prev) queryClient.setQueryData(['recordatorios'], context.prev)
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['recordatorios'], (prev: string[] = []) => 
+        data.activo ? [...new Set([...prev, data.externalId])] : prev.filter(id => id !== data.externalId)
+      )
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['recordatorios'] })
     }
-  }
+  })
 
   return {
     recordatorios,
-    cargando,
-    fetchRecordatorios,
-    toggleRecordatorio,
+    cargando: isLoading,
+    fetchRecordatorios: refetch,
+    toggleRecordatorio: async (externalId: string, titulo: string, imagenUrl?: string, fechaEstreno?: string) => {
+      if (!estaAutenticado) return false
+      
+      const prev = queryClient.getQueryData<string[]>(['recordatorios']) || []
+      const teniaRecordatorio = prev.includes(externalId)
+      
+      toggleMutation.mutate({ externalId, titulo, imagenUrl, fechaEstreno })
+      
+      return !teniaRecordatorio
+    },
     tieneRecordatorio: (externalId: string) => recordatorios.includes(externalId)
   }
 }

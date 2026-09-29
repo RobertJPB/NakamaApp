@@ -1,81 +1,112 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/axios'
 
 export function useComunidades(tipo?: string) {
-  const [comunidades, setComunidades] = useState<any[]>([])
-  const [cargando,    setCargando]    = useState(true)
+  const queryClient = useQueryClient()
 
-  const recargar = useCallback(() => {
-    setCargando(true)
-    const params = tipo ? `?tipo=${tipo}` : ''
-    api.get(`/api/comunidades${params}`)
-      .then(({ data }) => setComunidades(Array.isArray(data) ? data : []))
-      .finally(() => setCargando(false))
-  }, [tipo])
+  const { data, isLoading } = useQuery({
+    queryKey: ['comunidades', tipo],
+    queryFn: async () => {
+      const params = tipo ? `?tipo=${tipo}` : ''
+      const res = await api.get(`/api/comunidades${params}`)
+      return Array.isArray(res.data) ? res.data : []
+    }
+  })
 
-  useEffect(() => { recargar() }, [recargar])
-
-  return { comunidades, cargando, recargar }
+  return { 
+    comunidades: data ?? [], 
+    cargando: isLoading, 
+    recargar: () => queryClient.invalidateQueries({ queryKey: ['comunidades'] }) 
+  }
 }
 
 export function useComunidadDetalle(id: string | undefined, seccion?: string) {
-  const [comunidad,     setComunidad]     = useState<any>(null)
-  const [publicaciones, setPublicaciones] = useState<any[]>([])
-  const [miembros,      setMiembros]      = useState<any[]>([])
-  const [cargando,      setCargando]      = useState(false)
+  const queryClient = useQueryClient()
 
-  const cargar = useCallback(() => {
-    if (!id) return
-    setCargando(true)
-    Promise.all([
-      api.get(`/api/comunidades/${id}`),
-      api.get(`/api/comunidades/${id}/publicaciones${seccion ? `?seccion=${seccion}` : ''}`),
-      api.get(`/api/comunidades/${id}/miembros`),
-    ])
-      .then(([c, p, m]) => {
-        setComunidad(c.data)
-        setPublicaciones(Array.isArray(p.data.publicaciones) ? p.data.publicaciones : [])
-        setMiembros(Array.isArray(m.data) ? m.data : [])
-      })
-      .finally(() => setCargando(false))
-  }, [id, seccion])
+  const { data: comunidad, isLoading: isLoadingComunidad } = useQuery({
+    queryKey: ['comunidad', id],
+    queryFn: async () => {
+      if (!id) return null
+      const res = await api.get(`/api/comunidades/${id}`)
+      return res.data
+    },
+    enabled: !!id
+  })
 
-  useEffect(() => { cargar() }, [cargar])
+  const { data: publicacionesData, isLoading: isLoadingPublicaciones } = useQuery({
+    queryKey: ['comunidad-publicaciones', id, seccion],
+    queryFn: async () => {
+      if (!id) return []
+      const res = await api.get(`/api/comunidades/${id}/publicaciones${seccion ? `?seccion=${seccion}` : ''}`)
+      return Array.isArray(res.data.publicaciones) ? res.data.publicaciones : []
+    },
+    enabled: !!id
+  })
 
-  const publicar = async (datos: { tipo: string; titulo?: string; contenido?: string; imagenUrl?: string; opciones?: string[]; resenaId?: string; seccion?: string }) => {
-    await api.post(`/api/comunidades/${id}/publicar`, datos)
-    cargar()
+  const { data: miembrosData, isLoading: isLoadingMiembros } = useQuery({
+    queryKey: ['comunidad-miembros', id],
+    queryFn: async () => {
+      if (!id) return []
+      const res = await api.get(`/api/comunidades/${id}/miembros`)
+      return Array.isArray(res.data) ? res.data : []
+    },
+    enabled: !!id
+  })
+
+  const cargando = isLoadingComunidad || isLoadingPublicaciones || isLoadingMiembros
+
+  const invalidaDetalle = () => {
+    queryClient.invalidateQueries({ queryKey: ['comunidad', id] })
+    queryClient.invalidateQueries({ queryKey: ['comunidad-publicaciones', id] })
+    queryClient.invalidateQueries({ queryKey: ['comunidad-miembros', id] })
   }
 
-  const votar = async (opcionId: string) => {
-    await api.post(`/api/comunidades/votar-encuesta`, { opcionId })
-    cargar()
-  }
+  const publicarMutation = useMutation({
+    mutationFn: async (datos: any) => api.post(`/api/comunidades/${id}/publicar`, datos),
+    onSuccess: invalidaDetalle
+  })
 
-  const unirse = async () => {
-    await api.post(`/api/comunidades/${id}/unirse`)
-    cargar()
-  }
+  const votarMutation = useMutation({
+    mutationFn: async (opcionId: string) => api.post(`/api/comunidades/votar-encuesta`, { opcionId }),
+    onSuccess: invalidaDetalle
+  })
 
-  const salir = async () => {
-    await api.post(`/api/comunidades/${id}/salir`)
-    cargar()
-  }
+  const unirseMutation = useMutation({
+    mutationFn: async () => api.post(`/api/comunidades/${id}/unirse`),
+    onSuccess: invalidaDetalle
+  })
 
-  const expulsar = async (usuarioId: string) => {
-    await api.delete(`/api/comunidades/${id}/miembros/${usuarioId}`)
-    cargar()
-  }
+  const salirMutation = useMutation({
+    mutationFn: async () => api.post(`/api/comunidades/${id}/salir`),
+    onSuccess: invalidaDetalle
+  })
 
-  const cambiarRol = async (usuarioId: string, rol: string) => {
-    await api.patch(`/api/comunidades/${id}/miembros/${usuarioId}/rol`, { rol })
-    cargar()
-  }
+  const expulsarMutation = useMutation({
+    mutationFn: async (usuarioId: string) => api.delete(`/api/comunidades/${id}/miembros/${usuarioId}`),
+    onSuccess: invalidaDetalle
+  })
 
-  const eliminarPublicacion = async (pubId: string) => {
-    await api.delete(`/api/comunidades/publicaciones/${pubId}`)
-    cargar()
-  }
+  const cambiarRolMutation = useMutation({
+    mutationFn: async ({ usuarioId, rol }: { usuarioId: string, rol: string }) => api.patch(`/api/comunidades/${id}/miembros/${usuarioId}/rol`, { rol }),
+    onSuccess: invalidaDetalle
+  })
 
-  return { comunidad, publicaciones, miembros, cargando, publicar, unirse, salir, votar, expulsar, cambiarRol, eliminarPublicacion }
+  const eliminarPublicacionMutation = useMutation({
+    mutationFn: async (pubId: string) => api.delete(`/api/comunidades/publicaciones/${pubId}`),
+    onSuccess: invalidaDetalle
+  })
+
+  return { 
+    comunidad: comunidad ?? null, 
+    publicaciones: publicacionesData ?? [], 
+    miembros: miembrosData ?? [], 
+    cargando, 
+    publicar: (datos: any) => publicarMutation.mutateAsync(datos),
+    unirse: () => unirseMutation.mutateAsync(),
+    salir: () => salirMutation.mutateAsync(),
+    votar: (opcionId: string) => votarMutation.mutateAsync(opcionId),
+    expulsar: (usuarioId: string) => expulsarMutation.mutateAsync(usuarioId),
+    cambiarRol: (usuarioId: string, rol: string) => cambiarRolMutation.mutateAsync({ usuarioId, rol }),
+    eliminarPublicacion: (pubId: string) => eliminarPublicacionMutation.mutateAsync(pubId)
+  }
 }

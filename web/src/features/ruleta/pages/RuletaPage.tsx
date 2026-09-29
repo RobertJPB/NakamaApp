@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Library, Dices, Film, ChevronDown, ChevronUp } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import { useAuth } from '../../../hooks/useAuth'
@@ -36,14 +37,10 @@ export const RuletaPage: React.FC = () => {
   const [itemsCarrusel, setItemsCarrusel] = useState<any[]>([])
   const [offset, setOffset] = useState(0)
 
-  // Pool de animes desde AniList para modo "todos"
-  const [animesAniList, setAnimesAniList] = useState<any[]>([])
-  const [cargandoAniList, setCargandoAniList] = useState(false)
-
-  React.useEffect(() => {
-    if (modo === 'todos') {
-      setCargandoAniList(true)
-      // Pedimos 6 páginas de populares en paralelo para tener ~126 animes variados
+  // Pool de animes desde AniList para modo "todos" via React Query
+  const { data: animesAniList = [], isLoading: cargandoAniList } = useQuery({
+    queryKey: ['ruleta-populares', generoAbierto ? generoSeleccionado : 'all'],
+    queryFn: async () => {
       const randomStart = Math.ceil(Math.random() * 20) + 1
       const paginas = [1, 2, 3, 4, randomStart, randomStart + 1]
       const params: any = { perPage: 21 }
@@ -51,27 +48,30 @@ export const RuletaPage: React.FC = () => {
         params.genero = generoSeleccionado
       }
 
-      Promise.all(
+      const resultados = await Promise.all(
         paginas.map(p => api.get('/api/animes/populares', { params: { ...params, page: p } }).catch(() => ({ data: [] })))
-      ).then(resultados => {
-        const todos = resultados.flatMap(r => r.data).map((a: any) => ({
-          animeId: a.externalId,
-          anime: { titulo: a.titulo, imagenUrl: a.imagenUrl, tipo: a.tipo, anio: a.anio, generos: a.generos }
-        }))
-        // Eliminar duplicados y mezclar aleatoriamente
-        const unicos = todos
-          .filter((a, i, arr) => arr.findIndex(b => b.animeId === a.animeId) === i)
-          .sort(() => Math.random() - 0.5)
-        setAnimesAniList(unicos)
-      }).finally(() => setCargandoAniList(false))
-    }
-  }, [modo, generoAbierto, generoSeleccionado])
+      )
+
+      const todos = resultados.flatMap(r => r.data).map((a: any) => ({
+        animeId: a.externalId,
+        anime: { titulo: a.titulo, imagenUrl: a.imagenUrl, tipo: a.tipo, anio: a.anio, generos: a.generos }
+      }))
+
+      // Eliminar duplicados y mezclar aleatoriamente
+      return todos
+        .filter((a, i, arr) => arr.findIndex(b => b.animeId === a.animeId) === i)
+        .sort(() => Math.random() - 0.5)
+    },
+    enabled: modo === 'todos',
+    refetchOnWindowFocus: false,
+    staleTime: 5 * 60 * 1000 // Cache for 5 minutes to avoid excessive random re-fetches
+  })
 
   // Calcular los animes según el filtro activo
   const animesDisponibles = React.useMemo(() => {
     let base = modo === 'todos' ? animesAniList : lista
     if (modo === 'lista' && listaSeleccionada) {
-      base = lista.filter(e => e.estados?.includes(listaSeleccionada))
+      base = lista.filter((e: any) => e.estados?.includes(listaSeleccionada))
     }
     
     if (generoAbierto && generoSeleccionado) {
@@ -82,7 +82,7 @@ export const RuletaPage: React.FC = () => {
         // En "lista", filtramos localmente (el backend guardó los géneros en español)
         const generoObj = GENEROS.find(g => g.key === generoSeleccionado)
         const generoLabel = generoObj ? generoObj.label.toLowerCase() : generoSeleccionado.toLowerCase()
-        return base.filter(e =>
+        return base.filter((e: any) =>
           e.anime?.generos?.some((g: string) => {
             const gLower = g.toLowerCase()
             return gLower.includes(generoLabel) || gLower.includes(generoSeleccionado.toLowerCase())
@@ -204,8 +204,8 @@ export const RuletaPage: React.FC = () => {
               onChange={e => setListaSeleccionada(e.target.value)}
               disabled={girando || cargando}
             >
-              {columnas.map(col => {
-                const count = lista.filter(e => e.estados?.includes(col.nombre)).length
+              {columnas.map((col: any) => {
+                const count = lista.filter((e: any) => e.estados?.includes(col.nombre)).length
                 return (
                   <option key={col.id} value={col.nombre}>
                     {col.nombre} ({count})

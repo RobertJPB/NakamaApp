@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Search, X } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
 import styles from './ReviewComposer.module.css'
 
 export const ReviewComposer: React.FC<{ onReviewPosted?: (review: any) => void }> = ({ onReviewPosted }) => {
   const [query, setQuery] = useState('')
-  const [resultados, setResultados] = useState<any[]>([])
+  const [debouncedQuery, setDebouncedQuery] = useState('')
   const [animeSeleccionado, setAnimeSeleccionado] = useState<any>(null)
   
   const [calificacion, setCalificacion] = useState(0)
@@ -14,30 +15,34 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: any) => void }
   const [spoiler, setSpoiler] = useState(false)
   const [esPublica, setEsPublica] = useState(true)
   
-  const [buscando, setBuscando] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  const [forceHideResults, setForceHideResults] = useState(false)
 
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (query.trim().length < 3) {
-      setResultados([])
-      return
-    }
     const timer = setTimeout(() => {
-      setBuscando(true)
-      api.get(`/api/animes?search=${query}&limit=5`)
-        .then(res => setResultados(res.data))
-        .catch(() => {})
-        .finally(() => setBuscando(false))
+      setDebouncedQuery(query)
+      setForceHideResults(false)
     }, 400)
     return () => clearTimeout(timer)
   }, [query])
 
+  const { data: resultados = [], isLoading: buscando } = useQuery({
+    queryKey: ['animes-search', debouncedQuery],
+    queryFn: async () => {
+      if (debouncedQuery.trim().length < 3) return []
+      const res = await api.get(`/api/animes?search=${encodeURIComponent(debouncedQuery)}&limit=5`)
+      return res.data
+    },
+    enabled: debouncedQuery.trim().length >= 3,
+    staleTime: 5 * 60 * 1000
+  })
+
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setResultados([])
+        setForceHideResults(true)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -71,6 +76,8 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: any) => void }
     }
   }
 
+  const showDropdown = debouncedQuery.trim().length >= 3 && resultados.length > 0 && !forceHideResults && !animeSeleccionado
+
   return (
     <div className={styles.composerCard}>
       <h3 className={styles.title}>Escribir una reseña</h3>
@@ -87,15 +94,15 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: any) => void }
           />
           {buscando && <div className={styles.spinner}></div>}
           
-          {resultados.length > 0 && (
+          {showDropdown && (
             <div className={styles.dropdown}>
-              {resultados.map(anime => (
+              {resultados.map((anime: any) => (
                 <button 
                   key={anime.externalId} 
                   className={styles.dropdownItem}
                   onClick={() => {
                     setAnimeSeleccionado(anime)
-                    setResultados([])
+                    setForceHideResults(true)
                     setQuery('')
                   }}
                 >

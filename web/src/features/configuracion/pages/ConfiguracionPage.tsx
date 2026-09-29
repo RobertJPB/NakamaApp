@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
 import { api }    from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
@@ -41,7 +42,6 @@ export const ConfiguracionPage: React.FC = () => {
   const navigate = useNavigate()
   const { usuario: usuarioAuth, estaAutenticado, signOut } = useAuth()
   const setUsuario = useAuthStore(s => s.setUsuario)
-  const [cargando, setCargando]   = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [exito, setExito]         = useState(false)
   const [error, setError]         = useState('')
@@ -66,27 +66,33 @@ export const ConfiguracionPage: React.FC = () => {
   const avatarRef = useRef<HTMLInputElement>(null)
   const bannerRef = useRef<HTMLInputElement>(null)
 
+  const { data, isLoading: cargando } = useQuery({
+    queryKey: ['me'],
+    queryFn: async () => {
+      const res = await api.get('/api/usuarios/me')
+      return res.data
+    },
+    enabled: estaAutenticado
+  })
+
   useEffect(() => {
-    if (!estaAutenticado) return
-    api.get('/api/usuarios/me')
-      .then(({ data }) => {
-        setForm({
-          nombreDisplay:   data.nombreDisplay ?? '',
-          username:        data.username      ?? '',
-          bio:             data.bio           ?? '',
-          sitioWeb:        data.sitioWeb      ?? '',
-          avatarUrl:       data.avatarUrl     ?? '',
-          bannerUrl:       data.bannerUrl     ?? '',
-          marcoUrl:        data.marcoUrl      ?? '',
-          perfilPrivado:   data.perfilPrivado  ?? false,
-          resenasPublicas: data.resenasPublicas ?? true,
-          listasPublicas:  data.listasPublicas  ?? true,
-        })
-        if (data.avatarUrl) setPreviewAvatar(data.avatarUrl)
-        if (data.bannerUrl) setPreviewBanner(data.bannerUrl)
+    if (data) {
+      setForm({
+        nombreDisplay:   data.nombreDisplay ?? '',
+        username:        data.username      ?? '',
+        bio:             data.bio           ?? '',
+        sitioWeb:        data.sitioWeb      ?? '',
+        avatarUrl:       data.avatarUrl     ?? '',
+        bannerUrl:       data.bannerUrl     ?? '',
+        marcoUrl:        data.marcoUrl      ?? '',
+        perfilPrivado:   data.perfilPrivado  ?? false,
+        resenasPublicas: data.resenasPublicas ?? true,
+        listasPublicas:  data.listasPublicas  ?? true,
       })
-      .finally(() => setCargando(false))
-  }, [estaAutenticado])
+      if (data.avatarUrl) setPreviewAvatar(data.avatarUrl)
+      if (data.bannerUrl) setPreviewBanner(data.bannerUrl)
+    }
+  }, [data])
 
   const handleFile = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -211,7 +217,7 @@ export const ConfiguracionPage: React.FC = () => {
               <h2 className={styles.sectionTitle}>Foto y nombre</h2>
 
               <div className={styles.avatarRow}>
-                <div className={styles.avatarWrap} onClick={() => avatarRef.current?.click()}>
+                <div role="button" tabIndex={0} className={styles.avatarWrap} onClick={() => avatarRef.current?.click()}>
                   {previewAvatar
                     ? <img src={previewAvatar} alt="Avatar" className={styles.avatarImg} />
                     : <div className={styles.avatarFallback}>
@@ -272,7 +278,7 @@ export const ConfiguracionPage: React.FC = () => {
               
               <div className={styles.bannerRow}>
                 {COLORES_BANNER.map(color => (
-                  <div
+                  <div role="button" tabIndex={0}
                     key={color}
                     className={styles.bannerSwatch}
                     onClick={() => setForm(f => ({ ...f, bannerUrl: color }))}
@@ -292,7 +298,7 @@ export const ConfiguracionPage: React.FC = () => {
               <p className={styles.sectionDesc}>Dale un toque único a tu avatar con un marco</p>
 
               <div className={styles.marcosGrid}>
-                <div 
+                <div role="button" tabIndex={0} 
                   className={`${styles.marcoItem} ${form.marcoUrl === '' ? styles.marcoSeleccionado : ''}`}
                   onClick={() => setForm(f => ({ ...f, marcoUrl: '' }))}
                 >
@@ -301,7 +307,7 @@ export const ConfiguracionPage: React.FC = () => {
                 {Array.from({length: 13}, (_, i) => i + 1).map(i => {
                   const url = `/marcos/marco${i}.png`
                   return (
-                    <div 
+                    <div role="button" tabIndex={0} 
                       key={i}
                       className={`${styles.marcoItem} ${form.marcoUrl === url ? styles.marcoSeleccionado : ''}`}
                       onClick={() => setForm(f => ({ ...f, marcoUrl: url }))}

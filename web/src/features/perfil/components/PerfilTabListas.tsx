@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Folder, Heart, Clock, Eye, CheckSquare, Settings, Trash2, X } from 'lucide-react'
 import { api } from '../../../lib/axios'
@@ -60,32 +60,25 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
   
   const [showSearch, setShowSearch] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [searchResults, setSearchResults] = useState<any[]>([])
-  const [isSearching, setIsSearching] = useState(false)
+  const [debouncedQuery, setDebouncedQuery] = useState('')
   const [addingStates, setAddingStates] = useState<Record<string, 'adding' | 'added' | 'error'>>({})
-  const searchTimeoutRef = useRef<any>(null)
 
   // -- Search --
   useEffect(() => {
-    if (!searchQuery.trim()) {
-      setSearchResults([])
-      setIsSearching(false)
-      return
-    }
-    setIsSearching(true)
-    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current)
-    searchTimeoutRef.current = setTimeout(async () => {
-      try {
-        const { data } = await api.get(`/api/animes?busqueda=${encodeURIComponent(searchQuery)}`)
-        setSearchResults(data.animes ? data.animes.slice(0, 20) : [])
-      } catch (e) {
-        console.error(e)
-      } finally {
-        setIsSearching(false)
-      }
-    }, 500)
-    return () => clearTimeout(searchTimeoutRef.current)
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 500)
+    return () => clearTimeout(timer)
   }, [searchQuery])
+
+  const { data: searchResults = [], isLoading: isSearching } = useQuery({
+    queryKey: ['animes-search', debouncedQuery],
+    queryFn: async () => {
+      if (!debouncedQuery.trim()) return []
+      const { data } = await api.get(`/api/animes?busqueda=${encodeURIComponent(debouncedQuery)}`)
+      return data.animes ? data.animes.slice(0, 20) : []
+    },
+    enabled: !!debouncedQuery.trim(),
+    staleTime: 5 * 60 * 1000
+  })
 
   // -- Mutations --
   const deleteAnimeMutation = useMutation({
@@ -194,7 +187,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
                 else if (nombreLower.includes('terminado') || nombreLower.includes('completed')) { Icon = CheckSquare; iconColor = '#1e90ff'; }
                 
                 return (
-                  <div key={col.id} className={styles.folderCard} onClick={() => onListaSelect(col.nombre)}>
+                  <div role="button" tabIndex={0} key={col.id} className={styles.folderCard} onClick={() => onListaSelect(col.nombre)}>
                     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', alignItems: 'flex-start' }}>
                       {col.imagenUrl && (
                         <div style={{ width: '100%', height: '120px', marginBottom: '12px', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
@@ -287,7 +280,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
               listaPublica.filter((e: any) => e.estados?.includes(listaSeleccionada.nombre)).map((entrada: any) => {
                 const resena = resenas.find(r => r.anime?.externalId === entrada.anime?.externalId || r.animeId === entrada.animeId)
                 return (
-                  <div key={entrada.animeId} className={styles.listRow}
+                  <div role="button" tabIndex={0} key={entrada.animeId} className={styles.listRow}
                     style={{ flexDirection: 'column', gap: '4px', padding: '8px', cursor: 'pointer' }}
                     onClick={() => window.location.href = `/anime/${entrada.anime?.externalId}`}
                   >
@@ -361,8 +354,8 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
 
           {/* Modal Búsqueda de Animes */}
           {showSearch && (
-            <div className={styles.modalOverlay} onClick={() => setShowSearch(false)}>
-              <div className={styles.modalSearchContent} onClick={e => e.stopPropagation()}>
+            <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={() => setShowSearch(false)}>
+              <div role="button" tabIndex={0} className={styles.modalSearchContent} onClick={e => e.stopPropagation()}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                   <h3 style={{ margin: 0 }}>Añadir Anime</h3>
                   <button onClick={() => setShowSearch(false)} style={{ background: 'none', border: 'none', color: '#999', cursor: 'pointer' }}><X size={24} /></button>
@@ -380,7 +373,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
                 
                 {!isSearching && searchResults.length > 0 && (
                   <div className={styles.searchResults}>
-                    {searchResults.map(anime => {
+                    {searchResults.map((anime: any) => {
                       const key = anime.id || anime.externalId || anime.titulo
                       const addingState = addingStates[key]
                       return (
@@ -413,8 +406,8 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
 
           {/* Modal de confirmación para eliminar */}
           {confirmModal && (
-            <div className={styles.modalOverlay} onClick={() => setConfirmModal(null)} style={{ zIndex: 9999 }}>
-              <div className={styles.modalContent} onClick={e => e.stopPropagation()}>
+            <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={() => setConfirmModal(null)} style={{ zIndex: 9999 }}>
+              <div role="button" tabIndex={0} className={styles.modalContent} onClick={e => e.stopPropagation()}>
                 <h3 style={{ marginTop: 0 }}>¿Eliminar de la lista?</h3>
                 <p>El anime será removido de <strong>{confirmModal.listaNombre}</strong>.</p>
                 <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '24px' }}>

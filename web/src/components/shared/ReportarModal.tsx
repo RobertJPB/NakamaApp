@@ -52,8 +52,8 @@ export const ReportarModal: React.FC<Props> = ({ isOpen, onClose, tipoContenido,
   }
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={e => e.stopPropagation()}>
+    <div role="button" tabIndex={0} className={styles.overlay} onClick={onClose}>
+      <div role="button" tabIndex={0} className={styles.modal} onClick={e => e.stopPropagation()}>
         <div className={styles.header}>
           <h2 className={styles.title}>
             <AlertTriangle size={20} className={styles.icon} />

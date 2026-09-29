@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { api } from '../../../lib/axios'
 import { Layout } from '../../../components/shared/Layout'
 import { Plus, Edit2, Trash2, Search, Tag, Image as ImageIcon, Link as LinkIcon, Save, X } from 'lucide-react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import styles from './AdminMerchPage.module.css'
 import toast from 'react-hot-toast'
 
@@ -18,62 +19,59 @@ interface MerchItem {
 }
 
 export const AdminMerchPage = () => {
-  const [items, setItems] = useState<MerchItem[]>([])
-  const [loading, setLoading] = useState(true)
   const [filterAnime, setFilterAnime] = useState('')
-  
-  // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<Partial<MerchItem> | null>(null)
+  const queryClient = useQueryClient()
 
-  const fetchItems = async () => {
-    try {
-      setLoading(true)
+  const { data: items = [], isLoading: loading } = useQuery({
+    queryKey: ['admin-merch', filterAnime],
+    queryFn: async () => {
       const res = await api.get('/api/admin/merchandising', {
         params: { anime: filterAnime || undefined }
       })
-      setItems(res.data.data)
-    } catch (error) {
-      toast.error('Error al cargar merchandising')
-    } finally {
-      setLoading(false)
+      return res.data.data as MerchItem[]
     }
-  }
+  })
 
-  useEffect(() => {
-    fetchItems()
-  }, [filterAnime])
+  const saveMutation = useMutation({
+    mutationFn: async (item: Partial<MerchItem>) => {
+      if (item.id) {
+        await api.put(`/api/admin/merchandising/${item.id}`, item)
+      } else {
+        await api.post('/api/admin/merchandising', item)
+      }
+    },
+    onSuccess: (_, item) => {
+      toast.success(item.id ? 'Producto actualizado' : 'Producto creado')
+      setIsModalOpen(false)
+      queryClient.invalidateQueries({ queryKey: ['admin-merch'] })
+    },
+    onError: () => toast.error('Error al guardar el producto')
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await api.delete(`/api/admin/merchandising/${id}`)
+    },
+    onSuccess: () => {
+      toast.success('Producto eliminado')
+      queryClient.invalidateQueries({ queryKey: ['admin-merch'] })
+    },
+    onError: () => toast.error('Error al eliminar')
+  })
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!editingItem?.animeTitulo || !editingItem?.titulo || !editingItem?.url) {
       return toast.error('Faltan campos requeridos')
     }
-
-    try {
-      if (editingItem.id) {
-        await api.put(`/api/admin/merchandising/${editingItem.id}`, editingItem)
-        toast.success('Producto actualizado')
-      } else {
-        await api.post('/api/admin/merchandising', editingItem)
-        toast.success('Producto creado')
-      }
-      setIsModalOpen(false)
-      fetchItems()
-    } catch (error) {
-      toast.error('Error al guardar el producto')
-    }
+    saveMutation.mutate(editingItem)
   }
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = (id: string) => {
     if (!window.confirm('¿Eliminar este producto?')) return
-    try {
-      await api.delete(`/api/admin/merchandising/${id}`)
-      toast.success('Producto eliminado')
-      fetchItems()
-    } catch (error) {
-      toast.error('Error al eliminar')
-    }
+    deleteMutation.mutate(id)
   }
 
   const openModal = (item?: MerchItem) => {
@@ -261,8 +259,8 @@ export const AdminMerchPage = () => {
 
               <div className={styles.formActions}>
                 <button type="button" onClick={() => setIsModalOpen(false)} className={styles.btnCancel}>Cancelar</button>
-                <button type="submit" className={styles.btnPrimary}>
-                  <Save size={16} /> Guardar
+                <button type="submit" className={styles.btnPrimary} disabled={saveMutation.isPending}>
+                  <Save size={16} /> {saveMutation.isPending ? 'Guardando...' : 'Guardar'}
                 </button>
               </div>
             </form>

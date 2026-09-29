@@ -29,12 +29,7 @@ graph TD
 3. **Manejo de Caché**: Las respuestas críticas de la API (como detalles de anime y el feed) están respaldadas por Redis para aliviar a la base de datos. En frontend, React Query maneja las invalidaciones y persistencia en cliente.
 4. **Seguridad**: Zod se utiliza para la validación estricta de variables de entorno y esquemas de petición. CORS está restringido explícitamente a dominios permitidos.
 
-## Capturas de Pantalla
 
-*(Añadir capturas aquí)*
-- **Feed y Home**: `![Home](/screenshots/home.png)`
-- **Perfil de Usuario**: `![Perfil](/screenshots/profile.png)`
-- **Descubrir Anime**: `![Descubrir](/screenshots/discover.png)`
 
 ## Requisitos Previos
 

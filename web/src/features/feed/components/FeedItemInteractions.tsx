@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Heart, MessageSquare, Trash2, X, Flag, AlertTriangle, MoreHorizontal } from 'lucide-react'
 import styles from './FeedItemInteractions.module.css'
 import { api } from '../../../lib/axios'
@@ -39,7 +40,6 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   const [showComments, setShowComments] = useState(false)
   const [comments, setComments] = useState<any[]>(initialComments || [])
   const [newComment, setNewComment] = useState('')
-  const [loadingComments, setLoadingComments] = useState(false)
   const [showConfirmDelete, setShowConfirmDelete] = useState(false)
   const [commentToDelete, setCommentToDelete] = useState<string | null>(null)
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
@@ -58,6 +58,22 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
 
   // Los comentarios iniciales (máx 3 raíces) vienen ya en el payload del feed
   // No hacemos pre-fetch; solo cargamos el resto si el usuario expande
+
+  const { data: remoteComments, isFetching: loadingComments } = useQuery({
+    queryKey: ['comentarios', tipo, itemId],
+    queryFn: async () => {
+      const res = await api.get(`/api/feed/${tipo}/${itemId}/comentarios/todos?page=1&limit=50`)
+      return res.data.comentarios
+    },
+    enabled: showComments && hasMoreComments,
+    staleTime: Infinity
+  })
+
+  useEffect(() => {
+    if (remoteComments) {
+      setComments(remoteComments)
+    }
+  }, [remoteComments])
 
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
   const [replyText, setReplyText] = useState('')
@@ -98,20 +114,6 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   }
 
   const toggleComments = () => {
-    // Si vamos a abrir y aún hay más comentarios que los 3 del preview, cargar todos
-    if (!showComments && hasMoreComments) {
-      setLoadingComments(true)
-      api.get(`/api/feed/${tipo}/${itemId}/comentarios/todos?page=1&limit=50`)
-        .then(res => {
-          setComments(res.data.comentarios)
-        })
-        .catch(err => {
-          console.error(err)
-        })
-        .finally(() => {
-          setLoadingComments(false)
-        })
-    }
     setShowComments(!showComments)
   }
 
@@ -349,8 +351,8 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
       )}
 
       {commentToDelete && (
-        <div className={styles.modalOverlay} onClick={() => setCommentToDelete(null)}>
-          <div className={styles.modalContent} onClick={e => e.stopPropagation()}>
+        <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={() => setCommentToDelete(null)}>
+          <div role="button" tabIndex={0} className={styles.modalContent} onClick={e => e.stopPropagation()}>
             <h3 className={styles.modalTitle}>¿Eliminar este comentario?</h3>
             <p className={styles.modalText}>Esta acción no se puede deshacer.</p>
             <div className={styles.modalActions}>

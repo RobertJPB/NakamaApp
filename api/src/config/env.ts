@@ -23,6 +23,14 @@ const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string().min(1).optional(),
   STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
   STRIPE_PRICE_ID: z.string().min(1).optional(),
+}).refine((data) => {
+  if (data.STRIPE_SECRET_KEY && !data.STRIPE_PRICE_ID) {
+    return false;
+  }
+  return true;
+}, {
+  message: "STRIPE_PRICE_ID is required when STRIPE_SECRET_KEY is defined",
+  path: ["STRIPE_PRICE_ID"],
 })
 
 const _env = envSchema.safeParse(process.env)

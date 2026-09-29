@@ -213,8 +213,8 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
                 </div>
                 {cargando && <p className={styles.cargando}>Buscando...</p>}
                 <div className={styles.searchResults}>
-                  {resultados.map(anime => (
-                    <div key={anime.id || anime.externalId} className={styles.searchResultItem} onClick={() => handleSelectAnime(anime)}>
+                  {resultados.map((anime: any) => (
+                    <div role="button" tabIndex={0} key={anime.id || anime.externalId} className={styles.searchResultItem} onClick={() => handleSelectAnime(anime)}>
                       <span className={styles.resultTitle}>{anime.titulo}</span>
                       <span className={styles.resultYear}>{anime.anio}</span>
                     </div>

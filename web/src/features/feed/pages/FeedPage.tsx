@@ -8,6 +8,7 @@ import { ReviewModal } from '../../anime/components/ReviewModal'
 import { FeedItemInteractions } from '../components/FeedItemInteractions'
 import { NewsSection } from '../components/NewsSection'
 import { SuggestedUsers } from '../components/SuggestedUsers'
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import styles       from './FeedPage.module.css'
 import { Star, StarHalf, MoreHorizontal, Pencil, Trash2, Flag, Lock } from 'lucide-react'
 
@@ -57,15 +58,34 @@ const SpoilerText: React.FC<{ contenido: string, contieneSpoiler: boolean }> = (
 export const FeedPage: React.FC = () => {
   const navigate             = useNavigate()
   const usuario              = useAuthStore(s => s.usuario)
+  const queryClient          = useQueryClient()
 
-  // Load from cache immediately if available
-  const [feed, setFeed]  = useState<any[]>(() => [])
-  const [cargando, setCargando] = useState(() => true)
-  const [hayMas, setHayMas] = useState<boolean>(() => {
-    const cached = null
-    return !c || c.length >= 20
+  // Infinite Query for Feed
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: cargando
+  } = useInfiniteQuery({
+    queryKey: ['feed'],
+    queryFn: async ({ pageParam = '' }) => {
+      const url = pageParam 
+        ? `/api/feed?cursor=${encodeURIComponent(pageParam)}&limit=20` 
+        : '/api/feed?limit=20'
+      const { data } = await api.get(url)
+      return Array.isArray(data) ? data : []
+    },
+    getNextPageParam: (lastPage) => {
+      if (lastPage.length < 20) return undefined
+      return lastPage[lastPage.length - 1]?.creadoEn
+    },
+    initialPageParam: ''
   })
-  const [cargandoMas, setCargandoMas] = useState(false)
+
+  const feed = data?.pages.flat() || []
+
+  // UI State
   const [modalAbierto, setModalAbierto] = useState(false)
   const [menuAbiertoId, setMenuAbiertoId] = useState<string | null>(null)
   
@@ -77,90 +97,106 @@ export const FeedPage: React.FC = () => {
   // Custom modal state for deleting
   const [itemToDelete, setItemToDelete] = useState<{ id: string, tipo: string } | null>(null)
 
-  const handleVote = async (publicacionId: string, opcionId: string) => {
-    // Buscar la publicación y determinar la acción localmente (Optimistic Update)
-    const pub = feed.find(e => e.id === publicacionId)
-    if (!pub) return
-    const opciones = pub.referencia?.opciones || pub.opciones
-    if (!opciones) return
-
-    const votedOption = opciones.find((o: any) => o.hasVoted)
-    let accion = 'voted'
-    if (votedOption) {
-      accion = votedOption.id === opcionId ? 'unvoted' : 'changed'
-    }
-
-    // Actualizar estado local inmediatamente
-    setFeed(prev => prev.map(entrada => {
-      if (entrada.id === publicacionId && (entrada.opciones || entrada.referencia?.opciones)) {
-        const isRef = !!entrada.referencia?.opciones
-        const opts = isRef ? entrada.referencia.opciones : entrada.opciones
-        const updatedOptions = opts.map((o: any) => {
-          if (accion === 'unvoted') {
-            if (o.id === opcionId) return { ...o, votos: Math.max(0, o.votos - 1), hasVoted: false }
-          } else if (accion === 'changed') {
-            if (o.id === opcionId) return { ...o, votos: o.votos + 1, hasVoted: true }
-            if (o.hasVoted) return { ...o, votos: Math.max(0, o.votos - 1), hasVoted: false }
-          } else if (accion === 'voted') {
-            if (o.id === opcionId) return { ...o, votos: o.votos + 1, hasVoted: true }
-          }
-          return o
-        })
-        if (isRef) return { ...entrada, referencia: { ...entrada.referencia, opciones: updatedOptions } }
-        return { ...entrada, opciones: updatedOptions }
-      }
-      return entrada
-    }))
-
-    // Petición en segundo plano
-    try {
+  // Mutations
+  const votarMutation = useMutation({
+    mutationFn: async ({ opcionId }: { publicacionId: string, opcionId: string }) => {
       await api.post('/api/comunidades/votar-encuesta', { opcionId })
-    } catch (err: any) {
-      console.error(err)
-      // Revertir podría ser implementado aquí (por simplicidad, podríamos forzar un fetch de la publicación o solo mostrar error)
-      alert(err.response?.data?.error || 'Error al votar')
-      // revert (simplificado):
-      window.location.reload()
-    }
-  }
+    },
+    onMutate: async ({ publicacionId, opcionId }) => {
+      await queryClient.cancelQueries({ queryKey: ['feed'] })
+      const prevFeed = queryClient.getQueryData(['feed'])
 
-  useEffect(() => {
-    const cached = null
-    if (cached) {
-      setFeed(cached)
-      setHayMas(cached.length >= 20)
-      setCargando(false)
-    }
+      queryClient.setQueryData(['feed'], (old: any) => {
+        if (!old) return old
+        return {
+          ...old,
+          pages: old.pages.map((page: any[]) => page.map((entrada) => {
+            if (entrada.id === publicacionId && (entrada.opciones || entrada.referencia?.opciones)) {
+              const isRef = !!entrada.referencia?.opciones
+              const opts = isRef ? entrada.referencia.opciones : entrada.opciones
+              
+              const votedOption = opts.find((o: any) => o.hasVoted)
+              let accion = 'voted'
+              if (votedOption) {
+                accion = votedOption.id === opcionId ? 'unvoted' : 'changed'
+              }
 
-    // Timeout: if API takes more than 6s, stop showing skeletons
-    const timeout = setTimeout(() => setCargando(false), 6000)
-
-    api.get('/api/feed')
-      .then(({ data }) => {
-        const items = Array.isArray(data) ? data : []
-        setFeed(items)
-        setHayMas(items.length >= 20)
+              const updatedOptions = opts.map((o: any) => {
+                if (accion === 'unvoted') {
+                  if (o.id === opcionId) return { ...o, votos: Math.max(0, o.votos - 1), hasVoted: false }
+                } else if (accion === 'changed') {
+                  if (o.id === opcionId) return { ...o, votos: o.votos + 1, hasVoted: true }
+                  if (o.hasVoted) return { ...o, votos: Math.max(0, o.votos - 1), hasVoted: false }
+                } else if (accion === 'voted') {
+                  if (o.id === opcionId) return { ...o, votos: o.votos + 1, hasVoted: true }
+                }
+                return o
+              })
+              if (isRef) return { ...entrada, referencia: { ...entrada.referencia, opciones: updatedOptions } }
+              return { ...entrada, opciones: updatedOptions }
+            }
+            return entrada
+          }))
+        }
       })
-      .catch(() => {})
-      .finally(() => {
-        setCargando(false)
-        clearTimeout(timeout)
+
+      return { prevFeed }
+    },
+    onError: (err, variables, context) => {
+      if (context?.prevFeed) queryClient.setQueryData(['feed'], context.prevFeed)
+      alert('Error al votar')
+    }
+  })
+
+  const editarMutation = useMutation({
+    mutationFn: async ({ id, contenido }: { id: string, contenido: string }) => {
+      await api.put(`/api/comunidades/publicaciones/${id}`, { contenido })
+    },
+    onMutate: async ({ id, contenido }) => {
+      await queryClient.cancelQueries({ queryKey: ['feed'] })
+      const prevFeed = queryClient.getQueryData(['feed'])
+
+      queryClient.setQueryData(['feed'], (old: any) => {
+        if (!old) return old
+        return {
+          ...old,
+          pages: old.pages.map((page: any[]) => page.map((p) => {
+            if (p.id === id) {
+              if (p.referencia) return { ...p, referencia: { ...p.referencia, contenido } }
+              return { ...p, contenido }
+            }
+            return p
+          }))
+        }
       })
+      setEditandoId(null)
+      setEditContenido('')
+      return { prevFeed }
+    },
+    onError: (err, variables, context) => {
+      if (context?.prevFeed) queryClient.setQueryData(['feed'], context.prevFeed)
+      alert('Error al guardar los cambios')
+    }
+  })
 
-    return () => clearTimeout(timeout)
-  }, [])
+  const eliminarMutation = useMutation({
+    mutationFn: async ({ id, tipo }: { id: string, tipo: string }) => {
+      await api.delete(`/api/feed/${tipo === 'resena' ? 'resena' : 'publicacion'}/${id}`)
+    },
+    onSuccess: (data, variables) => {
+      queryClient.setQueryData(['feed'], (old: any) => {
+        if (!old) return old
+        return {
+          ...old,
+          pages: old.pages.map((page: any[]) => page.filter(e => e.id !== variables.id))
+        }
+      })
+    },
+    onError: () => alert('Error al eliminar')
+  })
 
-  const cargarMas = async () => {
-    const ultimo = feed[feed.length - 1]
-    if (!ultimo?.creadoEn || cargandoMas) return
-    setCargandoMas(true)
-    try {
-      const { data } = await api.get(`/api/feed?cursor=${encodeURIComponent(ultimo.creadoEn)}&limit=20`)
-      const nuevos = Array.isArray(data) ? data : []
-      setFeed(prev => [...prev, ...nuevos])
-      setHayMas(nuevos.length >= 20)
-    } catch {}
-    finally { setCargandoMas(false) }
+  const handleVote = (publicacionId: string, opcionId: string) => {
+    votarMutation.mutate({ publicacionId, opcionId })
   }
 
   useEffect(() => {
@@ -174,49 +210,22 @@ export const FeedPage: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const guardarEdicion = async (id: string, nuevoContenido: string, tipo: string) => {
-    try {
-      if (tipo !== 'resena' && tipo !== 'lista_update') {
-        await api.put(`/api/comunidades/publicaciones/${id}`, { contenido: nuevoContenido })
-        setFeed(prev => prev.map(p => {
-          if (p.id === id) {
-            if (p.referencia) {
-              return { ...p, referencia: { ...p.referencia, contenido: nuevoContenido } }
-            }
-            return { ...p, contenido: nuevoContenido }
-          }
-          return p
-        }))
-      }
-      setEditandoId(null)
-      setEditContenido('')
-    } catch (err) {
-      alert('Error al guardar los cambios')
+  const guardarEdicion = (id: string, nuevoContenido: string, tipo: string) => {
+    if (tipo !== 'resena' && tipo !== 'lista_update') {
+      editarMutation.mutate({ id, contenido: nuevoContenido })
     }
   }
 
-  const handleEliminar = async (id: string, tipo: string) => {
-    setItemToDelete({ id, tipo })
-  }
-
-  const handleEliminarConfirmed = async () => {
+  const handleEliminarConfirmed = () => {
     if (!itemToDelete) return
     const { id, tipo } = itemToDelete
+    eliminarMutation.mutate({ id, tipo })
     setItemToDelete(null)
-    
-    try {
-      await api.delete(`/api/feed/${tipo === 'resena' ? 'resena' : 'publicacion'}/${id}`)
-      setFeed(prev => prev.filter(e => e.id !== id))
-    } catch (err) {
-      alert('Error al eliminar')
-    }
   }
 
-  const reportar = async (id: string) => {
+  const reportar = (id: string) => {
     const r = window.prompt('Razón de la denuncia (spam, ofensivo, etc):')
-    if (r) {
-      alert('Denuncia enviada. Gracias por ayudar a mantener la comunidad segura.')
-    }
+    if (r) alert('Denuncia enviada. Gracias por ayudar a mantener la comunidad segura.')
   }
 
   return (
@@ -237,34 +246,40 @@ export const FeedPage: React.FC = () => {
                     onClose={() => setModalAbierto(false)}
                     onSaved={(resultado) => {
                       setModalAbierto(false)
-                      if (resultado.esResena) {
-                        setFeed(prev => [{
-                          ...resultado,
-                          tipo: 'resena',
-                          actorUsername: usuario?.username || usuario?.user_metadata?.username,
-                          actorNombre: usuario?.nombreDisplay || usuario?.user_metadata?.nombreDisplay,
-                          actorAvatar: usuario?.avatarUrl || usuario?.user_metadata?.avatar_url,
-                          actorMarco: usuario?.marcoUrl || usuario?.user_metadata?.marcoUrl,
-                          animeTitulo: resultado.anime?.titulo,
-                          externalId: resultado.animeId,
-                          animeImagen: resultado.anime?.imagenUrl
-                        }, ...prev])
-                      } else {
-                        setFeed(prev => [{
-                          ...resultado,
-                          tipo: resultado.tipo || 'publicacion',
-                          actorUsername: usuario?.username || usuario?.user_metadata?.username,
-                          actorNombre: usuario?.nombreDisplay || usuario?.user_metadata?.nombreDisplay,
-                          actorAvatar: usuario?.avatarUrl || usuario?.user_metadata?.avatar_url,
-                          actorMarco: usuario?.marcoUrl || usuario?.user_metadata?.marcoUrl,
-                          referencia: {
-                            tema: resultado.tema,
-                            contenido: resultado.contenido,
-                            opciones: resultado.opciones,
-                            imagenUrl: resultado.imagenUrl
+                      queryClient.setQueryData(['feed'], (old: any) => {
+                        if (!old) return old
+                        const newPages = [...old.pages]
+                        if (newPages.length > 0) {
+                          const isResena = resultado.esResena
+                          const base = {
+                            ...resultado,
+                            actorUsername: usuario?.username || usuario?.user_metadata?.username,
+                            actorNombre: usuario?.nombreDisplay || usuario?.user_metadata?.nombreDisplay,
+                            actorAvatar: usuario?.avatarUrl || usuario?.user_metadata?.avatar_url,
+                            actorMarco: usuario?.marcoUrl || usuario?.user_metadata?.marcoUrl,
                           }
-                        }, ...prev])
-                      }
+                          const newEntry = isResena 
+                            ? {
+                                ...base,
+                                tipo: 'resena',
+                                animeTitulo: resultado.anime?.titulo,
+                                externalId: resultado.animeId,
+                                animeImagen: resultado.anime?.imagenUrl
+                              }
+                            : {
+                                ...base,
+                                tipo: resultado.tipo || 'publicacion',
+                                referencia: {
+                                  tema: resultado.tema,
+                                  contenido: resultado.contenido,
+                                  opciones: resultado.opciones,
+                                  imagenUrl: resultado.imagenUrl
+                                }
+                              }
+                          newPages[0] = [newEntry, ...newPages[0]]
+                        }
+                        return { ...old, pages: newPages }
+                      })
                     }}
                   />
                 )}
@@ -455,7 +470,15 @@ export const FeedPage: React.FC = () => {
                           initialCommentsCount={entrada.totalComentarios || 0}
                           initialComments={entrada.comentarios}
                           hasMoreComments={entrada.hasMoreComments || false}
-                          onDeleted={(id) => setFeed(prev => prev.filter(e => e.id !== id))}
+                          onDeleted={(id) => {
+                            queryClient.setQueryData(['feed'], (old: any) => {
+                              if (!old) return old
+                              return {
+                                ...old,
+                                pages: old.pages.map((page: any[]) => page.filter(e => e.id !== id))
+                              }
+                            })
+                          }}
                         />
                       )}
                     </div>
@@ -510,7 +533,7 @@ export const FeedPage: React.FC = () => {
                                 </button>
                                 <button className={`${styles.dropdownItem} ${styles.dropdownDanger}`} onClick={() => { 
                                   setMenuAbiertoId(null); 
-                                  handleEliminar(entrada.id, entrada.tipo);
+                                  setItemToDelete({ id: entrada.id, tipo: entrada.tipo });
                                 }}>
                                   <Trash2 size={14} /> Eliminar
                                 </button>
@@ -529,9 +552,9 @@ export const FeedPage: React.FC = () => {
               })
             )}
 
-            {!cargando && feed.length > 0 && hayMas && (
-              <button className={styles.btnCargarMas} onClick={cargarMas} disabled={cargandoMas}>
-                {cargandoMas ? 'Cargando...' : 'Cargar más'}
+            {!cargando && feed.length > 0 && hasNextPage && (
+              <button className={styles.btnCargarMas} onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+                {isFetchingNextPage ? 'Cargando...' : 'Cargar más'}
               </button>
             )}
           </div>
@@ -549,11 +572,17 @@ export const FeedPage: React.FC = () => {
           resenaToEdit={editingResena}
           onClose={() => setEditingResena(null)}
           onSaved={(res) => {
-            setFeed(prev => prev.map(p => {
-              if (p.referenciaId === res.id) return { ...p, referencia: res }
-              if (p.id === res.id) return { ...p, ...res }
-              return p
-            }))
+            queryClient.setQueryData(['feed'], (old: any) => {
+              if (!old) return old
+              return {
+                ...old,
+                pages: old.pages.map((page: any[]) => page.map((p) => {
+                  if (p.referenciaId === res.id) return { ...p, referencia: res }
+                  if (p.id === res.id) return { ...p, ...res }
+                  return p
+                }))
+              }
+            })
             setEditingResena(null)
           }}
         />

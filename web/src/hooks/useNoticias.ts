@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { api } from '../lib/axios'
 
 interface Noticia {
@@ -12,27 +12,15 @@ interface Noticia {
 }
 
 export function useNoticias(limit = 5, variant: 'default' | 'popular' = 'default') {
-  const [noticias, setNoticias] = useState<Noticia[]>([])
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState<Error | null>(null)
+  const { data: noticias = [], isLoading, error } = useQuery({
+    queryKey: ['noticias', variant, limit],
+    queryFn: async () => {
+      const endpoint = variant === 'popular' ? '/api/noticias/popular' : `/api/noticias?limit=${limit}`;
+      const { data } = await api.get(endpoint)
+      return data as Noticia[]
+    },
+    staleTime: 5 * 60 * 1000
+  })
 
-  useEffect(() => {
-    const fetchNoticias = async () => {
-      try {
-        setCargando(true)
-        const endpoint = variant === 'popular' ? '/api/noticias/popular' : `/api/noticias?limit=${limit}`;
-        const { data } = await api.get(endpoint)
-        setNoticias(data)
-      } catch (err) {
-        setError(err as Error)
-        console.error('Error al cargar noticias', err)
-      } finally {
-        setCargando(false)
-      }
-    }
-
-    fetchNoticias()
-  }, [limit, variant])
-
-  return { noticias, cargando, error }
+  return { noticias, cargando: isLoading, error }
 }

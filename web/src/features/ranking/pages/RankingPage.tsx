@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Layout }    from '../../../components/shared/Layout'
 import { useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
 import { Star, Eye, Heart, ChevronDown } from 'lucide-react'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
@@ -63,37 +64,19 @@ function renderEstrellas(cal: number) {
 
 export const RankingPage: React.FC = () => {
   const navigate = useNavigate()
-  const [tab,      setTab]      = useState<Tab>('puntuados')
-  const [items,    setItems]    = useState<ReturnType<typeof normalizar>>(() => {
-    const cached = null
-    return cached ? normalizar(Array.isArray(cached) ? cached : [], 'puntuados') : []
+  const [tab, setTab] = useState<Tab>('puntuados')
+
+  const { data: items = [], isLoading: cargando } = useQuery({
+    queryKey: ['ranking', tab],
+    queryFn: async () => {
+      const cfg = TAB_CONFIG[tab]
+      const { data } = await api.get(cfg.endpoint, { params: { limit: 100 } })
+      return normalizar(Array.isArray(data) ? data : [], tab)
+    },
+    staleTime: 5 * 60 * 1000 // Cache for 5 minutes
   })
-  const [cargando, setCargando] = useState(() => true)
 
-  useEffect(() => {
-    const cfg = TAB_CONFIG[tab]
-    const cached = null
-    
-    if (cached) {
-      setItems(normalizar(Array.isArray(cached) ? cached : [], tab))
-      setCargando(false)
-    } else {
-      setItems([])
-      setCargando(true)
-    }
-
-    const timeout = setTimeout(() => setCargando(false), 15000)
-
-    api.get(cfg.endpoint, { params: { limit: 100, _t: Date.now() } })
-      .then(({ data }) => setItems(normalizar(Array.isArray(data) ? data : [], tab)))
-      .catch(() => { if (!cached) setItems([]) })
-      .finally(() => { setCargando(false); clearTimeout(timeout) })
-
-    return () => clearTimeout(timeout)
-  }, [tab])
-
-    const cfg = TAB_CONFIG[tab]
-    const visibleItems = items.filter(anime => tab === 'puntuados' || (anime.count ?? 0) > 0)
+  const visibleItems = items.filter(anime => tab === 'puntuados' || (anime.count ?? 0) > 0)
 
   return (
     <Layout>
@@ -114,9 +97,6 @@ export const RankingPage: React.FC = () => {
               onChange={(e) => {
                 const key = e.target.value as Tab
                 setTab(key)
-                if (true) {
-                  setCargando(true)
-                }
               }}
             >
               {(Object.entries(TAB_CONFIG) as [Tab, typeof TAB_CONFIG[Tab]][]).map(([key, c]) => (
@@ -152,7 +132,7 @@ export const RankingPage: React.FC = () => {
         ) : (
           <div className={styles.lista}>
             {visibleItems.map((anime, index) => (
-              <div
+              <div tabIndex={0}
                 key={anime.externalId}
                 className={styles.fila}
                 onClick={() => navigate(`/anime/${anime.externalId}`, { state: { initialAnime: { externalId: anime.externalId, titulo: anime.titulo, imagenUrl: anime.imagenUrl, calificacionPromedio: anime.calificacion } } })}

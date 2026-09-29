@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../../../lib/axios'
+import { useQuery, useQueries } from '@tanstack/react-query'
 import { ArrowLeft, ChevronRight, Eye, Bookmark, Star, ThumbsDown, Sparkles, TrendingUp } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import styles from './EstadisticasPage.module.css'
@@ -31,85 +32,63 @@ const traducirGenero = (genero: string) => {
 
 export const EstadisticasPage: React.FC = () => {
   const { username } = useParams<{ username: string }>()
-  
-  const [estadisticasMensuales, setEstadisticasMensuales] = useState<{mes: string, data: any}[]>([])
-  const [cargando, setCargando] = useState(true)
-  const [fallbackGenero, setFallbackGenero] = useState<string | null>(null)
+  const usernameLimpio = username?.replace('@', '') || ''
   
   // Estado para la pantalla detallada (modal a pantalla completa)
   const [detallePantalla, setDetallePantalla] = useState<{titulo: string, listado: any[]} | null>(null)
 
-  useEffect(() => {
-    const fetchEstadisticas = async () => {
-      setCargando(true)
-      try {
-        const usernameLimpio = username?.replace('@', '')
-        
-        const meses = [];
-        const hoy = new Date();
-        for (let i = 0; i < 6; i++) {
-          const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
-          const y = d.getFullYear();
-          const m = String(d.getMonth() + 1).padStart(2, '0');
-          meses.push(`${y}-${m}`);
-        }
-
-        const promesas = meses.map(m => 
-          api.get(`/api/usuarios/${usernameLimpio}/estadisticas?period=${m}`).then(r => ({ mes: m, data: r.data }))
-        );
-        const res = await Promise.all(promesas);
-        setEstadisticasMensuales(res);
-      } catch (error: any) {
-        setEstadisticasMensuales([{ mes: 'Error', data: { errorServer: error.response?.data?.error || error.message } }])
-      } finally {
-        setCargando(false)
-      }
+  const meses = useMemo(() => {
+    const m = [];
+    const hoy = new Date();
+    for (let i = 0; i < 6; i++) {
+      const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
+      const y = d.getFullYear();
+      const monthStr = String(d.getMonth() + 1).padStart(2, '0');
+      m.push(`${y}-${monthStr}`);
     }
-    fetchEstadisticas()
-  }, [username])
+    return m;
+  }, []);
 
-  useEffect(() => {
-    const fetchFallback = async () => {
-      try {
-        const usernameLimpio = username?.replace('@', '');
-        const r = await api.get(`/api/usuarios/${usernameLimpio}/estadisticas`);
-        if (r.data.generosTop && r.data.generosTop.length > 0) {
-          setFallbackGenero(r.data.generosTop[0].genero);
-        } else if (r.data.ultimoAnime?.externalId) {
-          const r2 = await api.get(`/api/anime/${r.data.ultimoAnime.externalId}`);
-          if (r2.data.generos && r2.data.generos.length > 0) {
-            setFallbackGenero(r2.data.generos[0]);
-          }
+  const queries = useQueries({
+    queries: meses.map(m => ({
+      queryKey: ['estadisticas', usernameLimpio, m],
+      queryFn: async () => {
+        try {
+          const r = await api.get(`/api/usuarios/${usernameLimpio}/estadisticas?period=${m}`)
+          return { mes: m, data: r.data }
+        } catch (error: any) {
+          return { mes: m, data: { errorServer: error.response?.data?.error || error.message } }
         }
-      } catch (e) {
-        console.error("Error fetching fallback", e);
-      }
-    };
-    if (username) {
-      fetchFallback();
-    }
-  }, [username]);
+      },
+      enabled: !!usernameLimpio
+    }))
+  })
 
-  // Si falló lo global, escudriñamos los datos mensuales
-  useEffect(() => {
-    if (!fallbackGenero && estadisticasMensuales.length > 0) {
-      const getScavengedGenre = async () => {
-        const monthWithData = estadisticasMensuales.find(m => m.data && (m.data.mejoresPuntuados?.[0]?.anime || m.data.ultimoAnime));
-        if (monthWithData) {
-          const topAnime = monthWithData.data.mejoresPuntuados?.[0]?.anime || monthWithData.data.ultimoAnime;
-          if (topAnime?.externalId) {
-            try {
-              const r = await api.get(`/api/anime/${topAnime.externalId}`);
-              if (r.data.generos && r.data.generos.length > 0) {
-                setFallbackGenero(r.data.generos[0]);
-              }
-            } catch (e) {}
-          }
-        }
-      };
-      getScavengedGenre();
-    }
-  }, [estadisticasMensuales, fallbackGenero]);
+  const cargando = queries.some(q => q.isLoading)
+  const estadisticasMensuales = queries.map(q => q.data).filter(Boolean) as { mes: string, data: any }[]
+
+  const { data: estadisticasGlobales } = useQuery({
+    queryKey: ['estadisticas-global', usernameLimpio],
+    queryFn: async () => {
+      const r = await api.get(`/api/usuarios/${usernameLimpio}/estadisticas`)
+      return r.data
+    },
+    enabled: !!usernameLimpio
+  })
+
+  const ultimoAnimeId = estadisticasGlobales?.ultimoAnime?.externalId 
+    ?? estadisticasMensuales.find(m => m.data?.mejoresPuntuados?.[0]?.anime || m.data?.ultimoAnime)?.data?.ultimoAnime?.externalId;
+
+  const { data: animeFallback } = useQuery({
+    queryKey: ['anime', ultimoAnimeId],
+    queryFn: async () => {
+      const r = await api.get(`/api/anime/${ultimoAnimeId}`)
+      return r.data
+    },
+    enabled: !!ultimoAnimeId
+  })
+
+  const fallbackGenero = estadisticasGlobales?.generosTop?.[0]?.genero || animeFallback?.generos?.[0]
 
   const formatearMes = (mesString: string) => {
     if (!mesString.includes('-')) return { mes: mesString, anio: '' };
@@ -181,7 +160,7 @@ export const EstadisticasPage: React.FC = () => {
                       )}
                     </div>
 
-                    <div 
+                    <div role="button" tabIndex={0} 
                       className={`${styles.bentoCard} ${styles.cardVistos}`} 
                       style={{ gridColumn: 'span 1', cursor: 'pointer' }}
                       onClick={() => setDetallePantalla({ titulo: `Animes Vistos en ${fecha.mes}`, listado: estadisticas.animesVistosList || [] })}
@@ -195,7 +174,7 @@ export const EstadisticasPage: React.FC = () => {
                       <div className={styles.cardValue}>{estadisticas.animesVistos || 0}</div>
                     </div>
 
-                    <div 
+                    <div role="button" tabIndex={0} 
                       className={`${styles.bentoCard} ${styles.cardGuardados}`} 
                       style={{ gridColumn: 'span 1', cursor: 'pointer' }}
                       onClick={() => setDetallePantalla({ titulo: `Guardados en ${fecha.mes}`, listado: estadisticas.guardadosList || [] })}

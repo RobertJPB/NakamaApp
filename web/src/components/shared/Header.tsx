@@ -114,7 +114,7 @@ export const Header: React.FC = () => {
             {notificaciones.length === 0 ? (
               <div className={styles.notifEmpty}>No tienes notificaciones.</div>
             ) : (
-              notificaciones.map(n => (
+              notificaciones.map((n: any) => (
                 <button
                   key={n.id}
                   className={`${styles.notifItem} ${n.leida ? '' : styles.unread}`}
@@ -209,7 +209,7 @@ export const Header: React.FC = () => {
                       <div>
                         <div className={styles.searchSectionLabel}>Usuarios</div>
                         {usuariosRes.map(user => (
-                          <div
+                          <div role="button" tabIndex={0}
                             key={user.id}
                             className={styles.searchResultItem}
                             onClick={() => { closeDropdown(); navigate(`/perfil/${user.username}`) }}
@@ -234,7 +234,7 @@ export const Header: React.FC = () => {
                       <div>
                         <div className={styles.searchSectionLabel}>Animes</div>
                         {animesRes.map(anime => (
-                          <div
+                          <div role="button" tabIndex={0}
                             key={anime.id || anime.externalId}
                             className={styles.searchResultItem}
                             onClick={() => { closeDropdown(); navigate(`/anime/${anime.externalId}`) }}
@@ -246,7 +246,7 @@ export const Header: React.FC = () => {
                             </div>
                           </div>
                         ))}
-                        <div
+                        <div role="button" tabIndex={0}
                           className={styles.searchVerTodos}
                           onClick={() => { guardarBusqueda(busqueda); closeDropdown(); navigate(`/descubrir?q=${encodeURIComponent(busqueda.trim())}`) }}
                         >
@@ -260,7 +260,7 @@ export const Header: React.FC = () => {
                       <div>
                         <div className={styles.searchSectionLabel}>Próximos Estrenos</div>
                         {estrenosRes.map(anime => (
-                          <div
+                          <div role="button" tabIndex={0}
                             key={anime.mal_id}
                             className={styles.searchResultItem}
                             onClick={() => { closeDropdown(); navigate(`/anime/${anime.mal_id}`) }}
@@ -272,7 +272,7 @@ export const Header: React.FC = () => {
                             </div>
                           </div>
                         ))}
-                        <div
+                        <div role="button" tabIndex={0}
                           className={styles.searchVerTodos}
                           onClick={() => { guardarBusqueda(busqueda); closeDropdown(); navigate(`/calendario`) }}
                         >
@@ -287,7 +287,7 @@ export const Header: React.FC = () => {
                       Búsquedas recientes
                     </div>
                     {busquedasRecientes.map(q => (
-                      <div
+                      <div role="button" tabIndex={0}
                         key={q}
                         className={styles.searchResultItem}
                         onClick={() => {
@@ -336,7 +336,7 @@ export const Header: React.FC = () => {
 
           {menuMovilAbierto && (
             <>
-              <div className={styles.mobileMenuOverlay} onClick={() => setMenuMovilAbierto(false)} />
+              <div role="button" tabIndex={0} className={styles.mobileMenuOverlay} onClick={() => setMenuMovilAbierto(false)} />
               <div className={styles.mobileMenuDropdown}>
                 <div className={styles.mobileMenuHeader}>
                   <img src="/nakama-cat.png" alt="Nakama Logo" className={styles.mobileMenuLogo} />

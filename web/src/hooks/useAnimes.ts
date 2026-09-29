@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { api } from '../lib/axios'
 
 export interface AnimeItem {
@@ -27,58 +28,24 @@ interface UseAnimesResult {
 }
 
 export function useAnimes(): UseAnimesResult {
-  const [pagina, setPagina]           = useState(1)
-  const [totalPaginas, setTotalPaginas] = useState(3)
-
+  const [pagina, setPagina] = useState(1)
   const params = { page: pagina, perPage: 24 }
 
-  // Return cached data immediately if available
-  const [animes, setAnimes] = useState<AnimeItem[]>(() => {
-    return []
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['animes-populares', pagina],
+    queryFn: async () => {
+      const res = await api.get<AnimeItem[]>('/api/animes/populares', { params })
+      return res.data
+    },
+    staleTime: 5 * 60 * 1000 // 5 minutes cache
   })
-  const [cargando, setCargando] = useState(() => {
-    return true
-  })
-  const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    let cancelled = false
-    const cached = null
-
-    if (cached) {
-      setAnimes(cached)
-      setCargando(false)
-    } else {
-      setCargando(true)
-      setError(null)
-    }
-
-    if (!cached) {
-      // Dejamos que la carga natural ocurra. 
-      // El backend tiene caché de 5ms, así que solo tardará si el servidor acaba de reiniciarse.
-    }
-
-    // Petición real al backend
-    api.get<AnimeItem[]>('/api/animes/populares', { params })
-      .then((res) => {
-        if (cancelled) return
-        setAnimes(res.data)
-        setTotalPaginas(pagina < 3 ? 3 : pagina + 1)
-        setError(null)
-        setCargando(false)
-      })
-      .catch(() => {
-        if (cancelled) return
-        if (!cached) {
-          setError('No se pudo conectar con la API.')
-        }
-        setCargando(false)
-      })
-
-    return () => { 
-      cancelled = true; 
-    }
-  }, [pagina])
-
-  return { animes, cargando, error, pagina, setPagina, totalPaginas }
+  return { 
+    animes: data || [], 
+    cargando: isLoading, 
+    error: error ? 'No se pudo conectar con la API.' : null, 
+    pagina, 
+    setPagina, 
+    totalPaginas: pagina < 3 ? 3 : pagina + 1 
+  }
 }

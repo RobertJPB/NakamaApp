@@ -140,7 +140,7 @@ export const FeaturedCarousel: React.FC = () => {
           }
 
           return (
-            <div
+            <div role="button" tabIndex={0}
               key={item.id}
               className={`${styles.carouselCard} ${positionClass}`}
               onClick={() => idx !== featuredIdx && setFeaturedIdx(idx)}

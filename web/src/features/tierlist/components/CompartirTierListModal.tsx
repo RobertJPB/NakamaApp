@@ -47,8 +47,8 @@ export const CompartirTierListModal: React.FC<Props> = ({ isOpen, onClose, image
   }
 
   return (
-    <div className={styles.modalOverlay} onClick={onClose}>
-      <div className={styles.modalContent} onClick={e => e.stopPropagation()}>
+    <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={onClose}>
+      <div role="button" tabIndex={0} className={styles.modalContent} onClick={e => e.stopPropagation()}>
         <div className={styles.modalHeader}>
           <h3>Publicar Tier List</h3>
           <button className={styles.btnClose} onClick={onClose}><X size={20} /></button>
