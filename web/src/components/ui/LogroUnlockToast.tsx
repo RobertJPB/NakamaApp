@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import styles from './LogroUnlockToast.module.css'
+import DOMPurify from 'dompurify'
 
 interface LogroUnlockToastProps {
   nombre: string
@@ -73,7 +74,7 @@ export const LogroUnlockToast: React.FC<LogroUnlockToastProps> = ({
             ) : (
               <span
                 className={styles.iconSvg}
-                dangerouslySetInnerHTML={{ __html: TROPHY_SVG }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(TROPHY_SVG) }}
               />
             )}
           </div>

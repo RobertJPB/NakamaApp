@@ -1,12 +1,12 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
-import { AppError } from '../../domain/errors/AppError'
+import { DomainError } from '../../domain/errors/DomainError'
 
 export class FeedController {
   getFeed = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const limit = Number(req.query.limit) || 20
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
       let resultado = await container.obtenerFeed.execute({
@@ -22,7 +22,7 @@ export class FeedController {
   }
   postFeed = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { contenido, tema, soloAmigos, tipo, opciones, imagenUrl } = req.body
       const nuevaPub = await container.crearPublicacionFeed.execute({
         usuarioId: req.userId,
@@ -41,7 +41,7 @@ export class FeedController {
 
   deleteFeedItem = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { tipo, id } = req.params
 
       if (tipo === 'resena') {
@@ -58,7 +58,7 @@ export class FeedController {
 
   toggleLike = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { tipo, id } = req.params
 
       if (tipo === 'resena') {
@@ -90,9 +90,9 @@ export class FeedController {
   getComentariosTodos = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { tipo, id } = req.params
-      const page = Number(req.query.page) || 1
+      const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
       const limit = Number(req.query.limit) || 20
-      const resultado = await container.obtenerComentariosPaginados.execute(tipo, id, page, limit)
+      const resultado = await container.obtenerComentariosPaginados.execute(tipo, id, cursor, limit)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -101,10 +101,10 @@ export class FeedController {
 
   postComment = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { tipo, id } = req.params
       const { contenido, padreId } = req.body
-      if (!contenido || !contenido.trim()) throw new AppError('Comentario vacio', 400)
+      if (!contenido || !contenido.trim()) throw new DomainError('Comentario vacio', 400)
 
       const nuevo = await container.crearComentario.execute({
         tipo,
@@ -121,7 +121,7 @@ export class FeedController {
 
   deleteComment = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { tipo, id, comentarioId } = req.params
       await container.eliminarComentario.execute(tipo, id, comentarioId, req.userId)
       res.status(200).json({ ok: true })

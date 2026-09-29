@@ -1,22 +1,22 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from './SupabaseAuthMiddleware'
-import { AppError } from '../../domain/errors/AppError'
+import { DomainError } from '../../domain/errors/DomainError'
 import { container } from '../container'
 
 export const requireRole = (allowedRoles: ('ADMIN' | 'MOD' | 'USER')[]) => {
   return async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) {
-        throw new AppError('No autenticado', 401)
+        throw new DomainError('No autenticado', 401)
       }
 
       const usuario = await container.usuarioRepo.findByIdRaw(req.userId)
       if (!usuario) {
-        throw new AppError('Usuario no encontrado', 404)
+        throw new DomainError('Usuario no encontrado', 404)
       }
 
       if (!allowedRoles.includes(usuario.rol as any)) {
-        throw new AppError('No tienes permisos suficientes para realizar esta acción', 403)
+        throw new DomainError('No tienes permisos suficientes para realizar esta acción', 403)
       }
 
       next()

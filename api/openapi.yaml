@@ -1,0 +1,65 @@
+openapi: 3.0.0
+info:
+  title: Nakama API
+  version: 1.0.0
+  description: Plataforma social para entusiastas del anime y el manga.
+servers:
+  - url: /api
+    description: Servidor local de desarrollo
+paths:
+  /feed:
+    get:
+      summary: Obtener el Feed de Actividad
+      description: Devuelve el feed de reseñas y posts paginado por cursor.
+      parameters:
+        - in: query
+          name: cursor
+          schema:
+            type: string
+          description: Cursor para paginación
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: Número máximo de elementos a devolver
+      responses:
+        '200':
+          description: Lista de elementos del feed
+  /comunidades/publicaciones/{id}:
+    put:
+      summary: Editar publicación
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contenido:
+                  type: string
+      responses:
+        '200':
+          description: Publicación actualizada
+  /anime/{externalId}/resenas:
+    post:
+      summary: Crear una reseña de Anime
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contenido:
+                  type: string
+                calificacion:
+                  type: integer
+      responses:
+        '201':
+          description: Reseña creada exitosamente

@@ -1,12 +1,12 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
-import { AppError } from '../../domain/errors/AppError'
+import { DomainError } from '../../domain/errors/DomainError'
 
 export class ReporteController {
   crear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const reporte = await container.crearReporte.execute({
         reportadorId: req.userId,
         reportadoId: req.body.reportadoId,
@@ -23,10 +23,10 @@ export class ReporteController {
 
   listar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const admin = await container.usuarioRepo.findById(req.userId)
       if (!admin || (admin.role !== 'ADMIN' && admin.role !== 'MOD')) {
-        throw new AppError('Acceso denegado', 403)
+        throw new DomainError('Acceso denegado', 403)
       }
 
       const reportes = await container.listarReportes.execute({
@@ -40,7 +40,7 @@ export class ReporteController {
 
   resolver = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
 
       const reporte = await container.resolverReporte.execute({
         adminId: req.userId,

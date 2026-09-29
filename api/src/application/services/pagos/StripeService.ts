@@ -1,9 +1,11 @@
+import { logger } from '../../../../../../../../../utils/logger'
 import Stripe from 'stripe'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { env } from '../../../config/env'
 
 export class StripeService {
   private stripe: Stripe | null = null
+  private processedEvents = new Set<string>()
 
   constructor(private readonly usuarioRepo: IUsuarioRepository) {
     if (env.STRIPE_SECRET_KEY) {
@@ -15,7 +17,7 @@ export class StripeService {
 
   async crearCheckoutSession(usuarioId: string, email: string): Promise<string | null> {
     if (!this.stripe) {
-      console.warn('STRIPE_SECRET_KEY is not configured')
+      logger.warn('STRIPE_SECRET_KEY is not configured')
       return null
     }
     try {
@@ -36,7 +38,7 @@ export class StripeService {
 
       return session.url
     } catch (error) {
-      console.error('[StripeService] Error creando checkout:', error)
+      logger.error('[StripeService] Error creando checkout:', error)
       return null
     }
   }
@@ -50,9 +52,15 @@ export class StripeService {
     try {
       event = this.stripe.webhooks.constructEvent(rawBody, firma, env.STRIPE_WEBHOOK_SECRET)
     } catch (err: any) {
-      console.error(`Webhook Error: ${err.message}`)
+      logger.error(`Webhook Error: ${err.message}`)
       throw new Error('Firma de webhook inválida')
     }
+
+    if (this.processedEvents.has(event.id)) {
+      logger.info(`[Stripe Webhook] Evento ignorado (ya procesado): ${event.id}`)
+      return
+    }
+    this.processedEvents.add(event.id)
 
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session
@@ -68,9 +76,9 @@ export class StripeService {
             stripeCustomerId: customerId, 
             stripeSubscriptionId: subscriptionId 
           })
-          console.log(`[Stripe Webhook] Suscripción activada para el usuario ${usuarioId} (Evento: ${event.id})`)
+          logger.info(`[Stripe Webhook] Suscripción activada para el usuario ${usuarioId} (Evento: ${event.id})`)
         } else if (user) {
-          console.log(`[Stripe Webhook] El usuario ${usuarioId} ya era PREMIUM (Evento: ${event.id})`)
+          logger.info(`[Stripe Webhook] El usuario ${usuarioId} ya era PREMIUM (Evento: ${event.id})`)
         }
       }
     } else if (event.type === 'customer.subscription.deleted') {
@@ -84,7 +92,7 @@ export class StripeService {
              isPlus: false, 
              stripeSubscriptionId: undefined 
            })
-           console.log(`[Stripe Webhook] Suscripción cancelada para el usuario ${user.id}`)
+           logger.info(`[Stripe Webhook] Suscripción cancelada para el usuario ${user.id}`)
         }
       }
     }

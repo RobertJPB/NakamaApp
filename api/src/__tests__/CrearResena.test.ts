@@ -45,19 +45,19 @@ describe('CrearResena', () => {
     esPublica: true,
   }
 
-  it('lanza AppError si la calificación es menor a 1', async () => {
+  it('lanza DomainError si la calificación es menor a 1', async () => {
     const repo = makeRepo()
     const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
     await expect(uc.execute({ ...baseInput, calificacion: 0 })).rejects.toThrow()
   })
 
-  it('lanza AppError si la calificación es mayor a 10', async () => {
+  it('lanza DomainError si la calificación es mayor a 10', async () => {
     const repo = makeRepo()
     const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
     await expect(uc.execute({ ...baseInput, calificacion: 11 })).rejects.toThrow()
   })
 
-  it('lanza AppError 409 si ya existe una reseña para ese anime', async () => {
+  it('lanza DomainError 409 si ya existe una reseña para ese anime', async () => {
     const repo = makeRepo({
       findByUsuarioYAnime: vi.fn().mockResolvedValue({ id: 'existente' }),
     })

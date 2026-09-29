@@ -1,6 +1,6 @@
 import { IFeedRepository } from '../../../domain/repositories/IFeedRepository'
 import { IFeedCache } from '../../../domain/cache/IFeedCache'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 
 export class CrearPublicacionFeed {
   constructor(
@@ -17,7 +17,7 @@ export class CrearPublicacionFeed {
     imagenUrl?: string
   }) {
     if (dto.opciones) {
-      if (dto.opciones.length < 2) throw new AppError('Encuesta necesita al menos 2 opciones', 400)
+      if (dto.opciones.length < 2) throw new DomainError('Encuesta necesita al menos 2 opciones', 400)
     }
 
     const result = await this.feedRepo.crearPublicacion(dto)
@@ -76,7 +76,7 @@ export class EliminarComentario {
 
 export class ObtenerComentariosPaginados {
   constructor(private readonly feedRepo: IFeedRepository) {}
-  async execute(tipo: string, id: string, page: number, limit: number) {
-    return this.feedRepo.obtenerComentariosPaginados(tipo, id, page, limit)
+  async execute(tipo: string, id: string, cursor: string | null, limit: number) {
+    return this.feedRepo.obtenerComentariosPaginados(tipo, id, cursor, limit)
   }
 }

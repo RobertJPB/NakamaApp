@@ -1,3 +1,4 @@
+import { logger } from '../../../../../../../../../utils/logger'
 import { container } from '../../../infrastructure/container'
 
 export class JikanSyncService {
@@ -5,7 +6,7 @@ export class JikanSyncService {
    * Sincroniza los animes actualmente en emisión (Temporada Actual) desde Jikan API.
    */
   async syncTemporadaActual(): Promise<{ agregados: number; actualizados: number }> {
-    console.log('[JikanSyncService] Iniciando sincronización de temporada actual...')
+    logger.info('[JikanSyncService] Iniciando sincronización de temporada actual...')
 
     let page = 1
     let hasNextPage = true
@@ -17,7 +18,7 @@ export class JikanSyncService {
         // Pausar 1 segundo entre peticiones para respetar rate limit de Jikan (3 requests / seg)
         await new Promise((r) => setTimeout(r, 1000))
 
-        console.log(`[JikanSyncService] Fetching página ${page}...`)
+        logger.info(`[JikanSyncService] Fetching página ${page}...`)
         const res = await fetch(`https://api.jikan.moe/v4/seasons/now?page=${page}`)
 
         if (!res.ok) {
@@ -52,7 +53,7 @@ export class JikanSyncService {
             sinopsis,
             estadoEmision,
             episodios,
-            duracionMin,
+            duracionMin: item.duration ? parseInt(item.duration) || undefined : undefined,
             temporada,
             anio,
             tipo,
@@ -66,12 +67,12 @@ export class JikanSyncService {
         page++
       }
 
-      console.log(
+      logger.info(
         `[JikanSyncService] Sincronización completada. Agregados: ${agregados}, Actualizados: ${actualizados}`
       )
       return { agregados, actualizados }
     } catch (error) {
-      console.error('[JikanSyncService] Error crítico durante la sincronización:', error)
+      logger.error('[JikanSyncService] Error crítico durante la sincronización:', error)
       throw error
     }
   }

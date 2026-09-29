@@ -1,7 +1,7 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
-import { AppError } from '../../domain/errors/AppError'
+import { DomainError } from '../../domain/errors/DomainError'
 
 
 /**
@@ -58,7 +58,7 @@ export class ResenaController {
 
   crear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
 
       let animeIdEnDb = req.body.animeId
       let externalId = req.body.animeId
@@ -98,7 +98,7 @@ export class ResenaController {
 
   crearPersonaje = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const resena = await container.crearResenaPersonaje.execute({
         usuarioId: req.userId,
         personajeId: req.params.personajeId,
@@ -115,7 +115,7 @@ export class ResenaController {
 
   eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const resena = await container.resenaRepo.findById(req.params.id)
       await container.eliminarResena.execute({ resenaId: req.params.id, usuarioId: req.userId })
 
@@ -132,7 +132,7 @@ export class ResenaController {
 
   editar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const resena = await container.editarResena.execute({
         resenaId: req.params.id,
         usuarioId: req.userId,
@@ -156,7 +156,7 @@ export class ResenaController {
 
   toggleLike = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const resultado = await container.toggleLikeResena.execute({
         usuarioId: req.userId,
         resenaId: req.params.id,

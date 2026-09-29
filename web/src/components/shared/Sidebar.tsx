@@ -62,48 +62,48 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside className={`${styles.sidebar} ${styles.sidebarCollapsed}`}>
-      <Link to="/" className={styles.sidebarBrand} style={{ textDecoration: 'none' }}>
+      <Link to="/" className={`${styles.sidebarBrand} ${styles.noTextDecoration}`} aria-label="Inicio">
         <img src="/nakama-cat.png" alt="Nakama Logo" className={styles.logoIconImg} />
       </Link>
 
       <nav className={styles.sidebarMenu}>
-        <Link to="/" onMouseEnter={() => prefetch('/')} className={`${styles.menuLink} ${isActive('/') ? styles.menuLinkActive : ''}`} title="Inicio">
+        <Link to="/" onMouseEnter={() => prefetch('/')} className={`${styles.menuLink} ${isActive('/') ? styles.menuLinkActive : ''}`} aria-label="Inicio">
           <Home className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/feed" onMouseEnter={() => prefetch('/feed')} className={`${styles.menuLink} ${isActive('/feed') ? styles.menuLinkActive : ''}`} title="Feed">
+        <Link to="/feed" onMouseEnter={() => prefetch('/feed')} className={`${styles.menuLink} ${isActive('/feed') ? styles.menuLinkActive : ''}`} aria-label="Feed">
           <MessageSquare className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/descubrir" onMouseEnter={() => prefetch('/descubrir')} className={`${styles.menuLink} ${isActive('/descubrir') ? styles.menuLinkActive : ''}`} title="Descubrir">
+        <Link to="/descubrir" onMouseEnter={() => prefetch('/descubrir')} className={`${styles.menuLink} ${isActive('/descubrir') ? styles.menuLinkActive : ''}`} aria-label="Descubrir">
           <Compass className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/mi-lista" className={`${styles.menuLink} ${isActive('/mi-lista') ? styles.menuLinkActive : ''}`} title="Mis Listas">
+        <Link to="/mi-lista" className={`${styles.menuLink} ${isActive('/mi-lista') ? styles.menuLinkActive : ''}`} aria-label="Mis Listas">
           <Library className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/calendario" className={`${styles.menuLink} ${isActive('/calendario') ? styles.menuLinkActive : ''}`} title="Calendario">
+        <Link to="/calendario" className={`${styles.menuLink} ${isActive('/calendario') ? styles.menuLinkActive : ''}`} aria-label="Calendario">
           <Calendar className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/comunidades" className={`${styles.menuLink} ${isActive('/comunidades') ? styles.menuLinkActive : ''}`} title="Comunidades">
+        <Link to="/comunidades" className={`${styles.menuLink} ${isActive('/comunidades') ? styles.menuLinkActive : ''}`} aria-label="Comunidades">
           <Users className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/ruleta" className={`${styles.menuLink} ${isActive('/ruleta') ? styles.menuLinkActive : ''}`} title="Ruleta">
+        <Link to="/ruleta" className={`${styles.menuLink} ${isActive('/ruleta') ? styles.menuLinkActive : ''}`} aria-label="Ruleta">
           <RuletaIcon className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/tierlist" className={`${styles.menuLink} ${isActive('/tierlist') ? styles.menuLinkActive : ''}`} title="Tier Lists">
+        <Link to="/tierlist" className={`${styles.menuLink} ${isActive('/tierlist') ? styles.menuLinkActive : ''}`} aria-label="Tier Lists">
           <Table2 className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/ranking" onMouseEnter={() => prefetch('/ranking')} className={`${styles.menuLink} ${isActive('/ranking') ? styles.menuLinkActive : ''}`} title="Ranking">
+        <Link to="/ranking" onMouseEnter={() => prefetch('/ranking')} className={`${styles.menuLink} ${isActive('/ranking') ? styles.menuLinkActive : ''}`} aria-label="Ranking">
           <Trophy className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/tienda" className={`${styles.menuLink} ${isActive('/tienda') ? styles.menuLinkActive : ''}`} title="Tienda">
+        <Link to="/tienda" className={`${styles.menuLink} ${isActive('/tienda') ? styles.menuLinkActive : ''}`} aria-label="Tienda">
           <ShoppingBag className={styles.menuIcon} size={16} />
         </Link>
 
         <div className={styles.menuDivider} />
 
-        <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} title="Perfil">
+        <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} aria-label="Perfil">
           <User className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/configuracion" className={`${styles.menuLink} ${isActive('/configuracion') ? styles.menuLinkActive : ''}`} title="Configuración">
+        <Link to="/configuracion" className={`${styles.menuLink} ${isActive('/configuracion') ? styles.menuLinkActive : ''}`} aria-label="Configuración">
           <Settings className={styles.menuIcon} size={16} />
         </Link>
 
@@ -113,7 +113,7 @@ export const Sidebar: React.FC = () => {
         <Link
           to="/premium"
           className={`${styles.menuLink} ${styles.premiumLink} ${isActive('/premium') ? styles.premiumLinkActive : ''}`}
-          title="Premium"
+          aria-label="Premium"
         >
           <Crown size={16} className={styles.premiumIcon} />
         </Link>
@@ -124,9 +124,9 @@ export const Sidebar: React.FC = () => {
             <Link
               to="/admin/merchandising"
               className={`${styles.menuLink} ${isActive('/admin') ? styles.menuLinkActive : ''}`}
-              title="Panel de Administración"
+              aria-label="Panel de Administración"
             >
-              <Shield size={16} className={styles.menuIcon} style={{ color: '#ff4b4b' }} />
+              <Shield size={16} className={`${styles.menuIcon} ${styles.adminIcon}`} />
             </Link>
           </>
         )}

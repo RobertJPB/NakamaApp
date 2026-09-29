@@ -1,6 +1,6 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 
 export interface EliminarResenaInput {
   resenaId: string
@@ -12,8 +12,8 @@ export class EliminarResena implements IUseCase<EliminarResenaInput, void> {
 
   async execute(input: EliminarResenaInput): Promise<void> {
     const resena = await this.resenaRepo.findById(input.resenaId)
-    if (!resena) throw new AppError('Reseña no encontrada', 404)
-    if (resena.usuarioId !== input.usuarioId) throw new AppError('No autorizado', 403)
+    if (!resena) throw new DomainError('Reseña no encontrada', 404)
+    if (resena.usuarioId !== input.usuarioId) throw new DomainError('No autorizado', 403)
     await this.resenaRepo.delete(input.resenaId, input.usuarioId)
   }
 }

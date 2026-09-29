@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Heart, MessageSquare, Trash2, X, Flag, AlertTriangle, MoreHorizontal } from 'lucide-react'
 import styles from './FeedItemInteractions.module.css'
 import { api } from '../../../lib/axios'
@@ -45,6 +45,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
 
   const menuRef = useRef<HTMLDivElement | null>(null)
+  const queryClient = useQueryClient()
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -78,35 +79,42 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
   const [replyText, setReplyText] = useState('')
 
-  const handleLike = async () => {
-    try {
+  const likeMutation = useMutation({
+    mutationFn: async () => {
+      const res = await api.post(`/api/feed/${tipo}/${itemId}/like`)
+      return res.data
+    },
+    onMutate: async () => {
       setHasLiked(!hasLiked)
       setLikes(prev => Math.max(0, hasLiked ? prev - 1 : prev + 1))
-      const res = await api.post(`/api/feed/${tipo}/${itemId}/like`)
-      if (res.data.accion === 'liked') {
-        setHasLiked(true)
-      } else {
-        setHasLiked(false)
-      }
-    } catch (err) {
+    },
+    onError: (err) => {
       console.error(err)
       setHasLiked(hasLiked)
       setLikes(likes)
+    },
+    onSuccess: (data) => {
+      setHasLiked(data.accion === 'liked')
     }
-  }
+  })
 
-  const handleDelete = async () => {
-    // Cierra el modal de inmediato y oculta el ítem en la UI para que se sient instantáneo
-    setShowConfirmDelete(false)
-    onDeleted(itemId)
-    
-    try {
+  const handleLike = () => likeMutation.mutate()
+
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
       await api.delete(`/api/feed/${tipo}/${itemId}`)
-    } catch (err) {
+    },
+    onSuccess: () => {
+      setShowConfirmDelete(false)
+      onDeleted(itemId)
+    },
+    onError: (err) => {
       console.error(err)
       alert('Error al eliminar el elemento. Refresca la página.')
     }
-  }
+  })
+
+  const handleDelete = () => deleteMutation.mutate()
 
   const handleReportar = () => {
     if (!window.confirm('¿Estás seguro de reportar esto como inapropiado?')) return
@@ -117,58 +125,74 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
     setShowComments(!showComments)
   }
 
-  const submitComment = async (e: React.FormEvent, padreId: string | null = null) => {
+  const commentMutation = useMutation({
+    mutationFn: async ({ content, padreId }: { content: string, padreId: string | null }) => {
+      const res = await api.post(`/api/feed/${tipo}/${itemId}/comentarios`, padreId ? { contenido: content, padreId } : { contenido: content })
+      return { resData: res.data, padreId }
+    },
+    onMutate: async ({ content, padreId }) => {
+      const tempId = `temp-${Date.now()}`
+      const tempComment = {
+        id: tempId,
+        contenido: content,
+        padreId: padreId,
+        creadoEn: new Date().toISOString(),
+        usuario: usuario,
+      }
+      setComments(prev => [...prev, tempComment])
+      setCommentsCount(prev => prev + 1)
+      if (padreId) {
+        setReplyText('')
+        setReplyingTo(null)
+      } else {
+        setNewComment('')
+      }
+      return { tempId, backupText: content, padreId }
+    },
+    onSuccess: ({ resData, padreId }, variables, context) => {
+      if (context?.tempId) {
+        setComments(prev => prev.map(c => c.id === context.tempId ? resData : c))
+      }
+    },
+    onError: (err, variables, context) => {
+      console.error(err)
+      if (context?.tempId) {
+        setComments(prev => prev.filter(c => c.id !== context.tempId))
+        setCommentsCount(prev => Math.max(0, prev - 1))
+      }
+      if (context?.padreId) {
+        setReplyText(context?.backupText || '')
+        setReplyingTo(context?.padreId)
+      } else {
+        setNewComment(context?.backupText || '')
+      }
+    }
+  })
+
+  const submitComment = (e: React.FormEvent, padreId: string | null = null) => {
     e.preventDefault()
     const content = padreId ? replyText : newComment
     if (!content.trim()) return
-
-    const backupText = content
-    const tempId = `temp-${Date.now()}`
-    const tempComment = {
-      id: tempId,
-      contenido: backupText,
-      padreId: padreId,
-      creadoEn: new Date().toISOString(),
-      usuario: usuario,
-    }
-
-    // Optimistic update
-    setComments(prev => [...prev, tempComment])
-    setCommentsCount(prev => prev + 1)
-    if (padreId) {
-      setReplyText('')
-      setReplyingTo(null)
-    } else {
-      setNewComment('')
-    }
-
-    try {
-      const res = await api.post(`/api/feed/${tipo}/${itemId}/comentarios`, padreId ? { contenido: backupText, padreId } : { contenido: backupText })
-      // Reemplazamos el comentario temporal con el real que tiene el ID de BD
-      setComments(prev => prev.map(c => c.id === tempId ? res.data : c))
-    } catch (err) {
-      console.error(err)
-      // Revertir si falla
-      setComments(prev => prev.filter(c => c.id !== tempId))
-      setCommentsCount(prev => Math.max(0, prev - 1))
-      if (padreId) {
-        setReplyText(backupText)
-        setReplyingTo(padreId)
-      } else {
-        setNewComment(backupText)
-      }
-    }
+    commentMutation.mutate({ content, padreId })
   }
 
-  const handleDeleteComment = async (commentId: string) => {
-    try {
+  const deleteCommentMutation = useMutation({
+    mutationFn: async (commentId: string) => {
       await api.delete(`/api/feed/${tipo}/${itemId}/comentarios/${commentId}`)
+      return commentId
+    },
+    onSuccess: (commentId) => {
       setComments(prev => prev.filter(c => c.id !== commentId))
       setCommentsCount(prev => Math.max(0, prev - 1))
-    } catch (err) {
+    },
+    onError: (err) => {
       console.error(err)
       alert('Error al eliminar comentario')
     }
+  })
+
+  const handleDeleteComment = (commentId: string) => {
+    deleteCommentMutation.mutate(commentId)
   }
 
   // Organizar comentarios en árbol

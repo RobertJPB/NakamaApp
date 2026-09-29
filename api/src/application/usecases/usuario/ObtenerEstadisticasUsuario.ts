@@ -3,7 +3,7 @@ import {
   EstadisticasUsuario,
 } from '../../../domain/repositories/IEstadisticasRepository'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 
 export class ObtenerEstadisticasUsuario {
   constructor(
@@ -14,7 +14,7 @@ export class ObtenerEstadisticasUsuario {
   async ejecutar(username: string, periodo?: string): Promise<EstadisticasUsuario> {
     const usuario = await this.usuarioRepo.findByUsername(username)
     if (!usuario) {
-      throw new AppError('Usuario no encontrado', 404)
+      throw new DomainError('Usuario no encontrado', 404)
     }
 
     return await this.estadisticasRepo.obtenerPorUsuarioYAnio(usuario.id, periodo)

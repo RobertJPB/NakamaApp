@@ -1,6 +1,6 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IListaRepository } from '../../../domain/repositories/IListaRepository'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 
 export interface EliminarDeListaDTO {
   usuarioId: string
@@ -12,7 +12,7 @@ export class EliminarDeLista implements IUseCase<EliminarDeListaDTO, void> {
 
   async execute(input: EliminarDeListaDTO): Promise<void> {
     const entrada = await this.listaRepo.findEntrada(input.usuarioId, input.animeId)
-    if (!entrada) throw new AppError('El anime no está en tu lista', 404)
+    if (!entrada) throw new DomainError('El anime no está en tu lista', 404)
     await this.listaRepo.delete(input.usuarioId, input.animeId)
   }
 }

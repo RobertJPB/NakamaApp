@@ -1,6 +1,6 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 
 export interface ActualizarPerfilDTO {
   usuarioId: string
@@ -27,17 +27,17 @@ export class ActualizarPerfil implements IUseCase<ActualizarPerfilDTO, any> {
 
   async execute(input: ActualizarPerfilDTO) {
     const usuario = await this.usuarioRepo.findById(input.usuarioId)
-    if (!usuario) throw new AppError('Usuario no encontrado', 404)
+    if (!usuario) throw new DomainError('Usuario no encontrado', 404)
 
     if (input.username && input.username !== usuario.username) {
       const existing = await this.usuarioRepo.findByUsername(input.username)
       if (existing) {
-        throw new AppError('El username ya está en uso', 400)
+        throw new DomainError('El username ya está en uso', 400)
       }
     }
 
     if (input.nameStyleConfig && !usuario.isPlus) {
-      throw new AppError(
+      throw new DomainError(
         'Solo los usuarios de Nakama Plus pueden personalizar el estilo de su nombre',
         403
       )

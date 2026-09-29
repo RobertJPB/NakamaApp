@@ -1,7 +1,7 @@
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { IFeedCache } from '../../../domain/cache/IFeedCache'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 
 export interface ObtenerFeedDTO {
   usuarioId: string
@@ -26,7 +26,7 @@ export class ObtenerFeed {
     }
 
     const usuario = await this.usuarioRepo.findById(dto.usuarioId)
-    if (!usuario) throw new AppError('Usuario no encontrado', 404)
+    if (!usuario) throw new DomainError('Usuario no encontrado', 404)
 
     const feed = await this.resenaRepo.findFeedByUsuario(dto.usuarioId, cursor, limit)
 

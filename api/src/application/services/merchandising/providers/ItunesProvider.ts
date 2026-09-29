@@ -1,3 +1,4 @@
+import { logger } from '../../../../../../../../../../utils/logger'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 
 export class ItunesProvider implements MerchandisingProvider {
@@ -62,7 +63,7 @@ export class ItunesProvider implements MerchandisingProvider {
 
       return items
     } catch (error) {
-      console.error(`[ItunesProvider] Error searching for ${query}:`, error)
+      logger.error(`[ItunesProvider] Error searching for ${query}:`, error)
       return []
     }
   }

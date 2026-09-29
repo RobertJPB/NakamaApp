@@ -1,6 +1,6 @@
 import { prisma } from '../database/prisma/client'
 import { IBibliotecaRepository } from '../../domain/repositories/IBibliotecaRepository'
-import { AppError } from '../../domain/errors/AppError'
+import { DomainError } from '../../domain/errors/DomainError'
 import { env } from '../../config/env'
 
 export class PrismaBibliotecaRepository implements IBibliotecaRepository {
@@ -77,9 +77,9 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
 
   async guardarColumna(columnaId: string, usuarioId: string): Promise<void> {
     const columna = await prisma.columnaKanban.findUnique({ where: { id: columnaId } })
-    if (!columna) throw new AppError('Lista no encontrada', 404)
+    if (!columna) throw new DomainError('Lista no encontrada', 404)
     if (columna.usuarioId === usuarioId)
-      throw new AppError('No puedes guardar tu propia lista', 400)
+      throw new DomainError('No puedes guardar tu propia lista', 400)
     await prisma.listaGuardada.upsert({
       where: { usuarioId_columnaId: { usuarioId, columnaId } },
       update: {},
@@ -97,15 +97,15 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
 
   async generarInvite(columnaId: string, usuarioId: string): Promise<string> {
     const columna = await prisma.columnaKanban.findFirst({ where: { id: columnaId, usuarioId } })
-    if (!columna) throw new AppError('Lista no encontrada o no tienes permisos', 404)
+    if (!columna) throw new DomainError('Lista no encontrada o no tienes permisos', 404)
     return `${env.FRONTEND_URL}/lista/invite/${columnaId}`
   }
 
   async aceptarInvite(columnaId: string, usuarioId: string): Promise<void> {
     const columna = await prisma.columnaKanban.findUnique({ where: { id: columnaId } })
-    if (!columna) throw new AppError('Lista no encontrada', 404)
+    if (!columna) throw new DomainError('Lista no encontrada', 404)
     if (columna.usuarioId === usuarioId)
-      throw new AppError('No puedes colaborar en tu propia lista', 400)
+      throw new DomainError('No puedes colaborar en tu propia lista', 400)
     const existente = await prisma.colaboradorLista.findUnique({
       where: { columnaId_usuarioId: { columnaId, usuarioId } },
     })
@@ -126,7 +126,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
 
     // 4 listas por defecto + 5 listas personalizadas = 9
     if (!user?.esPremium && count >= 9) {
-      throw new AppError(
+      throw new DomainError(
         'Has alcanzado el límite de 5 listas personalizadas. Obtén Premium para crear listas ilimitadas.',
         403
       )
@@ -145,7 +145,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
 
   async actualizarColumna(columnaId: string, usuarioId: string, dto: any): Promise<any> {
     const columna = await prisma.columnaKanban.findFirst({ where: { id: columnaId, usuarioId } })
-    if (!columna) throw new AppError('Lista no encontrada o no tienes permisos', 404)
+    if (!columna) throw new DomainError('Lista no encontrada o no tienes permisos', 404)
     return prisma.columnaKanban.update({
       where: { id: columnaId },
       data: {
@@ -166,22 +166,22 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
       const esColab = await prisma.colaboradorLista.findFirst({
         where: { usuarioId, columna: { usuarioId: propietarioId } },
       })
-      if (!esColab) throw new AppError('No tienes permisos', 403)
+      if (!esColab) throw new DomainError('No tienes permisos', 403)
       return
     }
     const esColab = await prisma.colaboradorLista.findFirst({
       where: { usuarioId, columna: { usuarioId: propietarioId, nombre: estado } },
     })
-    if (!esColab) throw new AppError('No tienes permisos para editar esta lista', 403)
+    if (!esColab) throw new DomainError('No tienes permisos para editar esta lista', 403)
   }
 
   async eliminarColumna(columnaId: string, usuarioId: string): Promise<void> {
     const columna = await prisma.columnaKanban.findUnique({
       where: { id: columnaId },
     })
-    if (!columna) throw new AppError('Columna no encontrada', 404)
+    if (!columna) throw new DomainError('Columna no encontrada', 404)
     if (columna.usuarioId !== usuarioId)
-      throw new AppError('No autorizado para eliminar esta columna', 403)
+      throw new DomainError('No autorizado para eliminar esta columna', 403)
 
     await prisma.columnaKanban.delete({
       where: { id: columnaId },
@@ -198,7 +198,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     if (!entrada) {
       const favsCount = await prisma.listaUsuario.count({ where: { usuarioId, esFavorito: true } })
       if (favsCount >= 10)
-        throw new AppError('Límite de 10 favoritos alcanzado. Elimina uno primero.', 400)
+        throw new DomainError('Límite de 10 favoritos alcanzado. Elimina uno primero.', 400)
       entrada = await prisma.listaUsuario.create({
         data: { usuarioId, animeId, estados: ['Por ver'], esFavorito: true },
       })
@@ -207,7 +207,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     if (!entrada.esFavorito) {
       const favsCount = await prisma.listaUsuario.count({ where: { usuarioId, esFavorito: true } })
       if (favsCount >= 10)
-        throw new AppError('Límite de 10 favoritos alcanzado. Elimina uno primero.', 400)
+        throw new DomainError('Límite de 10 favoritos alcanzado. Elimina uno primero.', 400)
     }
     const nuevoEstado = !entrada.esFavorito
     await prisma.listaUsuario.update({

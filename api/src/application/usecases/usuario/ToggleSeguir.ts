@@ -1,5 +1,5 @@
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 
 export interface ToggleSeguirDTO {
   seguidorId: string
@@ -11,11 +11,11 @@ export class ToggleSeguir {
 
   async execute(dto: ToggleSeguirDTO) {
     if (dto.seguidorId === dto.seguidoId) {
-      throw new AppError('No puedes seguirte a ti mismo', 400)
+      throw new DomainError('No puedes seguirte a ti mismo', 400)
     }
 
     const usuarioObjetivo = await this.usuarioRepo.findById(dto.seguidoId)
-    if (!usuarioObjetivo) throw new AppError('Usuario no encontrado', 404)
+    if (!usuarioObjetivo) throw new DomainError('Usuario no encontrado', 404)
 
     return this.usuarioRepo.toggleSeguir(dto.seguidorId, dto.seguidoId)
   }

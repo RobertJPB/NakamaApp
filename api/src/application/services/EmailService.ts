@@ -1,3 +1,4 @@
+import { logger } from '../../../../../../../../utils/logger'
 import nodemailer from 'nodemailer'
 
 // Configuración genérica SMTP.
@@ -23,9 +24,9 @@ export class EmailService {
         subject,
         html,
       })
-      console.log(`[EmailService] Correo enviado a ${to}: ${info.messageId}`)
+      logger.info(`[EmailService] Correo enviado a ${to}: ${info.messageId}`)
     } catch (error) {
-      console.error(`[EmailService] Error enviando correo a ${to}:`, error)
+      logger.error(`[EmailService] Error enviando correo a ${to}:`, error)
     }
   }
 

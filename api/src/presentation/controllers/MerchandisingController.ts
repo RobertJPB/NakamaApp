@@ -1,3 +1,4 @@
+import { logger } from '../../../../../../../../utils/logger'
 import { Request, Response } from 'express'
 import { MerchandisingScraperService } from '../../application/services/merchandising/MerchandisingScraperService'
 import { MangaVolumesProvider } from '../../application/services/merchandising/providers/MangaVolumesProvider'
@@ -27,7 +28,7 @@ export class MerchandisingController {
       const results = await this.merchandisingService.searchMerchandising(q, limit, img)
       res.status(200).json({ data: results })
     } catch (error) {
-      console.error('[MerchandisingController] Search error:', error)
+      logger.error('[MerchandisingController] Search error:', error)
       res.status(500).json({ error: 'Internal server error' })
     }
   }
@@ -62,7 +63,7 @@ export class MerchandisingController {
       // la próxima vez.
       if (categoria === 'mangas' && items.length === 0) {
         const searchTerm = q || anime || 'manga'
-        console.log(
+        logger.info(
           `[MerchandisingController] Manga fallback → buscando "${searchTerm}" en Open Library`
         )
 
@@ -95,7 +96,7 @@ export class MerchandisingController {
             total = inserted.length
           }
         } catch (fallbackErr) {
-          console.error('[MerchandisingController] Manga fallback error:', fallbackErr)
+          logger.error('[MerchandisingController] Manga fallback error:', fallbackErr)
           // No relanzar — devolvemos array vacío con gracia
         }
       }
@@ -108,7 +109,7 @@ export class MerchandisingController {
         pages: Math.ceil(total / limit) || 1,
       })
     } catch (error) {
-      console.error('[MerchandisingController] All error:', error)
+      logger.error('[MerchandisingController] All error:', error)
       res.status(500).json({ error: 'Internal server error' })
     }
   }
@@ -168,7 +169,7 @@ export class MerchandisingController {
 
       res.json({ data: saved.slice(0, limit), source: 'dynamic' })
     } catch (error) {
-      console.error('[MerchandisingController] MangasPorAnime error:', error)
+      logger.error('[MerchandisingController] MangasPorAnime error:', error)
       res.status(500).json({ error: 'Internal server error' })
     }
   }
@@ -188,7 +189,7 @@ export class MerchandisingController {
 
       res.json({ data: tendencias })
     } catch (error) {
-      console.error('[MerchandisingController] Tendencias error:', error)
+      logger.error('[MerchandisingController] Tendencias error:', error)
       res.status(500).json({ error: 'Internal server error' })
     }
   }

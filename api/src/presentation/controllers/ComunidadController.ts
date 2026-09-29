@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { AppError } from '../../domain/errors/AppError'
+import { DomainError } from '../../domain/errors/DomainError'
 import { container } from '../../infrastructure/container'
 
 export class ComunidadController {
@@ -30,7 +30,7 @@ export class ComunidadController {
   detalle = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const comunidad = await container.comunidadRepo.findById(req.params.id)
-      if (!comunidad) throw new AppError('Comunidad no encontrada', 404)
+      if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
       res.json(comunidad)
     } catch (err) {
       next(err)
@@ -57,7 +57,7 @@ export class ComunidadController {
 
   crear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const resultado = await container.comunidadRepo.create({
         nombre: req.body.nombre,
         descripcion: req.body.descripcion,
@@ -74,13 +74,13 @@ export class ComunidadController {
 
   editar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const comunidad = await container.comunidadRepo.findById(req.params.id)
-      if (!comunidad) throw new AppError('Comunidad no encontrada', 404)
+      if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
 
       // Solo el creador puede editar (por simplicidad, o verificar rol 'admin' en la tabla Miembro)
       if (comunidad.creadoPor !== req.userId) {
-        throw new AppError('No tienes permisos para editar esta comunidad', 403)
+        throw new DomainError('No tienes permisos para editar esta comunidad', 403)
       }
 
       const resultado = await container.comunidadRepo.update(req.params.id, {
@@ -98,13 +98,13 @@ export class ComunidadController {
 
   eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const comunidad = await container.comunidadRepo.findById(req.params.id)
-      if (!comunidad) throw new AppError('Comunidad no encontrada', 404)
+      if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
 
       // Solo el creador puede eliminar
       if (comunidad.creadoPor !== req.userId) {
-        throw new AppError('No tienes permisos para eliminar esta comunidad', 403)
+        throw new DomainError('No tienes permisos para eliminar esta comunidad', 403)
       }
 
       await container.comunidadRepo.delete(req.params.id)
@@ -116,7 +116,7 @@ export class ComunidadController {
 
   unirse = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       await container.comunidadRepo.unirse(req.userId, req.params.id)
       res.json({ mensaje: 'Te uniste a la comunidad' })
     } catch (err) {
@@ -126,7 +126,7 @@ export class ComunidadController {
 
   salir = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       await container.comunidadRepo.salir(req.userId, req.params.id)
       res.json({ mensaje: 'Saliste de la comunidad' })
     } catch (err) {
@@ -136,7 +136,7 @@ export class ComunidadController {
 
   publicar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { tipo, titulo, contenido, imagenUrl, opciones, resenaId, seccion } = req.body
 
       const nuevaPub = await container.crearPublicacionComunidad.execute({
@@ -158,7 +158,7 @@ export class ComunidadController {
 
   eliminarPublicacion = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       await container.eliminarPublicacionComunidad.execute(req.params.pubId, req.userId)
       res.json({ mensaje: 'Publicación eliminada correctamente' })
     } catch (err) {
@@ -168,7 +168,7 @@ export class ComunidadController {
 
   editarPublicacion = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { contenido } = req.body
       const actualizada = await container.editarPublicacionComunidad.execute(
         req.params.pubId,
@@ -183,7 +183,7 @@ export class ComunidadController {
 
   votarEncuesta = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const opcionId = req.body.opcionId
       const resultado = await container.votarEncuestaComunidad.execute(opcionId, req.userId)
       res.json(resultado)
@@ -202,7 +202,7 @@ export class ComunidadController {
 
   expulsarMiembro = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { id: comunidadId, usuarioId: objetivoId } = req.params
       await container.expulsarMiembro.execute(comunidadId, objetivoId, req.userId)
 
@@ -214,7 +214,7 @@ export class ComunidadController {
 
   cambiarRol = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { id: comunidadId, usuarioId: objetivoId } = req.params
       const { rol } = req.body
       await container.cambiarRolMiembro.execute(comunidadId, objetivoId, req.userId, rol)
@@ -226,7 +226,7 @@ export class ComunidadController {
   }
   comentar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { pubId } = req.params
       const { contenido } = req.body
       const comentario = await container.comentarPublicacionComunidad.execute(
@@ -243,7 +243,7 @@ export class ComunidadController {
 
   likePublicacion = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       // Placeholder hasta que se implemente el caso de uso de likes
       res.json({ mensaje: 'Like registrado', publicacionId: req.params.pubId })
     } catch (err) {

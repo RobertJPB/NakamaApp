@@ -1,5 +1,17 @@
 import { Usuario } from '../entities/Usuario'
 
+export type UsuarioPerfilRaw = Usuario & {
+  logroDestacado?: unknown
+  _count?: { seguidores: number; siguiendo: number; lista: number; resenas: number }
+}
+
+export type SeguidorRaw = {
+  seguidor?: Usuario
+  seguido?: Usuario
+}
+
+export type UsuarioSugerido = Pick<Usuario, 'id' | 'username' | 'nombreDisplay' | 'avatarUrl' | 'marcoUrl' | 'bio'>
+
 export interface IUsuarioRepository {
   findById(id: string): Promise<Usuario | null>
   findByUsername(username: string): Promise<Usuario | null>
@@ -14,19 +26,19 @@ export interface IUsuarioRepository {
     seguidoId: string
   ): Promise<{ accion: 'seguido' | 'dejado' | 'pendiente' }>
 
-  findByIdRaw(id: string): Promise<any | null>
-  findPerfilPorUsername(username: string): Promise<any | null>
+  findByIdRaw(id: string): Promise<UsuarioPerfilRaw | null>
+  findPerfilPorUsername(username: string): Promise<UsuarioPerfilRaw | null>
   obtenerEstadoSeguimiento(seguidorId: string, seguidoId: string): Promise<string | undefined>
-  findSeguidores(id: string): Promise<any[]>
-  findSiguiendo(id: string): Promise<any[]>
-  buscarUsuarios(q: string): Promise<any[]>
+  findSeguidores(id: string): Promise<SeguidorRaw[]>
+  findSiguiendo(id: string): Promise<SeguidorRaw[]>
+  buscarUsuarios(q: string): Promise<Partial<Usuario>[]>
   findSeguidoIds(seguidorId: string): Promise<string[]>
-  findSugeridos(excludedIds: string[], take: number): Promise<any[]>
+  findSugeridos(excludedIds: string[], take: number): Promise<UsuarioSugerido[]>
   findActividad(
     usuarioId: string,
     viewerId: string | undefined,
     cursor: string | null,
     limit: number
-  ): Promise<{ publicaciones: any[]; resenas: any[] }>
-  upsertDispositivo(usuarioId: string, fcmToken: string, plataforma?: string, modelo?: string): Promise<any>
+  ): Promise<{ publicaciones: unknown[]; resenas: unknown[] }>
+  upsertDispositivo(usuarioId: string, fcmToken: string, plataforma?: string, modelo?: string): Promise<unknown>
 }

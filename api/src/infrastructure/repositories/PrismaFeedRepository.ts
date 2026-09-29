@@ -1,6 +1,6 @@
 import { prisma } from '../database/prisma/client'
 import { IFeedRepository } from '../../domain/repositories/IFeedRepository'
-import { AppError } from '../../domain/errors/AppError'
+import { DomainError } from '../../domain/errors/DomainError'
 import { SocketServer } from '../websocket/SocketServer'
 
 export class PrismaFeedRepository implements IFeedRepository {
@@ -181,8 +181,8 @@ export class PrismaFeedRepository implements IFeedRepository {
     usuarioId: string
   ): Promise<void> {
     const comentario = await prisma.comentario.findUnique({ where: { id: comentarioId } })
-    if (!comentario) throw new AppError('No encontrado', 404)
-    if (comentario.usuarioId !== usuarioId) throw new AppError('No autorizado', 403)
+    if (!comentario) throw new DomainError('No encontrado', 404)
+    if (comentario.usuarioId !== usuarioId) throw new DomainError('No autorizado', 403)
     await prisma.comentario.delete({ where: { id: comentarioId } })
 
     if (tipo === 'resena') {
@@ -198,11 +198,10 @@ export class PrismaFeedRepository implements IFeedRepository {
   async obtenerComentariosPaginados(
     tipo: string,
     id: string,
-    page: number,
+    cursor: string | null,
     limit: number
-  ): Promise<{ comentarios: any[]; total: number; hasMore: boolean }> {
+  ): Promise<{ comentarios: any[]; total: number; hasMore: boolean; nextCursor: string | null }> {
     const filter = tipo === 'resena' ? { resenaId: id } : { publicacionId: id }
-    const skip = (page - 1) * limit
 
     const [comentarios, total] = await prisma.$transaction([
       prisma.comentario.findMany({
@@ -211,12 +210,15 @@ export class PrismaFeedRepository implements IFeedRepository {
           usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } },
         },
         orderBy: { creadoEn: 'asc' },
-        skip,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
         take: limit,
       }),
       prisma.comentario.count({ where: filter }),
     ])
 
-    return { comentarios, total, hasMore: skip + comentarios.length < total }
+    const hasMore = comentarios.length === limit
+    const nextCursor = hasMore ? comentarios[comentarios.length - 1].id : null
+
+    return { comentarios, total, hasMore, nextCursor }
   }
 }

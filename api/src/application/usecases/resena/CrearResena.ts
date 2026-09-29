@@ -2,7 +2,7 @@ import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { IFeedCache } from '../../../domain/cache/IFeedCache'
 import { Calificacion } from '../../../domain/value-objects/Calificacion'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 import { ICache } from '../../../domain/cache/ICache'
 import { LogrosUseCases } from '../logros/LogrosUseCases'
 
@@ -30,7 +30,7 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
     const calificacion = new Calificacion(input.calificacion)
 
     const existente = await this.resenaRepo.findByUsuarioYAnime(input.usuarioId, input.animeId)
-    if (existente) throw new AppError('Ya tienes una reseña para este anime', 409)
+    if (existente) throw new DomainError('Ya tienes una reseña para este anime', 409)
 
     const resenaGuardada = await this.resenaRepo.upsert({
       usuarioId: input.usuarioId,

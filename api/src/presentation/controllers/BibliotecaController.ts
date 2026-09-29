@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
-import { AppError } from '../../domain/errors/AppError'
+import { DomainError } from '../../domain/errors/DomainError'
 
 
 export class BibliotecaController {
@@ -27,7 +27,7 @@ export class BibliotecaController {
 
   guardarColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { columnaId } = req.params
       await container.guardarColumnaBiblioteca.execute(columnaId, req.userId)
 
@@ -39,7 +39,7 @@ export class BibliotecaController {
 
   quitarColumnaGuardada = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { columnaId } = req.params
       await container.quitarColumnaGuardada.execute(columnaId, req.userId)
 
@@ -51,7 +51,7 @@ export class BibliotecaController {
 
   generarInvite = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { columnaId } = req.params
       const inviteUrl = await container.generarInviteColumna.execute(columnaId, req.userId)
 
@@ -63,7 +63,7 @@ export class BibliotecaController {
 
   aceptarInvite = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { columnaId } = req.body
       await container.aceptarInviteColumna.execute(columnaId, req.userId)
       res.json({ mensaje: 'Invitación aceptada correctamente' })
@@ -74,7 +74,7 @@ export class BibliotecaController {
 
   crearColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const nueva = await container.crearColumnaBiblioteca.execute(req.userId, req.body)
       res.status(201).json(nueva)
     } catch (err) {
@@ -84,7 +84,7 @@ export class BibliotecaController {
 
   actualizarColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const actualizada = await container.actualizarColumnaBiblioteca.execute(
         req.params.columnaId,
         req.userId,
@@ -98,7 +98,7 @@ export class BibliotecaController {
 
   eliminarColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       await container.eliminarColumnaBiblioteca.execute(req.params.columnaId, req.userId)
       res.status(204).send()
     } catch (err) {
@@ -140,7 +140,7 @@ export class BibliotecaController {
 
   agregar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { propietarioId, animeId, estado, episodiosVistos, esPrivada, notasPrivadas } = req.body
       let targetUserId = req.userId
 
@@ -180,7 +180,7 @@ export class BibliotecaController {
 
   actualizar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { propietarioId: _propietarioId } = req.body
       let targetUserId = req.userId
       // Note: For actualizar, we might need to check if the anime is in a collaborated list.
@@ -210,7 +210,7 @@ export class BibliotecaController {
 
   eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { propietarioId, estado: _estado } = req.body
       let targetUserId = req.userId
 
@@ -245,7 +245,7 @@ export class BibliotecaController {
 
   toggleFavorito = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const { animeId } = req.params
       const resultado = await container.toggleFavoritoBiblioteca.execute(animeId, req.userId)
 

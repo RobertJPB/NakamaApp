@@ -1,0 +1,31 @@
+const KITSU_URL = 'https://kitsu.io/api/edge'
+
+export class KitsuApiClient {
+  async fetchKitsu(endpoint: string) {
+    const url = `${KITSU_URL}${endpoint}`
+    const res = await fetch(url, {
+      headers: {
+        Accept: 'application/vnd.api+json',
+        'Content-Type': 'application/vnd.api+json',
+      },
+    })
+    if (!res.ok) throw new Error(`Kitsu API error: ${res.status} - ${res.statusText}`)
+    return (await res.json()) as any
+  }
+
+  async fetchKitsuPaginated(baseEndpoint: string, limitRequerido: number, offsetInicial: number) {
+    const promises = []
+    let fetched = 0
+    let currentOffset = offsetInicial
+    const separator = baseEndpoint.includes('?') ? '&' : '?'
+    while (fetched < limitRequerido) {
+      const take = Math.min(20, limitRequerido - fetched)
+      const url = `${baseEndpoint}${separator}page[limit]=${take}&page[offset]=${currentOffset}`
+      promises.push(this.fetchKitsu(url))
+      fetched += take
+      currentOffset += take
+    }
+    const results = await Promise.all(promises)
+    return results.flatMap((r) => r.data)
+  }
+}

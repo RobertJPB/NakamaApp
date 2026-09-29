@@ -1,6 +1,6 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IReporteRepository } from '../../../domain/repositories/IReporteRepository'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 
 export interface ResolverReporteDTO {
@@ -19,11 +19,11 @@ export class ResolverReporte implements IUseCase<ResolverReporteDTO, any> {
   async execute(input: ResolverReporteDTO) {
     const admin = await this.usuarioRepo.findById(input.adminId)
     if (!admin || (admin.role !== 'ADMIN' && admin.role !== 'MOD')) {
-      throw new AppError('No tienes permisos para resolver reportes', 403)
+      throw new DomainError('No tienes permisos para resolver reportes', 403)
     }
 
     const reporte = await this.reporteRepo.findById(input.reporteId)
-    if (!reporte) throw new AppError('Reporte no encontrado', 404)
+    if (!reporte) throw new DomainError('Reporte no encontrado', 404)
 
     return this.reporteRepo.update(input.reporteId, {
       estado: input.estado,

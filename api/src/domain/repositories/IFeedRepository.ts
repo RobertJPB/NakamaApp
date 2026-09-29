@@ -28,7 +28,7 @@ export interface IFeedRepository {
   obtenerComentariosPaginados(
     tipo: string,
     id: string,
-    page: number,
+    cursor: string | null,
     limit: number
-  ): Promise<{ comentarios: any[]; total: number; hasMore: boolean }>
+  ): Promise<{ comentarios: any[]; total: number; hasMore: boolean; nextCursor: string | null }>
 }

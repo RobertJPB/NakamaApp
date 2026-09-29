@@ -1,3 +1,4 @@
+import { logger } from '../../../../../../../../../../utils/logger'
 import * as cheerio from 'cheerio'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 
@@ -68,7 +69,7 @@ export class EbayProvider implements MerchandisingProvider {
 
       return items
     } catch (error) {
-      console.error(`[EbayProvider] Error searching for ${query}:`, error)
+      logger.error(`[EbayProvider] Error searching for ${query}:`, error)
       return []
     }
   }

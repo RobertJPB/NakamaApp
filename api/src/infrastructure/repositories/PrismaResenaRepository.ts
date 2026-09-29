@@ -111,11 +111,13 @@ export class PrismaResenaRepository implements IResenaRepository {
 
   async toggleLike(usuarioId: string, resenaId: string) {
     try {
-      await prisma.reaccionResena.create({ data: { usuarioId, resenaId } })
-      const resena = await prisma.resena.update({
-        where: { id: resenaId },
-        data: { totalLikes: { increment: 1 } },
-      })
+      const [_, resena] = await prisma.$transaction([
+        prisma.reaccionResena.create({ data: { usuarioId, resenaId } }),
+        prisma.resena.update({
+          where: { id: resenaId },
+          data: { totalLikes: { increment: 1 } },
+        })
+      ])
 
       if (resena.usuarioId !== usuarioId) {
         const noti = await prisma.notificacion.create({
@@ -138,13 +140,15 @@ export class PrismaResenaRepository implements IResenaRepository {
     } catch (e: any) {
       if (e.code === 'P2002') {
         try {
-          await prisma.reaccionResena.delete({
-            where: { usuarioId_resenaId: { usuarioId, resenaId } },
-          })
-          await prisma.resena.update({
-            where: { id: resenaId },
-            data: { totalLikes: { decrement: 1 } },
-          })
+          await prisma.$transaction([
+            prisma.reaccionResena.delete({
+              where: { usuarioId_resenaId: { usuarioId, resenaId } },
+            }),
+            prisma.resena.update({
+              where: { id: resenaId },
+              data: { totalLikes: { decrement: 1 } },
+            })
+          ])
           return { accion: 'unliked' as const }
         } catch (err: any) {
           if (err.code === 'P2025') return { accion: 'unliked' as const }

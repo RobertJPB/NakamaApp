@@ -66,6 +66,14 @@ pnpm dev
 
 Esto iniciará el servidor de desarrollo Vite para web y `tsx watch` para la API.
 
+## Operaciones y Mantenimiento
+
+Para detalles sobre cómo actuar frente a incidentes en producción (ej. caídas de API, problemas de caché, sobrecarga de Supabase), consulta el archivo [`RUNBOOK.md`](./RUNBOOK.md).
+
+## Documentación de API (OpenAPI)
+
+La documentación estructurada de los endpoints principales (como obtención de Feed y acciones de publicaciones) se encuentra en [`api/openapi.yaml`](./api/openapi.yaml). Puedes visualizarla utilizando herramientas como Swagger UI o Postman.
+
 ## Base de Datos
 
 Las migraciones de Prisma se aplican con:

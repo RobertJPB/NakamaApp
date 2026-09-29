@@ -1,3 +1,4 @@
+import { logger } from '../../../../../../../../../../utils/logger'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 
 /**
@@ -36,7 +37,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         this.fetchFromOpenLibrary(animeTitle, 'spa'),
       ])
 
-      console.log(`[MangaVolumesProvider] Raw results → EN: ${docsEn.length}, ES: ${docsEs.length}`)
+      logger.info(`[MangaVolumesProvider] Raw results → EN: ${docsEn.length}, ES: ${docsEs.length}`)
 
       // ── 2. Filtrar por relevancia — excluir ruido ──
       const titleLower = animeTitle.toLowerCase()
@@ -173,10 +174,10 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         })
       }
 
-      console.log(`[MangaVolumesProvider] Final: ${items.length} volumes for "${animeTitle}"`)
+      logger.info(`[MangaVolumesProvider] Final: ${items.length} volumes for "${animeTitle}"`)
       return items
     } catch (error) {
-      console.error(`[MangaVolumesProvider] Error for "${animeTitle}":`, error)
+      logger.error(`[MangaVolumesProvider] Error for "${animeTitle}":`, error)
       return []
     }
   }
@@ -203,7 +204,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
     })
 
     if (!response.ok) {
-      console.warn(`[MangaVolumesProvider] Open Library [${lang}] responded ${response.status}`)
+      logger.warn(`[MangaVolumesProvider] Open Library [${lang}] responded ${response.status}`)
       return []
     }
 

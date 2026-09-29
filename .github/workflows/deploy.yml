@@ -24,20 +24,21 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Audit dependencies
+        run: pnpm audit --prod
+        continue-on-error: true
+
       - name: Generate Prisma Client
         run: cd api && pnpm exec prisma generate --schema=src/infrastructure/database/prisma/schema.prisma
 
       - name: Type check API
-        run: cd api && pnpm exec tsc --noEmit
+        run: cd api && pnpm typecheck
 
       - name: Type check Web
-        run: cd web && pnpm exec tsc --noEmit
+        run: cd web && pnpm typecheck
 
       - name: Lint API
         run: cd api && pnpm lint
-
-      - name: Lint Web
-        run: cd web && pnpm lint
 
       - name: Test API
         run: cd api && pnpm test

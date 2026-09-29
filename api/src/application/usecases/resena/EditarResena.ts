@@ -1,7 +1,7 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { Calificacion } from '../../../domain/value-objects/Calificacion'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 
 export interface EditarResenaInput {
   resenaId: string
@@ -18,8 +18,8 @@ export class EditarResena implements IUseCase<EditarResenaInput, any> {
 
   async execute(input: EditarResenaInput) {
     const resena = await this.resenaRepo.findById(input.resenaId)
-    if (!resena) throw new AppError('Reseña no encontrada', 404)
-    if (resena.usuarioId !== input.usuarioId) throw new AppError('No autorizado', 403)
+    if (!resena) throw new DomainError('Reseña no encontrada', 404)
+    if (resena.usuarioId !== input.usuarioId) throw new DomainError('No autorizado', 403)
 
     const calificacion = input.calificacion !== undefined
       ? new Calificacion(input.calificacion).value

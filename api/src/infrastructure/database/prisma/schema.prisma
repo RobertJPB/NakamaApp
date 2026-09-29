@@ -502,6 +502,7 @@ model Resena {
   @@unique([usuarioId, animeId])
   @@index([usuarioId])
   @@index([animeId])
+  @@index([animeId, creadoEn])
   @@index([usuarioId, creadoEn])
   @@map("resenas")
   @@schema("contenido")
@@ -552,6 +553,7 @@ model ResenaManga {
   @@unique([usuarioId, mangaId])
   @@index([usuarioId])
   @@index([mangaId])
+  @@index([mangaId, creadoEn])
   @@index([usuarioId, creadoEn])
   @@map("resenas_manga")
   @@schema("contenido")
@@ -675,7 +677,9 @@ model Publicacion {
   opciones        OpcionEncuesta[]
 
   @@index([usuarioId])
+  @@index([usuarioId, creadoEn])
   @@index([comunidadId])
+  @@index([comunidadId, creadoEn])
   @@index([resenaId])
   @@map("publicaciones")
   @@schema("comunidad")
@@ -728,8 +732,11 @@ model Comentario {
 
   @@index([usuarioId])
   @@index([publicacionId])
+  @@index([publicacionId, creadoEn])
   @@index([resenaId])
+  @@index([resenaId, creadoEn])
   @@index([padreId])
+  @@index([padreId, creadoEn])
   @@map("comentarios")
   @@schema("comunidad")
 }
@@ -778,6 +785,7 @@ model Notificacion {
   actor   Usuario? @relation("NotificacionActor", fields: [actorId], references: [id], onDelete: Cascade)
 
   @@index([usuarioId])
+  @@index([usuarioId, creadoEn, leida])
   @@index([actorId])
   @@map("notificaciones")
   @@schema("sistema")
@@ -795,6 +803,7 @@ model Feed {
   actor   Usuario @relation("FeedActor", fields: [actorId], references: [id], onDelete: Cascade)
 
   @@index([usuarioId])
+  @@index([usuarioId, creadoEn])
   @@index([actorId])
   @@map("feed")
   @@schema("sistema")

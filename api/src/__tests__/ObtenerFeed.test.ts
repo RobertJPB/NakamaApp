@@ -24,6 +24,8 @@ const makeUsuarioRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioR
   findSeguidoIds: vi.fn().mockResolvedValue([]),
   findSugeridos: vi.fn().mockResolvedValue([]),
   findActividad: vi.fn().mockResolvedValue({ publicaciones: [], resenas: [] }),
+  findByStripeCustomerId: vi.fn().mockResolvedValue(null),
+  upsertDispositivo: vi.fn().mockResolvedValue({}),
   ...overrides,
 })
 
@@ -52,7 +54,7 @@ const makeFeedCache = (): IFeedCache => ({
 })
 
 describe('ObtenerFeed (sin caché)', () => {
-  it('lanza AppError 404 si el usuario no existe', async () => {
+  it('lanza DomainError 404 si el usuario no existe', async () => {
     const usuarioRepo = makeUsuarioRepo({ findById: vi.fn().mockResolvedValue(null) })
     const resenaRepo = makeResenaRepo()
     const uc = new ObtenerFeed(usuarioRepo, resenaRepo, makeFeedCache())

@@ -1,6 +1,6 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 
 export interface ToggleLikeInput {
   usuarioId: string
@@ -12,7 +12,7 @@ export class ToggleLikeResena implements IUseCase<ToggleLikeInput, any> {
 
   async execute(input: ToggleLikeInput) {
     const resena = await this.resenaRepo.findById(input.resenaId)
-    if (!resena) throw new AppError('Reseña no encontrada', 404)
+    if (!resena) throw new DomainError('Reseña no encontrada', 404)
     return this.resenaRepo.toggleLike(input.usuarioId, input.resenaId)
   }
 }

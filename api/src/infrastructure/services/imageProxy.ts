@@ -1,6 +1,6 @@
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
-import { AppError } from '../../domain/errors/AppError'
+import { DomainError } from '../../domain/errors/DomainError'
 
 const DOMINIOS_PERMITIDOS = [
   'anilist.co',
@@ -63,25 +63,25 @@ async function validarUrl(url: string): Promise<URL> {
   try {
     parsed = new URL(url)
   } catch {
-    throw new AppError('URL inválida', 400)
+    throw new DomainError('URL inválida', 400)
   }
 
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new AppError('Solo se permiten URLs http/https', 400)
+    throw new DomainError('Solo se permiten URLs http/https', 400)
   }
 
   if (!hostPermitido(parsed.hostname)) {
-    throw new AppError('Dominio no permitido', 403)
+    throw new DomainError('Dominio no permitido', 403)
   }
 
   try {
     const direcciones = await lookup(parsed.hostname, { all: true, verbatim: true })
     if (direcciones.some((d) => esIpPrivada(d.address))) {
-      throw new AppError('La URL apunta a una dirección privada', 403)
+      throw new DomainError('La URL apunta a una dirección privada', 403)
     }
   } catch (error) {
-    if (error instanceof AppError) throw error
-    throw new AppError('No se pudo resolver el dominio', 403)
+    if (error instanceof DomainError) throw error
+    throw new DomainError('No se pudo resolver el dominio', 403)
   }
 
   return parsed
@@ -109,16 +109,16 @@ export async function obtenerImagenProtegida(
     await validarUrl(respuesta.url)
 
     if (!respuesta.ok) {
-      throw new AppError(`El servidor remoto respondió con el estado ${respuesta.status}`, 502)
+      throw new DomainError(`El servidor remoto respondió con el estado ${respuesta.status}`, 502)
     }
 
     const longitudDeclarada = Number(respuesta.headers.get('content-length') || '0')
     if (longitudDeclarada > TAMANO_MAX_IMAGEN) {
-      throw new AppError('La imagen excede el tamaño permitido', 413)
+      throw new DomainError('La imagen excede el tamaño permitido', 413)
     }
 
     if (!respuesta.body) {
-      throw new AppError('El servidor remoto no devolvió contenido', 502)
+      throw new DomainError('El servidor remoto no devolvió contenido', 502)
     }
 
     const lector = respuesta.body.getReader()
@@ -131,7 +131,7 @@ export async function obtenerImagenProtegida(
       total += value.byteLength
       if (total > TAMANO_MAX_IMAGEN) {
         await lector.cancel().catch(() => {})
-        throw new AppError('La imagen excede el tamaño permitido', 413)
+        throw new DomainError('La imagen excede el tamaño permitido', 413)
       }
       fragmentos.push(value)
     }
@@ -141,11 +141,11 @@ export async function obtenerImagenProtegida(
       contentType: respuesta.headers.get('content-type'),
     }
   } catch (error) {
-    if (error instanceof AppError) throw error
+    if (error instanceof DomainError) throw error
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new AppError('Tiempo de espera agotado', 504)
+      throw new DomainError('Tiempo de espera agotado', 504)
     }
-    throw new AppError('No se pudo cargar la imagen', 502)
+    throw new DomainError('No se pudo cargar la imagen', 502)
   } finally {
     clearTimeout(temporizador)
   }

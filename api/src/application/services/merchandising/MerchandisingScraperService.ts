@@ -1,3 +1,4 @@
+import { logger } from '../../../../../../../../../utils/logger'
 import { MerchandisingItem, MerchandisingProvider } from './MerchandisingProvider'
 import { ItunesProvider } from './providers/ItunesProvider'
 import { StaticCategoryProvider } from './providers/StaticCategoryProvider'
@@ -46,7 +47,7 @@ export class MerchandisingScraperService {
 
       return allResults
     } catch (error) {
-      console.error('[MerchandisingScraperService] Global search error:', error)
+      logger.error('[MerchandisingScraperService] Global search error:', error)
       return []
     }
   }

@@ -1,7 +1,7 @@
 import { prisma } from '../database/prisma/client'
 import { IComunidadRepository } from '../../domain/repositories/IComunidadRepository'
 import { Comunidad } from '../../domain/entities/Comunidad'
-import { AppError } from '../../domain/errors/AppError'
+import { DomainError } from '../../domain/errors/DomainError'
 
 export class PrismaComunidadRepository implements IComunidadRepository {
   private mapear(raw: any): Comunidad {
@@ -85,28 +85,30 @@ export class PrismaComunidadRepository implements IComunidadRepository {
   async unirse(usuarioId: string, comunidadId: string): Promise<void> {
     const yaEs = await this.esMiembro(usuarioId, comunidadId)
     if (!yaEs) {
-      await prisma.miembro.create({
-        data: { usuarioId, comunidadId },
-      })
-      const total = await prisma.miembro.count({ where: { comunidadId } })
-      await prisma.comunidad.update({
-        where: { id: comunidadId },
-        data: { totalMiembros: total },
-      })
+      await prisma.$transaction([
+        prisma.miembro.create({
+          data: { usuarioId, comunidadId },
+        }),
+        prisma.comunidad.update({
+          where: { id: comunidadId },
+          data: { totalMiembros: { increment: 1 } },
+        })
+      ])
     }
   }
 
   async salir(usuarioId: string, comunidadId: string): Promise<void> {
     const yaEs = await this.esMiembro(usuarioId, comunidadId)
     if (yaEs) {
-      await prisma.miembro.delete({
-        where: { usuarioId_comunidadId: { usuarioId, comunidadId } },
-      })
-      const total = await prisma.miembro.count({ where: { comunidadId } })
-      await prisma.comunidad.update({
-        where: { id: comunidadId },
-        data: { totalMiembros: total },
-      })
+      await prisma.$transaction([
+        prisma.miembro.delete({
+          where: { usuarioId_comunidadId: { usuarioId, comunidadId } },
+        }),
+        prisma.comunidad.update({
+          where: { id: comunidadId },
+          data: { totalMiembros: { decrement: 1 } },
+        })
+      ])
     }
   }
 
@@ -202,7 +204,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
 
   async eliminarPublicacion(pubId: string, usuarioId: string): Promise<void> {
     const pub = await prisma.publicacion.findUnique({ where: { id: pubId } })
-    if (!pub) throw new AppError('Publicación no encontrada', 404)
+    if (!pub) throw new DomainError('Publicación no encontrada', 404)
 
     let autorizado = pub.usuarioId === usuarioId
     if (!autorizado && pub.comunidadId) {
@@ -213,16 +215,16 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         autorizado = true
       }
     }
-    if (!autorizado) throw new AppError('No autorizado', 403)
+    if (!autorizado) throw new DomainError('No autorizado', 403)
     await prisma.publicacion.delete({ where: { id: pubId } })
   }
 
   async editarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<any> {
     if (!contenido || contenido.trim() === '')
-      throw new AppError('El contenido no puede estar vacío', 400)
+      throw new DomainError('El contenido no puede estar vacío', 400)
     const pub = await prisma.publicacion.findUnique({ where: { id: pubId } })
-    if (!pub) throw new AppError('Publicación no encontrada', 404)
-    if (pub.usuarioId !== usuarioId) throw new AppError('No autorizado para editar', 403)
+    if (!pub) throw new DomainError('Publicación no encontrada', 404)
+    if (pub.usuarioId !== usuarioId) throw new DomainError('No autorizado para editar', 403)
     return prisma.publicacion.update({
       where: { id: pubId },
       data: { contenido: contenido.trim() },
@@ -231,7 +233,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
 
   async votarEncuesta(opcionId: string, usuarioId: string): Promise<{ accion: string }> {
     const opcion = await prisma.opcionEncuesta.findUnique({ where: { id: opcionId } })
-    if (!opcion) throw new AppError('Opción no encontrada', 404)
+    if (!opcion) throw new DomainError('Opción no encontrada', 404)
 
     const votoPrevio = await prisma.votoEncuesta.findFirst({
       where: { usuarioId, opcion: { publicacionId: opcion.publicacionId } },
@@ -293,12 +295,12 @@ export class PrismaComunidadRepository implements IComunidadRepository {
       where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
     })
 
-    if (!yo || !objetivo) throw new AppError('Miembro no encontrado', 404)
-    if (yo.rol === 'miembro') throw new AppError('No tienes permisos', 403)
+    if (!yo || !objetivo) throw new DomainError('Miembro no encontrado', 404)
+    if (yo.rol === 'miembro') throw new DomainError('No tienes permisos', 403)
     if (yo.rol === 'moderador' && (objetivo.rol === 'admin' || objetivo.rol === 'moderador')) {
-      throw new AppError('No puedes expulsar a este usuario', 403)
+      throw new DomainError('No puedes expulsar a este usuario', 403)
     }
-    if (adminId === objetivoId) throw new AppError('No puedes expulsarte a ti mismo', 400)
+    if (adminId === objetivoId) throw new DomainError('No puedes expulsarte a ti mismo', 400)
 
     await prisma.miembro.delete({
       where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
@@ -315,14 +317,14 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     adminId: string,
     rol: string
   ): Promise<void> {
-    if (!['admin', 'moderador', 'miembro'].includes(rol)) throw new AppError('Rol inválido', 400)
+    if (!['admin', 'moderador', 'miembro'].includes(rol)) throw new DomainError('Rol inválido', 400)
 
     const yo = await prisma.miembro.findUnique({
       where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
     })
     if (!yo || yo.rol !== 'admin')
-      throw new AppError('Solo los administradores pueden cambiar roles', 403)
-    if (adminId === objetivoId) throw new AppError('No puedes cambiar tu propio rol', 400)
+      throw new DomainError('Solo los administradores pueden cambiar roles', 403)
+    if (adminId === objetivoId) throw new DomainError('No puedes cambiar tu propio rol', 400)
 
     await prisma.miembro.update({
       where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
@@ -331,9 +333,9 @@ export class PrismaComunidadRepository implements IComunidadRepository {
   }
 
   async comentarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<any> {
-    if (!contenido?.trim()) throw new AppError('Comentario vacío', 400)
+    if (!contenido?.trim()) throw new DomainError('Comentario vacío', 400)
     const pub = await prisma.publicacion.findUnique({ where: { id: pubId } })
-    if (!pub) throw new AppError('Publicación no encontrada', 404)
+    if (!pub) throw new DomainError('Publicación no encontrada', 404)
 
     const comentario = await prisma.comentario.create({
       data: { usuarioId, publicacionId: pubId, contenido: contenido.trim() },

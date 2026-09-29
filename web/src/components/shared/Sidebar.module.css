@@ -98,6 +98,14 @@
   margin-bottom: 1rem;
 }
 
+.noTextDecoration {
+  text-decoration: none;
+}
+
+.adminIcon {
+  color: #ff4b4b !important;
+}
+
 .fastLaunchList {
   display: flex;
   flex-direction: column;

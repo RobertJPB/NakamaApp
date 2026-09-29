@@ -17,5 +17,8 @@
     "@prisma/engines",
     "esbuild",
     "prisma"
-  ]
+  ],
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  }
 }

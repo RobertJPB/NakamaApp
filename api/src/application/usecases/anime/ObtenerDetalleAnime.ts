@@ -1,7 +1,7 @@
 import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { IAnimeExternalService } from '../../interfaces/IAnimeExternalService'
-import { AppError } from '../../../domain/errors/AppError'
+import { DomainError } from '../../../domain/errors/DomainError'
 import { ICache } from '../../../domain/cache/ICache'
 import { IListaRepository } from '../../../domain/repositories/IListaRepository'
 
@@ -26,7 +26,7 @@ export class ObtenerDetalleAnime {
     // y traducidos. (KitsuService ya tiene su propia caché de 1 hora)
     const animeLocal = await this.animeRepo.findByExternalId(externalId)
     const { anime: datos, personajes, generos } = await this.animeService.obtenerDetalle(externalId)
-    if (!datos) throw new AppError('Anime no encontrado', 404)
+    if (!datos) throw new DomainError('Anime no encontrado', 404)
 
     // Si la traducción en vivo falló, usamos la sinopsis local si existe (para no sobrescribir español con inglés).
     // Ojo: no usar sinopsis locales corruptas (p.ej. error "QUERY LENGTH LIMIT" de MyMemory guardado en la DB).

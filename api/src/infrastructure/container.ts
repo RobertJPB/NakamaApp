@@ -22,6 +22,7 @@ import { PrismaMerchandisingRepository } from './repositories/PrismaMerchandisin
 
 // Servicios
 import { KitsuService } from './external/kitsu/KitsuService'
+import { EmailService } from '../application/services/EmailService'
 import { prisma } from './database/prisma/client'
 
 // Casos de uso (Application)
@@ -118,6 +119,7 @@ const merchandisingRepo = new PrismaMerchandisingRepository(prisma)
 // Servicios instanciados
 const animeService = new KitsuService()
 const recordatorioController = new RecordatorioController()
+const emailService = new EmailService()
 
 // Casos de uso con dependencias inyectadas
 
@@ -140,6 +142,7 @@ export const container = {
 
   // Servicios
   animeService,
+  emailService,
   recordatorioController,
 
   // Anime

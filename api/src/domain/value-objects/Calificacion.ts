@@ -1,11 +1,11 @@
-import { AppError } from '../errors/AppError'
+import { DomainError } from '../errors/DomainError'
 
 export class Calificacion {
   private readonly valor: number
 
   constructor(valor: number) {
     if (valor < 1 || valor > 10 || !Number.isInteger(valor)) {
-      throw new AppError('La calificación debe ser un número entero entre 1 y 10', 400)
+      throw new DomainError('La calificación debe ser un número entero entre 1 y 10', 400)
     }
     this.valor = valor
   }

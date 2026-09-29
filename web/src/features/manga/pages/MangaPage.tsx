@@ -12,6 +12,7 @@ import styles              from './MangaPage.module.css'
 import { tipoAnimeLabel, traducirGenero } from '../../../lib/animeLabels'
 import { translateToSpanish } from '../../../lib/translate'
 import { Eye, Heart, Clock, Star, Share2, Users, Edit3, ChevronLeft, ChevronRight } from 'lucide-react'
+import DOMPurify from 'dompurify'
 
 export const MangaPage: React.FC = () => {
   const { id }                    = useParams<{ id: string }>()
@@ -385,7 +386,7 @@ export const MangaPage: React.FC = () => {
                   </div>
                 ) : (
                   <>
-                    <div dangerouslySetInnerHTML={{ __html: renderSinopsis() }} />
+                    <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderSinopsis()) }} />
                     {esMovil && (
                       <button className={styles.sinopsisToggle} onClick={() => setSinopsisExpandida(v => !v)}>
                         {sinopsisExpandida ? 'Ver menos' : 'Ver más'}

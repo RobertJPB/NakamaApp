@@ -20,11 +20,13 @@ const makeRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioReposito
   findSeguidoIds: vi.fn().mockResolvedValue([]),
   findSugeridos: vi.fn().mockResolvedValue([]),
   findActividad: vi.fn().mockResolvedValue({ publicaciones: [], resenas: [] }),
+  findByStripeCustomerId: vi.fn().mockResolvedValue(null),
+  upsertDispositivo: vi.fn().mockResolvedValue({}),
   ...overrides,
 })
 
 describe('ToggleSeguir', () => {
-  it('lanza AppError 400 si el usuario intenta seguirse a sí mismo', async () => {
+  it('lanza DomainError 400 si el usuario intenta seguirse a sí mismo', async () => {
     const repo = makeRepo()
     const uc = new ToggleSeguir(repo)
     await expect(uc.execute({ seguidorId: 'u1', seguidoId: 'u1' })).rejects.toMatchObject({
@@ -32,7 +34,7 @@ describe('ToggleSeguir', () => {
     })
   })
 
-  it('lanza AppError 404 si el usuario destino no existe', async () => {
+  it('lanza DomainError 404 si el usuario destino no existe', async () => {
     const repo = makeRepo({
       findById: vi.fn().mockResolvedValue(null),
     })

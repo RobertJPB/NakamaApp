@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
 import { container } from '../../infrastructure/container'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
-import { container } from '../../infrastructure/container'
 
 import { RedisJikanCache } from '../../infrastructure/cache/RedisJikanCache'
 

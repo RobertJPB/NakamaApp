@@ -1,14 +1,14 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
-import { AppError } from '../../domain/errors/AppError'
+import { DomainError } from '../../domain/errors/DomainError'
 
 export class UsuarioController {
   me = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const usuario = await container.usuarioRepo.findByIdRaw(req.userId)
-      if (!usuario) throw new AppError('Usuario no encontrado', 404)
+      if (!usuario) throw new DomainError('Usuario no encontrado', 404)
       res.json(usuario)
     } catch (err) {
       next(err)
@@ -20,7 +20,7 @@ export class UsuarioController {
   perfil = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const usuario = await container.usuarioRepo.findPerfilPorUsername(req.params.username)
-      if (!usuario) throw new AppError('Usuario no encontrado', 404)
+      if (!usuario) throw new DomainError('Usuario no encontrado', 404)
 
       let esSeguido = false
       if (req.userId) {
@@ -43,7 +43,7 @@ export class UsuarioController {
 
   actualizar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const usuario = await container.actualizarPerfil.execute({
         usuarioId: req.userId,
         ...req.body,
@@ -56,7 +56,7 @@ export class UsuarioController {
 
   toggleSeguir = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.userId) throw new AppError('No autenticado', 401)
+      if (!req.userId) throw new DomainError('No autenticado', 401)
       const resultado = await container.toggleSeguir.execute({
         seguidorId: req.userId,
         seguidoId: req.params.id,
@@ -124,7 +124,7 @@ export class UsuarioController {
     try {
       const username = req.params.username
       const usuario = await container.usuarioRepo.findByUsername(username)
-      if (!usuario) throw new AppError('Usuario no encontrado', 404)
+      if (!usuario) throw new DomainError('Usuario no encontrado', 404)
 
       const limit = Number(req.query.limit) || 20
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
@@ -225,10 +225,10 @@ export class UsuarioController {
   registrarDispositivo = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId
-      if (!userId) throw new AppError('No autorizado', 401)
+      if (!userId) throw new DomainError('No autorizado', 401)
 
       const { fcmToken, plataforma, modelo } = req.body
-      if (!fcmToken) throw new AppError('FCM token requerido', 400)
+      if (!fcmToken) throw new DomainError('FCM token requerido', 400)
 
       const result = await container.usuarioRepo.upsertDispositivo(userId, fcmToken, plataforma, modelo)
 

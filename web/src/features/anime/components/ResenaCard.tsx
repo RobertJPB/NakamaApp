@@ -8,6 +8,7 @@ import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions
 import { useAuth } from '../../../hooks/useAuth'
 import { ReviewModal } from './ReviewModal'
 import { ReportarModal } from '../../../components/shared/ReportarModal'
+import DOMPurify from 'dompurify'
 
 interface ResenaCardProps { 
   resena: any; 
@@ -85,7 +86,7 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
                 <span 
                   style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 14, height: 14 }}
                   title={resena.usuario.logroDestacado.nombre}
-                  dangerouslySetInnerHTML={{ __html: getPixelSvgForLogro(resena.usuario.logroDestacado) }}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPixelSvgForLogro(resena.usuario.logroDestacado)) }}
                 />
               )}
             </Link>

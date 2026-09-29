@@ -142,15 +142,15 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     return { accion: estado === 'pendiente' ? ('pendiente' as const) : ('seguido' as const) }
   }
 
-  async findByIdRaw(id: string): Promise<any | null> {
-    return prisma.usuario.findUnique({
+  async findByIdRaw(id: string): Promise<UsuarioPerfilRaw | null> {
+    return (prisma.usuario.findUnique({
       where: { id },
       include: { logroDestacado: true },
-    })
+    }) as unknown) as Promise<UsuarioPerfilRaw | null>
   }
 
-  async findPerfilPorUsername(username: string): Promise<any | null> {
-    return prisma.usuario.findUnique({
+  async findPerfilPorUsername(username: string): Promise<UsuarioPerfilRaw | null> {
+    return (prisma.usuario.findUnique({
       where: { username },
       include: {
         logroDestacado: true,
@@ -163,7 +163,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
           },
         },
       },
-    })
+    }) as unknown) as Promise<UsuarioPerfilRaw | null>
   }
 
   async obtenerEstadoSeguimiento(
@@ -181,30 +181,30 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     return relacion?.estado
   }
 
-  async findSeguidores(id: string): Promise<any[]> {
-    return prisma.seguidor.findMany({
+  async findSeguidores(id: string): Promise<SeguidorRaw[]> {
+    return (prisma.seguidor.findMany({
       where: { seguidoId: id },
       include: {
         seguidor: {
           select: { id: true, username: true, nombreDisplay: true, avatarUrl: true, bio: true },
         },
       },
-    })
+    }) as unknown) as Promise<SeguidorRaw[]>
   }
 
-  async findSiguiendo(id: string): Promise<any[]> {
-    return prisma.seguidor.findMany({
+  async findSiguiendo(id: string): Promise<SeguidorRaw[]> {
+    return (prisma.seguidor.findMany({
       where: { seguidorId: id },
       include: {
         seguido: {
           select: { id: true, username: true, nombreDisplay: true, avatarUrl: true, bio: true },
         },
       },
-    })
+    }) as unknown) as Promise<SeguidorRaw[]>
   }
 
-  async buscarUsuarios(q: string): Promise<any[]> {
-    return prisma.usuario.findMany({
+  async buscarUsuarios(q: string): Promise<Partial<Usuario>[]> {
+    return (prisma.usuario.findMany({
       where: {
         OR: [
           { username: { contains: q, mode: 'insensitive' } },
@@ -221,7 +221,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
         _count: { select: { seguidores: true } },
       },
       orderBy: { creadoEn: 'desc' },
-    })
+    }) as unknown) as Promise<Partial<Usuario>[]>
   }
 
   async findSeguidoIds(seguidorId: string): Promise<string[]> {
@@ -229,11 +229,11 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       where: { seguidorId },
       select: { seguidoId: true },
     })
-    return siguiendo.map((s: any) => s.seguidoId)
+    return siguiendo.map((s: { seguidoId: string }) => s.seguidoId)
   }
 
-  async findSugeridos(excludedIds: string[], take: number): Promise<any[]> {
-    return prisma.usuario.findMany({
+  async findSugeridos(excludedIds: string[], take: number): Promise<UsuarioSugerido[]> {
+    return (prisma.usuario.findMany({
       where: { id: { notIn: excludedIds } },
       take,
       select: {
@@ -247,7 +247,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       orderBy: {
         creadoEn: 'desc',
       },
-    })
+    }) as unknown) as Promise<UsuarioSugerido[]>
   }
 
   async findActividad(
@@ -255,8 +255,8 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     viewerId: string | undefined,
     cursor: string | null,
     limit: number
-  ): Promise<{ publicaciones: any[]; resenas: any[] }> {
-    const cursorWhere: any = {}
+  ): Promise<{ publicaciones: unknown[]; resenas: unknown[] }> {
+    const cursorWhere: Record<string, unknown> = {}
     if (cursor) {
       const fecha = new Date(cursor)
       if (!isNaN(fecha.getTime())) cursorWhere.creadoEn = { lt: fecha }
@@ -355,7 +355,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     return { publicaciones, resenas }
   }
 
-  async upsertDispositivo(usuarioId: string, fcmToken: string, plataforma?: string, modelo?: string): Promise<any> {
+  async upsertDispositivo(usuarioId: string, fcmToken: string, plataforma?: string, modelo?: string): Promise<unknown> {
     return prisma.dispositivo.upsert({
       where: { fcmToken },
       update: {

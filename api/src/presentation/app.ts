@@ -40,7 +40,7 @@ if (env.SENTRY_DSN) {
       nodeProfilingIntegration(),
     ],
     tracesSampleRate: 0.1, 
-    profilesSampleRate: 0.1,
+    profileSessionSampleRate: 0.1,
   })
 }
 
@@ -48,7 +48,9 @@ if (env.SENTRY_DSN) {
 // y no la del balanceador de carga (si no, el rate limit bloquea a todo el mundo a la vez)
 app.set('trust proxy', 1)
 
-app.use(helmet())
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}))
 
 import { checkCorsOrigin } from '../config/cors'
 
