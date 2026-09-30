@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client'
+import { logger } from './config/logger'
 
 const prisma = new PrismaClient()
 
@@ -11,12 +12,12 @@ async function main() {
     data: { imagenUrl: imageUrl },
   })
 
-  console.log(`Updated ${result.count} communities.`)
+  logger.info(`Updated ${result.count} communities.`)
 }
 
 main()
   .catch((e) => {
-    console.error(e)
+    logger.error(e)
     process.exit(1)
   })
   .finally(async () => {

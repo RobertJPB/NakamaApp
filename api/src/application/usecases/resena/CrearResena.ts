@@ -5,6 +5,7 @@ import { Calificacion } from '../../../domain/value-objects/Calificacion'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { ICache } from '../../../domain/cache/ICache'
 import { LogrosUseCases } from '../logros/LogrosUseCases'
+import { logger } from '../../../config/logger'
 
 export interface CrearResenaInput {
   usuarioId: string
@@ -57,7 +58,7 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
       const resultado = await this.logrosUseCases
         .verificarYOtorgarLogro(input.usuarioId, 'CINCO_RESENAS')
         .catch((e) => {
-          console.error(e)
+          logger.error(e)
           return null
         })
       if (resultado) {

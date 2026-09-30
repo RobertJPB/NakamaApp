@@ -1,6 +1,7 @@
 import Redis from 'ioredis'
 import { env } from '../../config/env'
 import { IFeedCache } from '../../domain/cache/IFeedCache'
+import { logger } from '../../config/logger'
 
 export class RedisFeedCache implements IFeedCache {
   private redis: Redis | null = null
@@ -18,11 +19,11 @@ export class RedisFeedCache implements IFeedCache {
         })
 
         this.redis.on('error', (err) => {
-          console.warn('[RedisFeedCache] Redis error, disabled cache.', err.message)
+          logger.warn('[RedisFeedCache] Redis error, disabled cache.', err.message)
           this.redis = null
         })
       } catch (err) {
-        console.warn('[RedisFeedCache] Could not init Redis.', err)
+        logger.warn('[RedisFeedCache] Could not init Redis.', err)
         this.redis = null
       }
     }

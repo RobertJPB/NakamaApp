@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { prisma } from '../database/prisma/client'
 import { env } from '../../config/env'
+import { logger } from '../../config/logger'
 
 const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY)
 
@@ -209,7 +210,7 @@ export const requireAdmin = async (req: AuthRequest, res: Response, next: NextFu
 
     next()
   } catch (error) {
-    console.error('[requireAdmin] Error:', error)
+    logger.error('[requireAdmin] Error:', error)
     res.status(500).json({ error: 'Error verificando permisos' })
   }
 }

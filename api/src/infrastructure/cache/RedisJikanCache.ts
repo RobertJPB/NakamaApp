@@ -1,5 +1,6 @@
 import Redis from 'ioredis'
 import { env } from '../../config/env'
+import { logger } from '../../config/logger'
 
 export class RedisJikanCache {
   private redis: Redis | null = null
@@ -18,11 +19,11 @@ export class RedisJikanCache {
         })
 
         this.redis.on('error', (err) => {
-          console.warn('[RedisJikanCache] Redis error, disabled cache.', err.message)
+          logger.warn('[RedisJikanCache] Redis error, disabled cache.', err.message)
           this.redis = null
         })
       } catch (err) {
-        console.warn('[RedisJikanCache] Could not init Redis.', err)
+        logger.warn('[RedisJikanCache] Could not init Redis.', err)
         this.redis = null
       }
     }

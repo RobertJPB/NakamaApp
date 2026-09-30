@@ -1,4 +1,5 @@
 import { crearCacheConRespaldoRedis } from '../../services/RedisCache'
+import { logger } from '../../../config/logger'
 
 export const KITSU_URL = 'https://kitsu.io/api/edge'
 const MAL_CACHE_TTL_MS = 24 * 60 * 60 * 1000 // 24 horas
@@ -78,7 +79,7 @@ export async function translateText(text: string): Promise<string | null> {
       if (validar(clean)) return clean
     }
   } catch (err) {
-    console.error('Translation error (POST gtx):', err)
+    logger.error('Translation error (POST gtx):', err)
   }
 
   // Fallback a clients5 (solo GET soportado usualmente)
@@ -96,7 +97,7 @@ export async function translateText(text: string): Promise<string | null> {
       if (validar(clean)) return clean
     }
   } catch (err) {
-    console.error('Translation error (clients5):', err)
+    logger.error('Translation error (clients5):', err)
   }
 
   // Fallback a MyMemory con chunking para evitar QUERY LENGTH LIMIT EXCEEDED.
@@ -130,7 +131,7 @@ export async function translateText(text: string): Promise<string | null> {
       if (validar(clean)) return clean
     }
   } catch (err) {
-    console.error('Translation error (MyMemory):', err)
+    logger.error('Translation error (MyMemory):', err)
   }
 
   // Fallback 4: LibreTranslate (instancias públicas gratuitas)
@@ -152,7 +153,7 @@ export async function translateText(text: string): Promise<string | null> {
         const data = (await res.json()) as any
         const translated = data.translatedText
         if (validar(translated)) {
-          console.log(`[translateText] Success via LibreTranslate: ${instance}`)
+          logger.info(`[translateText] Success via LibreTranslate: ${instance}`)
           return translated
             .replace(/\r\n/g, '\n')
             .replace(/([^\n])\n([^\n])/g, '$1 $2')
@@ -164,7 +165,7 @@ export async function translateText(text: string): Promise<string | null> {
     }
   }
 
-  console.error('[translateText] All translation providers failed.')
+  logger.error('[translateText] All translation providers failed.')
   return null
 }
 

@@ -1,5 +1,6 @@
 import { mapKitsuToManga } from './KitsuMapper'
 import { translateText, responseCache, KITSU_URL } from './KitsuUtils'
+import { logger } from '../../../config/logger'
 
 export class KitsuMangaFetcher {
   async buscarMangas(
@@ -37,7 +38,7 @@ export class KitsuMangaFetcher {
       responseCache.set(cacheKey, result)
       return result
     } catch (e) {
-      console.error(e)
+      logger.error(e)
       return { mangas: [] }
     }
   }
@@ -111,7 +112,7 @@ export class KitsuMangaFetcher {
       responseCache.set(cacheKey, result)
       return result
     } catch (e) {
-      console.error(e)
+      logger.error(e)
       throw new Error(`Kitsu manga detail fail: ${e}`)
     }
   }

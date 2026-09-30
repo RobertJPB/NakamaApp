@@ -1,5 +1,6 @@
 import { IListaRepository } from '../../../domain/repositories/IListaRepository'
 import { LogrosUseCases } from '../logros/LogrosUseCases'
+import { logger } from '../../../config/logger'
 
 export interface AgregarAListaDTO {
   usuarioId: string
@@ -39,17 +40,17 @@ export class AgregarALista {
     if (this.logrosUseCases) {
       const resultadosLogros = await Promise.all([
         this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'PRIMERA_LISTA').catch((e) => {
-          console.error(e)
+          logger.error(e)
           return null
         }),
         this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'DIEZ_COMPLETADOS').catch((e) => {
-          console.error(e)
+          logger.error(e)
           return null
         }),
         this.logrosUseCases
           .verificarYOtorgarLogro(dto.usuarioId, 'CINCUENTA_COMPLETADOS')
           .catch((e) => {
-            console.error(e)
+            logger.error(e)
             return null
           }),
       ])

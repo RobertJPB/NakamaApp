@@ -1,4 +1,5 @@
 import { responseCache } from './KitsuUtils'
+import { logger } from '../../../config/logger'
 
 export class KitsuCharactersFetcher {
   async buscarPersonajes(busqueda: string) {
@@ -79,7 +80,7 @@ export class KitsuCharactersFetcher {
         }
       }
 
-      console.log('DEBUG: topAnimeId =', topAnimeId, 'topAnimeTitles =', topAnimeTitles)
+      logger.info('DEBUG: topAnimeId =', topAnimeId, 'topAnimeTitles =', topAnimeTitles)
 
       // Detectar si la query completa es solo el nombre del anime (sin palabras de personaje)
       // Ej: "mob psycho" → todas las palabras están en el título del anime → mostrar todos los personajes
@@ -93,7 +94,7 @@ export class KitsuCharactersFetcher {
               .split(' ')
               .every((w) => topAnimeTitles.includes(w))
         )
-      console.log('DEBUG: busquedaEsAnime =', busquedaEsAnime)
+      logger.info('DEBUG: busquedaEsAnime =', busquedaEsAnime)
 
       // Obtener personajes del anime detectado (principales primero)
       let animeChars: any[] = []
@@ -245,11 +246,11 @@ export class KitsuCharactersFetcher {
                 }
               }
             } catch (err) {
-              console.error('Shikimori character fallback error in search:', err)
+              logger.error('Shikimori character fallback error in search:', err)
             }
           }
         } catch (err) {
-          console.error('Error fetching anime characters:', err)
+          logger.error('Error fetching anime characters:', err)
         }
       }
 
@@ -321,7 +322,7 @@ export class KitsuCharactersFetcher {
             })
           }
         } catch (err) {
-          console.error('General Jikan character search fallback error:', err)
+          logger.error('General Jikan character search fallback error:', err)
         }
       }
 
@@ -329,7 +330,7 @@ export class KitsuCharactersFetcher {
       responseCache.set(cacheKey, result)
       return result
     } catch (e) {
-      console.error('Error fetching characters from Kitsu:', e)
+      logger.error('Error fetching characters from Kitsu:', e)
       return []
     }
   }

@@ -2,15 +2,16 @@ import cron from 'node-cron'
 import { NewsScraperService } from './services/NewsScraperService'
 import { SyncJikanJob } from '../presentation/jobs/SyncJikanJob'
 import { RecordatoriosJob } from '../presentation/jobs/RecordatoriosJob'
+import { logger } from '../config/logger'
 
 const newsScraper = new NewsScraperService()
 
 export function initCronJobs() {
-  console.log('Inicializando tareas programadas (Cron)...')
+  logger.info('Inicializando tareas programadas (Cron)...')
 
   // Ejecutar todos los días a la medianoche (00:00)
   cron.schedule('0 0 * * *', async () => {
-    console.log('Cron: Ejecutando recolección de noticias diarias...')
+    logger.info('Cron: Ejecutando recolección de noticias diarias...')
     await newsScraper.fetchAndStoreNews()
   })
 
@@ -18,9 +19,9 @@ export function initCronJobs() {
   cron.schedule('*/10 * * * *', async () => {
     try {
       await fetch('https://nakamaapp.onrender.com/health')
-      console.log('[Keep-alive] Ping enviado a Render OK')
+      logger.info('[Keep-alive] Ping enviado a Render OK')
     } catch {
-      console.warn('[Keep-alive] Ping fallido — servidor posiblemente dormido')
+      logger.warn('[Keep-alive] Ping fallido — servidor posiblemente dormido')
     }
   })
 

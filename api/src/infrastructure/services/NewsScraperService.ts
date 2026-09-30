@@ -1,13 +1,14 @@
 import Parser from 'rss-parser'
 import { prisma } from '../database/prisma/client'
 import { env } from '../../config/env'
+import { logger } from '../../config/logger'
 
 const parser = new Parser()
 
 export class NewsScraperService {
   async fetchAndStoreNews() {
     try {
-      console.log('Iniciando recolección de noticias desde RamenParaDos...')
+      logger.info('Iniciando recolección de noticias desde RamenParaDos...')
       const feed = await parser.parseURL(env.NEWS_RSS_URL)
 
       let agregadas = 0
@@ -39,7 +40,7 @@ export class NewsScraperService {
             imagenUrl = match[1]
           }
         } catch {
-          console.error('No se pudo obtener imagen para', urlOrigen)
+          logger.error('No se pudo obtener imagen para', urlOrigen)
         }
 
         const fechaPublicacion = item.isoDate ? new Date(item.isoDate) : new Date()
@@ -58,9 +59,9 @@ export class NewsScraperService {
         agregadas++
       }
 
-      console.log(`Recolección terminada. Noticias nuevas agregadas: ${agregadas}`)
+      logger.info(`Recolección terminada. Noticias nuevas agregadas: ${agregadas}`)
     } catch (error) {
-      console.error('Error recolectando noticias:', error)
+      logger.error('Error recolectando noticias:', error)
     }
   }
 }
