@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import { container } from '../../infrastructure/container'
 import { Server } from 'socket.io'
 
@@ -42,10 +42,7 @@ export class EvaluadorLogrosService {
         }
       }
     } catch (error) {
-      logger.error(
-        `[EvaluadorLogros] Error al evaluar logros para el usuario ${usuarioId}:`,
-        error
-      )
+      logger.error({ err: error }, `[EvaluadorLogros] Error al evaluar logros para el usuario ${usuarioId}:`)
     }
   }
 }

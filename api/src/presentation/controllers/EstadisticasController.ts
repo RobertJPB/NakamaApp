@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import { Request, Response, NextFunction } from 'express'
 import { ObtenerEstadisticasUsuario } from '../../application/usecases/usuario/ObtenerEstadisticasUsuario'
 
@@ -13,7 +13,7 @@ export class EstadisticasController {
       const estadisticas = await this.obtenerEstadisticasUsuario.ejecutar(username, periodo)
       res.json(estadisticas)
     } catch (error: any) {
-      logger.error('Estadisticas Error:', error)
+      logger.error({ err: error }, 'Estadisticas Error:')
       res.status(500).json({ error: error.message || 'Error desconocido', stack: error.stack })
     }
   }

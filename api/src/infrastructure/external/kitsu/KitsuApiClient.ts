@@ -13,7 +13,7 @@ export class KitsuApiClient {
     return (await res.json()) as any
   }
 
-  async fetchKitsuPaginated(baseEndpoint: string, limitRequerido: number, offsetInicial: number) {
+  async fetchKitsuPaginated(baseEndpoint: string, limitRequerido: number, offsetInicial: number): Promise<{ data: any[]; meta: { count: number }; included?: any[] }> {
     const promises = []
     let fetched = 0
     let currentOffset = offsetInicial
@@ -26,6 +26,9 @@ export class KitsuApiClient {
       currentOffset += take
     }
     const results = await Promise.all(promises)
-    return results.flatMap((r) => r.data)
+    const data = results.flatMap((r) => r.data)
+    const included = results.flatMap((r) => r.included || [])
+    const count = results.length > 0 ? results[0].meta?.count || 0 : 0
+    return { data, meta: { count }, included }
   }
 }

@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import { Request, Response } from 'express'
 import { MerchandisingScraperService } from '../../application/services/merchandising/MerchandisingScraperService'
 import { MangaVolumesProvider } from '../../application/services/merchandising/providers/MangaVolumesProvider'
@@ -28,7 +28,7 @@ export class MerchandisingController {
       const results = await this.merchandisingService.searchMerchandising(q, limit, img)
       res.status(200).json({ data: results })
     } catch (error) {
-      logger.error('[MerchandisingController] Search error:', error)
+      logger.error({ err: error }, '[MerchandisingController] Search error:')
       res.status(500).json({ error: 'Internal server error' })
     }
   }
@@ -96,7 +96,7 @@ export class MerchandisingController {
             total = inserted.length
           }
         } catch (fallbackErr) {
-          logger.error('[MerchandisingController] Manga fallback error:', fallbackErr)
+          logger.error({ err: fallbackErr }, '[MerchandisingController] Manga fallback error:')
           // No relanzar — devolvemos array vacío con gracia
         }
       }
@@ -109,7 +109,7 @@ export class MerchandisingController {
         pages: Math.ceil(total / limit) || 1,
       })
     } catch (error) {
-      logger.error('[MerchandisingController] All error:', error)
+      logger.error({ err: error }, '[MerchandisingController] All error:')
       res.status(500).json({ error: 'Internal server error' })
     }
   }
@@ -169,7 +169,7 @@ export class MerchandisingController {
 
       res.json({ data: saved.slice(0, limit), source: 'dynamic' })
     } catch (error) {
-      logger.error('[MerchandisingController] MangasPorAnime error:', error)
+      logger.error({ err: error }, '[MerchandisingController] MangasPorAnime error:')
       res.status(500).json({ error: 'Internal server error' })
     }
   }
@@ -189,7 +189,7 @@ export class MerchandisingController {
 
       res.json({ data: tendencias })
     } catch (error) {
-      logger.error('[MerchandisingController] Tendencias error:', error)
+      logger.error({ err: error }, '[MerchandisingController] Tendencias error:')
       res.status(500).json({ error: 'Internal server error' })
     }
   }

@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import { Request, Response, NextFunction } from 'express'
 import { INoticiaRepository } from '../../domain/repositories/INoticiaRepository'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
@@ -14,7 +14,7 @@ export class NoticiasController {
 
       res.json(noticias)
     } catch (error) {
-      logger.error(error)
+      logger.error({ err: error })
       res.status(500).json({ error: 'Error al obtener noticias' })
     }
   }
@@ -63,7 +63,7 @@ export class NoticiasController {
       ]
       res.json(popularNews)
     } catch (error) {
-      logger.error('Error fetching popular:', error)
+      logger.error({ err: error }, 'Error fetching popular:')
       res.status(500).json({ error: 'Error al obtener noticias populares' })
     }
   }
@@ -83,7 +83,7 @@ export class NoticiasController {
       res.setHeader('Cache-Control', 'public, max-age=31536000')
       res.send(buffer)
     } catch (error) {
-      logger.error('Proxy Image Error:', error)
+      logger.error({ err: error }, 'Proxy Image Error:')
       res.status(500).json({ error: 'Error al cargar imagen' })
     }
   }

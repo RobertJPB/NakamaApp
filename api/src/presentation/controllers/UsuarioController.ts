@@ -30,10 +30,10 @@ export class UsuarioController {
 
       res.json({
         ...usuario,
-        totalAnimesLista: usuario._count.lista,
-        totalResenas: usuario._count.resenas,
-        totalSeguidores: usuario._count.seguidores,
-        totalSiguiendo: usuario._count.siguiendo,
+        totalAnimesLista: usuario._count?.lista ?? 0,
+        totalResenas: usuario._count?.resenas ?? 0,
+        totalSeguidores: usuario._count?.seguidores ?? 0,
+        totalSiguiendo: usuario._count?.siguiendo ?? 0,
         esSeguido,
       })
     } catch (err) {

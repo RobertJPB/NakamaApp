@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { StripeService } from '../../application/services/pagos/StripeService'

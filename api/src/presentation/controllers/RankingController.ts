@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import { Request, Response, NextFunction } from 'express'
 import { container } from '../../infrastructure/container'
 import fs from 'fs'

@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import { Request, Response } from 'express'
 import { container } from '../../infrastructure/container'
 
@@ -12,7 +12,7 @@ export class AdminMerchController {
 
       res.json({ data: items })
     } catch (error) {
-      logger.error('[AdminMerchController] List error:', error)
+      logger.error({ err: error }, '[AdminMerchController] List error:')
       res.status(500).json({ error: 'Internal server error' })
     }
   }
@@ -39,7 +39,7 @@ export class AdminMerchController {
 
       res.status(201).json({ data: newItem })
     } catch (error) {
-      logger.error('[AdminMerchController] Create error:', error)
+      logger.error({ err: error }, '[AdminMerchController] Create error:')
       res.status(500).json({ error: 'Internal server error' })
     }
   }
@@ -62,7 +62,7 @@ export class AdminMerchController {
 
       res.json({ data: updatedItem })
     } catch (error) {
-      logger.error('[AdminMerchController] Update error:', error)
+      logger.error({ err: error }, '[AdminMerchController] Update error:')
       res.status(500).json({ error: 'Internal server error' })
     }
   }
@@ -76,7 +76,7 @@ export class AdminMerchController {
 
       res.status(204).send()
     } catch (error) {
-      logger.error('[AdminMerchController] Delete error:', error)
+      logger.error({ err: error }, '[AdminMerchController] Delete error:')
       res.status(500).json({ error: 'Internal server error' })
     }
   }

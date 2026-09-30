@@ -1,6 +1,6 @@
 import { prisma } from '../database/prisma/client'
 import { IResenaRepository } from '../../domain/repositories/IResenaRepository'
-import { Resena } from '../../domain/entities/Resena'
+import { Resena, ResenaFeedDTO } from '../../domain/entities/Resena'
 import { SocketServer } from '../websocket/SocketServer'
 
 export class PrismaResenaRepository implements IResenaRepository {
@@ -35,7 +35,7 @@ export class PrismaResenaRepository implements IResenaRepository {
     return raw ? this.mapear(raw) : null
   }
 
-  async findByAnime(animeId: string, page: number, limit: number): Promise<Resena[]> {
+  async findByAnime(animeId: string, page: number, limit: number): Promise<ResenaFeedDTO[]> {
     const rows = await prisma.resena.findMany({
       where: { animeId, esPublica: true },
       skip: (page - 1) * limit,
@@ -364,8 +364,8 @@ export class PrismaResenaRepository implements IResenaRepository {
     return feed
   }
 
-  async findRecientes(limit: number): Promise<any[]> {
-    return prisma.resena.findMany({
+  async findRecientes(limit: number): Promise<ResenaFeedDTO[]> {
+    const rows = await prisma.resena.findMany({
       where: {
         esPublica: true,
         usuario: { username: { not: 'materesadls' } },
@@ -385,11 +385,18 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
+    return rows.map((r: any) => ({
+      ...this.mapear(r),
+      hasLiked: false,
+      totalComentarios: r.totalComentarios || 0,
+      usuario: r.usuario,
+      anime: r.anime,
+    }))
   }
 
-  async buscar(q: string): Promise<any[]> {
+  async buscar(q: string): Promise<ResenaFeedDTO[]> {
     if (q.length < 2) return []
-    return prisma.resena.findMany({
+    const rows = await prisma.resena.findMany({
       where: {
         esPublica: true,
         OR: [
@@ -412,6 +419,13 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
+    return rows.map((r: any) => ({
+      ...this.mapear(r),
+      hasLiked: false,
+      totalComentarios: r.totalComentarios || 0,
+      usuario: r.usuario,
+      anime: r.anime,
+    }))
   }
 
   async findByAnimePaginado(
@@ -419,7 +433,7 @@ export class PrismaResenaRepository implements IResenaRepository {
     page: number,
     limit: number,
     viewerId?: string
-  ): Promise<{ animeId: string; page: number; limit: number; resenas: any[] }> {
+  ): Promise<{ animeId: string; page: number; limit: number; resenas: ResenaFeedDTO[] }> {
     const resenas = await prisma.resena.findMany({
       where: { animeId, esPublica: true },
       orderBy: { creadoEn: 'desc' },
@@ -457,7 +471,7 @@ export class PrismaResenaRepository implements IResenaRepository {
   async findByUsuarioPublicas(
     usuarioId: string,
     viewerId?: string
-  ): Promise<{ usuarioId: string; resenas: any[] }> {
+  ): Promise<{ usuarioId: string; resenas: ResenaFeedDTO[] }> {
     // El dueño del perfil ve todas sus reseñas (públicas + privadas)
     // Cualquier otro solo ve las públicas
     const esElPropioUsuario = viewerId === usuarioId

@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import { Request, Response } from 'express'
 import { container } from '../../infrastructure/container'
 
@@ -11,7 +11,7 @@ export class RecordatorioController {
       const recordatorios = await container.recordatorioRepo.findActivosByUsuario(usuarioId)
       res.json(recordatorios)
     } catch (err: any) {
-      logger.error(err)
+      logger.error({ err })
       res.status(500).json({ error: 'Error al obtener recordatorios' })
     }
   }
@@ -37,7 +37,7 @@ export class RecordatorioController {
 
       res.json(resultado)
     } catch (err: any) {
-      logger.error(err)
+      logger.error({ err })
       res.status(500).json({ error: 'Error al alternar recordatorio' })
     }
   }

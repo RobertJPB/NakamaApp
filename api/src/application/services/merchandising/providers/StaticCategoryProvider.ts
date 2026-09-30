@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../../../utils/logger'
+import { logger } from '../../../../utils/logger'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 import { container } from '../../../../infrastructure/container'
 
@@ -41,7 +41,7 @@ export class StaticCategoryProvider implements MerchandisingProvider {
         categoria: item.categoria as any,
       }))
     } catch (error) {
-      logger.error('[StaticCategoryProvider] DB fetch error:', error)
+      logger.error({ err: error }, '[StaticCategoryProvider] DB fetch error:')
       return []
     }
   }

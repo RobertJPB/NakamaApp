@@ -1,5 +1,5 @@
 import { prisma } from '../database/prisma/client'
-import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
+import { IUsuarioRepository, UsuarioPerfilRaw, SeguidorRaw, UsuarioSugerido } from '../../domain/repositories/IUsuarioRepository'
 import { Usuario } from '../../domain/entities/Usuario'
 import { SocketServer } from '../websocket/SocketServer'
 

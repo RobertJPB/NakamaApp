@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import cron from 'node-cron'
 import { container } from '../../infrastructure/container'
 import { SocketServer } from '../../infrastructure/websocket/SocketServer'
@@ -49,7 +49,7 @@ export class RecordatoriosJob {
               await container.emailService.notificarEstreno(user.email, recordatorio.titulo, linkAnime)
             }
           } catch (e) {
-            logger.error('[CRON] Error enviando correo de estreno', e)
+            logger.error({ err: e }, '[CRON] Error enviando correo de estreno')
           }
 
           idsNotificados.push(recordatorio.id)
@@ -58,7 +58,7 @@ export class RecordatoriosJob {
         await container.recordatorioRepo.marcarNotificados(idsNotificados)
         logger.info(`[CRON] Se han generado ${idsNotificados.length} notificaciones de estrenos.`)
       } catch (error) {
-        logger.error('[CRON] Error al procesar recordatorios:', error)
+        logger.error({ err: error }, '[CRON] Error al procesar recordatorios:')
       }
     })
   }

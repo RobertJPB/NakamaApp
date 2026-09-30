@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import cron from 'node-cron'
 import { JikanSyncService } from '../../application/services/sync/JikanSyncService'
 
@@ -12,7 +12,7 @@ export class SyncJikanJob {
       try {
         await syncService.syncTemporadaActual()
       } catch (error) {
-        logger.error('[CRON] Falla en sincronización de Jikan:', error)
+        logger.error({ err: error }, '[CRON] Falla en sincronización de Jikan:')
       }
     })
   }

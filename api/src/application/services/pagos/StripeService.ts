@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../../utils/logger'
+import { logger } from '../../../utils/logger'
 import Stripe from 'stripe'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { env } from '../../../config/env'
@@ -38,7 +38,7 @@ export class StripeService {
 
       return session.url
     } catch (error) {
-      logger.error('[StripeService] Error creando checkout:', error)
+      logger.error({ err: error }, '[StripeService] Error creando checkout:')
       return null
     }
   }

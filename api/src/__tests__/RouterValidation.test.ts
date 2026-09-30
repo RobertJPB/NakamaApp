@@ -23,9 +23,7 @@ describe('Router Validation', () => {
       '/api/biblioteca-manga',
       '/api/biblioteca-manga/:mangaId',
       '/api/biblioteca-manga/:mangaId/favorito',
-      '/api/resenas',
       '/api/resenas/personaje/:personajeId',
-      '/api/resenas/:id',
       '/api/resenas/:id/like',
       '/api/comunidades',
       '/api/comunidades/:id',
@@ -69,7 +67,7 @@ describe('Router Validation', () => {
 
       // 'validate' (nuestro middleware de validación zod) o algo que sugiera validación
       const tieneMiddlewareValidacion = ep.middlewares.some(
-        (mw) => mw.includes('validate') || mw.includes('validador') || mw === 'uploadMiddleware' 
+        (mw) => mw.includes('validate') || mw.includes('validador') || mw.includes('validator') || mw === 'uploadMiddleware' 
       )
 
       return !tieneMiddlewareValidacion

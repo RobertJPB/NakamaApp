@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../../../utils/logger'
+import { logger } from '../../../../utils/logger'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 
 /**
@@ -177,7 +177,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
       logger.info(`[MangaVolumesProvider] Final: ${items.length} volumes for "${animeTitle}"`)
       return items
     } catch (error) {
-      logger.error(`[MangaVolumesProvider] Error for "${animeTitle}":`, error)
+      logger.error({ err: error }, `[MangaVolumesProvider] Error for "${animeTitle}":`)
       return []
     }
   }

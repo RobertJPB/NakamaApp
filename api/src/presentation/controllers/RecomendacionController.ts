@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import { Request, Response } from 'express'
 import { container } from '../../infrastructure/container'
 
@@ -34,7 +34,7 @@ export class RecomendacionController {
 
       res.json(recomendados.slice(0, 10)) // Top 10 recomendaciones
     } catch (error) {
-      logger.error('[RecomendacionController] Error:', error)
+      logger.error({ err: error }, '[RecomendacionController] Error:')
       res.status(500).json({ error: 'Error al obtener recomendaciones' })
     }
   }

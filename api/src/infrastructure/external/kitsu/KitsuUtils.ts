@@ -1,12 +1,12 @@
 import { crearCacheConRespaldoRedis } from '../../services/RedisCache'
 
-const KITSU_URL = 'https://kitsu.io/api/edge'
+export const KITSU_URL = 'https://kitsu.io/api/edge'
 const MAL_CACHE_TTL_MS = 24 * 60 * 60 * 1000 // 24 horas
 const malScoreCache = crearCacheConRespaldoRedis<string, { score: number }>(1000, MAL_CACHE_TTL_MS)
 
 // Cache general para respuestas de API (búsquedas y populares)
 const RESPONSE_CACHE_TTL = 60 * 60 * 1000 // 1 hora
-const responseCache = crearCacheConRespaldoRedis<string, any>(500, RESPONSE_CACHE_TTL)
+export const responseCache = crearCacheConRespaldoRedis<string, any>(500, RESPONSE_CACHE_TTL)
 
 export async function getMalScoreForKitsuId(kitsuId: string): Promise<number | null> {
   // Check cache first
@@ -14,6 +14,35 @@ export async function getMalScoreForKitsuId(kitsuId: string): Promise<number | n
   if (cached !== undefined) {
     return cached.score
   }
+
+  try {
+    // Obtener el MAL ID desde el mapping de Kitsu
+    const mappingRes = await fetch(
+      `${KITSU_URL}/mappings?filter[externalSite]=myanimelist/anime&filter[item_id]=${kitsuId}&filter[item_type]=Anime`,
+      { headers: { Accept: 'application/vnd.api+json' } }
+    )
+    if (!mappingRes.ok) return null
+    const mappingData = (await mappingRes.json()) as any
+    const malId = mappingData.data?.[0]?.attributes?.externalId
+    if (!malId) return null
+
+    // Consultar Jikan (API pública de MAL) para obtener la nota
+    const jikanRes = await fetch(`https://api.jikan.moe/v4/anime/${malId}`)
+    if (!jikanRes.ok) return null
+    const jikanData = (await jikanRes.json()) as any
+    const score = jikanData.data?.score
+    if (!score) return null
+
+    const rounded = parseFloat(score.toFixed(2))
+    malScoreCache.set(kitsuId, { score: rounded })
+    return rounded
+  } catch {
+    // Si falla, simplemente no actualizamos la nota
+    return null
+  }
+}
+
+
 export async function translateText(text: string): Promise<string | null> {
   if (!text) return null
 
@@ -28,6 +57,118 @@ export async function translateText(text: string): Promise<string | null> {
     'User-Agent':
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36',
   }
+
+  try {
+    const res = await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t`,
+      {
+        method: 'POST',
+        headers,
+        body: 'q=' + encodeURIComponent(text),
+      }
+    )
+
+    if (res.ok) {
+      const data = (await res.json()) as any
+      const raw: string = data[0].map((item: any) => item[0]).join('')
+      const clean = raw
+        .replace(/\r\n/g, '\n')
+        .replace(/([^\n])\n([^\n])/g, '$1 $2')
+        .trim()
+      if (validar(clean)) return clean
+    }
+  } catch (err) {
+    console.error('Translation error (POST gtx):', err)
+  }
+
+  // Fallback a clients5 (solo GET soportado usualmente)
+  try {
+    const res = await fetch(
+      `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=es&q=${encodeURIComponent(text.substring(0, 1500))}`,
+      { headers: { 'User-Agent': headers['User-Agent'] } }
+    )
+    if (res.ok) {
+      const data = (await res.json()) as any
+      const clean = data[0][0]
+        .replace(/\r\n/g, '\n')
+        .replace(/([^\n])\n([^\n])/g, '$1 $2')
+        .trim()
+      if (validar(clean)) return clean
+    }
+  } catch (err) {
+    console.error('Translation error (clients5):', err)
+  }
+
+  // Fallback a MyMemory con chunking para evitar QUERY LENGTH LIMIT EXCEEDED.
+  // `[\s\S]` (no solo `.`) para que los saltos de línea no rompan el chunking.
+  try {
+    const chunks = text.match(/[\s\S]{1,450}(?:\s|$)/g) || [text]
+    let translated = ''
+    let success = true
+    for (const chunk of chunks) {
+      const res = await fetch(
+        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|es&de=support@nakama.com`
+      )
+      if (!res.ok) {
+        success = false
+        break
+      }
+      const data = (await res.json()) as any
+      const t = data.responseData?.translatedText
+      if (validar(t)) {
+        translated += t + ' '
+      } else {
+        success = false
+        break
+      }
+    }
+    if (success && translated.trim().length > 0) {
+      const clean = translated
+        .replace(/\r\n/g, '\n')
+        .replace(/([^\n])\n([^\n])/g, '$1 $2')
+        .trim()
+      if (validar(clean)) return clean
+    }
+  } catch (err) {
+    console.error('Translation error (MyMemory):', err)
+  }
+
+  // Fallback 4: LibreTranslate (instancias públicas gratuitas)
+  const libreInstances = [
+    'https://libretranslate.de',
+    'https://translate.terraprint.co',
+    'https://lt.vern.cc',
+  ]
+  for (const instance of libreInstances) {
+    try {
+      const textTruncated = text.substring(0, 3000)
+      const res = await fetch(`${instance}/translate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: textTruncated, source: 'en', target: 'es', format: 'text' }),
+        signal: AbortSignal.timeout(5000),
+      })
+      if (res.ok) {
+        const data = (await res.json()) as any
+        const translated = data.translatedText
+        if (validar(translated)) {
+          console.log(`[translateText] Success via LibreTranslate: ${instance}`)
+          return translated
+            .replace(/\r\n/g, '\n')
+            .replace(/([^\n])\n([^\n])/g, '$1 $2')
+            .trim()
+        }
+      }
+    } catch {
+      // next instance
+    }
+  }
+
+  console.error('[translateText] All translation providers failed.')
+  return null
+}
+
+
 export function franquiciaBase(titulo: string): string {
   return (titulo || '')
     .toLowerCase()

@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../utils/logger'
+import { logger } from '../../utils/logger'
 import { Request, Response } from 'express'
 import { LogrosUseCases } from '../../application/usecases/logros/LogrosUseCases'
 
@@ -11,7 +11,7 @@ export class LogroController {
       const logros = await this.logrosUseCases.obtenerLogrosUsuario(id)
       res.json(logros)
     } catch (error: any) {
-      logger.error('[LogroController] Error al obtener logros:', error)
+      logger.error({ err: error }, '[LogroController] Error al obtener logros:')
       res.status(500).json({ error: 'Error al obtener logros del usuario' })
     }
   }
@@ -21,7 +21,7 @@ export class LogroController {
       const logros = await this.logrosUseCases.obtenerTodosLosLogros()
       res.json(logros)
     } catch (error: any) {
-      logger.error('[LogroController] Error al obtener todos los logros:', error)
+      logger.error({ err: error }, '[LogroController] Error al obtener todos los logros:')
       res.status(500).json({ error: 'Error interno del servidor' })
     }
   }

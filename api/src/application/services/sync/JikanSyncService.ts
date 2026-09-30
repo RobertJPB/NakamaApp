@@ -1,4 +1,4 @@
-import { logger } from '../../../../../../../../../utils/logger'
+import { logger } from '../../../utils/logger'
 import { container } from '../../../infrastructure/container'
 
 export class JikanSyncService {
@@ -72,7 +72,7 @@ export class JikanSyncService {
       )
       return { agregados, actualizados }
     } catch (error) {
-      logger.error('[JikanSyncService] Error crítico durante la sincronización:', error)
+      logger.error({ err: error }, '[JikanSyncService] Error crítico durante la sincronización:')
       throw error
     }
   }
