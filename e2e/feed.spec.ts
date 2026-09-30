@@ -1,8 +1,15 @@
 import { test, expect } from '@playwright/test';
 
-test('homepage loads and shows feed', async ({ page }) => {
+test('navegación básica por la aplicación', async ({ page }) => {
   await page.goto('/');
 
   // Verificar que la aplicación cargó correctamente (se muestra el banner de cookies)
-  await expect(page.getByRole('button', { name: 'Aceptar' })).toBeVisible({ timeout: 10000 });
+  const btnAceptar = page.getByRole('button', { name: 'Aceptar' });
+  await expect(btnAceptar).toBeVisible({ timeout: 10000 });
+  await btnAceptar.click();
+
+  // Navegar a descubrir (Catálogo)
+  await page.getByLabel('Descubrir').click();
+  await expect(page).toHaveURL(/.*\/descubrir/);
+  await expect(page.getByRole('heading', { name: 'Catálogo', exact: false })).toBeVisible();
 });

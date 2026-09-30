@@ -10,10 +10,13 @@ const merchCtrl = new AdminMerchController()
 router.use(authMiddleware)
 router.use(requireAdmin)
 
+import { validate } from '../middlewares/validate.middleware'
+import { adminMerchandisingSchema } from '../validations/schemas'
+
 // --- Merchandising ---
 router.get('/merchandising', merchCtrl.list)
-router.post('/merchandising', merchCtrl.create)
-router.put('/merchandising/:id', merchCtrl.update)
+router.post('/merchandising', validate(adminMerchandisingSchema), merchCtrl.create)
+router.put('/merchandising/:id', validate(adminMerchandisingSchema), merchCtrl.update)
 router.delete('/merchandising/:id', merchCtrl.delete)
 
 export default router

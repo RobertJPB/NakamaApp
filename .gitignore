@@ -48,3 +48,6 @@ Thumbs.db
 
 # Markdown
 # *.md
+
+playwright-report/
+test-results/

@@ -51,6 +51,9 @@ jobs:
           SUPABASE_URL: https://test.supabase.co
           SUPABASE_ANON_KEY: test-anon-key
 
+      - name: Lint Web
+        run: cd web && pnpm lint
+
       - name: Test Web
         run: cd web && pnpm test
 

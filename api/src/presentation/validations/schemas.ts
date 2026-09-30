@@ -100,3 +100,32 @@ export const coleccionSchema = z.object({
 export const coleccionAnimeSchema = z.object({
   animeId: z.string().min(1),
 })
+
+export const bibliotecaMangaSchema = z.object({
+  mangaId: z.string().min(1),
+  estado: z.string().min(1),
+  calificacion: z.number().optional(),
+  capitulosLeidos: z.number().optional(),
+  volumenesLeidos: z.number().optional(),
+  notas: z.string().optional(),
+})
+
+export const actualizarBibliotecaMangaSchema = z.object({
+  estado: z.string().optional(),
+  calificacion: z.number().optional(),
+  capitulosLeidos: z.number().optional(),
+  volumenesLeidos: z.number().optional(),
+  notas: z.string().optional(),
+})
+
+export const plantillaSchema = z.object({
+  nombre: z.string().min(1),
+  configuracion: z.any().optional()
+})
+
+export const adminMerchandisingSchema = z.object({
+  nombre: z.string().min(1),
+  tipo: z.string().min(1),
+  precio: z.number().min(0).optional(),
+  url: z.string().url().optional()
+})

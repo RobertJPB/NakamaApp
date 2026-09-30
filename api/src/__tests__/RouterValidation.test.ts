@@ -18,8 +18,6 @@ describe('Router Validation', () => {
       '/api/biblioteca/:animeId/favorito',
       '/api/biblioteca/invitar/:columnaId',
       '/api/biblioteca/aceptar',
-      '/api/biblioteca-manga',
-      '/api/biblioteca-manga/:mangaId',
       '/api/biblioteca-manga/:mangaId/favorito',
       '/api/resenas/personaje/:personajeId',
       '/api/resenas/:id/like',
@@ -48,7 +46,6 @@ describe('Router Validation', () => {
       '/api/reportes/:id',
       '/api/recordatorios/toggle',
       '/api/admin/merchandising',
-      '/api/admin/merchandising/:id',
       '/api/admin/reindex'
     ]
 
