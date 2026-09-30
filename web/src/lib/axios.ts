@@ -45,7 +45,7 @@ api.interceptors.response.use(
   (res) => {
     // ─── Verificación global de logros desbloqueados ───
     if (res.data && res.data.logrosDesbloqueados && Array.isArray(res.data.logrosDesbloqueados)) {
-      res.data.logrosDesbloqueados.forEach((logro: any) => {
+      res.data.logrosDesbloqueados.forEach((logro: { titulo: string, icono?: string }) => {
         toast(`Logro obtenido!\n${logro.titulo}`, {
           duration: 5000, 
           position: 'top-right',

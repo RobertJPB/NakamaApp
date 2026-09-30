@@ -7,14 +7,9 @@ import {
   Trophy,
   User,
   Settings,
-  BookMarked,
-  LayoutGrid,
   Users,
   Library,
   Table2,
-  Menu,
-  ChevronRight,
-  BarChart2,
   Calendar,
   Crown,
   Shield,
@@ -37,17 +32,11 @@ function prefetch(path: string) {
   const urls = prefetchMap[path]
   if (!urls) return
   urls.forEach(url => {
-    if (true) {
-      api.get(url).catch(() => {}) // silent prefetch
-    }
+    api.get(url).catch(() => {}) // silent prefetch
   })
 }
 
-const FAST_LAUNCH = [
-  { id: 1, titulo: 'Demon Slayer', ep: 'Ep 12/26', pct: 46, imagen: '/hero-kimetsu.jpg' },
-  { id: 2, titulo: 'Jujutsu Kaisen', ep: 'Ep 22/24', pct: 91, imagen: 'https://static0.colliderimages.com/wordpress/wp-content/uploads/2023/10/jujutsu-kaisen-poster.jpg?q=50&fit=crop&w=1232&h=693&dpr=1.5' },
-  { id: 3, titulo: 'One Piece', ep: 'Ep 950/1000', pct: 95, imagen: '/hero-onepiece.jpg' },
-]
+
 
 export const Sidebar: React.FC = () => {
   const location = useLocation()

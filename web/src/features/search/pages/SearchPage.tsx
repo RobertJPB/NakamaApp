@@ -94,7 +94,7 @@ export const SearchPage: React.FC = () => {
     if (list.length === 0) return renderEmpty('No se encontraron animes')
     return (
       <div className={styles.animeGrid}>
-        {list.map((anime: any) => (
+        {list.map((anime: { externalId: string, titulo: string, imagenUrl: string, tipo?: string, anio?: number, calificacionPromedio?: number }) => (
           <AnimeCard 
             key={anime.externalId} 
             externalId={anime.externalId}
@@ -115,7 +115,7 @@ export const SearchPage: React.FC = () => {
     if (list.length === 0) return renderEmpty('No se encontraron usuarios')
     return (
       <div className={styles.listContainer}>
-        {list.map((user: any) => (
+        {list.map((user: { id: string, username: string, nombreDisplay?: string, avatarUrl?: string }) => (
           <div role="button" tabIndex={0} key={user.id} className={styles.userRow} onClick={() => navigate(`/perfil/${user.username}`)}>
             <div className={styles.avatarWrap}>
               {user.avatarUrl ? (
@@ -140,7 +140,7 @@ export const SearchPage: React.FC = () => {
     if (list.length === 0) return renderEmpty('No se encontraron reseñas')
     return (
       <div className={styles.listContainer}>
-        {list.map((resena: any) => (
+        {list.map((resena: { id: string, contenido: string, calificacion: number, usuario?: { username: string }, anime?: { externalId: string, titulo: string } }) => (
           <div role="button" tabIndex={0} key={resena.id} className={`${styles.resenaCard} ${styles.rowCard}`} onClick={() => navigate(`/anime/${resena.anime?.externalId}`)}>
             <div className={styles.tipoBadge}><MessageSquare size={15} /></div>
             <div className={styles.cardBody}>
@@ -161,7 +161,7 @@ export const SearchPage: React.FC = () => {
     if (list.length === 0) return renderEmpty('No se encontraron comunidades')
     return (
       <div className={styles.listContainer}>
-        {list.map((com: any) => (
+        {list.map((com: { id: string, nombre: string, descripcion?: string, _count?: { miembros: number } }) => (
           <div role="button" tabIndex={0} key={com.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onClick={() => navigate(`/comunidades/${com.id}`)}>
             <div className={styles.tipoBadge}><Users size={15} /></div>
             <div className={styles.cardBody}>
@@ -180,7 +180,7 @@ export const SearchPage: React.FC = () => {
     if (list.length === 0) return renderEmpty('No se encontraron listas')
     return (
       <div className={styles.listContainer}>
-        {list.map((lista: any) => (
+        {list.map((lista: { id: string, titulo: string, descripcion?: string, usuario?: { username: string } }) => (
           <div role="button" tabIndex={0} key={lista.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onClick={() => navigate(`/listas/${lista.id}`)}>
             <div className={styles.tipoBadge}><Library size={15} /></div>
             <div className={styles.cardBody}>

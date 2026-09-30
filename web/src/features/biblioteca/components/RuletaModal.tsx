@@ -1,22 +1,22 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState } from 'react'
 import { X, Play } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
 import styles from './RuletaModal.module.css'
 
 interface RuletaModalProps {
-  lista: any[]
-  columnas: any[]
+  lista: { animeId: string | number, estados?: string[], anime?: { titulo?: string, imagenUrl?: string, tipo?: string, anio?: string | number } }[]
+  columnas: { id: string | number, nombre: string }[]
   onClose: () => void
 }
 
 export const RuletaModal: React.FC<RuletaModalProps> = ({ lista, columnas, onClose }) => {
   const [filtro, setFiltro] = useState<string>('todos')
   const [girando, setGirando] = useState(false)
-  const [resultado, setResultado] = useState<any | null>(null)
+  const [resultado, setResultado] = useState<{ animeId: string | number, estados?: string[], anime?: { titulo?: string, imagenUrl?: string, tipo?: string, anio?: string | number } } | null>(null)
   
   // Para la animación de ruleta
-  const [itemsCarrusel, setItemsCarrusel] = useState<any[]>([])
+  const [itemsCarrusel, setItemsCarrusel] = useState<{ animeId: string | number, estados?: string[], anime?: { titulo?: string, imagenUrl?: string, tipo?: string, anio?: string | number } }[]>([])
   const [offset, setOffset] = useState(0)
 
   // Filtra los animes según el select (todos o una lista específica)
@@ -123,7 +123,7 @@ export const RuletaModal: React.FC<RuletaModalProps> = ({ lista, columnas, onClo
                     <div className={styles.itemInfo}>
                       <span className={styles.itemTitle}>{entrada.anime?.titulo}</span>
                       <span className={styles.itemType}>{entrada.anime?.tipo ? tipoAnimeLabel(entrada.anime.tipo) : 'Anime'} • {entrada.anime?.anio}</span>
-                      {entrada.estados?.length > 0 && (
+                      {entrada.estados && entrada.estados.length > 0 && (
                         <span className={styles.itemEstado}>{entrada.estados[0]}</span>
                       )}
                     </div>

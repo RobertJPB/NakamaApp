@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import React, { useState, useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import { Layout }    from '../../../components/shared/Layout'
 import { AnimeCard } from '../../../components/ui/AnimeCard'
@@ -38,7 +38,7 @@ const DEMOGRAFIAS = [
   { valor: 'Kids', label: 'Infantil' },
 ]
 
-const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: string, animes: any[], layout?: 'grid' | 'slider', onVerMas?: () => void }) => {
+const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: string, animes: { id?: string, externalId?: string, imagenUrl?: string, titulo?: string, calificacionPromedio?: number | string, anio?: string | number }[], layout?: 'grid' | 'slider', onVerMas?: () => void }) => {
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   useEffect(() => {
@@ -72,7 +72,7 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
   if (!Array.isArray(animes) || animes.length === 0) return null;
 
   // En móvil, truncamos a un múltiplo de 3 para simular el grid horizontal sin dejar huecos vacíos
-  let mobileColumns = [];
+  const mobileColumns = [];
   if (isMobile) {
     const validLength = Math.floor(animes.length / 3) * 3;
     const validAnimes = animes.slice(0, validLength);
@@ -82,7 +82,7 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
     }
   }
 
-  const renderCard = (anime: any, i: number) => (
+  const renderCard = (anime: { id?: string, externalId?: string, imagenUrl?: string, titulo?: string, calificacionPromedio?: number | string, anio?: string | number }, i: number) => (
     <div role="button" tabIndex={0} 
       key={`${anime.id ?? anime.externalId}-${i}`} 
       className={styles.categoriaItem}
@@ -340,14 +340,14 @@ export const DescubrirPage: React.FC = () => {
                 ) : (
                   <>
                     <div className={styles.grid}>
-                      {mostrar.map((anime: any) => (
+                      {mostrar.map((anime: { id?: string, externalId?: string, imagenUrl?: string, titulo?: string, calificacionPromedio?: number | string, anio?: string | number, tipo?: string }) => (
                         <AnimeCard
                           key={anime.externalId ?? anime.id}
-                          externalId={anime.externalId}
-                          titulo={anime.titulo}
-                          imagenUrl={anime.imagenUrl}
+                          externalId={anime.externalId || ''}
+                          titulo={anime.titulo || ''}
+                          imagenUrl={anime.imagenUrl || ''}
                           tipo={anime.tipo}
-                          anio={anime.anio}
+                          anio={anime.anio ? Number(anime.anio) : undefined}
                           calificacion={Number(anime.calificacionPromedio)}
                           onClick={() => navigate(`/anime/${anime.externalId}`, { state: { initialAnime: anime } })}
                         />

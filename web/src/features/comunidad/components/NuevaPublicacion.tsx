@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react'
-import { Image as ImageIcon, MessageSquare, BarChart2, Star, X } from 'lucide-react'
+import { Image as ImageIcon, MessageSquare, BarChart2, X } from 'lucide-react'
 import styles from './NuevaPublicacion.module.css'
 import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
 import { useAuth } from '../../../hooks/useAuth'

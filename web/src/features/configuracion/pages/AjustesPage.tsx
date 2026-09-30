@@ -3,19 +3,16 @@ import { useQuery } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
 import { api } from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
-import { Bell, LogOut, AlertTriangle, Shield, User, Lock, Palette, Moon, Sun } from 'lucide-react'
+import { Bell, AlertTriangle, Shield, User, Lock, Palette, Moon, Sun } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import { useTheme } from '../../../hooks/useTheme'
 import styles from './AjustesPage.module.css'
 
 export const AjustesPage: React.FC = () => {
-  const { usuario, signOut } = useAuth()
+  const { usuario } = useAuth()
   const [activeTab, setActiveTab] = useState<'cuenta' | 'privacidad' | 'notificaciones' | 'apariencia' | 'legal'>('cuenta')
 
-  const handleLogout = async () => {
-    sessionStorage.setItem('isLoggingOut', 'true')
-    await signOut()
-  }
+
 
   return (
     <Layout>
@@ -61,7 +58,7 @@ export const AjustesPage: React.FC = () => {
           </aside>
 
           <main className={styles.content}>
-            {activeTab === 'cuenta' && <AjustesCuenta correo={usuario?.email || 'usuario@ejemplo.com'} onLogout={handleLogout} />}
+            {activeTab === 'cuenta' && <AjustesCuenta correo={usuario?.email || 'usuario@ejemplo.com'} />}
             {activeTab === 'privacidad' && <AjustesPrivacidad />}
             {activeTab === 'notificaciones' && <AjustesNotificaciones />}
             {activeTab === 'apariencia' && <AjustesApariencia />}
@@ -75,7 +72,7 @@ export const AjustesPage: React.FC = () => {
 }
 // --- Sub-componentes para cada pestaña ---
 
-const AjustesCuenta = ({ correo, onLogout }: { correo: string, onLogout: () => void }) => {
+const AjustesCuenta = ({ correo }: { correo: string }) => {
   const [enviando, setEnviando] = useState(false)
   const [mensajePass, setMensajePass] = useState('')
 
@@ -89,7 +86,7 @@ const AjustesCuenta = ({ correo, onLogout }: { correo: string, onLogout: () => v
       })
       if (error) throw error
       setMensajePass('Correo de recuperación enviado. Revisa tu bandeja de entrada o spam.')
-    } catch (err: any) {
+    } catch (error: unknown) {
       setMensajePass('Ocurrió un error al intentar enviar el correo. Por favor, intenta de nuevo más tarde.')
     } finally {
       setEnviando(false)

@@ -1,9 +1,25 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Heart, MessageSquare, Trash2, X, Flag, AlertTriangle, MoreHorizontal } from 'lucide-react'
+import { useQuery, useMutation } from '@tanstack/react-query'
+import { Heart, MessageSquare, Trash2, Flag, MoreHorizontal } from 'lucide-react'
 import styles from './FeedItemInteractions.module.css'
 import { api } from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
+
+interface Comentario {
+  id: string
+  contenido: string
+  padreId?: string | null
+  creadoEn: string
+  totalLikes?: number
+  usuario?: {
+    id: string
+    username: string
+    nombreDisplay?: string
+    avatarUrl?: string
+    marcoUrl?: string
+  }
+  respuestas?: Comentario[]
+}
 
 interface FeedItemInteractionsProps {
   itemId: string
@@ -12,7 +28,7 @@ interface FeedItemInteractionsProps {
   initialLikes: number
   initialHasLiked: boolean
   initialCommentsCount: number
-  initialComments?: any[]
+  initialComments?: Comentario[]
   hasMoreComments?: boolean
   hideCommentPreview?: boolean
   onDeleted: (id: string) => void
@@ -24,7 +40,6 @@ const THREAD_COLORS = ['#5f8cd6', '#a07ad9', '#d9a25f', '#d97a7a', '#5fa8a0']
 export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   itemId,
   tipo,
-  isOwner,
   initialLikes,
   initialHasLiked,
   initialCommentsCount,
@@ -38,14 +53,13 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   const [hasLiked, setHasLiked] = useState(initialHasLiked || false)
   const [commentsCount, setCommentsCount] = useState(initialCommentsCount || (initialComments ? initialComments.length : 0))
   const [showComments, setShowComments] = useState(false)
-  const [comments, setComments] = useState<any[]>(initialComments || [])
+  const [comments, setComments] = useState<Comentario[]>(initialComments || [])
   const [newComment, setNewComment] = useState('')
   const [showConfirmDelete, setShowConfirmDelete] = useState(false)
   const [commentToDelete, setCommentToDelete] = useState<string | null>(null)
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
 
   const menuRef = useRef<HTMLDivElement | null>(null)
-  const queryClient = useQueryClient()
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -137,7 +151,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
         contenido: content,
         padreId: padreId,
         creadoEn: new Date().toISOString(),
-        usuario: usuario,
+        usuario: usuario as any,
       }
       setComments(prev => [...prev, tempComment])
       setCommentsCount(prev => prev + 1)
@@ -149,7 +163,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
       }
       return { tempId, backupText: content, padreId }
     },
-    onSuccess: ({ resData, padreId }, variables, context) => {
+    onSuccess: ({ resData }, variables, context) => {
       if (context?.tempId) {
         setComments(prev => prev.map(c => c.id === context.tempId ? resData : c))
       }
@@ -197,14 +211,14 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
 
   // Organizar comentarios en árbol
   const commentTree = React.useMemo(() => {
-    const map = new Map<string, any>()
+    const map = new Map<string, Comentario>()
     comments.forEach(c => {
       map.set(c.id, { ...c, respuestas: [] })
     })
-    const roots: any[] = []
+    const roots: Comentario[] = []
     map.forEach(c => {
       if (c.padreId && map.has(c.padreId)) {
-        map.get(c.padreId).respuestas.push(c)
+        map.get(c.padreId)?.respuestas?.push(c)
       } else {
         roots.push(c)
       }
@@ -212,7 +226,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
     return roots
   }, [comments])
 
-  const renderCommentNode = (c: any, depth = 0) => {
+  const renderCommentNode = (c: Comentario, depth = 0) => {
     const isReplying = replyingTo === c.id
     const spineColor = depth === 0 ? undefined : THREAD_COLORS[(depth - 1) % THREAD_COLORS.length]
 
@@ -295,7 +309,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
         {/* Hijos recursively */}
         {c.respuestas && c.respuestas.length > 0 && (
           <div className={styles.repliesContainer} style={{ '--thread-color': THREAD_COLORS[depth % THREAD_COLORS.length] } as React.CSSProperties}>
-            {c.respuestas.map((r: any) => renderCommentNode(r, depth + 1))}
+            {c.respuestas.map((r: Comentario) => renderCommentNode(r, depth + 1))}
           </div>
         )}
       </div>

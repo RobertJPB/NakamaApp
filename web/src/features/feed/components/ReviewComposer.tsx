@@ -4,10 +4,10 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
 import styles from './ReviewComposer.module.css'
 
-export const ReviewComposer: React.FC<{ onReviewPosted?: (review: any) => void }> = ({ onReviewPosted }) => {
+export const ReviewComposer: React.FC<{ onReviewPosted?: (review: { id?: string }) => void }> = ({ onReviewPosted }) => {
   const [query, setQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
-  const [animeSeleccionado, setAnimeSeleccionado] = useState<any>(null)
+  const [animeSeleccionado, setAnimeSeleccionado] = useState<{ id?: string, externalId?: string | number, titulo?: string, imagenUrl?: string } | null>(null)
   
   const [calificacion, setCalificacion] = useState(0)
   const [hoverCalif, setHoverCalif] = useState(0)
@@ -54,7 +54,7 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: any) => void }
     setEnviando(true)
     try {
       const res = await api.post('/api/resenas', {
-        animeId: animeSeleccionado.id ?? animeSeleccionado.externalId.toString(),
+        animeId: animeSeleccionado.id ?? (animeSeleccionado.externalId?.toString() || ""),
         calificacion,
         contenido,
         contieneSpoiler: spoiler,
@@ -96,7 +96,7 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: any) => void }
           
           {showDropdown && (
             <div className={styles.dropdown}>
-              {resultados.map((anime: any) => (
+              {resultados.map((anime: { externalId: string, titulo?: string, anio?: number | string, imagenUrl?: string }) => (
                 <button 
                   key={anime.externalId} 
                   className={styles.dropdownItem}

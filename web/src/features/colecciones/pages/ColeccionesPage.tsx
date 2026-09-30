@@ -82,7 +82,7 @@ const ListaColecciones: React.FC = () => {
         <section className={styles.seccion}>
           <h2 className={styles.seccionTitulo}>Mis colecciones</h2>
           <div className={styles.grid}>
-            {misColecciones.map((c: any) => (
+            {misColecciones.map((c: { id: string, titulo?: string, descripcion?: string, totalAnimes?: number, usuario?: { username?: string }, esEditorial?: boolean, animes?: { anime?: { imagenUrl?: string } }[] }) => (
               <ColeccionCard
                 key={c.id}
                 coleccion={c}
@@ -112,7 +112,7 @@ const ListaColecciones: React.FC = () => {
           </div>
         ) : (
           <div className={styles.grid}>
-            {editoriales.map((c: any) => (
+            {editoriales.map((c: { id: string, titulo?: string, descripcion?: string, totalAnimes?: number, usuario?: { username?: string }, esEditorial?: boolean, animes?: { anime?: { imagenUrl?: string } }[] }) => (
               <ColeccionCard
                 key={c.id}
                 coleccion={c}
@@ -166,19 +166,19 @@ const DetalleColeccion: React.FC<{ id: string }> = ({ id }) => {
       ) : (
         <div className={styles.animesGrid}>
           {(coleccion.animes ?? [])
-            .sort((a: any, b: any) => a.posicion - b.posicion)
-            .map((ca: any, index: number) => (
+            .sort((a: { posicion: number }, b: { posicion: number }) => a.posicion - b.posicion)
+            .map((ca: { animeId?: string, nota?: string, anime?: { externalId?: string, titulo?: string, imagenUrl?: string, tipo?: string, anio?: string | number, calificacionPromedio?: number | string } }, index: number) => (
               <div key={ca.animeId ?? index} className={styles.animeItem}>
                 {/* Número de posición */}
                 <div className={styles.posicion}>
                   <span className={`${styles.num} ${index < 3 ? styles.numTop : ''}`}>{index + 1}</span>
                 </div>
                 <AnimeCard
-                  externalId={ca.anime?.externalId}
-                  titulo={ca.anime?.titulo}
-                  imagenUrl={ca.anime?.imagenUrl}
+                  externalId={ca.anime?.externalId || ''}
+                  titulo={ca.anime?.titulo || ''}
+                  imagenUrl={ca.anime?.imagenUrl || ''}
                   tipo={ca.anime?.tipo}
-                  anio={ca.anime?.anio}
+                  anio={ca.anime?.anio ? Number(ca.anime.anio) : undefined}
                   calificacion={Number(ca.anime?.calificacionPromedio)}
                   onClick={() => ca.anime?.externalId && navigate(`/anime/${ca.anime.externalId}`, { state: { initialAnime: ca.anime } })}
                 />

@@ -8,7 +8,7 @@ export function useSocket() {
   const socketRef = useRef<Socket | null>(null)
 
   useEffect(() => {
-    let mounted = true
+
 
     const connectSocket = async () => {
       if (estaAutenticado && usuario?.id) {
@@ -28,7 +28,7 @@ export function useSocket() {
     connectSocket()
 
     return () => {
-      mounted = false
+
       if (socketRef.current) {
         socketRef.current.disconnect()
         socketRef.current = null

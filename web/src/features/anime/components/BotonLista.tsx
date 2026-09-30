@@ -23,7 +23,7 @@ export const BotonLista: React.FC<{ animeId: string, onListaChange?: (estado?: s
   const navigate                                = useNavigate()
 
   // Find if this anime is already in any list
-  const entradaActual = lista?.find((e: any) => e.animeId === animeId)
+  const entradaActual = lista?.find((e: { animeId: string, estados?: string[] }) => e.animeId === animeId)
   const [optimisticEstados, setOptimisticEstados] = useState<string[] | null>(null)
   
   // Usar el estado optimista si existe, de lo contrario la fuente de verdad
@@ -55,7 +55,7 @@ export const BotonLista: React.FC<{ animeId: string, onListaChange?: (estado?: s
   }
 
   const botonTexto = 'Añadir a Lista'
-  let Icono = <Library size={16} />
+  const Icono = <Library size={16} />
 
 
   return (
@@ -76,7 +76,7 @@ export const BotonLista: React.FC<{ animeId: string, onListaChange?: (estado?: s
 
       {abierto && (
         <div className={styles.dropdown}>
-          {columnas.map((col: any) => (
+          {columnas.map((col: { id: string, nombre: string }) => (
             <button
               key={col.id}
               className={`${styles.opcion} ${estadosActivos.includes(col.nombre) ? styles.opcionActiva : ''}`}

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import styles from './MerchandisingSection.module.css'
-import { ShoppingBag, ExternalLink, Loader2, Book, Box, Shirt, Image as ImageIcon, ChevronDown, ChevronUp, Store, TrendingUp, Music } from 'lucide-react'
+import { ExternalLink, Loader2, Book, Box, Shirt, Image as ImageIcon, ChevronDown, ChevronUp, Store, TrendingUp, Music } from 'lucide-react'
 
 export interface MerchandisingItem {
   titulo: string
@@ -47,7 +47,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
   animeId,
   tituloAnime,
   imagenAnime,
-  tags,
+
   items,
 }) => {
   const navigate = useNavigate()
@@ -142,7 +142,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
     }
 
     return seleccion.slice(0, 6)
-  }, [mangas, figuras, ropa, posters, productos, brokenImages])
+  }, [mangas, figuras, ropa, productos, brokenImages])
 
   if ((error && productos.length === 0) || (!cargando && productos.length === 0)) {
     return null

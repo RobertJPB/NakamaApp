@@ -1,9 +1,9 @@
 import React from 'react'
-import { AnimeCard } from './AnimeCard'
+import { AnimeCard, AnimeCardProps } from './AnimeCard'
 import styles from './AnimeGrid.module.css'
 
 interface AnimeGridProps {
-  animes:   any[]
+  animes:   AnimeCardProps[]
   titulo?:  string
   cargando?: boolean
 }

@@ -22,20 +22,20 @@ export function useNotificaciones() {
   useEffect(() => {
     if (!socket || !estaAutenticado) return
 
-    const handleNuevaNotificacion = (noti: any) => {
-      queryClient.setQueryData(['notificaciones'], (old: any) => {
+    const handleNuevaNotificacion = (noti: Record<string, unknown>) => {
+      queryClient.setQueryData(['notificaciones'], (old: Record<string, unknown>[] | undefined) => {
         if (!old) return [noti]
         return [noti, ...old]
       })
     }
     
-    const handleNuevoLogro = (logro: any) => {
+    const handleNuevoLogro = (logro: { nombre: string, descripcion?: string, imagenUrl?: string, icono?: string }) => {
       import('react-hot-toast').then(({ toast }) => {
         import('../components/ui/LogroUnlockToast').then(({ LogroUnlockToast }) => {
           toast.custom(
             (t) => React.createElement(LogroUnlockToast, {
               nombre: logro.nombre,
-              descripcion: logro.descripcion,
+              descripcion: logro.descripcion as string,
               imagenUrl: logro.imagenUrl,
               icono: logro.icono,
               onDone: () => toast.dismiss(t.id)
@@ -59,8 +59,8 @@ export function useNotificaciones() {
     mutationFn: async (id: string) => api.put(`/api/notificaciones/${id}/leer`),
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ['notificaciones'] })
-      queryClient.setQueryData(['notificaciones'], (old: any) => 
-        old?.map((n: any) => n.id === id ? { ...n, leida: true } : n) ?? []
+      queryClient.setQueryData(['notificaciones'], (old: { id: string, leida?: boolean }[] | undefined) => 
+        old?.map((n) => n.id === id ? { ...n, leida: true } : n) ?? []
       )
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['notificaciones'] })
@@ -70,14 +70,14 @@ export function useNotificaciones() {
     mutationFn: async () => api.put('/api/notificaciones/leer-todo'),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: ['notificaciones'] })
-      queryClient.setQueryData(['notificaciones'], (old: any) => 
-        old?.map((n: any) => ({ ...n, leida: true })) ?? []
+      queryClient.setQueryData(['notificaciones'], (old: { id?: string, leida?: boolean }[] | undefined) => 
+        old?.map((n) => ({ ...n, leida: true })) ?? []
       )
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['notificaciones'] })
   })
 
-  const noLeidas = notificaciones.filter((n: any) => !n.leida).length
+  const noLeidas = notificaciones.filter((n: { leida?: boolean }) => !n.leida).length
 
   return {
     notificaciones,

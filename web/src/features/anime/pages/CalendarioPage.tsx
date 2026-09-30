@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import styles from './CalendarioPage.module.css'
-import { Calendar as CalendarIcon, Clock, Sparkles, Star, ChevronRight, ChevronLeft, Bell, Search } from 'lucide-react'
+import { Clock, Star, ChevronRight, ChevronLeft, Bell, Search } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useRecordatorios } from '../../../hooks/useRecordatorios'
 import { api } from '../../../lib/axios'
@@ -25,15 +25,14 @@ const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
   }
 }
 
-const ScheduleCard = ({ anime, busqueda }: { anime: any, busqueda: string }) => {
+const ScheduleCard = ({ anime, busqueda }: { anime: { mal_id?: number | string, externalId?: string | number, title?: string, titulo?: string, images?: { jpg?: { image_url?: string }, webp?: { image_url?: string } }, imagenUrl?: string, score?: number | string, broadcast?: { time?: string }, tiempo?: string, genres?: ({ name?: string } | string)[] }, busqueda: string }) => {
   const navigate = useNavigate();
   const titulo: string = anime.title || anime.titulo || ''
   if (busqueda && !titulo.toLowerCase().includes(busqueda.toLowerCase())) return null
 
   const imgUrl = anime.images?.jpg?.image_url || anime.images?.webp?.image_url || anime.imagenUrl || PLACEHOLDER_IMG
   const score = anime.score
-  const tiempo = anime.broadcast?.time || anime.tiempo || 'TBA'
-  const generos: string[] = (anime.genres || []).slice(0, 2).map((g: any) => g.name || g)
+  const generos: string[] = (anime.genres || []).slice(0, 2).map((g: { name?: string } | string) => typeof g === 'string' ? g : (g.name || ''))
 
   const handleCardClick = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -81,10 +80,10 @@ const ScheduleCard = ({ anime, busqueda }: { anime: any, busqueda: string }) => 
 
 export const CalendarioPage: React.FC = () => {
   const [diaActual, setDiaActual] = useState<string>('monday')
-  const [calendario, setCalendario] = useState<Record<string, any[]>>({})
+  const [calendario, setCalendario] = useState<Record<string, { mal_id?: number | string, externalId?: string | number, title?: string, titulo?: string, images?: { jpg?: { image_url?: string }, webp?: { image_url?: string } }, imagenUrl?: string, score?: number | string, broadcast?: { time?: string }, tiempo?: string, genres?: ({ name?: string } | string)[] }[]>>({})
   const [cargandoDia, setCargandoDia] = useState(true)
   
-  const [estrenos, setEstrenos] = useState<any[]>([])
+  const [estrenos, setEstrenos] = useState<{ externalId: string, titulo: string, imagenUrl: string, tipo: string, fechaEstreno: string }[]>([])
   const [cargandoEstrenos, setCargandoEstrenos] = useState(true)
   const [paginaEstrenos, setPaginaEstrenos] = useState(0)
   
@@ -103,7 +102,7 @@ export const CalendarioPage: React.FC = () => {
     try {
       const res = await api.get(`/api/animes/jikan/schedules/${day}`)
       const data = res.data?.data || []
-      const uniqueData: any[] = Array.from(new Map(data.map((item: any) => [item.mal_id || item.title, item])).values());
+      const uniqueData = Array.from(new Map(data.map((item: { mal_id?: number | string, title?: string }) => [item.mal_id || item.title, item])).values()) as { mal_id?: number | string, title?: string }[];
       setCalendario(prev => ({ ...prev, [day]: uniqueData }))
     } catch {
       setCalendario(prev => ({ ...prev, [day]: prev[day] || [] }))
@@ -113,7 +112,7 @@ export const CalendarioPage: React.FC = () => {
   }, [calendario])
 
   useEffect(() => {
-    const today = 'monday';
+
     
     // Fetch Upcoming directly from Kitsu (100% reliable, real Kitsu IDs, exact dates)
     const fetchUpcoming = async () => {
@@ -141,11 +140,11 @@ export const CalendarioPage: React.FC = () => {
           fetch('https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=20').then(r => r.json())
         ]);
 
-        let mergedList: any[] = [];
+        let mergedList: { id?: string | number, attributes?: { startDate?: string, canonicalTitle?: string, titles?: { en_jp?: string }, posterImage?: { small?: string, original?: string }, showType?: string } }[] = [];
         if (vipRes.data) mergedList = [...vipRes.data];
         
         if (upcomingRes.data) {
-          upcomingRes.data.forEach((anime: any) => {
+          upcomingRes.data.forEach((anime: { id?: string | number, attributes?: { startDate?: string, canonicalTitle?: string, titles?: { en_jp?: string }, posterImage?: { small?: string, original?: string }, showType?: string } }) => {
             if (!mergedList.some(a => a.id === anime.id)) {
               mergedList.push(anime);
             }
@@ -153,8 +152,8 @@ export const CalendarioPage: React.FC = () => {
         }
 
         if (mergedList.length > 0) {
-          const formateados = mergedList.map((anime: any) => {
-            const attrs = anime.attributes
+          const formateados = mergedList.map((anime: { id?: string | number, attributes?: { startDate?: string, canonicalTitle?: string, titles?: { en_jp?: string }, posterImage?: { small?: string, original?: string }, showType?: string } }) => {
+            const attrs = anime.attributes || {}
             let fechaEstreno = 'Próximamente'
             if (attrs.startDate) {
               const d = new Date(attrs.startDate)
@@ -215,7 +214,7 @@ export const CalendarioPage: React.FC = () => {
     api.get(`/api/animes/jikan/schedules/monday`)
       .then(res => {
         const data = res.data?.data || []
-        const uniqueData: any[] = Array.from(new Map(data.map((item: any) => [item.mal_id || item.title, item])).values());
+        const uniqueData = Array.from(new Map(data.map((item: { mal_id?: number | string, title?: string }) => [item.mal_id || item.title, item])).values()) as { mal_id?: number | string, title?: string }[];
         setCalendario(prev => ({ ...prev, monday: uniqueData }))
       })
       .catch(() => {})

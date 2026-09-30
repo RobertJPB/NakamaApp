@@ -1,13 +1,13 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Home, Compass, MessageSquare, Users, User, Calendar } from 'lucide-react'
+import { Home, Compass, MessageSquare, Users, User } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import styles from './BottomNav.module.css'
 
 export const BottomNav: React.FC = () => {
   const location = useLocation()
   const { usuario } = useAuth()
-  const [showMenu, setShowMenu] = React.useState(false)
+  const [, setShowMenu] = React.useState(false)
 
   const perfilPath = usuario?.username ? `/perfil/${usuario.username}` : (usuario ? '/perfil/editar' : '/auth')
 

@@ -14,7 +14,7 @@ export const ComposerTrigger: React.FC<ComposerTriggerProps> = ({ onClick }) => 
 
   const avatarSrc = (usuario.avatarUrl && usuario.avatarUrl !== 'null') 
     ? usuario.avatarUrl 
-    : ((usuario.user_metadata?.avatar_url && usuario.user_metadata?.avatar_url !== 'null') ? usuario.user_metadata.avatar_url : null)
+    : (((usuario as any).user_metadata?.avatar_url && (usuario as any).user_metadata?.avatar_url !== 'null') ? (usuario as any).user_metadata.avatar_url : null)
 
   return (
     <div role="button" tabIndex={0} className={styles.container} onClick={onClick}>
@@ -23,11 +23,11 @@ export const ComposerTrigger: React.FC<ComposerTriggerProps> = ({ onClick }) => 
           {avatarSrc && !imgError ? (
             <img src={avatarSrc} alt="Avatar" onError={() => setImgError(true)} />
           ) : (
-            <span>{usuario.nombreDisplay?.charAt(0).toUpperCase() || usuario.username?.charAt(0).toUpperCase() || usuario.user_metadata?.username?.charAt(0).toUpperCase() || '?'}</span>
+            <span>{usuario.nombreDisplay?.charAt(0).toUpperCase() || usuario.username?.charAt(0).toUpperCase() || (usuario as any).user_metadata?.username?.charAt(0).toUpperCase() || '?'}</span>
           )}
         </div>
-        {usuario.marcoUrl && (
-          <img src={usuario.marcoUrl} alt="Marco" className={styles.marcoOverlay} />
+        {!!(usuario as any)?.marcoUrl && (
+          <img src={(usuario as any).marcoUrl} alt="Marco" className={styles.marcoOverlay} />
         )}
       </div>
       <div className={styles.inputBox}>

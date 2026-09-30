@@ -18,7 +18,7 @@ export function useAnimePopulares(pagina = 1) {
   }
 }
 
-export function useAnimeDetalle(externalId: string | null, initialData?: any) {
+export function useAnimeDetalle(externalId: string | null, initialData?: Record<string, unknown>) {
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ['anime', externalId],
     queryFn: async () => {
@@ -108,7 +108,7 @@ export function useBusqueda(query: string) {
   return { resultados: data ?? [], cargando: isLoading && !!query.trim() }
 }
 
-export function useMangaDetalle(externalId: string | null, initialData?: any) {
+export function useMangaDetalle(externalId: string | null, initialData?: Record<string, unknown>) {
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ['manga', externalId],
     queryFn: async () => {

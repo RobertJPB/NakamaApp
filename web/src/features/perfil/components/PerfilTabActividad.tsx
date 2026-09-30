@@ -1,5 +1,5 @@
 import React from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
 import { PublicacionCard } from '../../comunidad/components/PublicacionCard'
 import styles from '../pages/PerfilPage.module.css'
@@ -27,9 +27,9 @@ export const PerfilTabActividad: React.FC<Props> = ({ usernameLimpio }) => {
     try {
       const res = await api.post(`/api/feed/${tipo}/${id}/like`)
       if (res.data.accion) {
-        queryClient.setQueryData(['actividad', usernameLimpio], (old: any) => {
+        queryClient.setQueryData(['actividad', usernameLimpio], (old: { id: string, hasLiked?: boolean, totalLikes: number }[] | undefined) => {
           if (!old) return old
-          return old.map((a: any) => 
+          return old.map((a: { id: string, hasLiked?: boolean, totalLikes: number }) => 
             a.id === id 
               ? { ...a, hasLiked: res.data.accion === 'liked', totalLikes: res.data.accion === 'liked' ? a.totalLikes + 1 : a.totalLikes - 1 }
               : a
@@ -52,10 +52,10 @@ export const PerfilTabActividad: React.FC<Props> = ({ usernameLimpio }) => {
           <p className={styles.vacio}>Aún no hay actividad reciente.</p>
         </div>
       ) : (
-        actividadFeed.map((entrada: any) => (
+        actividadFeed.map((entrada: { id: string, tipo: 'resena' | 'publicacion', actorId: string, actorUsername: string, actorNombre?: string, actorAvatar?: string, actorMarco?: string, animeTitulo?: string, externalId?: string, animeImagen?: string, calificacion?: number }) => (
           <PublicacionCard 
             key={`${entrada.tipo}-${entrada.id}`} 
-            publicacion={{
+            publicacion={({
               ...entrada,
               usuario: {
                 id: entrada.actorId,
@@ -63,17 +63,16 @@ export const PerfilTabActividad: React.FC<Props> = ({ usernameLimpio }) => {
                 nombreDisplay: entrada.actorNombre,
                 avatarUrl: entrada.actorAvatar,
                 marcoUrl: entrada.actorMarco,
-              },
-              resena: entrada.tipo === 'resena' ? {
+              } as any,
+              resena: (entrada.tipo === 'resena' ? {
                 anime: {
                   titulo: entrada.animeTitulo,
                   externalId: entrada.externalId,
                   imagenUrl: entrada.animeImagen,
                 },
                 calificacion: entrada.calificacion,
-              } : null
-            }}
-            onComentado={() => {}}
+              } : undefined) as any
+            } as any)}
             onVotar={(id) => handleToggleLike(id, entrada.tipo)}
           />
         ))

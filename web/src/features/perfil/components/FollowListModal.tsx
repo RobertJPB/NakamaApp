@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Search, X } from 'lucide-react'
@@ -39,7 +39,7 @@ export const FollowListModal: React.FC<FollowListModalProps> = ({ isOpen, onClos
       if (!currentUser?.id) return {}
       const { data } = await api.get(`/api/usuarios/${currentUser.id}/siguiendo`)
       const map: Record<string, boolean> = {}
-      data.usuarios.forEach((u: any) => { map[u.id] = true })
+      data.usuarios.forEach((u: { id: string }) => { map[u.id] = true })
       return map
     },
     enabled: isOpen && estaAutenticado && !isMyOwnFollowingList
@@ -52,7 +52,7 @@ export const FollowListModal: React.FC<FollowListModalProps> = ({ isOpen, onClos
     return !!remoteFollowingMap[id]
   }
 
-  const usuariosFiltrados = usuarios.filter((u: any) => 
+  const usuariosFiltrados = usuarios.filter((u: { username: string, nombreDisplay?: string }) => 
     u.username.toLowerCase().includes(busqueda.toLowerCase()) || 
     (u.nombreDisplay && u.nombreDisplay.toLowerCase().includes(busqueda.toLowerCase()))
   )
@@ -100,7 +100,7 @@ export const FollowListModal: React.FC<FollowListModalProps> = ({ isOpen, onClos
               {usuarios.length === 0 ? "Aún no hay usuarios." : "No se encontraron usuarios."}
             </div>
           ) : (
-            usuariosFiltrados.map((user: any) => {
+            usuariosFiltrados.map((user: { id: string, username: string, avatarUrl?: string, nombreDisplay?: string, bio?: string }) => {
               const following = isFollowing(user.id)
               return (
                 <div key={user.id} className={styles.userRow}>

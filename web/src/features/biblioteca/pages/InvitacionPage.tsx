@@ -15,7 +15,8 @@ export const InvitacionPage: React.FC = () => {
         await api.post('/api/biblioteca/aceptar', { columnaId })
         setMensaje('¡Invitación aceptada con éxito! Redirigiendo a tu biblioteca...')
         setTimeout(() => navigate('/biblioteca'), 2000)
-      } catch (err: any) {
+      } catch (error: unknown) {
+        const err = error as { response?: { data?: { mensaje?: string } } }
         console.error(err)
         setError(true)
         setMensaje(err.response?.data?.mensaje || 'Error al aceptar la invitación.')

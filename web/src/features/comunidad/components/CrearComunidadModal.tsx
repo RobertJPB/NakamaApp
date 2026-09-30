@@ -8,14 +8,14 @@ import { useAuth } from '../../../hooks/useAuth'
 interface Props {
   onClose: () => void
   onCreated: () => void
-  comunidadToEdit?: any
+  comunidadToEdit?: { id?: string, nombre?: string, descripcion?: string, tipo?: string, imagenUrl?: string, bannerUrl?: string }
 }
 
 export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comunidadToEdit }) => {
   const { usuario } = useAuth()
   const [nombre, setNombre] = useState(comunidadToEdit?.nombre || '')
   const [descripcion, setDescripcion] = useState(comunidadToEdit?.descripcion || '')
-  const [tipo, setTipo] = useState(comunidadToEdit?.tipo || 'anime')
+  const [tipo] = useState(comunidadToEdit?.tipo || 'anime')
   const [imagenFile, setImagenFile] = useState<File | null>(null)
   const [bannerFile, setBannerFile] = useState<File | null>(null)
   const [imagenPreview, setImagenPreview] = useState<string | null>(comunidadToEdit?.imagenUrl || null)
@@ -60,7 +60,8 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
         try {
           const path = buildStoragePath(usuario.id, 'comunidad-avatar', imagenFile)
           finalImagenUrl = await uploadToStorage('publicaciones', path, imagenFile)
-        } catch (uploadErr: any) {
+        } catch (error: unknown) {
+          const uploadErr = error as { message: string }
           console.warn('No se pudo subir el avatar:', uploadErr?.message)
           // Continuar sin imagen en lugar de bloquear la creación
         }
@@ -72,7 +73,8 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
         try {
           const path = buildStoragePath(usuario.id, 'comunidad-banner', bannerFile)
           finalBannerUrl = await uploadToStorage('publicaciones', path, bannerFile)
-        } catch (uploadErr: any) {
+        } catch (error: unknown) {
+          const uploadErr = error as { message: string }
           console.warn('No se pudo subir el banner:', uploadErr?.message)
           // Continuar sin banner en lugar de bloquear la creación
         }
@@ -95,7 +97,8 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
       }
       onCreated()
       onClose()
-    } catch (err: any) {
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { error?: string, message?: string } }, message?: string }
       const msg = err.response?.data?.error || err.response?.data?.message || err.message || 'Error al guardar la comunidad'
       setError(msg)
     } finally {
@@ -114,7 +117,8 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
       // Redirigir al inicio o a la lista de comunidades, o solo onCreated() si maneja la recarga
       onCreated()
       onClose()
-    } catch (err: any) {
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { error?: string } } }
       setError(err.response?.data?.error || 'Error al eliminar la comunidad')
       setEnviando(false)
     }

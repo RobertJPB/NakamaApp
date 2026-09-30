@@ -77,7 +77,7 @@ export const CompartirTierListModal: React.FC<Props> = ({ isOpen, onClose, image
               disabled={enviando}
             >
               <option value="feed">Mi Feed Personal</option>
-              {comunidades && comunidades.map((c: any) => (
+              {comunidades && comunidades.map((c: { id: string, nombre: string }) => (
                 <option key={c.id} value={c.id}>Comunidad: {c.nombre}</option>
               ))}
             </select>

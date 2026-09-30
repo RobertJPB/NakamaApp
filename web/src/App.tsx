@@ -10,13 +10,14 @@ import './styles/variables.css'
 
 
 import { useTheme }       from './hooks/useTheme'
+import { UsuarioAutenticado } from './store/authStore'
 
 const App: React.FC = () => {
   const setUsuario = useAuthStore(s => s.setUsuario)
   useTheme() // Inicializa el tema global desde localStorage
 
   useEffect(() => {
-    const syncUsuario = async (sessionUser: any | null) => {
+    const syncUsuario = async (sessionUser: { id: string, email?: string, user_metadata?: { username?: string, nombre?: string, full_name?: string, avatar?: string } } | null) => {
       if (!sessionUser) {
         setUsuario(null)
         return
@@ -30,8 +31,9 @@ const App: React.FC = () => {
             const { data } = await api.get('/api/usuarios/me')
             backendUser = data;
             break;
-          } catch (e: any) {
-            const isNetworkOrServerError = !e.response || e.response.status >= 500;
+          } catch (error: unknown) {
+            const e = error as { response?: { status?: number } };
+            const isNetworkOrServerError = !e.response || (e.response.status ?? 500) >= 500;
             if (e.response?.status === 404 || isNetworkOrServerError) {
               attempts++;
               if (attempts >= 3) throw e;
@@ -68,10 +70,10 @@ const App: React.FC = () => {
             ...sessionUser,
             username: currentState?.username || fallbackUsername,
             nombreDisplay: currentState?.nombreDisplay || fbName || 'Usuario',
-            avatarUrl: currentState?.avatarUrl || sessionUser.user_metadata.avatar || null
-          })
+            avatarUrl: currentState?.avatarUrl || sessionUser.user_metadata.avatar || undefined
+          } as unknown as UsuarioAutenticado)
         } else {
-          setUsuario(currentState || sessionUser)
+          setUsuario((currentState || sessionUser) as unknown as UsuarioAutenticado)
         }
       }
     }

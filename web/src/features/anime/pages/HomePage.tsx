@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Trophy, MessageCircle, Sparkles, Users } from 'lucide-react'
+import { Trophy, Sparkles } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import { Footer } from '../../../components/shared/Footer'
 import { NewsSection } from '../../feed/components/NewsSection'
@@ -30,7 +30,7 @@ const getTimeAgo = (dateStr: string) => {
 }
 
 export const HomePage: React.FC = () => {
-  const [tabActivo, setTabActivo] = useState<'hoy' | 'semana' | 'mes'>('hoy')
+  const [tabActivo] = useState<'hoy' | 'semana' | 'mes'>('hoy')
   const { animes, cargando, error, pagina, setPagina, totalPaginas } = useAnimes()
   const navigate = useNavigate()
   const refForCard = usePrefetchAnimeDetalleOnView(12)
@@ -44,9 +44,9 @@ export const HomePage: React.FC = () => {
     return animes
   }, [animes, tabActivo])
   
-  const [resenasRecientes, setResenasRecientes] = useState<any[]>([])
+  const [resenasRecientes, setResenasRecientes] = useState<{ id: string, contenido: string, creadoEn: string, usuario: { username: string, avatarUrl?: string }, anime: { externalId: string, titulo: string, imagenUrl?: string }, calificacion?: number }[]>([])
   const [cargandoResenas, setCargandoResenas] = useState(true)
-  const [topRanking, setTopRanking] = useState<any[]>([])
+  const [topRanking, setTopRanking] = useState<{ externalId: string, titulo: string, tipo: string, anio: number, calificacionPromedio: number }[]>([])
   const [cargandoRanking, setCargandoRanking] = useState(true)
 
   useEffect(() => {

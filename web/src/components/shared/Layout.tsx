@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 import { BottomNav } from './BottomNav'

@@ -12,7 +12,7 @@ interface Props {
   esMiPerfil: boolean
   listaSeleccionadaParam: string | null
   onListaSelect: (listaNombre: string | null) => void
-  resenas: any[] // Le pasamos las reseñas desde arriba para mostrar la calificación
+  resenas: { anime?: { externalId: string }, animeId?: string, calificacion: number }[]
 }
 
 const tipoAnimeLabel = (tipo: string) => {
@@ -45,13 +45,13 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
   })
 
   // -- Derived State --
-  const columnasVisibles = esMiPerfil ? columnasRaw : columnasRaw.filter((c: any) => !c.esPrivada)
-  const listaPublica = esMiPerfil ? listaPublicaRaw : listaPublicaRaw.filter((e: any) => {
+  const columnasVisibles = esMiPerfil ? columnasRaw : columnasRaw.filter((c: { esPrivada?: boolean }) => !c.esPrivada)
+  const listaPublica = esMiPerfil ? listaPublicaRaw : listaPublicaRaw.filter((e: { estados?: string[] }) => {
     if (!e.estados || e.estados.length === 0) return true;
-    return e.estados.some((est: string) => columnasVisibles.some((c: any) => c.nombre === est))
+    return e.estados.some((est: string) => columnasVisibles.some((c: { nombre: string }) => c.nombre === est))
   })
 
-  const listaSeleccionada = listaSeleccionadaParam ? columnasVisibles.find((c: any) => c.nombre === listaSeleccionadaParam) : null
+  const listaSeleccionada = listaSeleccionadaParam ? columnasVisibles.find((c: { nombre: string }) => c.nombre === listaSeleccionadaParam) : null
 
   // -- Local State --
   const [showCrearModal, setShowCrearModal] = useState(false)
@@ -88,9 +88,9 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
     onMutate: async ({ animeId, listaNombre }) => {
       await queryClient.cancelQueries({ queryKey: ['biblioteca', perfilId] })
       const prev = queryClient.getQueryData(['biblioteca', perfilId])
-      queryClient.setQueryData(['biblioteca', perfilId], (old: any) => {
+      queryClient.setQueryData(['biblioteca', perfilId], (old: { animeId: string, anime?: { externalId: string }, estados?: string[] }[] | undefined) => {
         if (!old) return old
-        return old.map((e: any) => {
+        return old.map((e: { animeId: string, anime?: { externalId: string }, estados?: string[] }) => {
           if (e.animeId === animeId || e.anime?.externalId === animeId) {
             return { ...e, estados: e.estados?.filter((s: string) => s !== listaNombre) }
           }
@@ -109,21 +109,21 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
   })
 
   const addAnimeMutation = useMutation({
-    mutationFn: async ({ anime, listaNombre }: { anime: any, listaNombre: string }) => {
+    mutationFn: async ({ anime, listaNombre }: { anime: { id?: string, externalId?: string, titulo?: string }, listaNombre: string }) => {
       const key = anime.id || anime.externalId || anime.titulo
-      setAddingStates(prev => ({ ...prev, [key]: 'adding' }))
+      setAddingStates(prev => ({ ...prev, [key as string]: 'adding' }))
       await api.post('/api/biblioteca', { animeId: anime.externalId, estado: listaNombre, propietarioId: perfilId, animeInfo: anime })
-      setAddingStates(prev => ({ ...prev, [key]: 'added' }))
+      setAddingStates(prev => ({ ...prev, [key as string]: 'added' }))
     },
     onMutate: async ({ anime, listaNombre }) => {
       await queryClient.cancelQueries({ queryKey: ['biblioteca', perfilId] })
       const prev = queryClient.getQueryData(['biblioteca', perfilId])
-      queryClient.setQueryData(['biblioteca', perfilId], (old: any) => {
+      queryClient.setQueryData(['biblioteca', perfilId], (old: { animeId: string, anime?: { externalId: string }, estados?: string[] }[] | undefined) => {
         if (!old) return old
-        const existe = old.find((e: any) => e.animeId === anime.externalId || e.anime?.externalId === anime.externalId)
+        const existe = old.find((e: { animeId: string, anime?: { externalId: string } }) => e.animeId === anime.externalId || e.anime?.externalId === anime.externalId)
         if (existe) {
           if (!existe.estados?.includes(listaNombre)) {
-            return old.map((e: any) => e.animeId === existe.animeId || e.anime?.externalId === anime.externalId
+            return old.map((e: { animeId: string, anime?: { externalId: string }, estados?: string[] }) => e.animeId === existe.animeId || e.anime?.externalId === anime.externalId
               ? { ...e, estados: [...(e.estados||[]), listaNombre] } : e)
           }
           return old
@@ -141,7 +141,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
     },
     onError: (err, { anime }, context) => {
       const key = anime.id || anime.externalId || anime.titulo
-      setAddingStates(prev => ({ ...prev, [key]: 'error' }))
+      setAddingStates(prev => ({ ...prev, [key as string]: 'error' }))
       if (context?.prev) queryClient.setQueryData(['biblioteca', perfilId], context.prev)
     },
     onSettled: () => {
@@ -175,8 +175,8 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
                 <p className={styles.vacio}>Aún no hay listas creadas.</p>
               </div>
             ) : (
-              columnasVisibles.map((col: any) => {
-                const animesEnColumna = listaPublica.filter((e: any) => e.estados?.includes(col.nombre))
+              columnasVisibles.map((col: { id: string, nombre: string, imagenUrl?: string, descripcion?: string }) => {
+                const animesEnColumna = listaPublica.filter((e: { estados?: string[] }) => e.estados?.includes(col.nombre))
                 
                 let Icon = Folder
                 let iconColor = 'var(--color-texto-muted)'
@@ -272,12 +272,12 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
           </div>
 
           <div className={styles.listaGrid}>
-            {listaPublica.filter((e: any) => e.estados?.includes(listaSeleccionada.nombre)).length === 0 ? (
+            {listaPublica.filter((e: { estados?: string[] }) => e.estados?.includes(listaSeleccionada.nombre)).length === 0 ? (
               <div className={styles.vacioWrap} style={{ gridColumn: '1 / -1' }}>
                 <p className={styles.vacio}>No hay contenido en esta lista.</p>
               </div>
             ) : (
-              listaPublica.filter((e: any) => e.estados?.includes(listaSeleccionada.nombre)).map((entrada: any) => {
+              listaPublica.filter((e: { estados?: string[] }) => e.estados?.includes(listaSeleccionada.nombre)).map((entrada: { animeId: string, anime?: { externalId: string, titulo: string, imagenUrl: string, tipo: string, calificacionPromedio: number, estadoEmision: string, episodios: number } }) => {
                 const resena = resenas.find(r => r.anime?.externalId === entrada.anime?.externalId || r.animeId === entrada.animeId)
                 return (
                   <div role="button" tabIndex={0} key={entrada.animeId} className={styles.listRow}
@@ -286,9 +286,9 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
                   >
                     <div style={{ width: '100%' }}>
                       <AnimeCard
-                        externalId={entrada.anime?.externalId}
-                        titulo={entrada.anime?.titulo}
-                        imagenUrl={entrada.anime?.imagenUrl}
+                        externalId={entrada.anime?.externalId || ''}
+                        titulo={entrada.anime?.titulo || ''}
+                        imagenUrl={entrada.anime?.imagenUrl || ''}
                         tipo={entrada.anime?.tipo}
                         estado={""}
                         calificacion={0}
@@ -311,7 +311,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
 
                       <span>
                         <span style={{ color: '#f1c40f' }}>★</span>{' '}
-                        {Number(entrada.anime?.calificacionPromedio) > 0 ? Number(entrada.anime.calificacionPromedio).toFixed(1) : '—'}
+                        {Number((entrada.anime as any)?.calificacionPromedio) > 0 ? Number((entrada.anime as any).calificacionPromedio).toFixed(1) : '—'}
                         {entrada.anime?.estadoEmision && (
                           <span style={{ marginLeft: '6px', opacity: 0.7 }}>
                             · {entrada.anime.estadoEmision === 'RELEASING' ? 'En emisión' : entrada.anime.estadoEmision === 'FINISHED' ? 'Finalizado' : entrada.anime.estadoEmision === 'NOT_YET_RELEASED' ? 'Próx.' : ''}
@@ -373,7 +373,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
                 
                 {!isSearching && searchResults.length > 0 && (
                   <div className={styles.searchResults}>
-                    {searchResults.map((anime: any) => {
+                    {searchResults.map((anime: { id: string, externalId: string, titulo: string, imagenUrl: string, tipo: string, calificacionPromedio: number }) => {
                       const key = anime.id || anime.externalId || anime.titulo
                       const addingState = addingStates[key]
                       return (

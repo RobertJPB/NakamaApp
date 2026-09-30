@@ -1,7 +1,7 @@
 import React from 'react'
 import styles from './PersonajeCard.module.css'
 
-interface PersonajeCardProps { personaje: any }
+interface PersonajeCardProps { personaje: { name?: { full?: string; native?: string }; image?: { large?: string }; rol?: string } }
 
 export const PersonajeCard: React.FC<PersonajeCardProps> = ({ personaje }) => (
   <div className={styles.card}>

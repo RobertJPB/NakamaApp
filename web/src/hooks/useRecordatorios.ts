@@ -10,13 +10,13 @@ export function useRecordatorios() {
     queryKey: ['recordatorios'],
     queryFn: async () => {
       const res = await api.get('/api/recordatorios/mis-recordatorios')
-      return res.data.map((r: any) => r.externalId)
+      return res.data.map((r: { externalId: string }) => r.externalId)
     },
     enabled: !!estaAutenticado
   })
 
   const toggleMutation = useMutation({
-    mutationFn: async ({ externalId, titulo, imagenUrl, fechaEstreno }: any) => {
+    mutationFn: async ({ externalId, titulo, imagenUrl, fechaEstreno }: { externalId: string, titulo: string, imagenUrl?: string, fechaEstreno?: string }) => {
       const res = await api.post('/api/recordatorios/toggle', { 
         externalId, 
         titulo, 

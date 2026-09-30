@@ -92,7 +92,7 @@ export const PerfilPage: React.FC = () => {
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: ['perfil', usernameLimpio] })
       const prev = queryClient.getQueryData(['perfil', usernameLimpio])
-      queryClient.setQueryData(['perfil', usernameLimpio], (old: any) => {
+      queryClient.setQueryData(['perfil', usernameLimpio], (old: { esSeguido?: boolean, totalSeguidores: number } | undefined) => {
         if (!old) return old
         return {
           ...old,
@@ -136,7 +136,7 @@ export const PerfilPage: React.FC = () => {
   )
 
   const esMiPerfil = !!(yo && yo.id === perfil.id)
-  const favoritos = listaPublica.filter((x: any) => x.esFavorito)
+  const favoritos = listaPublica.filter((x: { esFavorito?: boolean }) => x.esFavorito)
 
   return (
     <Layout>
@@ -225,7 +225,7 @@ export const PerfilPage: React.FC = () => {
           <div className={styles.favoritosWrap}>
             <h3 className={styles.favoritosTitle}>Favoritos</h3>
             <div className={styles.favoritosList}>
-              {favoritos.map((f: any) => (
+              {favoritos.map((f: { animeId: string, anime: { externalId: string, titulo: string, imagenUrl: string } }) => (
                 <Link to={`/anime/${f.anime.externalId}`} key={f.animeId} className={styles.favItemWrap} title={f.anime.titulo}>
                   <div className={styles.favItem}>
                     <img src={f.anime.imagenUrl} alt={f.anime.titulo} />

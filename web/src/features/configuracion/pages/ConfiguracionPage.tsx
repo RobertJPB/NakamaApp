@@ -47,8 +47,8 @@ export const ConfiguracionPage: React.FC = () => {
   const [error, setError]         = useState('')
 
   const [form, setForm] = useState({
-    nombreDisplay: usuarioAuth?.nombreDisplay || usuarioAuth?.user_metadata?.nombre || '',
-    username:      usuarioAuth?.username || usuarioAuth?.user_metadata?.username || '',
+    nombreDisplay: usuarioAuth?.nombreDisplay || (usuarioAuth?.user_metadata as any)?.nombre || '',
+    username:      usuarioAuth?.username || (usuarioAuth?.user_metadata as any)?.username || '',
     bio:           usuarioAuth?.bio || '',
     sitioWeb:      usuarioAuth?.sitioWeb || '',
     avatarUrl:     usuarioAuth?.avatarUrl || '',
@@ -62,9 +62,7 @@ export const ConfiguracionPage: React.FC = () => {
   // Para preview local de las imágenes
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [previewAvatar, setPreviewAvatar] = useState<string | null>(null)
-  const [previewBanner, setPreviewBanner] = useState<string | null>(null)
   const avatarRef = useRef<HTMLInputElement>(null)
-  const bannerRef = useRef<HTMLInputElement>(null)
 
   const { data, isLoading: cargando } = useQuery({
     queryKey: ['me'],
@@ -90,7 +88,6 @@ export const ConfiguracionPage: React.FC = () => {
         listasPublicas:  data.listasPublicas  ?? true,
       })
       if (data.avatarUrl) setPreviewAvatar(data.avatarUrl)
-      if (data.bannerUrl) setPreviewBanner(data.bannerUrl)
     }
   }, [data])
 
@@ -126,7 +123,8 @@ export const ConfiguracionPage: React.FC = () => {
         try {
           const path = buildStoragePath(usuarioAuth.id, 'avatar', avatarFile)
           finalAvatarUrl = await uploadToStorage('publicaciones', path, avatarFile)
-        } catch (uploadErr: any) {
+        } catch (error: unknown) {
+          const uploadErr = error as { message: string }
           console.warn('No se pudo subir el avatar:', uploadErr?.message)
           setError('No se pudo subir la imagen. El perfil se guardará sin cambiar la foto.')
           // Continuar guardando el resto del perfil sin cambiar el avatar
@@ -146,7 +144,7 @@ export const ConfiguracionPage: React.FC = () => {
           ...usuarioAuth,
           ...data,
           user_metadata: {
-            ...usuarioAuth.user_metadata,
+            ...((usuarioAuth.user_metadata || {}) as any),
             username:   data.username,
             nombre:     data.nombreDisplay,
             avatar:     data.avatarUrl,
@@ -156,7 +154,8 @@ export const ConfiguracionPage: React.FC = () => {
       }
       // Redirect to the profile page
       navigate(`/perfil/${data.username}`)
-    } catch (err: any) {
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { error?: string, message?: string } }, message?: string }
       const msg = err?.response?.data?.error || err?.response?.data?.message || err?.message || 'Error al guardar los cambios'
       setError(msg)
     } finally {

@@ -1,13 +1,13 @@
 import React from 'react'
 import styles from './ColeccionCard.module.css'
 
-interface Props { coleccion: any; onClick?: () => void }
+interface Props { coleccion: { titulo?: string, descripcion?: string, totalAnimes?: number, usuario?: { username?: string }, esEditorial?: boolean, animes?: { anime?: { imagenUrl?: string } }[] }; onClick?: () => void }
 
 export const ColeccionCard: React.FC<Props> = ({ coleccion, onClick }) => (
   <article className={styles.card} onClick={onClick} role={onClick ? 'button' : undefined}>
     {/* Mosaico de portadas */}
     <div className={styles.mosaico}>
-      {(coleccion.animes ?? []).slice(0, 4).map((ca: any, i: number) => (
+      {(coleccion.animes ?? []).slice(0, 4).map((ca: { anime?: { imagenUrl?: string } }, i: number) => (
         <div key={i} className={styles.mosaicoItem}>
           {ca.anime?.imagenUrl
             ? <img src={ca.anime.imagenUrl} alt="" />

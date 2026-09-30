@@ -11,7 +11,7 @@ import { useBiblioteca }   from '../../../hooks/useBiblioteca'
 import styles              from './AnimePage.module.css'
 import { tipoAnimeLabel, traducirGenero } from '../../../lib/animeLabels'
 import { translateToSpanish } from '../../../lib/translate'
-import { Eye, Heart, Clock, Star, Share2, Users, Edit3, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Eye, Heart, Clock, Star, Users, Edit3, ChevronLeft, ChevronRight } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import { DondeVerPanel }        from '../components/DondeVerPanel'
 import { MerchandisingSection } from '../components/MerchandisingSection'
@@ -30,13 +30,11 @@ export const AnimePage: React.FC = () => {
   const [isFavoritoLocal, setIsFavoritoLocal] = useState(false)
   const [favError, setFavError] = useState('')
   const [statsLocales, setStatsLocales] = useState({ viendo: 0, porVer: 0, favoritos: 0 })
-  const [tab, setTab] = useState<'info' | 'resenas'>('info')
   const [showLeftScroll, setShowLeftScroll] = useState(false)
   const [sinopsisExpandida, setSinopsisExpandida] = useState(false)
   const [sinopsisTraducida, setSinopsisTraducida] = useState<string | null>(null)
-  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false)
-  const [personajeSeleccionado, setPersonajeSeleccionado] = useState<any>(null)
-  const [personajesExtra, setPersonajesExtra] = useState<any[]>([])
+  const [personajeSeleccionado, setPersonajeSeleccionado] = useState<{ id: string, nombre: string, imagenUrl?: string } | null>(null)
+  const [personajesExtra, setPersonajesExtra] = useState<{ id: string, nombre: string, imagenUrl?: string }[]>([])
   const [esMovil, setEsMovil] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 768)
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -73,7 +71,7 @@ export const AnimePage: React.FC = () => {
         })
         if (!mapRes.ok) return
         const mapData = await mapRes.json()
-        const malMapping = (mapData.data ?? []).find((m: any) => m.attributes?.externalSite === 'myanimelist/anime')
+        const malMapping = (mapData.data ?? []).find((m: { attributes?: { externalSite?: string, externalId?: string } }) => m.attributes?.externalSite === 'myanimelist/anime')
         const malId = malMapping?.attributes?.externalId
         if (!malId) return
 
@@ -83,9 +81,9 @@ export const AnimePage: React.FC = () => {
         const shikiData = await shikiRes.json()
         if (!Array.isArray(shikiData)) return
         const nuevos = shikiData
-          .filter((r: any) => (r.roles?.includes('Main') || r.roles?.includes('Supporting')) && r.character?.image?.original)
+          .filter((r: { roles?: string[], character?: { image?: { original?: string } } }) => (r.roles?.includes('Main') || r.roles?.includes('Supporting')) && r.character?.image?.original)
           .slice(0, 40)
-          .map((r: any) => ({
+          .map((r: { character: { id: string | number, name: string, image: { original: string } } }) => ({
             id: String(r.character.id),
             nombre: r.character.name ?? 'Desconocido',
             imagenUrl: `https://shikimori.one${r.character.image.original}`
@@ -145,7 +143,7 @@ export const AnimePage: React.FC = () => {
     // Usar traducción del navegador si está disponible; si no, usar la de la BD
     let text = (sinopsisTraducida || detalle?.anime?.sinopsis || '').trim();
     // Eliminar notas de fuente como "(Fuente: ...)" o "(Source: ...)"
-    text = text.replace(/\(?(Fuente|Source):[^\)]+\)?/gi, '').trim();
+    text = text.replace(/\(?(Fuente|Source):[^)]+\)?/gi, '').trim();
     // Eliminar el footer de MyAnimeList ("[Written by MAL Rewrite]" / "[Escrito por MAL Rewrite]")
     text = text.replace(/\[(Written by|Escrito por) MAL Rewrite\]/gi, '').trim();
     // Defensa: nunca mostrar mensajes de error de traducción guardados en la DB
@@ -165,7 +163,7 @@ export const AnimePage: React.FC = () => {
 
     // Si solo hay un párrafo pero contiene <br>, lo separamos por ahí
     if (text.toLowerCase().includes('<br')) {
-      paragraphs = text.split(/<br\s*\/?>/ as any).map((p: string) => p.trim()).filter((p: string) => p.length > 0);
+      paragraphs = text.split(/<br\s*\/?>/).map((p: string) => p.trim()).filter((p: string) => p.length > 0);
       if (paragraphs.length >= 2) {
         return `<p style="margin-bottom: 12px;">${paragraphs[0]}</p><p>${paragraphs.slice(1).join(' ')}</p>`;
       }
@@ -181,7 +179,7 @@ export const AnimePage: React.FC = () => {
   }
 
   React.useEffect(() => {
-    const entrada = lista.find((x: any) => String(x.anime?.externalId) === String(id))
+    const entrada = lista.find((x: { anime?: { externalId: string | number }, esFavorito?: boolean }) => String(x.anime?.externalId) === String(id))
     if (entrada) setIsFavoritoLocal(!!entrada.esFavorito)
   }, [lista, id])
 
@@ -241,9 +239,7 @@ export const AnimePage: React.FC = () => {
     ? '—' 
     : Number(anime.calificacionPromedio).toFixed(1)
 
-  // Calificación propia del usuario autenticado
-  const miResena = usuario ? (anime.resenas ?? []).find((r: any) => r.usuario?.id === usuario.id || r.usuarioId === usuario.id) : null
-  const miCalificacion = miResena?.calificacion ?? null
+
 
   return (
     <Layout>
@@ -312,7 +308,7 @@ export const AnimePage: React.FC = () => {
                         return navigate('/auth', { state: { message: 'Debes iniciar sesión para acceder a esta función' } })
                       }
                       
-                      const totalFavs = lista.filter((l: any) => l.esFavorito).length
+                      const totalFavs = lista.filter((l: { esFavorito?: boolean }) => l.esFavorito).length
                       if (!isFavoritoLocal && totalFavs >= 4) {
                         setFavError('Límite de 4 favoritos alcanzado.')
                         setTimeout(() => setFavError(''), 3000)
@@ -332,9 +328,10 @@ export const AnimePage: React.FC = () => {
                       try {
                         const nuevoEstado = await toggleFavorito(anime.id)
                         setIsFavoritoLocal(nuevoEstado)
-                      } catch (err: any) {
+                      } catch (err: unknown) {
                         setIsFavoritoLocal(isFavoritoLocal) // rollback
-                        setFavError(err.response?.data?.error || 'Error al actualizar favoritos')
+                        const e = err as { response?: { data?: { error?: string } } }
+                        setFavError(e.response?.data?.error || 'Error al actualizar favoritos')
                         setTimeout(() => setFavError(''), 3000)
                       } finally {
                         setLoadingFav(false)
@@ -475,7 +472,7 @@ export const AnimePage: React.FC = () => {
                         <ChevronRight size={32} />
                       </button>
                       <div className={styles.castGrid} ref={scrollRef} onScroll={handleScroll}>
-                        {listaFinal.map((p: any) => (
+                        {listaFinal.map((p: { id: string, nombre: string, imagenUrl?: string }) => (
                           <div key={p.id} className={styles.castItem}>
                             <div role="button" tabIndex={0} className={styles.castImgWrapper} onClick={() => setPersonajeSeleccionado(p)}>
                               {p.imagenUrl ? (
@@ -524,7 +521,7 @@ export const AnimePage: React.FC = () => {
             <div className={styles.reviewsGrid}>
               {(anime.resenas ?? []).length === 0
                 ? <p className={styles.vacio}>Aún no hay reseñas para este anime.</p>
-                : (anime.resenas ?? []).map((r: any) => <ResenaCard key={r.id} resena={r} hideAnimeContext={true} />)
+                : (anime.resenas ?? []).map((r: import('../components/ResenaCard').Resena) => <ResenaCard key={r.id} resena={r} hideAnimeContext={true} />)
               }
             </div>
           </div>
@@ -537,7 +534,7 @@ export const AnimePage: React.FC = () => {
           personaje={personajeSeleccionado}
           animeId={anime.id}
           onClose={() => setPersonajeSeleccionado(null)}
-          onSaved={(resena) => {
+          onSaved={() => {
             // Reseña guardada
             setPersonajeSeleccionado(null)
           }}

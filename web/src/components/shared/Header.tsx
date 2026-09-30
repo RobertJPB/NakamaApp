@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Search, Sliders, Bell, Menu, X, Library, Table2, Settings, Trophy, LogOut, BarChart2, Calendar, Crown, ShoppingBag } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { getPixelSvgForLogro } from '../../lib/achievements'
@@ -16,9 +16,9 @@ export const Header: React.FC = () => {
   const { notificaciones, noLeidas, marcarComoLeida, marcarTodasComoLeidas } = useNotificaciones()
   const navigate = useNavigate()
   const [busqueda, setBusqueda] = useState('')
-  const [animesRes, setAnimesRes] = useState<any[]>([])
-  const [estrenosRes, setEstrenosRes] = useState<any[]>([])
-  const [usuariosRes, setUsuariosRes] = useState<any[]>([])
+  const [animesRes, setAnimesRes] = useState<{ id?: string, externalId?: string, imagenUrl?: string, titulo?: string, temporadaAnio?: string, estadoEmision?: string }[]>([])
+  const [estrenosRes, setEstrenosRes] = useState<{ mal_id?: string, title?: string, images?: { webp?: { image_url?: string } }, aired?: { string?: string } }[]>([])
+  const [usuariosRes, setUsuariosRes] = useState<{ id: string, username: string, avatarUrl?: string, nombreDisplay?: string, _count?: { seguidores?: number } }[]>([])
   const [buscando, setBuscando] = useState(false)
   const [mostrarNotif, setMostrarNotif] = useState(false)
   const [searchExpanded, setSearchExpanded] = useState(false)
@@ -29,7 +29,6 @@ export const Header: React.FC = () => {
   })
 
   const dropdownRef = useRef<HTMLDivElement>(null)
-  const notifRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (busqueda.trim().length < 2) {
@@ -89,7 +88,6 @@ export const Header: React.FC = () => {
   }
 
   const hayResultados = animesRes.length > 0 || usuariosRes.length > 0 || estrenosRes.length > 0
-  const perfilPath = usuario?.username ? `/perfil/${usuario.username}` : (usuario ? '/perfil/editar' : '/auth')
   const renderNotificaciones = () => (
     <div className={styles.notifWrapper}>
       <button
@@ -115,7 +113,7 @@ export const Header: React.FC = () => {
             {notificaciones.length === 0 ? (
               <div className={styles.notifEmpty}>No tienes notificaciones.</div>
             ) : (
-              notificaciones.map((n: any) => (
+              notificaciones.map((n: { id: string, leida: boolean, actor?: { username?: string, avatarUrl?: string, nombreDisplay?: string }, tipo?: string, mensaje?: string, creadoEn: string }) => (
                 <button
                   key={n.id}
                   className={`${styles.notifItem} ${n.leida ? '' : styles.unread}`}
@@ -124,7 +122,7 @@ export const Header: React.FC = () => {
                     setMostrarNotif(false)
                     if (n.actor?.username) {
                       if (n.tipo === 'like_resena' || n.tipo === 'comentario_publicacion') {
-                        navigate(`/perfil/${usuario?.username || usuario?.user_metadata?.username}`)
+                        navigate(`/perfil/${usuario?.username}`)
                       } else {
                         navigate(`/perfil/${n.actor.username}`)
                       }
@@ -400,7 +398,7 @@ export const Header: React.FC = () => {
 
           {estaAutenticado ? (
             <div className={styles.profileWidgetContainer}>
-              <Link to={usuario?.username || usuario?.user_metadata?.username ? `/perfil/${usuario?.username || usuario?.user_metadata?.username}` : "/perfil/editar"} className={styles.profileWidgetBtn}>
+              <Link to={usuario?.username ? `/perfil/${usuario?.username}` : "/perfil/editar"} className={styles.profileWidgetBtn}>
                 <div className={styles.profileWidget}>
                   <div className={`${styles.profileAvatar} ${!usuario?.avatarUrl ? styles.profileAvatarFallback : ''}`}>
                     {usuario?.avatarUrl
@@ -409,20 +407,20 @@ export const Header: React.FC = () => {
                         alt="avatar"
                         className={styles.avatarImg}
                       />
-                      : (usuario?.nombreDisplay?.[0] || usuario?.user_metadata?.nombre?.[0] || usuario?.user_metadata?.full_name?.[0] || usuario?.user_metadata?.name?.[0] || usuario?.user_metadata?.username?.[0] || usuario?.user_metadata?.preferred_username?.[0] || 'U').toUpperCase()
+                      : (usuario?.nombreDisplay?.[0] || 'U').toUpperCase()
                     }
-                    {usuario?.user_metadata?.marco && (
-                      <img src={usuario.user_metadata.marco} alt="" className={styles.marcoOverlayNav} />
+                    {!!(usuario as any)?.marcoUrl && (
+                      <img src={(usuario as any).marcoUrl} alt="" className={styles.marcoOverlayNav} />
                     )}
                   </div>
                   <div className={styles.profileMeta}>
                     <p className={styles.profileName} style={{ display: 'flex', alignItems: 'center' }}>
                       {usuario?.username ? `@${usuario.username}` : 'Mi perfil'}
-                      {usuario?.logroDestacado && (
+                      {!!(usuario as any)?.logroDestacado && (
                         <span 
                           style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 16, height: 16 }}
-                          title={usuario.logroDestacado.nombre}
-                          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPixelSvgForLogro(usuario.logroDestacado)) }}
+                          title={((usuario as any).logroDestacado as { nombre: string }).nombre}
+                          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPixelSvgForLogro((usuario as any).logroDestacado as any)) }}
                         />
                       )}
                     </p>
@@ -432,7 +430,7 @@ export const Header: React.FC = () => {
 
               {/* Dropdown Menu */}
               <div className={styles.profileDropdown}>
-                <Link to={usuario?.username || usuario?.user_metadata?.username ? `/perfil/${usuario?.username || usuario?.user_metadata?.username}` : "/perfil/editar"} className={styles.dropdownItem}>
+                <Link to={usuario?.username ? `/perfil/${usuario?.username}` : "/perfil/editar"} className={styles.dropdownItem}>
                   Ver perfil
                 </Link>
                 <Link to="/perfil/editar" className={styles.dropdownItem}>

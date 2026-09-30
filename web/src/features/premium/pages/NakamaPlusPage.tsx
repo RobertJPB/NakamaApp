@@ -5,16 +5,11 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../../lib/axios'
 import styles from './NakamaPlusPage.module.css'
 import {
-  Sparkles,
   ShieldCheck,
-  Palette,
-  BellOff,
-  Trophy,
   Check,
   Crown,
   CreditCard,
   Lock,
-  Library,
 } from 'lucide-react'
 
 const PLANES = [
@@ -62,7 +57,7 @@ export const NakamaPlusPage: React.FC = () => {
     }
   }
 
-  const esPremium = (usuario as any)?.esPremium || (usuario as any)?.isPlus
+  const esPremium = (usuario as { esPremium?: boolean, isPlus?: boolean })?.esPremium || (usuario as { esPremium?: boolean, isPlus?: boolean })?.isPlus
 
   return (
     <Layout>

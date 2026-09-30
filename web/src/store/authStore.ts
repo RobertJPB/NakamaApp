@@ -7,7 +7,7 @@ export interface UsuarioAutenticado extends UsuarioPerfil {
   email?: string
   rol?: string
   plan?: string
-  [key: string]: any // Permite campos extras dinámicos mientras se formalizan
+  [key: string]: unknown // Permite campos extras dinámicos mientras se formalizan
 }
 
 interface AuthState {

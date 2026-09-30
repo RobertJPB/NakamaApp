@@ -67,3 +67,36 @@ export const comentarioSchema = z.object({
   contenido: z.string().min(1, 'El comentario no puede estar vacío').max(500),
   padreId: z.string().nullish(),
 })
+
+export const reporteSchema = z.object({
+  reportadoId: z.string().optional(),
+  publicacionId: z.string().optional(),
+  comentarioId: z.string().optional(),
+  resenaId: z.string().optional(),
+  razon: z.string().min(1).max(1000),
+})
+
+export const bibliotecaSchema = z.object({
+  animeId: z.string().min(1),
+  estado: z.string().min(1),
+  calificacion: z.number().optional(),
+  episodiosVistos: z.number().optional(),
+  notas: z.string().optional(),
+})
+
+export const actualizarBibliotecaSchema = z.object({
+  estado: z.string().optional(),
+  calificacion: z.number().optional(),
+  episodiosVistos: z.number().optional(),
+  notas: z.string().optional(),
+})
+
+export const coleccionSchema = z.object({
+  nombre: z.string().min(1).max(100),
+  descripcion: z.string().max(1000).optional(),
+  esPublica: z.boolean().optional(),
+})
+
+export const coleccionAnimeSchema = z.object({
+  animeId: z.string().min(1),
+})

@@ -62,7 +62,7 @@ export function useComunidadDetalle(id: string | undefined, seccion?: string) {
   }
 
   const publicarMutation = useMutation({
-    mutationFn: async (datos: any) => api.post(`/api/comunidades/${id}/publicar`, datos),
+    mutationFn: async (datos: Record<string, unknown>) => api.post(`/api/comunidades/${id}/publicar`, datos),
     onSuccess: invalidaDetalle
   })
 
@@ -101,7 +101,7 @@ export function useComunidadDetalle(id: string | undefined, seccion?: string) {
     publicaciones: publicacionesData ?? [], 
     miembros: miembrosData ?? [], 
     cargando, 
-    publicar: (datos: any) => publicarMutation.mutateAsync(datos),
+    publicar: (datos: Record<string, unknown>) => publicarMutation.mutateAsync(datos),
     unirse: () => unirseMutation.mutateAsync(),
     salir: () => salirMutation.mutateAsync(),
     votar: (opcionId: string) => votarMutation.mutateAsync(opcionId),

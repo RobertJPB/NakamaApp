@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Layout }   from '../../../components/shared/Layout'
-import { Link, useNavigate }     from 'react-router-dom'
+
 import { api } from '../../../lib/axios'
 import { useAuthStore } from '../../../store/authStore'
 import { ComposerTrigger } from '../components/ComposerTrigger'
 import { ReviewModal } from '../../anime/components/ReviewModal'
-import { FeedItemInteractions } from '../components/FeedItemInteractions'
+
 import { NewsSection } from '../components/NewsSection'
 import { SuggestedUsers } from '../components/SuggestedUsers'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -15,7 +15,7 @@ import { ErrorBoundary } from '../../../components/shared/ErrorBoundary'
 
 
 
-const SpoilerText: React.FC<{ contenido: string, contieneSpoiler: boolean }> = ({ contenido, contieneSpoiler }) => {
+const SpoilerText: React.FC<{ contenido?: string, contieneSpoiler?: boolean }> = ({ contenido, contieneSpoiler }) => {
   const [mostrar, setMostrar] = useState(false);
   const [expandido, setExpandido] = useState(false);
   const [mostrarVerMas, setMostrarVerMas] = useState(false);
@@ -50,7 +50,7 @@ const SpoilerText: React.FC<{ contenido: string, contieneSpoiler: boolean }> = (
 }
 
 export const FeedPage: React.FC = () => {
-  const navigate             = useNavigate()
+
   const usuario              = useAuthStore(s => s.usuario)
   const queryClient          = useQueryClient()
 
@@ -86,7 +86,7 @@ export const FeedPage: React.FC = () => {
   // Edit State
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [editContenido, setEditContenido] = useState('')
-  const [editingResena, setEditingResena] = useState<any>(null)
+  const [editingResena, setEditingResena] = useState<{ id: string } | null>(null)
   
   // Custom modal state for deleting
   const [itemToDelete, setItemToDelete] = useState<{ id: string, tipo: string } | null>(null)
@@ -100,22 +100,22 @@ export const FeedPage: React.FC = () => {
       await queryClient.cancelQueries({ queryKey: ['feed'] })
       const prevFeed = queryClient.getQueryData(['feed'])
 
-      queryClient.setQueryData(['feed'], (old: any) => {
+      queryClient.setQueryData(['feed'], (old: { pages: { id: string, opciones?: { id: string, hasVoted?: boolean, votos: number }[], referencia?: { opciones?: { id: string, hasVoted?: boolean, votos: number }[], contenido?: string }, contenido?: string, referenciaId?: string, tipo?: string }[][] } | undefined) => {
         if (!old) return old
         return {
           ...old,
-          pages: old.pages.map((page: any[]) => page.map((entrada) => {
-            if (entrada.id === publicacionId && (entrada.opciones || entrada.referencia?.opciones)) {
-              const isRef = !!entrada.referencia?.opciones
-              const opts = isRef ? entrada.referencia.opciones : entrada.opciones
+          pages: old.pages.map((page: { id: string, opciones?: { id: string, hasVoted?: boolean, votos: number }[], referencia?: { opciones?: { id: string, hasVoted?: boolean, votos: number }[], contenido?: string }, contenido?: string, referenciaId?: string, tipo?: string }[]) => page.map((entrada) => {
+            if (entrada.id === publicacionId && (entrada.opciones || (entrada.referencia as any)?.opciones)) {
+              const isRef = !!(entrada.referencia as any)?.opciones
+              const opts = isRef ? (entrada.referencia as any).opciones : entrada.opciones
               
-              const votedOption = opts.find((o: any) => o.hasVoted)
+              const votedOption = opts?.find((o: { hasVoted?: boolean }) => o.hasVoted)
               let accion = 'voted'
               if (votedOption) {
                 accion = votedOption.id === opcionId ? 'unvoted' : 'changed'
               }
 
-              const updatedOptions = opts.map((o: any) => {
+              const updatedOptions = opts?.map((o: { id: string, hasVoted?: boolean, votos: number }) => {
                 if (accion === 'unvoted') {
                   if (o.id === opcionId) return { ...o, votos: Math.max(0, o.votos - 1), hasVoted: false }
                 } else if (accion === 'changed') {
@@ -150,11 +150,11 @@ export const FeedPage: React.FC = () => {
       await queryClient.cancelQueries({ queryKey: ['feed'] })
       const prevFeed = queryClient.getQueryData(['feed'])
 
-      queryClient.setQueryData(['feed'], (old: any) => {
+      queryClient.setQueryData(['feed'], (old: { pages: { id: string, referencia?: { contenido?: string }, contenido?: string }[][] } | undefined) => {
         if (!old) return old
         return {
           ...old,
-          pages: old.pages.map((page: any[]) => page.map((p) => {
+          pages: old.pages.map((page: { id: string, referencia?: { contenido?: string }, contenido?: string }[]) => page.map((p) => {
             if (p.id === id) {
               if (p.referencia) return { ...p, referencia: { ...p.referencia, contenido } }
               return { ...p, contenido }
@@ -178,11 +178,11 @@ export const FeedPage: React.FC = () => {
       await api.delete(`/api/feed/${tipo === 'resena' ? 'resena' : 'publicacion'}/${id}`)
     },
     onSuccess: (data, variables) => {
-      queryClient.setQueryData(['feed'], (old: any) => {
+      queryClient.setQueryData(['feed'], (old: { pages: { id: string }[][] } | undefined) => {
         if (!old) return old
         return {
           ...old,
-          pages: old.pages.map((page: any[]) => page.filter(e => e.id !== variables.id))
+          pages: old.pages.map((page: { id: string }[]) => page.filter(e => e.id !== variables.id))
         }
       })
     },
@@ -217,9 +217,16 @@ export const FeedPage: React.FC = () => {
     setItemToDelete(null)
   }
 
-  const reportar = (id: string) => {
+  const reportar = async (id: string) => {
     const r = window.prompt('Razón de la denuncia (spam, ofensivo, etc):')
-    if (r) alert('Denuncia enviada. Gracias por ayudar a mantener la comunidad segura.')
+    if (r) {
+      try {
+        await api.post('/api/reportes', { entidadId: id, tipoEntidad: 'publicacion', razon: r })
+        alert('Denuncia enviada. Gracias por ayudar a mantener la comunidad segura.')
+      } catch (e) {
+        alert('Error al enviar la denuncia.')
+      }
+    }
   }
 
   return (
@@ -241,34 +248,35 @@ export const FeedPage: React.FC = () => {
                     onClose={() => setModalAbierto(false)}
                     onSaved={(resultado) => {
                       setModalAbierto(false)
-                      queryClient.setQueryData(['feed'], (old: any) => {
+                      queryClient.setQueryData(['feed'], (old: { pages: Record<string, unknown>[][] } | undefined) => {
                         if (!old) return old
                         const newPages = [...old.pages]
                         if (newPages.length > 0) {
-                          const isResena = resultado.esResena
+                          const resData = resultado as any;
+                          const isResena = resData.esResena
                           const base = {
-                            ...resultado,
-                            actorUsername: usuario?.username || usuario?.user_metadata?.username,
-                            actorNombre: usuario?.nombreDisplay || usuario?.user_metadata?.nombreDisplay,
-                            actorAvatar: usuario?.avatarUrl || usuario?.user_metadata?.avatar_url,
-                            actorMarco: usuario?.marcoUrl || usuario?.user_metadata?.marcoUrl,
+                            ...resData,
+                            actorUsername: usuario?.username || (usuario as any)?.user_metadata?.username,
+                            actorNombre: usuario?.nombreDisplay || (usuario as any)?.user_metadata?.nombreDisplay,
+                            actorAvatar: usuario?.avatarUrl || (usuario as any)?.user_metadata?.avatar_url,
+                            actorMarco: usuario?.marcoUrl || (usuario as any)?.user_metadata?.marcoUrl,
                           }
                           const newEntry = isResena 
                             ? {
                                 ...base,
                                 tipo: 'resena',
-                                animeTitulo: resultado.anime?.titulo,
-                                externalId: resultado.animeId,
-                                animeImagen: resultado.anime?.imagenUrl
+                                animeTitulo: resData.anime?.titulo,
+                                externalId: resData.animeId,
+                                animeImagen: resData.anime?.imagenUrl
                               }
                             : {
                                 ...base,
-                                tipo: resultado.tipo || 'publicacion',
+                                tipo: resData.tipo || 'publicacion',
                                 referencia: {
-                                  tema: resultado.tema,
-                                  contenido: resultado.contenido,
-                                  opciones: resultado.opciones,
-                                  imagenUrl: resultado.imagenUrl
+                                  tema: resData.tema,
+                                  contenido: resData.contenido,
+                                  opciones: resData.opciones,
+                                  imagenUrl: resData.imagenUrl
                                 }
                               }
                           newPages[0] = [newEntry, ...newPages[0]]
@@ -328,7 +336,7 @@ export const FeedPage: React.FC = () => {
             <SuggestedUsers forceLoading={cargando} />
             <NewsSection title="Noticias en Tendencia" compact={true} forceLoading={cargando} />
           </aside>
-
+        </div>
         </div>
       </ErrorBoundary>
       
@@ -342,8 +350,8 @@ export const FeedPage: React.FC = () => {
               return {
                 ...old,
                 pages: old.pages.map((page: any[]) => page.map((p) => {
-                  if (p.referenciaId === res.id) return { ...p, referencia: res }
-                  if (p.id === res.id) return { ...p, ...res }
+                  if (p.referenciaId === (res as any).id) return { ...p, referencia: res }
+                  if (p.id === (res as any).id) return { ...p, ...(res as any) }
                   return p
                 }))
               }

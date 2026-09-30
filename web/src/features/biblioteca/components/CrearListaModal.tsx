@@ -13,14 +13,13 @@ export const CrearListaModal: React.FC<CrearListaModalProps> = ({ onClose, onCre
   const [nombre, setNombre] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [imagenFile, setImagenFile] = useState<File | null>(null)
-  const [imagenPreview, setImagenPreview] = useState<string | null>(null)
+
   const [subiendo, setSubiendo] = useState(false)
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) { setImagenFile(null); setImagenPreview(null); return }
+    if (!file) { setImagenFile(null); return }
     setImagenFile(file)
-    setImagenPreview(URL.createObjectURL(file))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -93,7 +92,9 @@ export const CrearListaModal: React.FC<CrearListaModalProps> = ({ onClose, onCre
 
           <div className={styles.modalFooter}>
             <button type="button" className={styles.btnCancel} onClick={onClose}>Cancelar</button>
-            <button type="submit" className={styles.btnSubmit} disabled={!nombre.trim()}>Crear Lista</button>
+            <button type="submit" className={styles.btnSubmit} disabled={!nombre.trim() || subiendo}>
+              {subiendo ? 'Creando...' : 'Crear Lista'}
+            </button>
           </div>
         </form>
       </div>

@@ -40,12 +40,12 @@ export function useBibliotecaManga(usuarioId: string | null) {
     queryClient.invalidateQueries({ queryKey: ['biblioteca-manga-columnas', usuarioId] })
   }
 
-  const agregar = async (mangaId: string, estado: string, propietarioId?: string, animeInfo?: any) => {
+  const agregar = async (mangaId: string, estado: string, propietarioId?: string) => {
     await api.post('/api/biblioteca-manga', { mangaId, estado, propietarioId })
     cargar()
   }
 
-  const actualizar = async (mangaId: string, datos: any, propietarioId?: string) => {
+  const actualizar = async (mangaId: string, datos: Record<string, unknown>, propietarioId?: string) => {
     await api.put(`/api/biblioteca-manga/${mangaId}`, { ...datos, propietarioId })
     cargar()
   }

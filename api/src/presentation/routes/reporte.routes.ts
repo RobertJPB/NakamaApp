@@ -3,11 +3,14 @@ import { ReporteController } from '../controllers/ReporteController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { isModOrAdmin } from '../../infrastructure/auth/RoleMiddleware'
 
+import { validate } from '../middlewares/validate.middleware'
+import { reporteSchema } from '../validations/schemas'
+
 const router = Router()
 const ctrl = new ReporteController()
 
 // Cualquier usuario autenticado puede reportar
-router.post('/', authMiddleware, ctrl.crear)
+router.post('/', authMiddleware, validate(reporteSchema), ctrl.crear)
 
 // Solo ADMIN / MOD pueden listar y resolver
 router.get('/', authMiddleware, isModOrAdmin, ctrl.listar)

@@ -33,7 +33,7 @@ export class PagosController {
       await stripeService.procesarWebhook(signature, req.body)
       res.json({ received: true })
     } catch (error: any) {
-      logger.error('Webhook error:', error.message)
+      logger.error({ err: error }, 'Webhook error:')
       res.status(400).send(`Webhook Error: ${error.message}`)
     }
   }

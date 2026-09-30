@@ -28,9 +28,9 @@ const TAB_CONFIG: Record<Tab, { label: string; icon: React.ReactNode; endpoint: 
 }
 
 // Normaliza la respuesta al mismo formato interno
-function normalizar(data: any[], tab: Tab): { externalId: string; titulo: string; imagenUrl: string; tipo?: string; anio?: number; calificacion: number; count?: number }[] {
+function normalizar(data: unknown[], tab: Tab): { externalId: string; titulo: string; imagenUrl: string; tipo?: string; anio?: number; calificacion: number; count?: number }[] {
   if (tab === 'puntuados') {
-    return (data as any[]).map(a => ({
+    return (data as { externalId: string, titulo: string, imagenUrl: string, tipo?: string, anio?: number, calificacionPromedio?: number | string }[]).map(a => ({
       externalId:   a.externalId,
       titulo:      a.titulo,
       imagenUrl:   a.imagenUrl,
@@ -40,7 +40,7 @@ function normalizar(data: any[], tab: Tab): { externalId: string; titulo: string
     }))
   }
   // mas-vistos / mas-gustados → { anime: {...}, count: number }
-  return (data as any[]).map(r => ({
+  return (data as { anime: { externalId: string, titulo: string, imagenUrl: string, tipo?: string, anio?: number, calificacionPromedio?: number | string }, count?: number }[]).map(r => ({
     externalId:   r.anime.externalId,
     titulo:      r.anime.titulo,
     imagenUrl:   r.anime.imagenUrl,

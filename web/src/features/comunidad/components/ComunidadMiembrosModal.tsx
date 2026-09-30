@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 import { Link } from 'react-router-dom'
 import { X, Crown, ShieldAlert, UserMinus } from 'lucide-react'
 import { useAuth } from '../../../hooks/useAuth'
@@ -7,7 +7,7 @@ import styles from './ComunidadMiembrosModal.module.css'
 interface Props {
   isOpen: boolean
   onClose: () => void
-  miembros: any[]
+  miembros: { rol?: string, usuario: { id: string, username: string, avatarUrl?: string, nombreDisplay?: string } }[]
   miRol: 'admin' | 'moderador' | 'miembro' | null
   onExpulsar: (usuarioId: string) => void
   onCambiarRol: (usuarioId: string, rol: string) => void

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { api } from '../../../lib/axios'
 import { Layout } from '../../../components/shared/Layout'
-import { Plus, Edit2, Trash2, Search, Tag, Image as ImageIcon, Link as LinkIcon, Save, X } from 'lucide-react'
+import { Plus, Edit2, Trash2, Search, Image as ImageIcon, Link as LinkIcon, Save, X } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import styles from './AdminMerchPage.module.css'
 import toast from 'react-hot-toast'

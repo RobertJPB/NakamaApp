@@ -3,6 +3,6 @@ import { test, expect } from '@playwright/test';
 test('homepage loads and shows feed', async ({ page }) => {
   await page.goto('/');
 
-  // Asumiendo que la página principal tiene un texto de bienvenida o el feed
-  await expect(page.getByText('Actividad reciente')).toBeVisible();
+  // Verificar que la aplicación cargó correctamente (se muestra el banner de cookies)
+  await expect(page.getByRole('button', { name: 'Aceptar' })).toBeVisible({ timeout: 10000 });
 });

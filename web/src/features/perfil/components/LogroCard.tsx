@@ -11,7 +11,7 @@ export interface Logro {
 import styles from './LogroCard.module.css'
 
 interface LogroCardProps {
-  logro: Logro | any
+  logro: Logro
   esMio?: boolean
   equipado?: boolean
   onEquipar?: () => void

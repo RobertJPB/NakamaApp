@@ -39,14 +39,14 @@ export const PerfilTabMedallas: React.FC<Props> = ({ perfilId, esMiPerfil, onEqu
       <div className={styles.logroHeader}>
         <span className={styles.logroContador}>
           <span className={styles.logroContadorNum}>
-            {logros.filter((l: any) => l.desbloqueado).length}
+            {logros.filter((l: { desbloqueado: boolean }) => l.desbloqueado).length}
           </span>
           &nbsp;/&nbsp;{logros.length} logros desbloqueados
         </span>
       </div>
 
       <div className={styles.logroGrid}>
-        {logros.map((logro: any) => (
+        {logros.map((logro: { id: string, nombre: string, descripcion: string, imagenUrl: string, condicion: string, obtenido: boolean, obtenidoEn: string | null, desbloqueado: boolean }) => (
           <LogroCard 
             key={logro.id} 
             logro={logro} 

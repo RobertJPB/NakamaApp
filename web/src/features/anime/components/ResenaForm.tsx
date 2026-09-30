@@ -26,8 +26,9 @@ export const ResenaForm: React.FC<ResenaFormProps> = ({ animeId, onCreada }) => 
         fechaVisto: fechaVisto || undefined, etiquetas 
       })
       setCalificacion(0); setContenido(''); setEtiquetasStr(''); setFechaVisto(''); onCreada?.()
-    } catch (e: any) {
-      const data = e.response?.data
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { detalles?: Record<string, string[]>, error?: string } } }
+      const data = err.response?.data
       if (data?.detalles) {
         const firstKey = Object.keys(data.detalles)[0]
         const firstErr = data.detalles[firstKey]?.[0]

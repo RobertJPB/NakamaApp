@@ -10,7 +10,7 @@ export function useAuth() {
   }
 
   const signUp = async (email: string, password: string, username: string, nombre: string) => {
-    const { data, error } = await supabase.auth.signUp({
+    const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -35,7 +35,7 @@ export function useAuth() {
           access_type: 'offline',
           prompt: 'consent'
         }
-      } as any
+      } as Parameters<typeof supabase.auth.signInWithOAuth>[0]['options']
     })
 
     if (error) {

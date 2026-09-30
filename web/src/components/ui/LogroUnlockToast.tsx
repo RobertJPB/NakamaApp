@@ -44,7 +44,7 @@ export const LogroUnlockToast: React.FC<LogroUnlockToastProps> = ({
       clearTimeout(exitTimer)
       clearTimeout(doneTimer)
     }
-  }, [])
+  }, [onDone])
 
   return (
     <div

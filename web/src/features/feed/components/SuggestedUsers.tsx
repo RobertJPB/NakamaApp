@@ -22,7 +22,7 @@ export const SuggestedUsers: React.FC<SuggestedUsersProps> = ({ forceLoading }) 
       const { data } = await api.get('/api/usuarios/sugeridos')
       let users = Array.isArray(data) ? data : []
       // Petición del usuario: ocultar a olasbb de las sugerencias
-      users = users.filter((u: any) => {
+      users = users.filter((u: { username?: string, nombreDisplay?: string }) => {
         const username = u.username?.toLowerCase() || ''
         const nombreDisplay = u.nombreDisplay?.toLowerCase() || ''
         return !username.includes('olasbb') && !nombreDisplay.includes('olasbb')
@@ -89,7 +89,7 @@ export const SuggestedUsers: React.FC<SuggestedUsersProps> = ({ forceLoading }) 
       </div>
 
       <div className={styles.list}>
-        {sugeridos.slice(0, 4).map((user: any) => {
+        {sugeridos.slice(0, 4).map((user: { id: string, username: string, avatarUrl?: string, nombreDisplay?: string }) => {
           const isFollowing = siguiendo[user.id]
           
           return (

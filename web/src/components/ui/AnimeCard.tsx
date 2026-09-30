@@ -2,7 +2,7 @@ import React from 'react'
 import styles from './AnimeCard.module.css'
 import { tipoAnimeLabel } from '../../lib/animeLabels'
 
-interface AnimeCardProps {
+export interface AnimeCardProps {
   externalId: string
   titulo:      string
   imagenUrl:   string

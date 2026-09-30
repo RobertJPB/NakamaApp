@@ -21,7 +21,7 @@ export const EditarListaModal: React.FC<EditarListaModalProps> = ({ lista, onClo
   const [nombre, setNombre] = useState(lista.nombre || '')
   const [descripcion, setDescripcion] = useState(lista.descripcion || '')
   const [imagenFile, setImagenFile] = useState<File | null>(null)
-  const [imagenPreview, setImagenPreview] = useState<string | null>(lista.imagenUrl || null)
+
   const [esPrivada, setEsPrivada] = useState(lista.esPrivada || false)
   const [subiendo, setSubiendo] = useState(false)
 
@@ -29,7 +29,6 @@ export const EditarListaModal: React.FC<EditarListaModalProps> = ({ lista, onClo
     const file = e.target.files?.[0]
     if (!file) { setImagenFile(null); return }
     setImagenFile(file)
-    setImagenPreview(URL.createObjectURL(file))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {

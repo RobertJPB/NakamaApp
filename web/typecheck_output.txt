@@ -1,0 +1,177 @@
+$ tsc --noEmit
+src/App.tsx(72,13): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+src/App.tsx(75,22): error TS2345: Argument of type 'UsuarioAutenticado | { id: string; email?: string | undefined; user_metadata?: { username?: string | undefined; nombre?: string | undefined; full_name?: string | undefined; avatar?: string | undefined; } | undefined; }' is not assignable to parameter of type 'UsuarioAutenticado | null'.
+  Type '{ id: string; email?: string | undefined; user_metadata?: { username?: string | undefined; nombre?: string | undefined; full_name?: string | undefined; avatar?: string | undefined; } | undefined; }' is missing the following properties from type 'UsuarioAutenticado': username, nombreDisplay, creadoEn, totalSeguidores, and 3 more.
+src/components/shared/Header.tsx(125,90): error TS2339: Property 'username' does not exist on type '{}'.
+src/components/shared/Header.tsx(401,70): error TS2339: Property 'username' does not exist on type '{}'.
+src/components/shared/Header.tsx(401,137): error TS2339: Property 'username' does not exist on type '{}'.
+src/components/shared/Header.tsx(410,81): error TS2339: Property 'nombre' does not exist on type '{}'.
+src/components/shared/Header.tsx(410,120): error TS2339: Property 'full_name' does not exist on type '{}'.
+src/components/shared/Header.tsx(410,162): error TS2339: Property 'name' does not exist on type '{}'.
+src/components/shared/Header.tsx(410,199): error TS2339: Property 'username' does not exist on type '{}'.
+src/components/shared/Header.tsx(410,240): error TS2339: Property 'preferred_username' does not exist on type '{}'.
+src/components/shared/Header.tsx(412,46): error TS2339: Property 'marco' does not exist on type '{}'.
+src/components/shared/Header.tsx(413,55): error TS2339: Property 'marco' does not exist on type '{}'.
+src/components/shared/Header.tsx(419,23): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/components/shared/Header.tsx(422,57): error TS2339: Property 'nombre' does not exist on type '{}'.
+src/components/shared/Header.tsx(433,72): error TS2339: Property 'username' does not exist on type '{}'.
+src/components/shared/Header.tsx(433,139): error TS2339: Property 'username' does not exist on type '{}'.
+src/features/anime/components/ResenaCard.tsx(200,36): error TS18048: 'resena.calificacion' is possibly 'undefined'.
+src/features/anime/components/ResenaCard.tsx(263,29): error TS18046: 'res' is of type 'unknown'.
+src/features/anime/components/ResenaCard.tsx(264,26): error TS18046: 'res' is of type 'unknown'.
+src/features/anime/components/ResenaCard.tsx(265,26): error TS18046: 'res' is of type 'unknown'.
+src/features/anime/components/ResenaCard.tsx(266,32): error TS18046: 'res' is of type 'unknown'.
+src/features/anime/components/ResenaCard.tsx(267,26): error TS18046: 'res' is of type 'unknown'.
+src/features/anime/components/ResenaCard.tsx(268,27): error TS18046: 'res' is of type 'unknown'.
+src/features/anime/components/ResenaCard.tsx(269,26): error TS18046: 'res' is of type 'unknown'.
+src/features/anime/components/ReviewModal.tsx(256,72): error TS2339: Property 'imagen' does not exist on type 'ReviewModalAnime'.
+src/features/anime/components/ReviewModal.tsx(272,73): error TS2339: Property 'anio' does not exist on type 'ReviewModalAnime'.
+src/features/anime/pages/AnimeTiendaPage.tsx(196,38): error TS2345: Argument of type '(f: { titulo: string; precio: string; imagenUrl: string; url: string; tienda: string; categoria: "mangas" | "posters" | "figuras" | "ropa"; }) => { categoria: "mangas" | "posters" | "figuras" | "ropa" | undefined; ... 4 more ...; tienda: string; }' is not assignable to parameter of type 'SetStateAction<{ titulo: string; precio: string; imagenUrl: string; url: string; tienda: string; categoria: "mangas" | "posters" | "figuras" | "ropa"; }>'.
+  Type '(f: { titulo: string; precio: string; imagenUrl: string; url: string; tienda: string; categoria: "mangas" | "posters" | "figuras" | "ropa"; }) => { categoria: "mangas" | "posters" | "figuras" | "ropa" | undefined; ... 4 more ...; tienda: string; }' is not assignable to type '(prevState: { titulo: string; precio: string; imagenUrl: string; url: string; tienda: string; categoria: "mangas" | "posters" | "figuras" | "ropa"; }) => { titulo: string; precio: string; imagenUrl: string; url: string; tienda: string; categoria: "mangas" | ... 2 more ... | "ropa"; }'.
+    Call signature return types '{ categoria: "mangas" | "posters" | "figuras" | "ropa" | undefined; titulo: string; precio: string; imagenUrl: string; url: string; tienda: string; }' and '{ titulo: string; precio: string; imagenUrl: string; url: string; tienda: string; categoria: "mangas" | "posters" | "figuras" | "ropa"; }' are incompatible.
+      The types of 'categoria' are incompatible between these types.
+        Type '"mangas" | "posters" | "figuras" | "ropa" | undefined' is not assignable to type '"mangas" | "posters" | "figuras" | "ropa"'.
+          Type 'undefined' is not assignable to type '"mangas" | "posters" | "figuras" | "ropa"'.
+src/features/anime/pages/CalendarioPage.tsx(105,13): error TS2322: Type 'unknown[]' is not assignable to type '{ mal_id?: string | number | undefined; title?: string | undefined; }[]'.
+  Type 'unknown' is not assignable to type '{ mal_id?: string | number | undefined; title?: string | undefined; }'.
+src/features/anime/pages/CalendarioPage.tsx(217,15): error TS2322: Type 'unknown[]' is not assignable to type '{ mal_id?: string | number | undefined; title?: string | undefined; }[]'.
+  Type 'unknown' is not assignable to type '{ mal_id?: string | number | undefined; title?: string | undefined; }'.
+src/features/anime/pages/DescubrirPage.tsx(346,27): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/anime/pages/DescubrirPage.tsx(347,27): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/anime/pages/DescubrirPage.tsx(348,27): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/anime/pages/DescubrirPage.tsx(350,27): error TS2322: Type 'string | number | undefined' is not assignable to type 'number | undefined'.
+  Type 'string' is not assignable to type 'number'.
+src/features/auth/pages/AuthPage.tsx(20,57): error TS2769: No overload matches this call.
+  Overload 1 of 4, '(value: string | number | Date): Date', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'string | number | Date'.
+  Overload 2 of 4, '(value: string | number): Date', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'string | number'.
+src/features/biblioteca/components/RuletaModal.tsx(126,24): error TS18048: 'entrada.estados.length' is possibly 'undefined'.
+src/features/biblioteca/components/RuletaModal.tsx(127,62): error TS18048: 'entrada.estados' is possibly 'undefined'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(95,26): error TS2345: Argument of type '(prev: { id: string; nombre: string; descripcion?: string; imagenUrl?: string; esPrivada?: boolean; esGuardada?: boolean; esColaborativa?: boolean; propietario?: { id: string; }; } | null) => { ...; } | null' is not assignable to parameter of type '{ id: string; nombre: string; descripcion?: string | undefined; imagenUrl?: string | undefined; esPrivada?: boolean | undefined; esGuardada?: boolean | undefined; esColaborativa?: boolean | undefined; propietario?: { ...; } | undefined; }'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(123,41): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(134,47): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(140,45): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(145,70): error TS2554: Expected 2-3 arguments, but got 4.
+src/features/biblioteca/pages/BibliotecaPage.tsx(146,43): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(154,66): error TS18047: 'listaSeleccionada' is possibly 'null'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(446,23): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(447,23): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(448,23): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(450,70): error TS2367: This comparison appears to be unintentional because the types '"anime"' and '"manga"' have no overlap.
+src/features/biblioteca/pages/BibliotecaPage.tsx(455,47): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(455,92): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(549,37): error TS2538: Type 'undefined' cannot be used as an index type.
+src/features/biblioteca/pages/BibliotecaPage.tsx(551,40): error TS2538: Type 'undefined' cannot be used as an index type.
+src/features/biblioteca/pages/BibliotecaPage.tsx(573,11): error TS2322: Type '{ externalId?: string | number | undefined; }' is not assignable to type 'ReviewModalAnime'.
+  Types of property 'externalId' are incompatible.
+    Type 'string | number | undefined' is not assignable to type 'string | undefined'.
+      Type 'number' is not assignable to type 'string'.
+src/features/biblioteca/pages/BibliotecaPage.tsx(576,24): error TS2345: Argument of type '(prev: { calificacion?: number | undefined; anime?: { externalId: string; } | undefined; manga?: { externalId: string; } | undefined; }[]) => unknown[]' is not assignable to parameter of type 'SetStateAction<{ calificacion?: number | undefined; anime?: { externalId: string; } | undefined; manga?: { externalId: string; } | undefined; }[]>'.
+  Type '(prev: { calificacion?: number | undefined; anime?: { externalId: string; } | undefined; manga?: { externalId: string; } | undefined; }[]) => unknown[]' is not assignable to type '(prevState: { calificacion?: number | undefined; anime?: { externalId: string; } | undefined; manga?: { externalId: string; } | undefined; }[]) => { calificacion?: number | undefined; anime?: { ...; } | undefined; manga?: { ...; } | undefined; }[]'.
+    Type 'unknown[]' is not assignable to type '{ calificacion?: number | undefined; anime?: { externalId: string; } | undefined; manga?: { externalId: string; } | undefined; }[]'.
+      Type 'unknown' is not assignable to type '{ calificacion?: number | undefined; anime?: { externalId: string; } | undefined; manga?: { externalId: string; } | undefined; }'.
+src/features/colecciones/pages/ColeccionesPage.tsx(177,19): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/colecciones/pages/ColeccionesPage.tsx(178,19): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/colecciones/pages/ColeccionesPage.tsx(179,19): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/colecciones/pages/ColeccionesPage.tsx(181,19): error TS2322: Type 'string | number | undefined' is not assignable to type 'number | undefined'.
+  Type 'string' is not assignable to type 'number'.
+src/features/comunidad/components/PublicacionCard.tsx(124,15): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/features/comunidad/components/PublicacionCard.tsx(127,61): error TS2339: Property 'nombre' does not exist on type '{}'.
+src/features/comunidad/components/PublicacionCard.tsx(253,9): error TS2322: Type 'unknown[] | undefined' is not assignable to type 'Comentario[] | undefined'.
+  Type 'unknown[]' is not assignable to type 'Comentario[]'.
+    Type 'unknown' is not assignable to type 'Comentario'.
+src/features/configuracion/pages/ConfiguracionPage.tsx(50,78): error TS2339: Property 'nombre' does not exist on type '{}'.
+src/features/configuracion/pages/ConfiguracionPage.tsx(51,73): error TS2339: Property 'username' does not exist on type '{}'.
+src/features/configuracion/pages/ConfiguracionPage.tsx(147,13): error TS2698: Spread types may only be created from object types.
+src/features/feed/components/ComposerTrigger.tsx(17,32): error TS2339: Property 'avatar_url' does not exist on type '{}'.
+src/features/feed/components/ComposerTrigger.tsx(17,69): error TS2339: Property 'avatar_url' does not exist on type '{}'.
+src/features/feed/components/ComposerTrigger.tsx(17,116): error TS2339: Property 'avatar_url' does not exist on type '{}'.
+src/features/feed/components/ComposerTrigger.tsx(26,138): error TS2339: Property 'username' does not exist on type '{}'.
+src/features/feed/components/ComposerTrigger.tsx(29,9): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/features/feed/components/ComposerTrigger.tsx(30,16): error TS2322: Type '{}' is not assignable to type 'string'.
+src/features/feed/components/FeedItemInteractions.tsx(156,19): error TS2345: Argument of type '(prev: Comentario[]) => (Comentario | { id: string; contenido: string; padreId: string | null; creadoEn: string; usuario: UsuarioAutenticado | null; })[]' is not assignable to parameter of type 'SetStateAction<Comentario[]>'.
+  Type '(prev: Comentario[]) => (Comentario | { id: string; contenido: string; padreId: string | null; creadoEn: string; usuario: UsuarioAutenticado | null; })[]' is not assignable to type '(prevState: Comentario[]) => Comentario[]'.
+    Type '(Comentario | { id: string; contenido: string; padreId: string | null; creadoEn: string; usuario: UsuarioAutenticado | null; })[]' is not assignable to type 'Comentario[]'.
+      Type 'Comentario | { id: string; contenido: string; padreId: string | null; creadoEn: string; usuario: UsuarioAutenticado | null; }' is not assignable to type 'Comentario'.
+        Type '{ id: string; contenido: string; padreId: string | null; creadoEn: string; usuario: UsuarioAutenticado | null; }' is not assignable to type 'Comentario'.
+          Types of property 'usuario' are incompatible.
+            Type 'UsuarioAutenticado | null' is not assignable to type '{ id: string; username: string; nombreDisplay?: string | undefined; avatarUrl?: string | undefined; marcoUrl?: string | undefined; } | undefined'.
+              Type 'null' is not assignable to type '{ id: string; username: string; nombreDisplay?: string | undefined; avatarUrl?: string | undefined; marcoUrl?: string | undefined; } | undefined'.
+src/features/feed/components/PostCard.tsx(145,26): error TS18048: 'opciones' is possibly 'undefined'.
+src/features/feed/components/PostCard.tsx(204,13): error TS2322: Type 'unknown[] | undefined' is not assignable to type 'Comentario[] | undefined'.
+  Type 'unknown[]' is not assignable to type 'Comentario[]'.
+    Type 'unknown' is not assignable to type 'Comentario'.
+src/features/feed/components/PostCard.tsx(235,32): error TS2532: Object is possibly 'undefined'.
+src/features/feed/components/ReviewComposer.tsx(57,42): error TS18048: 'animeSeleccionado.externalId' is possibly 'undefined'.
+src/features/feed/pages/FeedPage.tsx(110,36): error TS18048: 'entrada.referencia' is possibly 'undefined'.
+src/features/feed/pages/FeedPage.tsx(112,35): error TS18048: 'opts' is possibly 'undefined'.
+src/features/feed/pages/FeedPage.tsx(118,38): error TS18048: 'opts' is possibly 'undefined'.
+src/features/feed/pages/FeedPage.tsx(248,44): error TS18046: 'resultado' is of type 'unknown'.
+src/features/feed/pages/FeedPage.tsx(250,29): error TS2698: Spread types may only be created from object types.
+src/features/feed/pages/FeedPage.tsx(251,89): error TS2339: Property 'username' does not exist on type '{}'.
+src/features/feed/pages/FeedPage.tsx(252,92): error TS2339: Property 'nombreDisplay' does not exist on type '{}'.
+src/features/feed/pages/FeedPage.tsx(253,88): error TS2339: Property 'avatar_url' does not exist on type '{}'.
+src/features/feed/pages/FeedPage.tsx(254,86): error TS2339: Property 'marcoUrl' does not exist on type '{}'.
+src/features/feed/pages/FeedPage.tsx(260,46): error TS18046: 'resultado' is of type 'unknown'.
+src/features/feed/pages/FeedPage.tsx(261,45): error TS18046: 'resultado' is of type 'unknown'.
+src/features/feed/pages/FeedPage.tsx(262,46): error TS18046: 'resultado' is of type 'unknown'.
+src/features/feed/pages/FeedPage.tsx(266,39): error TS18046: 'resultado' is of type 'unknown'.
+src/features/feed/pages/FeedPage.tsx(268,41): error TS18046: 'resultado' is of type 'unknown'.
+src/features/feed/pages/FeedPage.tsx(269,46): error TS18046: 'resultado' is of type 'unknown'.
+src/features/feed/pages/FeedPage.tsx(270,45): error TS18046: 'resultado' is of type 'unknown'.
+src/features/feed/pages/FeedPage.tsx(271,46): error TS18046: 'resultado' is of type 'unknown'.
+src/features/feed/pages/FeedPage.tsx(300,21): error TS2739: Type '{ [key: string]: unknown; id: string; }' is missing the following properties from type '{ id: string; tipo: string; actorUsername?: string | undefined; actorAvatar?: string | undefined; actorMarco?: string | undefined; comunidadNombre?: string | undefined; comunidadId?: string | undefined; ... 20 more ...; calificacion?: number | undefined; }': tipo, creadoEn
+src/features/feed/pages/FeedPage.tsx(311,21): error TS2322: Type 'Dispatch<SetStateAction<{ id: string; } | null>>' is not assignable to type '(val: unknown) => void'.
+  Types of parameters 'value' and 'val' are incompatible.
+    Type 'unknown' is not assignable to type 'SetStateAction<{ id: string; } | null>'.
+src/features/feed/pages/FeedPage.tsx(314,21): error TS2322: Type 'FC<{ contenido: string; contieneSpoiler: boolean; }>' is not assignable to type 'FC<{ contenido?: string | undefined; contieneSpoiler?: boolean | undefined; }>'.
+  Types of parameters 'props' and 'props' are incompatible.
+    Type '{ contenido?: string | undefined; contieneSpoiler?: boolean | undefined; }' is not assignable to type '{ contenido: string; contieneSpoiler: boolean; }'.
+      Types of property 'contenido' are incompatible.
+        Type 'string | undefined' is not assignable to type 'string'.
+          Type 'undefined' is not assignable to type 'string'.
+src/features/feed/pages/FeedPage.tsx(345,42): error TS18046: 'res' is of type 'unknown'.
+src/features/feed/pages/FeedPage.tsx(346,32): error TS18046: 'res' is of type 'unknown'.
+src/features/feed/pages/FeedPage.tsx(346,55): error TS2698: Spread types may only be created from object types.
+src/features/perfil/components/PerfilTabActividad.tsx(65,17): error TS2353: Object literal may only specify known properties, and 'marcoUrl' does not exist in type '{ id: string; username?: string | undefined; avatarUrl?: string | undefined; nombreDisplay?: string | undefined; logroDestacado?: unknown; }'.
+src/features/perfil/components/PerfilTabActividad.tsx(67,15): error TS2322: Type '{ anime: { titulo: string | undefined; externalId: string | undefined; imagenUrl: string | undefined; }; calificacion: number | undefined; } | null' is not assignable to type '{ contieneSpoiler?: boolean | undefined; anime?: { titulo?: string | undefined; imagenUrl?: string | undefined; } | undefined; calificacion?: number | undefined; } | undefined'.
+  Type 'null' is not assignable to type '{ contieneSpoiler?: boolean | undefined; anime?: { titulo?: string | undefined; imagenUrl?: string | undefined; } | undefined; calificacion?: number | undefined; } | undefined'.
+src/features/perfil/components/PerfilTabListas.tsx(114,43): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/features/perfil/components/PerfilTabListas.tsx(116,43): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/features/perfil/components/PerfilTabListas.tsx(144,43): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/features/perfil/components/PerfilTabListas.tsx(289,25): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/perfil/components/PerfilTabListas.tsx(290,25): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/perfil/components/PerfilTabListas.tsx(291,25): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/features/perfil/components/PerfilTabListas.tsx(314,83): error TS18048: 'entrada.anime' is possibly 'undefined'.
+src/features/perfil/components/PerfilTabResenas.tsx(73,13): error TS2739: Type '{ id: string; }' is missing the following properties from type 'Resena': usuarioId, creadoEn
+src/features/tierlist/pages/TierListPage.tsx(563,40): error TS2345: Argument of type '(res: { externalId: string; titulo: string; imagenUrl: string; animeTitulo?: string; }) => React.JSX.Element' is not assignable to parameter of type '(value: { id: string; externalId: string; titulo: string; imagenUrl: string | undefined; esPersonaje: boolean; animeTitulo: string | undefined; }, index: number, array: { id: string; externalId: string; titulo: string; imagenUrl: string | undefined; esPersonaje: boolean; animeTitulo: string | undefined; }[]) => Elem...'.
+  Types of parameters 'res' and 'value' are incompatible.
+    Type '{ id: string; externalId: string; titulo: string; imagenUrl: string | undefined; esPersonaje: boolean; animeTitulo: string | undefined; }' is not assignable to type '{ externalId: string; titulo: string; imagenUrl: string; animeTitulo?: string | undefined; }'.
+      Types of property 'imagenUrl' are incompatible.
+        Type 'string | undefined' is not assignable to type 'string'.
+          Type 'undefined' is not assignable to type 'string'.
+src/features/tierlist/pages/TierListPage.tsx(564,145): error TS2345: Argument of type '{ externalId: string; titulo: string; imagenUrl: string; animeTitulo?: string | undefined; }' is not assignable to parameter of type 'TierItem'.
+  Property 'id' is missing in type '{ externalId: string; titulo: string; imagenUrl: string; animeTitulo?: string | undefined; }' but required in type 'TierItem'.
+src/features/tierlist/pages/TierListPage.tsx(582,135): error TS2345: Argument of type '{ externalId: string; titulo: string; imagenUrl: string; }' is not assignable to parameter of type 'TierItem'.
+  Property 'id' is missing in type '{ externalId: string; titulo: string; imagenUrl: string; }' but required in type 'TierItem'.
+src/hooks/useNotificaciones.ts(38,15): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+[ELIFECYCLE] Command failed with exit code 2.

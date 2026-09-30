@@ -30,8 +30,8 @@ export const PerfilTabResenas: React.FC<Props> = ({ perfilId, esMiPerfil }) => {
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ['resenas-usuario', perfilId] })
       const previousResenas = queryClient.getQueryData(['resenas-usuario', perfilId])
-      queryClient.setQueryData(['resenas-usuario', perfilId], (old: any) => 
-        old ? old.filter((x: any) => x.id !== id) : []
+      queryClient.setQueryData(['resenas-usuario', perfilId], (old: { id: string }[] | undefined) => 
+        old ? old.filter((x: { id: string }) => x.id !== id) : []
       )
       return { previousResenas }
     },
@@ -67,10 +67,10 @@ export const PerfilTabResenas: React.FC<Props> = ({ perfilId, esMiPerfil }) => {
           )}
         </div>
       ) : (
-        resenas.map((r: any) => (
+        resenas.map((r: { id: string }) => (
           <ResenaCard
             key={r.id}
-            resena={r}
+            resena={r as any}
             onDeleted={(id: string) => deleteMutation.mutate(id)}
           />
         ))

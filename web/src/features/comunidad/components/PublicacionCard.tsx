@@ -9,14 +9,13 @@ import DOMPurify from 'dompurify'
 import styles from './PublicacionCard.module.css'
 
 interface Props { 
-  publicacion: any; 
-  onComentado?: () => void; 
+  publicacion: { id: string, tipo?: string, contenido?: string, titulo?: string, opciones?: { id: string, texto?: string, votos?: number, imagenUrl?: string, votosUsuarios?: { usuarioId: string }[] }[], resena?: { contieneSpoiler?: boolean, anime?: { titulo?: string, imagenUrl?: string }, calificacion?: number }, resenaPersonaje?: { contieneSpoiler?: boolean, contenido?: string, personajeImagen?: string, personajeNombre?: string, calificacion?: number }, imagenUrl?: string, totalLikes?: number, totalComentarios?: number, comentarios?: unknown[], hasLiked?: boolean, usuario?: { id: string, username?: string, avatarUrl?: string, nombreDisplay?: string, logroDestacado?: unknown }, creadoEn: string, comunidad?: { nombre?: string }, comunidadId?: string }; 
   onVotar?: (opcionId: string) => void;
   miRol?: 'admin' | 'moderador' | 'miembro' | null;
   onEliminar?: (pubId: string) => void;
 }
 
-export const PublicacionCard: React.FC<Props> = ({ publicacion, onComentado, onVotar, miRol, onEliminar }) => {
+export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, onEliminar }) => {
   const { estaAutenticado, usuario } = useAuth()
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [editando,    setEditando]    = useState(false)
@@ -75,12 +74,12 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onComentado, onV
     if (!publicacion.opciones) return null
     
     // Check if current user voted
-    const votedOption = publicacion.opciones.find((o: any) => o.votosUsuarios?.some((v: any) => v.usuarioId === usuario?.id))
-    const totalVotos = publicacion.opciones.reduce((acc: number, o: any) => acc + (o.votos ?? 0), 0)
+    const votedOption = publicacion.opciones.find((o: { id: string, votosUsuarios?: { usuarioId: string }[] }) => o.votosUsuarios?.some((v: { usuarioId: string }) => v.usuarioId === usuario?.id))
+    const totalVotos = publicacion.opciones.reduce((acc: number, o: { votos?: number }) => acc + (o.votos ?? 0), 0)
 
     return (
       <div className={styles.encuestaContainer}>
-        {publicacion.opciones.map((o: any) => {
+        {publicacion.opciones.map((o: { id: string, texto?: string, votos?: number, imagenUrl?: string }) => {
           const isVoted = votedOption?.id === o.id
           const percentage = totalVotos > 0 ? Math.round(((o.votos ?? 0) / totalVotos) * 100) : 0
           
@@ -122,11 +121,11 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onComentado, onV
           <div>
             <p className={styles.nombre} style={{ display: 'flex', alignItems: 'center' }}>
               {publicacion.usuario?.nombreDisplay}
-              {publicacion.usuario?.logroDestacado && (
+              {!!(publicacion.usuario?.logroDestacado as { nombre?: string }) && (
                 <span 
                   style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 14, height: 14 }}
-                  title={publicacion.usuario.logroDestacado.nombre}
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPixelSvgForLogro(publicacion.usuario.logroDestacado)) }}
+                  title={(publicacion.usuario?.logroDestacado as { nombre: string })?.nombre}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPixelSvgForLogro(publicacion.usuario?.logroDestacado as any)) }}
                 />
               )}
             </p>
@@ -251,7 +250,7 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onComentado, onV
         itemId={publicacion.id}
         initialLikes={publicacion.totalLikes ?? 0}
         initialCommentsCount={publicacion.totalComentarios ?? 0}
-        initialComments={publicacion.comentarios}
+        initialComments={publicacion.comentarios as any}
         initialHasLiked={publicacion.hasLiked ?? false}
         isOwner={publicacion.usuario?.id === usuario?.id || miRol === 'admin' || miRol === 'moderador'}
         onDeleted={onEliminar || (() => {})}

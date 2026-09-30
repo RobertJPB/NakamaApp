@@ -52,7 +52,7 @@ export class StripeService {
     try {
       event = this.stripe.webhooks.constructEvent(rawBody, firma, env.STRIPE_WEBHOOK_SECRET)
     } catch (err: any) {
-      logger.error(`Webhook Error: ${err.message}`)
+      logger.error({ err }, 'Webhook Error')
       throw new Error('Firma de webhook inválida')
     }
 

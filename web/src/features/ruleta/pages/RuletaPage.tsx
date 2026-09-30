@@ -33,8 +33,8 @@ export const RuletaPage: React.FC = () => {
   const [generoAbierto, setGeneroAbierto] = useState(false)
 
   const [girando, setGirando] = useState(false)
-  const [resultado, setResultado] = useState<any | null>(null)
-  const [itemsCarrusel, setItemsCarrusel] = useState<any[]>([])
+  const [resultado, setResultado] = useState<{ animeId: string, anime?: { titulo?: string, imagenUrl?: string, tipo?: string, anio?: number, generos?: string[] } } | null>(null)
+  const [itemsCarrusel, setItemsCarrusel] = useState<{ animeId: string, anime?: { titulo?: string, imagenUrl?: string, tipo?: string, anio?: number, generos?: string[] } }[]>([])
   const [offset, setOffset] = useState(0)
 
   // Pool de animes desde AniList para modo "todos" via React Query
@@ -43,7 +43,7 @@ export const RuletaPage: React.FC = () => {
     queryFn: async () => {
       const randomStart = Math.ceil(Math.random() * 20) + 1
       const paginas = [1, 2, 3, 4, randomStart, randomStart + 1]
-      const params: any = { perPage: 21 }
+      const params: Record<string, unknown> = { perPage: 21 }
       if (generoAbierto && generoSeleccionado) {
         params.genero = generoSeleccionado
       }
@@ -52,7 +52,7 @@ export const RuletaPage: React.FC = () => {
         paginas.map(p => api.get('/api/animes/populares', { params: { ...params, page: p } }).catch(() => ({ data: [] })))
       )
 
-      const todos = resultados.flatMap(r => r.data).map((a: any) => ({
+      const todos = resultados.flatMap(r => r.data).map((a: { externalId: string, titulo: string, imagenUrl: string, tipo?: string, anio?: number, generos?: string[] }) => ({
         animeId: a.externalId,
         anime: { titulo: a.titulo, imagenUrl: a.imagenUrl, tipo: a.tipo, anio: a.anio, generos: a.generos }
       }))
@@ -71,7 +71,7 @@ export const RuletaPage: React.FC = () => {
   const animesDisponibles = React.useMemo(() => {
     let base = modo === 'todos' ? animesAniList : lista
     if (modo === 'lista' && listaSeleccionada) {
-      base = lista.filter((e: any) => e.estados?.includes(listaSeleccionada))
+      base = lista.filter((e: { estados?: string[] }) => e.estados?.includes(listaSeleccionada))
     }
     
     if (generoAbierto && generoSeleccionado) {
@@ -82,7 +82,7 @@ export const RuletaPage: React.FC = () => {
         // En "lista", filtramos localmente (el backend guardó los géneros en español)
         const generoObj = GENEROS.find(g => g.key === generoSeleccionado)
         const generoLabel = generoObj ? generoObj.label.toLowerCase() : generoSeleccionado.toLowerCase()
-        return base.filter((e: any) =>
+        return base.filter((e: { anime?: { generos?: string[] } }) =>
           e.anime?.generos?.some((g: string) => {
             const gLower = g.toLowerCase()
             return gLower.includes(generoLabel) || gLower.includes(generoSeleccionado.toLowerCase())
@@ -99,7 +99,7 @@ export const RuletaPage: React.FC = () => {
     if (columnas.length > 0 && !listaSeleccionada) {
       setListaSeleccionada(columnas[0].nombre)
     }
-  }, [columnas])
+  }, [columnas, listaSeleccionada])
 
   // Actualizar preview cuando cargan los datos por primera vez (ej. animesDisponibles se llena)
   React.useEffect(() => {
@@ -107,7 +107,7 @@ export const RuletaPage: React.FC = () => {
       setItemsCarrusel(animesDisponibles.slice(0, 5))
       setOffset(0)
     }
-  }, [animesDisponibles])
+  }, [animesDisponibles, girando, resultado])
 
   // Resetear la ruleta cuando el usuario cambia explícitamente algún filtro
   React.useEffect(() => {
@@ -116,7 +116,7 @@ export const RuletaPage: React.FC = () => {
       setItemsCarrusel(animesDisponibles.slice(0, 5))
       setOffset(0)
     }
-  }, [modo, listaSeleccionada, generoSeleccionado, generoAbierto])
+  }, [modo, listaSeleccionada, generoSeleccionado, generoAbierto, animesDisponibles, girando])
 
   const prepararRuleta = () => {
     if (animesDisponibles.length === 0) return
@@ -126,9 +126,9 @@ export const RuletaPage: React.FC = () => {
 
     const totalItemsVisuales = 65
     const posGanador = 60
-    const carrusel: any[] = []
+    const carrusel: { animeId: string, anime?: { titulo?: string, imagenUrl?: string, tipo?: string, anio?: number, generos?: string[] } }[] = []
 
-    let lastItem: any = null
+    let lastItem: string | null = null
     for (let i = 0; i < totalItemsVisuales; i++) {
       if (i === posGanador) {
         carrusel.push(ganador)
@@ -204,8 +204,8 @@ export const RuletaPage: React.FC = () => {
               onChange={e => setListaSeleccionada(e.target.value)}
               disabled={girando || cargando}
             >
-              {columnas.map((col: any) => {
-                const count = lista.filter((e: any) => e.estados?.includes(col.nombre)).length
+              {columnas.map((col: { id: string, nombre: string }) => {
+                const count = lista.filter((e: { estados?: string[] }) => e.estados?.includes(col.nombre)).length
                 return (
                   <option key={col.id} value={col.nombre}>
                     {col.nombre} ({count})

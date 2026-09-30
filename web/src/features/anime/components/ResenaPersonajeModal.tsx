@@ -4,10 +4,10 @@ import { X } from 'lucide-react'
 import styles from './ReviewModal.module.css'
 
 interface ResenaPersonajeModalProps {
-  personaje: any
+  personaje: { id: string; nombre: string; imagenUrl?: string }
   animeId: string
   onClose: () => void
-  onSaved: (resena: any) => void
+  onSaved: (resena: unknown) => void
 }
 
 export const ResenaPersonajeModal: React.FC<ResenaPersonajeModalProps> = ({
@@ -46,9 +46,10 @@ export const ResenaPersonajeModal: React.FC<ResenaPersonajeModalProps> = ({
       })
       onSaved(data)
       onClose()
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err)
-      setError(err.response?.data?.error || 'Ocurrió un error al guardar la reseña.')
+      const e = err as { response?: { data?: { error?: string } } }
+      setError(e.response?.data?.error || 'Ocurrió un error al guardar la reseña.')
     } finally {
       setIsSubmitting(false)
     }

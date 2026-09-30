@@ -5,13 +5,12 @@ import { useBiblioteca }   from '../../../hooks/useBiblioteca'
 import { useBibliotecaManga } from '../../../hooks/useBibliotecaManga'
 import { useAuthStore }    from '../../../store/authStore'
 import { api }             from '../../../lib/axios'
-import { tipoAnimeLabel }  from '../../../lib/animeLabels'
 import styles              from './BibliotecaPage.module.css'
 import { AnimeCard }       from '../../../components/ui/AnimeCard'
 import { ReviewModal }     from '../../anime/components/ReviewModal'
 import { CrearListaModal } from '../components/CrearListaModal'
 import { EditarListaModal } from '../components/EditarListaModal'
-import { Heart, Clock, Eye, CheckSquare, Tv, Film, Trash2, X, ChevronLeft, Settings } from 'lucide-react'
+import { Heart, Clock, Eye, CheckSquare, Tv, Film, Trash2, Settings } from 'lucide-react'
 
 // Función para determinar el ícono según el nombre de la lista
 const getIconForList = (nombre: string) => {
@@ -28,7 +27,7 @@ const getIconForList = (nombre: string) => {
 export const BibliotecaPage: React.FC = () => {
   const navigate = useNavigate()
   const usuario = useAuthStore(s => s.usuario)
-  const [tipoBiblioteca, setTipoBiblioteca] = useState<'anime' | 'manga'>('anime')
+  const tipoBiblioteca = 'anime'
   const animeBib = useBiblioteca(usuario?.id ?? null)
   const mangaBib = useBibliotecaManga(usuario?.id ?? null)
   
@@ -39,7 +38,7 @@ export const BibliotecaPage: React.FC = () => {
   const [showEditarModal, setShowEditarModal] = useState(false)
   
   const [searchParams, setSearchParams] = useSearchParams()
-  const [_listaSeleccionada, _setListaSeleccionada] = useState<any | null>(null)
+  const [_listaSeleccionada, _setListaSeleccionada] = useState<{ id: string, nombre: string, descripcion?: string, imagenUrl?: string, esPrivada?: boolean, esGuardada?: boolean, esColaborativa?: boolean, propietario?: { id: string } } | null>(null)
   const [confirmBiblModal, setConfirmBiblModal] = useState<{ animeId: string; propietarioId: string; listaNombre: string } | null>(null)
 
   useEffect(() => {
@@ -47,13 +46,13 @@ export const BibliotecaPage: React.FC = () => {
     if (!listQuery) {
       _setListaSeleccionada(null)
     } else if (columnas.length > 0 && !_listaSeleccionada) {
-      const found = columnas.find((c: any) => c.nombre === listQuery)
+      const found = columnas.find((c: { nombre: string }) => c.nombre === listQuery)
       if (found) _setListaSeleccionada(found)
     }
   }, [searchParams, columnas, _listaSeleccionada])
 
   const listaSeleccionada = _listaSeleccionada
-  const setListaSeleccionada = (columna: any | null) => {
+  const setListaSeleccionada = (columna: { id: string, nombre: string, descripcion?: string, imagenUrl?: string, esPrivada?: boolean, esGuardada?: boolean, esColaborativa?: boolean, propietario?: { id: string } } | null) => {
     if (columna) {
       searchParams.set('list', columna.nombre)
       setSearchParams(searchParams)
@@ -68,13 +67,13 @@ export const BibliotecaPage: React.FC = () => {
   // Modal de búsqueda
   const [showSearch, setShowSearch] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [searchResults, setSearchResults] = useState<any[]>([])
+  const [searchResults, setSearchResults] = useState<{ id?: string, externalId?: string, titulo?: string, title?: { romaji?: string }, imagenUrl?: string, coverImage?: { large?: string }, tipo?: string }[]>([])
   const [isSearching, setIsSearching] = useState(false)
   const [addingStates, setAddingStates] = useState<Record<string, 'adding' | 'added' | 'error'>>({})
 
   // Reseñas del usuario
-  const [resenas, setResenas] = useState<any[]>([])
-  const [reviewingAnime, setReviewingAnime] = useState<any>(null)
+  const [resenas, setResenas] = useState<{ calificacion?: number, anime?: { externalId: string }, manga?: { externalId: string } }[]>([])
+  const [reviewingAnime, setReviewingAnime] = useState<{ externalId?: string | number } | null>(null)
 
   useEffect(() => {
     if (usuario?.id) {
@@ -92,8 +91,7 @@ export const BibliotecaPage: React.FC = () => {
   const handleEditarColumna = async (columnaId: string, datos: { nombre?: string; descripcion?: string; imagenUrl?: string; esPrivada?: boolean }) => {
     await editarLista(columnaId, datos)
     setShowEditarModal(false)
-    // Update local state to reflect changes instantly without waiting for re-fetch
-    setListaSeleccionada((prev: any) => ({ ...prev, ...datos }))
+    setListaSeleccionada(listaSeleccionada ? { ...listaSeleccionada, ...datos } : null)
   }
 
   // Búsqueda en tiempo real (debounced)
@@ -116,11 +114,11 @@ export const BibliotecaPage: React.FC = () => {
     return () => clearTimeout(timer)
   }, [searchQuery])
 
-  const handleAgregarAnime = (anime: any) => {
+  const handleAgregarAnime = (anime: { id?: string, externalId?: string, titulo?: string, title?: { romaji?: string }, imagenUrl?: string, coverImage?: { large?: string }, tipo?: string }) => {
     if (!listaSeleccionada) return
     const propietarioId = listaSeleccionada.propietario?.id
     
-    const key = anime.id || anime.externalId || anime.titulo;
+    const key = anime.id || anime.externalId || anime.titulo || 'default';
     setAddingStates(prev => ({ ...prev, [key]: 'adding' }))
 
     // Proceso en segundo plano sin bloquear la UI
@@ -143,7 +141,7 @@ export const BibliotecaPage: React.FC = () => {
       }
 
       const animeCompleto = { ...anime, id: localAnimeId };
-      agregar(localAnimeId, listaSeleccionada.nombre, propietarioId, animeCompleto)
+      (agregar as any)(localAnimeId, listaSeleccionada?.nombre, propietarioId, animeCompleto)
       setAddingStates(prev => ({ ...prev, [key]: 'added' }))
     }
 
@@ -151,11 +149,13 @@ export const BibliotecaPage: React.FC = () => {
   }
 
   const handleInvitar = async () => {
+    if (!listaSeleccionada) return;
     try {
       const { data } = await api.post(`/api/biblioteca/invitar/${listaSeleccionada.id}`)
       navigator.clipboard.writeText(data.url)
       alert('¡Enlace de invitación copiado al portapapeles!')
-    } catch (e: any) {
+    } catch (error: unknown) {
+      const e = error as { response?: { data?: { mensaje?: string } } }
       alert(e.response?.data?.mensaje || 'Error al generar invitación')
     }
   }
@@ -199,8 +199,8 @@ export const BibliotecaPage: React.FC = () => {
             {cargando && columnas.length === 0 ? (
               <div className={styles.folderCard}>Cargando...</div>
             ) : (
-              columnas.map((col: any) => {
-                const animesEnColumna = lista.filter((e: any) => e.estados?.includes(col.nombre))
+              columnas.map((col: { id: string, nombre: string, descripcion?: string, imagenUrl?: string }) => {
+                const animesEnColumna = lista.filter((e: { estados?: string[] }) => e.estados?.includes(col.nombre))
 
                 
                 return (
@@ -245,7 +245,7 @@ export const BibliotecaPage: React.FC = () => {
   }
 
   // Render Vista de Animes dentro de la Lista
-  const animesEnColumna = lista.filter((e: any) => e.estados?.includes(listaSeleccionada?.nombre))
+  const animesEnColumna = lista.filter((e: { estados?: string[] }) => e.estados?.includes(listaSeleccionada?.nombre || ''))
 
   return (
     <Layout>
@@ -431,7 +431,7 @@ export const BibliotecaPage: React.FC = () => {
           </div>
         ) : (
           <div className={styles.listaGrid}>
-            {animesEnColumna.map((entrada: any) => {
+            {animesEnColumna.map((entrada: { id?: string, animeId?: string, mangaId?: string, estados?: string[], anime?: { titulo?: string, externalId?: string, imagenUrl?: string, tipo?: string, episodios?: string | number, calificacionPromedio?: number | string }, manga?: { titulo?: string, externalId?: string, imagenUrl?: string, tipo?: string, calificacionPromedio?: number | string } }) => {
               const item = entrada.anime || entrada.manga
               if (!item) return null
               
@@ -443,16 +443,15 @@ export const BibliotecaPage: React.FC = () => {
                   
                   <div style={{ width: '100%', position: 'relative' }}>
                     <AnimeCard
-                      externalId={item.externalId}
-                      titulo={item.titulo}
-                      imagenUrl={item.imagenUrl}
+                      externalId={item.externalId || ''}
+                      titulo={item.titulo || ''}
+                      imagenUrl={item.imagenUrl || ''}
                       tipo={item.tipo}
-                      onClick={() => item.externalId && navigate(`/${tipoBiblioteca === 'manga' ? 'manga' : 'anime'}/${item.externalId}`, { state: { initialData: item } })}
+                      onClick={() => item.externalId && navigate(`/${(tipoBiblioteca as any) === 'manga' ? 'manga' : 'anime'}/${item.externalId}`, { state: { initialData: item } })}
                     />
                     <button
-                      onClick={(e: any) => {
-                        e.stopPropagation()
-                        setConfirmBiblModal({ animeId: entrada.animeId || entrada.mangaId, propietarioId: listaSeleccionada?.propietario?.id, listaNombre: listaSeleccionada?.nombre })
+                      onClick={(e: React.MouseEvent) => {
+                        setConfirmBiblModal({ animeId: entrada.animeId || entrada.mangaId || '', propietarioId: listaSeleccionada?.propietario?.id || '', listaNombre: listaSeleccionada?.nombre || '' })
                       }}
                       style={{ position: 'absolute', top: 0, right: 0, background: 'none', border: 'none', color: '#666', cursor: 'pointer', padding: 0, lineHeight: 1 }}
                       title="Eliminar de la lista"
@@ -516,7 +515,7 @@ export const BibliotecaPage: React.FC = () => {
                   <p style={{ color: 'var(--color-texto-muted)', textAlign: 'center' }}>Buscando...</p>
                 ) : searchResults.length > 0 ? (
                   searchResults.map(anime => {
-                    const yaEsta = listaSeleccionada ? lista.some((e: any) => 
+                    const yaEsta = listaSeleccionada ? lista.some((e: { animeId?: string | number, anime?: { externalId?: string | number }, estados?: string[] }) => 
                       (e.animeId === (anime.externalId || anime.id) || e.anime?.externalId === (anime.externalId || anime.id)) &&
                       e.estados?.includes(listaSeleccionada.nombre)
                     ) : false;
@@ -536,7 +535,7 @@ export const BibliotecaPage: React.FC = () => {
                         src={anime.imagenUrl || anime.coverImage?.large || 'https://placehold.co/40x56/1e2023/5c6066?text=?'} 
                         alt={anime.titulo || anime.title?.romaji || 'Anime'} 
                         style={{ width: '40px', height: '56px', objectFit: 'cover', borderRadius: '4px' }} 
-                        onError={(e: any) => { e.currentTarget.src = 'https://placehold.co/40x56/1e2023/5c6066?text=?' }}
+                        onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => { e.currentTarget.src = 'https://placehold.co/40x56/1e2023/5c6066?text=?' }}
                       />
                       <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <h4 style={{ fontSize: '0.9rem', margin: 0 }}>{anime.titulo || anime.title?.romaji}</h4>
@@ -546,9 +545,9 @@ export const BibliotecaPage: React.FC = () => {
                           </span>
                         ) : null}
                       </div>
-                      {addingStates[anime.id || anime.externalId || anime.titulo] === 'adding' ? (
+                      {addingStates[anime.id || anime.externalId || anime.titulo || 'default'] === 'adding' ? (
                         <span style={{ color: '#b0b3b8', fontSize: '0.8rem' }}>Añadiendo...</span>
-                      ) : addingStates[anime.id || anime.externalId || anime.titulo] === 'error' ? (
+                      ) : addingStates[anime.id || anime.externalId || anime.titulo || 'default'] === 'error' ? (
                         <span style={{ color: '#e74c3c', fontSize: '0.8rem', fontWeight: 'bold' }}>Error</span>
                       ) : yaEsta ? (
                         <span style={{ color: 'var(--color-texto-muted)', fontSize: '0.8rem', fontWeight: 'bold' }}>En lista</span>
@@ -570,10 +569,10 @@ export const BibliotecaPage: React.FC = () => {
       {reviewingAnime && (
         <ReviewModal
           animeIdInicial={reviewingAnime.externalId?.toString()}
-          animeInicial={reviewingAnime}
+          animeInicial={reviewingAnime as any}
           onClose={() => setReviewingAnime(null)}
-          onSaved={(res) => {
-            setResenas(prev => [...prev, res])
+          onSaved={(res: any) => {
+            setResenas((prev: any) => [...prev, res])
             setReviewingAnime(null)
           }}
         />

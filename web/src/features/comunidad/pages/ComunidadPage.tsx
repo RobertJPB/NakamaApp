@@ -7,7 +7,7 @@ import { CrearComunidadModal } from '../components/CrearComunidadModal'
 import { ComunidadMiembrosModal } from '../components/ComunidadMiembrosModal'
 import { useComunidades, useComunidadDetalle } from '../../../hooks/useComunidad'
 import { useAuth }             from '../../../hooks/useAuth'
-import { Users, Calendar, ArrowLeft, MoreVertical, Search }     from 'lucide-react'
+import { Users, Calendar, MoreVertical, Search }     from 'lucide-react'
 import styles                  from './ComunidadPage.module.css'
 
 const TIPOS = [
@@ -25,7 +25,7 @@ const ListaComunidades: React.FC = () => {
   const [modalAbierto, setModalAbierto] = useState(false)
   const [busqueda, setBusqueda] = useState('')
 
-  const comunidadesFiltradas = comunidades.filter((c: any) => 
+  const comunidadesFiltradas = comunidades.filter((c: { nombre: string, descripcion?: string }) => 
     c.nombre.toLowerCase().includes(busqueda.toLowerCase()) || 
     (c.descripcion && c.descripcion.toLowerCase().includes(busqueda.toLowerCase()))
   )
@@ -86,7 +86,7 @@ const ListaComunidades: React.FC = () => {
         </div>
       ) : (
         <div className={styles.grid}>
-          {comunidadesFiltradas.map((c: any) => (
+          {comunidadesFiltradas.map((c: { id: string, bannerUrl?: string, nombre: string, descripcion?: string, miembrosAvatares?: string[], totalMiembros?: number }) => (
             <Link key={c.id} to={`/comunidades/${c.id}`} className={styles.comunidadCard}>
               <div className={styles.cardBanner}>
                 {c.bannerUrl
@@ -136,7 +136,7 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
   const [modalEditarAbierto, setModalEditarAbierto] = useState(false)
   const [menuOpcionesAbierto, setMenuOpcionesAbierto] = useState(false)
   
-  const miRol = miembros.find((m: any) => m.usuario.id === usuario?.id)?.rol || null
+  const miRol = miembros.find((m: { usuario: { id: string }, rol?: string }) => m.usuario.id === usuario?.id)?.rol || null
   const esMiembro = miRol !== null
 
   const handleUnirse = async () => {
@@ -272,7 +272,7 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
 
           {/* Formulario nueva publicación */}
           {estaAutenticado && (
-            <NuevaPublicacion key={seccion} onPublicar={publicar as any} usuarioAvatar={usuario?.avatarUrl || undefined} seccionActiva={seccion} />
+            <NuevaPublicacion key={seccion} onPublicar={publicar as unknown as (datos: { tipo: string; titulo?: string; contenido?: string; imagenUrl?: string; opciones?: string[]; resenaId?: string; seccion?: string }) => Promise<void>} usuarioAvatar={usuario?.avatarUrl || undefined} seccionActiva={seccion} />
           )}
 
           {/* Lista de publicaciones */}
@@ -285,7 +285,7 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
                 )}
               </div>
             ) : (
-              publicaciones.map((p: any) => (
+              publicaciones.map((p: { id: string, tipo?: string, contenido?: string, titulo?: string, opciones?: { id: string, texto?: string, votos?: number, imagenUrl?: string, votosUsuarios?: { usuarioId: string }[] }[], resena?: { contieneSpoiler?: boolean, anime?: { titulo?: string, imagenUrl?: string }, calificacion?: number }, resenaPersonaje?: { contieneSpoiler?: boolean, contenido?: string, personajeImagen?: string, personajeNombre?: string, calificacion?: number }, imagenUrl?: string, totalLikes?: number, totalComentarios?: number, comentarios?: unknown[], hasLiked?: boolean, usuario?: { id: string, username?: string, avatarUrl?: string, nombreDisplay?: string, logroDestacado?: unknown }, creadoEn: string, comunidad?: { nombre?: string }, comunidadId?: string }) => (
                 <PublicacionCard 
                   key={p.id} 
                   publicacion={p} 

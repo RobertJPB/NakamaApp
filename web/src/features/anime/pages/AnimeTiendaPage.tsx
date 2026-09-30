@@ -86,7 +86,7 @@ const EditModal: React.FC<EditModalProps> = ({ item, onClose, onSaved, onDeleted
         imagen: form.imagenUrl,
         url: form.url,
         tienda: form.tienda,
-        categoria: form.categoria as any,
+        categoria: form.categoria as MerchandisingItem['categoria'],
       })
       onClose()
     } catch {
@@ -193,7 +193,7 @@ const EditModal: React.FC<EditModalProps> = ({ item, onClose, onSaved, onDeleted
             <label>Categoría</label>
             <select
               value={form.categoria}
-              onChange={e => setForm(f => ({ ...f, categoria: e.target.value as any }))}
+              onChange={e => setForm(f => ({ ...f, categoria: e.target.value as "mangas" | "posters" | "figuras" | "ropa" }))}
               className={styles.editSelect}
             >
               <option value="figuras">Figuras y Coleccionables</option>
@@ -323,7 +323,7 @@ export const AnimeTiendaPage: React.FC = () => {
       const catB = b.categoria || ({ itemManga: 'mangas', itemPoster: 'posters', itemFigura: 'figuras', itemCamiseta: 'ropa', itemCD: 'musica' }[b.tipoCss || '']) || 'figuras'
       return (order[catA] || 99) - (order[catB] || 99)
     })
-  }, [productos, categoriaActiva, searchTerm])
+  }, [sanitizedProductos, categoriaActiva, searchTerm])
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { todos: sanitizedProductos.length }
@@ -343,7 +343,7 @@ export const AnimeTiendaPage: React.FC = () => {
       }
     })
     return c
-  }, [productos])
+  }, [sanitizedProductos])
 
   // Actualizar un producto en el estado local tras edición
   const handleSaved = (updated: MerchandisingItem) => {

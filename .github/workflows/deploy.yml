@@ -54,5 +54,11 @@ jobs:
       - name: Test Web
         run: cd web && pnpm test
 
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+
+      - name: Run E2E Tests
+        run: npx playwright test
+
   # ── Vercel se encarga del deploy automáticamente ──────────
   # (integración nativa GitHub → Vercel, no requiere secrets en CI)

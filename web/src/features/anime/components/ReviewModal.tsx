@@ -6,12 +6,37 @@ import { useBusqueda } from '../../../hooks/useAnime'
 import { useAuth } from '../../../hooks/useAuth'
 import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
 
+export interface ReviewModalAnime {
+  id?: string;
+  externalId?: string;
+  titulo?: string;
+  imagenUrl?: string;
+  imagen?: string;
+  anio?: string;
+}
+
+export interface ReviewModalResenaToEdit {
+  id?: string;
+  anime?: ReviewModalAnime;
+  referencia?: ReviewModalAnime;
+  animeTitulo?: string;
+  externalId?: string;
+  animeImagen?: string;
+  calificacion?: number;
+  contenido?: string;
+  fechaVisto?: string;
+  etiquetas?: string[];
+  contieneSpoiler?: boolean;
+  esPublica?: boolean;
+  animeId?: string;
+}
+
 interface ReviewModalProps {
   animeIdInicial?: string
-  animeInicial?: any
-  resenaToEdit?: any
+  animeInicial?: ReviewModalAnime
+  resenaToEdit?: ReviewModalResenaToEdit
   onClose: () => void
-  onSaved: (resena: any) => void
+  onSaved: (resena: unknown) => void
 }
 
 export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeInicial, resenaToEdit, onClose, onSaved }) => {
@@ -24,7 +49,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
   const { resultados, cargando } = useBusqueda(query)
   
   // Compose Reseña State
-  const [selectedAnime, setSelectedAnime] = useState<any>(
+  const [selectedAnime, setSelectedAnime] = useState<ReviewModalAnime | null>(
     animeInicial || 
     resenaToEdit?.anime || 
     resenaToEdit?.referencia || 
@@ -44,7 +69,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
   
   // Comentario State
   const [tema, setTema] = useState('')
-  const [soloAmigos, setSoloAmigos] = useState(false)
+  const [soloAmigos] = useState(false)
   const [imagenFile, setImagenFile] = useState<File | null>(null)
   const [imagenPreview, setImagenPreview] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -76,7 +101,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
 
-  const handleSelectAnime = (anime: any) => {
+  const handleSelectAnime = (anime: ReviewModalAnime) => {
     setSelectedAnime(anime)
     setPaso('compose')
   }
@@ -111,8 +136,9 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
         })
       }
       onSaved({ ...res.data, anime: selectedAnime, esResena: true })
-    } catch (e: any) {
-      setError(e.response?.data?.error ?? 'Error al enviar la reseña')
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { error?: string } } }
+      setError(err.response?.data?.error ?? 'Error al enviar la reseña')
     } finally { setEnviando(false) }
   }
 
@@ -133,8 +159,9 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
         imagenUrl: finalImageUrl
       })
       onSaved({ ...res.data, esResena: false })
-    } catch (e: any) {
-      setError(e.response?.data?.error ?? e.message ?? 'Error al publicar comentario')
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { error?: string } }, message?: string }
+      setError(err.response?.data?.error ?? err.message ?? 'Error al publicar comentario')
     } finally { setEnviando(false) }
   }
 
@@ -152,8 +179,9 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
       onSaved({ ...res.data, esResena: false })
       setPregunta('')
       setOpciones(['', ''])
-    } catch (e: any) {
-      setError(e.response?.data?.error ?? 'Error al publicar la encuesta')
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { error?: string } } }
+      setError(err.response?.data?.error ?? 'Error al publicar la encuesta')
     } finally { setEnviando(false) }
   }
 
@@ -213,7 +241,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
                 </div>
                 {cargando && <p className={styles.cargando}>Buscando...</p>}
                 <div className={styles.searchResults}>
-                  {resultados.map((anime: any) => (
+                  {resultados.map((anime: ReviewModalAnime & { anio?: string }) => (
                     <div role="button" tabIndex={0} key={anime.id || anime.externalId} className={styles.searchResultItem} onClick={() => handleSelectAnime(anime)}>
                       <span className={styles.resultTitle}>{anime.titulo}</span>
                       <span className={styles.resultYear}>{anime.anio}</span>

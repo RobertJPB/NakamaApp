@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../../../lib/axios'
 import { useQuery, useQueries } from '@tanstack/react-query'
-import { ArrowLeft, ChevronRight, Eye, Bookmark, Star, ThumbsDown, Sparkles, TrendingUp } from 'lucide-react'
+import { Eye, Bookmark, Star, ThumbsDown, Sparkles, TrendingUp } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import styles from './EstadisticasPage.module.css'
 
@@ -35,7 +35,7 @@ export const EstadisticasPage: React.FC = () => {
   const usernameLimpio = username?.replace('@', '') || ''
   
   // Estado para la pantalla detallada (modal a pantalla completa)
-  const [detallePantalla, setDetallePantalla] = useState<{titulo: string, listado: any[]} | null>(null)
+  const [detallePantalla, setDetallePantalla] = useState<{titulo: string, listado: { anime: { id: string, imagenUrl: string, titulo: string } }[]} | null>(null)
 
   const meses = useMemo(() => {
     const m = [];
@@ -56,8 +56,9 @@ export const EstadisticasPage: React.FC = () => {
         try {
           const r = await api.get(`/api/usuarios/${usernameLimpio}/estadisticas?period=${m}`)
           return { mes: m, data: r.data }
-        } catch (error: any) {
-          return { mes: m, data: { errorServer: error.response?.data?.error || error.message } }
+        } catch (error: unknown) {
+          const e = error as { response?: { data?: { error?: string } }, message: string }
+          return { mes: m, data: { errorServer: e.response?.data?.error || e.message } }
         }
       },
       enabled: !!usernameLimpio
@@ -65,7 +66,7 @@ export const EstadisticasPage: React.FC = () => {
   })
 
   const cargando = queries.some(q => q.isLoading)
-  const estadisticasMensuales = queries.map(q => q.data).filter(Boolean) as { mes: string, data: any }[]
+  const estadisticasMensuales = queries.map(q => q.data).filter(Boolean) as { mes: string, data: { errorServer?: string, mejoresPuntuados?: { anime: { titulo: string, imagenUrl: string } }[], peoresPuntuados?: { anime: { titulo: string, imagenUrl: string } }[], animesVistosList?: { anime: { id: string, imagenUrl: string, titulo: string } }[], guardadosList?: { anime: { id: string, imagenUrl: string, titulo: string } }[], animesVistos?: number, totalEnLista?: number, notaMedia?: number, generosTop?: { genero: string }[], ultimoAnime?: { externalId: string } } }[]
 
   const { data: estadisticasGlobales } = useQuery({
     queryKey: ['estadisticas-global', usernameLimpio],
@@ -120,7 +121,7 @@ export const EstadisticasPage: React.FC = () => {
           </div>
         ) : (
           <div className={`${styles.timelineWrap}`}>
-            {estadisticasMensuales.map((item, index) => {
+            {estadisticasMensuales.map((item) => {
               const estadisticas = item.data;
               const mejorPuntuado = estadisticas?.mejoresPuntuados?.[0];
               const peorPuntuado = estadisticas?.peoresPuntuados?.[0];
@@ -250,7 +251,7 @@ export const EstadisticasPage: React.FC = () => {
               <div style={{ textAlign: 'center', marginTop: '40px', color: '#888' }}>No hay animes para mostrar.</div>
             ) : (
               <div className={styles.detalleGrid}>
-                {detallePantalla.listado.map((item: any) => (
+                {detallePantalla.listado.map((item: { anime: { id: string, imagenUrl: string, titulo: string } }) => (
                   <Link to={`/anime/${item.anime.id}`} key={item.anime.id} className={styles.detalleItemCard}>
                     <img src={item.anime.imagenUrl} alt={item.anime.titulo} className={styles.detalleItemImage} />
                     <span className={styles.detalleItemTitle}>{item.anime.titulo}</span>

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
-import { Download, Search, X, User, Tv, Save, Check, Share2, MoreVertical, Trash2, Upload } from 'lucide-react'
+import { Download, Search, X, User, Tv, Save, Check, MoreVertical, Trash2, Upload } from 'lucide-react'
 import styles from './TierListPage.module.css'
 import html2canvas from 'html2canvas'
 import { useAuth } from '../../../hooks/useAuth'
@@ -48,10 +48,10 @@ export const TierListPage: React.FC = () => {
   // -- Plantillas --
   const [modalAbierto, setModalAbierto] = useState(false)
   const [modalCompartirAbierto, setModalCompartirAbierto] = useState(false)
-  const [tierListImage, setTierListImage] = useState('')
+  const [tierListImage] = useState('')
   const [nombrePlantilla, setNombrePlantilla] = useState('')
   const [guardando, setGuardando] = useState(false)
-  const [titulo, setTitulo] = useState('')
+
 
   const [dragOverItemInfo, setDragOverItemInfo] = useState<{ id: string, tierId: string, position: 'left' | 'right' } | null>(null)
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null)
@@ -63,7 +63,7 @@ export const TierListPage: React.FC = () => {
   };
 
   // Queries para plantillas
-  const { data: plantillas = [], refetch: cargarPlantillas } = useQuery({
+  const { data: plantillas = [] } = useQuery({
     queryKey: ['tierlist-plantillas'],
     queryFn: async () => {
       const res = await api.get('/api/plantillas')
@@ -98,7 +98,7 @@ export const TierListPage: React.FC = () => {
     queryFn: async () => {
       const val = debouncedBusqueda
       const res = await api.get(`/api/animes/personajes?busqueda=${encodeURIComponent(val)}`)
-      const list = (Array.isArray(res.data) ? res.data : []).map((c: any) => ({
+      const list = (Array.isArray(res.data) ? res.data : []).map((c: { id: string, nombre?: string, imagenUrl?: string, animeTitulo?: string }) => ({
         id: `char_${c.id}`,
         externalId: String(c.id),
         titulo: c.nombre || 'Desconocido',
@@ -222,7 +222,9 @@ export const TierListPage: React.FC = () => {
       if (targetId === 'pool') {
         setPool(prev => [...prev, item])
       }
-    } catch (err) {}
+    } catch (err) {
+      console.warn('Error during drop', err)
+    }
     setDragOverItemInfo(null)
   }
 
@@ -303,26 +305,7 @@ export const TierListPage: React.FC = () => {
     }
   }
 
-  const handleCompartir = async () => {
-    if (!boardRef.current) return
-    setExportando(true)
-    boardRef.current.classList.add(styles.exporting)
-    try {
-      const canvas = await html2canvas(boardRef.current, {
-        useCORS: true,
-        backgroundColor: '#1a1a1a'
-      })
-      const base64Image = canvas.toDataURL('image/png')
-      setTierListImage(base64Image)
-      setModalCompartirAbierto(true)
-    } catch (err) {
-      console.error(err)
-      alert('Error al capturar la imagen.')
-    } finally {
-      boardRef.current.classList.remove(styles.exporting)
-      setExportando(false)
-    }
-  }
+
 
   const eliminarPlantillaMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/api/plantillas/${id}`),
@@ -341,16 +324,16 @@ export const TierListPage: React.FC = () => {
     setOpenDropdownId(null)
   }
 
-  const cargarPlantilla = (datosStr: string | any, nombrePlantilla: string) => {
+  const cargarPlantilla = (datosStr: string | Record<string, unknown>) => {
     try {
-      let datosACargar = typeof datosStr === 'string' ? JSON.parse(datosStr) : datosStr
+      const datosACargar = typeof datosStr === 'string' ? JSON.parse(datosStr) : datosStr
       if (datosACargar.filas) {
         setTiers(datosACargar.filas)
       } else {
         setTiers(datosACargar)
       }
       setPool([])
-      setTitulo(nombrePlantilla)
+
       
       setTimeout(() => {
         if (boardRef.current) {
@@ -481,20 +464,22 @@ export const TierListPage: React.FC = () => {
                 <p style={{ color: 'var(--color-texto-muted)', fontSize: 14 }}>Aún no hay plantillas guardadas.</p>
               ) : (
                 <div className={styles.plantillasGrid}>
-                  {plantillas.map((p: any) => {
+                  {plantillas.map((p: { id: string, nombre: string, usuarioId: string, usuario: { username: string }, datos: string | { filas?: { items?: { imagenUrl?: string }[] }[], pozo?: { imagenUrl?: string }[], coverImage?: string } }) => {
                     let imagenDestacada = null
                     try {
                       const d = typeof p.datos === 'string' ? JSON.parse(p.datos) : p.datos
                       if (d.coverImage) {
                         imagenDestacada = d.coverImage
                       } else {
-                        const items = [...(d.pozo || []), ...(d.filas || d || []).flatMap((f:any) => f.items || [])]
-                        imagenDestacada = items.find((i: any) => i && i.imagenUrl)?.imagenUrl || null
+                        const items = [...(d.pozo || []), ...(d.filas || d || []).flatMap((f: { items?: unknown[] }) => f.items || [])]
+                        imagenDestacada = items.find((i: { imagenUrl?: string } | undefined) => i && i.imagenUrl)?.imagenUrl || null
                       }
-                    } catch (e) {}
+                    } catch (e) {
+                      console.warn('Error parsing template data', e)
+                    }
 
                     return (
-                      <div role="button" tabIndex={0} key={p.id} className={styles.plantillaCard} onClick={() => cargarPlantilla(p.datos, p.nombre)}>
+                      <div role="button" tabIndex={0} key={p.id} className={styles.plantillaCard} onClick={() => cargarPlantilla(p.datos)}>
                         {usuario && usuario.id === p.usuarioId && (
                           <div className={styles.plantillaOptions}>
                             <button 
@@ -576,7 +561,7 @@ export const TierListPage: React.FC = () => {
                       <User size={12} /> Personajes
                     </div>
                     {personajesRes.map((res: any) => (
-                      <div role="button" tabIndex={0} key={`char_${res.externalId}`} className={styles.resultItem} onClick={() => handleAddItem(res)}>
+                      <div role="button" tabIndex={0} key={`char_${res.externalId}`} className={styles.resultItem} onClick={() => handleAddItem(res as any)}>
                         <img src={res.imagenUrl} alt={res.titulo} className={`${styles.resultImg} ${styles.resultImgChar}`} />
                         <div>
                           <span className={styles.resultTitle}>{res.titulo}</span>
@@ -593,8 +578,8 @@ export const TierListPage: React.FC = () => {
                     <div className={styles.resultSection}>
                       <Tv size={12} /> Animes
                     </div>
-                    {animesRes.map((res: any) => (
-                      <div role="button" tabIndex={0} key={res.externalId} className={styles.resultItem} onClick={() => handleAddItem(res)}>
+                    {animesRes.map((res: { externalId: string, titulo: string, imagenUrl: string }) => (
+                      <div role="button" tabIndex={0} key={res.externalId} className={styles.resultItem} onClick={() => handleAddItem(res as any)}>
                         <img src={res.imagenUrl} alt={res.titulo} className={styles.resultImg} />
                         <span className={styles.resultTitle}>{res.titulo}</span>
                       </div>

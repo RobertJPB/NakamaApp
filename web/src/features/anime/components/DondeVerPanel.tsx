@@ -48,12 +48,6 @@ const PLATFORM_CONFIG: Record<string, { color: string; bg: string; domain: strin
   },
 }
 
-const TIPO_LABELS: Record<string, { label: string; color: string }> = {
-  sub: { label: 'SUB', color: '#ffc107' },
-  dub: { label: 'DUB', color: '#4fc3f7' },
-  gratis: { label: 'GRATIS', color: '#43b581' },
-  premium: { label: 'PREMIUM', color: '#9c88ff' },
-}
 
 function getPlatformConfig(nombre: string) {
   const key = nombre.toLowerCase().replace(/\s+/g, '')
@@ -131,7 +125,7 @@ export const DondeVerPanel: React.FC<DondeVerPanelProps> = ({
             <div className={styles.platformGrid}>
               {platforms.map((p, i) => {
                 const cfg = getPlatformConfig(p.nombre)
-                const tipo = TIPO_LABELS[p.tipo] || TIPO_LABELS.sub
+
                 return (
                   <a
                     key={i}

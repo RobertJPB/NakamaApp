@@ -14,8 +14,8 @@ const TIPO_LABEL: Record<string, { emoji: string; texto: string }> = {
 }
 
 interface PostCardProps {
-  entrada: any
-  usuario: any
+  entrada: { id: string, tipo: string, actorUsername?: string, actorAvatar?: string, actorMarco?: string, comunidadNombre?: string, comunidadId?: string, resenaPersonaje?: { personajeNombre?: string, externalId?: string, animeTitulo?: string, contenido?: string, personajeImagen?: string, calificacion?: number }, animeTitulo?: string, externalId?: string, esPublica?: boolean, contenido?: string, contieneSpoiler?: boolean, etiquetas?: string[], referencia?: { tema?: string, titulo?: string, contenido?: string, imagenUrl?: string, opciones?: { id: string, texto?: string, votos?: number, hasVoted?: boolean }[] }, titulo?: string, imagenUrl?: string, opciones?: { id: string, texto?: string, votos?: number, hasVoted?: boolean }[], estadoLista?: string, creadoEn: string, fechaVisto?: string, totalLikes?: number, hasLiked?: boolean, totalComentarios?: number, comentarios?: unknown[], hasMoreComments?: boolean, animeImagen?: string, calificacion?: number }
+  usuario: { username?: string, user_metadata?: { username?: string } } | null | undefined
   editandoId: string | null
   editContenido: string
   setEditContenido: (v: string) => void
@@ -23,12 +23,12 @@ interface PostCardProps {
   setEditandoId: (id: string | null) => void
   menuAbiertoId: string | null
   setMenuAbiertoId: (id: string | null) => void
-  setItemToDelete: (val: any) => void
+  setItemToDelete: (val: { id: string, tipo: string }) => void
   reportar: (id: string) => void
-  setEditingResena: (val: any) => void
+  setEditingResena: React.Dispatch<React.SetStateAction<{ id: string; } | null>>
   handleVote: (pubId: string, opId: string) => void
-  queryClient: any
-  SpoilerText: any
+  queryClient: { setQueryData: (key: string[], updater: (old: { pages: { id: string }[][] } | undefined) => unknown) => void }
+  SpoilerText: React.FC<{ contenido?: string, contieneSpoiler?: boolean }>
 }
 
 export const PostCard: React.FC<PostCardProps> = ({
@@ -142,8 +142,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               <div className={styles.encuestaContainer} style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: '450px' }}>
                 {(() => {
                   const opciones = entrada.referencia?.opciones || entrada.opciones;
-                  const pollHasVoted = opciones.some((o: any) => o.hasVoted);
-                  return opciones.map((o: any) => {
+                  return opciones?.map((o: { id: string, texto?: string, votos?: number, hasVoted?: boolean }) => {
                     const isVoted = o.hasVoted;
                     return (
                       <button
@@ -202,14 +201,14 @@ export const PostCard: React.FC<PostCardProps> = ({
             initialLikes={entrada.totalLikes || 0}
             initialHasLiked={entrada.hasLiked || false}
             initialCommentsCount={entrada.totalComentarios || 0}
-            initialComments={entrada.comentarios}
+            initialComments={entrada.comentarios as any}
             hasMoreComments={entrada.hasMoreComments || false}
             onDeleted={(id) => {
-              queryClient.setQueryData(['feed'], (old: any) => {
+              queryClient.setQueryData(['feed'], (old: { pages: { id: string }[][] } | undefined) => {
                 if (!old) return old
                 return {
                   ...old,
-                  pages: old.pages.map((page: any[]) => page.filter(e => e.id !== id))
+                  pages: old.pages.map((page: { id: string }[]) => page.filter(e => e.id !== id))
                 }
               })
             }}
@@ -233,7 +232,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             <div className={styles.entradaRatingBox}>
               <span className={styles.entradaEstrellas} style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
                 {Array.from({ length: 5 }).map((_, i) => {
-                  const val = ((entrada.calificacion || entrada.resenaPersonaje?.calificacion) / 10) * 5
+                  const val = (((entrada.calificacion || entrada.resenaPersonaje?.calificacion) || 0) / 10) * 5
                   if (val >= i + 1) return <Star key={i} size={14} fill="currentColor" strokeWidth={0} />
                   if (val >= i + 0.5) return <StarHalf key={i} size={14} fill="currentColor" strokeWidth={0} />
                   return <Star key={i} size={14} fill="#4b5563" strokeWidth={0} />
@@ -257,7 +256,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                   <button className={styles.dropdownItem} onClick={() => { 
                     setMenuAbiertoId(null); 
                     if (entrada.tipo === 'resena') {
-                      setEditingResena(entrada.referencia || entrada)
+                      setEditingResena((entrada.referencia || entrada) as any)
                     } else {
                       setEditandoId(entrada.id)
                       setEditContenido(entrada.referencia?.contenido || entrada.contenido || '')

@@ -10,10 +10,38 @@ import { ReviewModal } from './ReviewModal'
 import { ReportarModal } from '../../../components/shared/ReportarModal'
 import DOMPurify from 'dompurify'
 
+export interface Resena {
+  id: string
+  usuarioId: string
+  usuario?: {
+    username: string
+    avatarUrl?: string
+    marcoUrl?: string
+    logroDestacado?: { nombre: string; descripcion?: string; imagenUrl?: string; icono?: string }
+  }
+  anime?: {
+    externalId: string
+    titulo: string
+    imagenUrl?: string
+  }
+  esPublica?: boolean
+  contenido?: string
+  contieneSpoiler?: boolean
+  etiquetas?: string[]
+  creadoEn: string
+  editadoEn?: string
+  fechaVisto?: string
+  calificacion?: number
+  totalLikes?: number
+  hasLiked?: boolean
+  totalComentarios?: number
+  comentarios?: { id: string, contenido: string, creadoEn: string, usuario?: { id: string, username: string } }[]
+}
+
 interface ResenaCardProps { 
-  resena: any; 
+  resena: Resena; 
   onDeleted?: (id: string) => void; 
-  onUpdated?: (resena: any) => void;
+  onUpdated?: (resena: Resena) => void;
   hideAnimeContext?: boolean;
 }
 
@@ -43,7 +71,7 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
     if (textRef.current && !expanded) {
       setShowVerMas(textRef.current.scrollHeight > textRef.current.clientHeight)
     }
-  }, [resena.contenido, spoiler])
+  }, [resena.contenido, spoiler, expanded])
 
   const handleEliminar = async () => {
     if (window.confirm('¿Seguro que deseas eliminar esta reseña?')) {
@@ -169,7 +197,7 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
                 <div className={styles.entradaRatingBox}>
                   <span className={styles.entradaEstrellas} style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
                     {Array.from({ length: 5 }).map((_, i) => {
-                      const val = (resena.calificacion / 10) * 5
+                      const val = ((resena.calificacion || 0) / 10) * 5
                       if (val >= i + 1) return <Star key={i} size={14} fill="currentColor" strokeWidth={0} />
                       if (val >= i + 0.5) return <StarHalf key={i} size={14} fill="currentColor" strokeWidth={0} />
                       return <Star key={i} size={14} fill="#4b5563" strokeWidth={0} />
@@ -230,15 +258,16 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
           onClose={() => setModalEditAbierto(false)}
           onSaved={(res) => {
             setModalEditAbierto(false)
+            const resData = res as { calificacion?: number, contenido?: string, etiquetas?: string[], contieneSpoiler?: boolean, esPublica?: boolean, fechaVisto?: string, editadoEn?: string };
             const actualizado = {
               ...resena,
-              calificacion: res.calificacion ?? resena.calificacion,
-              contenido: res.contenido ?? resena.contenido,
-              etiquetas: res.etiquetas ?? resena.etiquetas,
-              contieneSpoiler: res.contieneSpoiler ?? resena.contieneSpoiler,
-              esPublica: res.esPublica ?? resena.esPublica,
-              fechaVisto: res.fechaVisto ?? resena.fechaVisto,
-              editadoEn: res.editadoEn ?? new Date().toISOString(),
+              calificacion: resData.calificacion ?? resena.calificacion,
+              contenido: resData.contenido ?? resena.contenido,
+              etiquetas: resData.etiquetas ?? resena.etiquetas,
+              contieneSpoiler: resData.contieneSpoiler ?? resena.contieneSpoiler,
+              esPublica: resData.esPublica ?? resena.esPublica,
+              fechaVisto: resData.fechaVisto ?? resena.fechaVisto,
+              editadoEn: resData.editadoEn ?? new Date().toISOString(),
             }
             setResena(actualizado)
             onUpdated?.(actualizado)
