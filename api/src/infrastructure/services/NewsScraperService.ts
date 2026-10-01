@@ -40,7 +40,7 @@ export class NewsScraperService {
             imagenUrl = match[1]
           }
         } catch {
-          logger.error('No se pudo obtener imagen para', urlOrigen)
+          logger.error({ urlOrigen }, 'No se pudo obtener imagen para')
         }
 
         const fechaPublicacion = item.isoDate ? new Date(item.isoDate) : new Date()

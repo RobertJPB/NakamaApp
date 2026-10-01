@@ -267,7 +267,7 @@ export class KitsuAnimeFetcher {
           }
         }
       } catch (err) {
-        logger.error('Jikan character fallback error:', err)
+        logger.error({ err }, 'Jikan character fallback error:')
       }
     }
 

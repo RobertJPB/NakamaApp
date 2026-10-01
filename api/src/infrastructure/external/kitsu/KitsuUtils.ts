@@ -79,7 +79,7 @@ export async function translateText(text: string): Promise<string | null> {
       if (validar(clean)) return clean
     }
   } catch (err) {
-    logger.error('Translation error (POST gtx):', err)
+    logger.error({ err }, 'Translation error (POST gtx):')
   }
 
   // Fallback a clients5 (solo GET soportado usualmente)
@@ -97,7 +97,7 @@ export async function translateText(text: string): Promise<string | null> {
       if (validar(clean)) return clean
     }
   } catch (err) {
-    logger.error('Translation error (clients5):', err)
+    logger.error({ err }, 'Translation error (clients5):')
   }
 
   // Fallback a MyMemory con chunking para evitar QUERY LENGTH LIMIT EXCEEDED.
@@ -131,7 +131,7 @@ export async function translateText(text: string): Promise<string | null> {
       if (validar(clean)) return clean
     }
   } catch (err) {
-    logger.error('Translation error (MyMemory):', err)
+    logger.error({ err }, 'Translation error (MyMemory):')
   }
 
   // Fallback 4: LibreTranslate (instancias públicas gratuitas)

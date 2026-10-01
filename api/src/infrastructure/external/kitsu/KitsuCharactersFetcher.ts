@@ -80,7 +80,7 @@ export class KitsuCharactersFetcher {
         }
       }
 
-      logger.info('DEBUG: topAnimeId =', topAnimeId, 'topAnimeTitles =', topAnimeTitles)
+      logger.info({ topAnimeId, topAnimeTitles }, 'DEBUG: topAnimeId')
 
       // Detectar si la query completa es solo el nombre del anime (sin palabras de personaje)
       // Ej: "mob psycho" → todas las palabras están en el título del anime → mostrar todos los personajes
@@ -246,11 +246,11 @@ export class KitsuCharactersFetcher {
                 }
               }
             } catch (err) {
-              logger.error('Shikimori character fallback error in search:', err)
+              logger.error({ err }, 'Shikimori character fallback error in search:')
             }
           }
         } catch (err) {
-          logger.error('Error fetching anime characters:', err)
+          logger.error({ err }, 'Error fetching anime characters:')
         }
       }
 
@@ -322,7 +322,7 @@ export class KitsuCharactersFetcher {
             })
           }
         } catch (err) {
-          logger.error('General Jikan character search fallback error:', err)
+          logger.error({ err }, 'General Jikan character search fallback error:')
         }
       }
 
@@ -330,7 +330,7 @@ export class KitsuCharactersFetcher {
       responseCache.set(cacheKey, result)
       return result
     } catch (e) {
-      logger.error('Error fetching characters from Kitsu:', e)
+      logger.error({ err: e }, 'Error fetching characters from Kitsu:')
       return []
     }
   }
