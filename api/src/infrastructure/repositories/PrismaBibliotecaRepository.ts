@@ -117,7 +117,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
   async crearColumna(
     usuarioId: string,
     dto: { nombre: string; descripcion?: string; imagenUrl?: string }
-  ): Promise<any> {
+  ): Promise<Record<string, unknown>> {
     const user = await prisma.usuario.findUnique({
       where: { id: usuarioId },
       select: { esPremium: true },
@@ -143,7 +143,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     })
   }
 
-  async actualizarColumna(columnaId: string, usuarioId: string, dto: any): Promise<any> {
+  async actualizarColumna(columnaId: string, usuarioId: string, dto: Record<string, any>): Promise<Record<string, unknown>> {
     const columna = await prisma.columnaKanban.findFirst({ where: { id: columnaId, usuarioId } })
     if (!columna) throw new DomainError('Lista no encontrada o no tienes permisos', 404)
     return prisma.columnaKanban.update({

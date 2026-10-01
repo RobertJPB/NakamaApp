@@ -4,7 +4,7 @@ import { Resena, ResenaFeedDTO } from '../../domain/entities/Resena'
 import { SocketServer } from '../websocket/SocketServer'
 
 export class PrismaResenaRepository implements IResenaRepository {
-  private mapear(raw: any): Resena {
+  private mapear(raw: Record<string, any>): Resena {
     return {
       id: raw.id,
       usuarioId: raw.usuarioId,
@@ -69,7 +69,7 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    return rows.map((r: any) => ({
+    return rows.map((r: Record<string, any>) => ({
       ...this.mapear(r),
       hasLiked: false,
       totalComentarios: r.totalComentarios,
@@ -202,7 +202,7 @@ export class PrismaResenaRepository implements IResenaRepository {
     return { ids: uniqueIds, comunidadIds }
   }
 
-  async findFeedByUsuario(usuarioId: string, cursor: string | null, limit: number): Promise<any[]> {
+  async findFeedByUsuario(usuarioId: string, cursor: string | null, limit: number): Promise<Record<string, unknown>[]> {
     const { ids: uniqueIds, comunidadIds } = await this.getFeedNetwork(usuarioId)
 
     const cursorWhere: any = {}
@@ -283,7 +283,7 @@ export class PrismaResenaRepository implements IResenaRepository {
       },
     })
 
-    const mappedResenas = resenas.map((r: any) => ({
+    const mappedResenas = resenas.map((r: Record<string, any>) => ({
       id: r.id,
       tipo: 'resena',
       actorUsername: r.usuario.username,
@@ -306,7 +306,7 @@ export class PrismaResenaRepository implements IResenaRepository {
       comentarios: r.comentarios,
     }))
 
-    const mappedPublicaciones = publicaciones.map((p: any) => ({
+    const mappedPublicaciones = publicaciones.map((p: Record<string, any>) => ({
       id: p.id,
       tipo: p.tipo, // 'texto' | 'encuesta' | 'resena'
       actorUsername: p.usuario.username,
@@ -341,7 +341,7 @@ export class PrismaResenaRepository implements IResenaRepository {
           }
         : null,
       opciones:
-        p.opciones?.map((opt: any) => ({
+        p.opciones?.map((opt: Record<string, any>) => ({
           id: opt.id,
           texto: opt.texto,
           votos: opt.votos,
@@ -385,7 +385,7 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    return rows.map((r: any) => ({
+    return rows.map((r: Record<string, any>) => ({
       ...this.mapear(r),
       hasLiked: false,
       totalComentarios: r.totalComentarios || 0,
@@ -419,7 +419,7 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    return rows.map((r: any) => ({
+    return rows.map((r: Record<string, any>) => ({
       ...this.mapear(r),
       hasLiked: false,
       totalComentarios: r.totalComentarios || 0,
@@ -461,7 +461,7 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    const enriquecidas = resenas.map((r: any) => ({
+    const enriquecidas = resenas.map((r: Record<string, any>) => ({
       ...r,
       hasLiked: r.reacciones.length > 0,
     }))
@@ -508,7 +508,7 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    const enriquecidas = resenas.map((r: any) => ({
+    const enriquecidas = resenas.map((r: Record<string, any>) => ({
       ...r,
       hasLiked: r.reacciones.length > 0,
     }))

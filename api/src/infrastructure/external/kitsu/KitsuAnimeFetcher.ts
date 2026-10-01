@@ -54,8 +54,8 @@ export class KitsuAnimeFetcher {
     }
 
     const results = await Promise.all(promises)
-    const combinedData = results.reduce((acc: any[], curr: any) => acc.concat(curr.data || []), [])
-    const combinedIncluded = results.reduce((acc: any[], curr: any) => acc.concat(curr.included || []), [])
+    const combinedData = results.reduce((acc: any[], curr: Record<string, any>) => acc.concat(curr.data || []), [])
+    const combinedIncluded = results.reduce((acc: any[], curr: Record<string, any>) => acc.concat(curr.included || []), [])
     const count = results[0]?.meta?.count || 0
 
     return { data: combinedData, included: combinedIncluded, meta: { count } }
@@ -77,7 +77,7 @@ export class KitsuAnimeFetcher {
     ])
 
     const animes = (dataAnime.data || []).map(mapKitsuToAnime)
-    const mangas = (dataManga.data || []).map(mapKitsuToManga).map((manga: any) => ({
+    const mangas = (dataManga.data || []).map(mapKitsuToManga).map((manga: Record<string, any>) => ({
       ...manga,
       externalId: `manga-${manga.externalId}`,
       estadoEmision: manga.estadoPublicacion,
@@ -143,8 +143,8 @@ export class KitsuAnimeFetcher {
     const included = data.included || []
 
     const rawCategories = included
-      .filter((inc: any) => inc.type === 'categories')
-      .map((cat: any) => cat.attributes?.title)
+      .filter((inc: Record<string, any>) => inc.type === 'categories')
+      .map((cat: Record<string, any>) => cat.attributes?.title)
 
     let generos: string[] = []
     let unknownGenres: string[] = []
@@ -186,15 +186,15 @@ export class KitsuAnimeFetcher {
     if (malScore !== null) animeMapping.calificacionPromedio = malScore
 
     const personajes = included
-      .filter((inc: any) => inc.type === 'characters' || inc.type === 'anime-characters')
-      .map((char: any) => ({
+      .filter((inc: Record<string, any>) => inc.type === 'characters' || inc.type === 'anime-characters')
+      .map((char: Record<string, any>) => ({
         id: char.id,
         nombre: char.attributes?.names?.en || char.attributes?.canonicalName || char.attributes?.name || 'Desconocido',
         imagenUrl: char.attributes?.image?.original || char.attributes?.image?.large || null,
       }))
-      .filter((p: any) => p.imagenUrl)
+      .filter((p: Record<string, any>) => p.imagenUrl)
 
-    personajes.forEach((p: any) => {
+    personajes.forEach((p: Record<string, any>) => {
       if (p.nombre.includes(',')) {
         p.nombre = p.nombre.split(',').map((s: string) => s.trim()).reverse().join(' ')
       }
@@ -208,7 +208,7 @@ export class KitsuAnimeFetcher {
         if (mappingRes.ok) {
           const mappingData = (await mappingRes.json()) as any
           const malMapping = (mappingData.data || []).find(
-            (m: any) => m.attributes?.externalSite === 'myanimelist/anime'
+            (m: Record<string, any>) => m.attributes?.externalSite === 'myanimelist/anime'
           )
           const malId = malMapping?.attributes?.externalId
           if (malId) {
@@ -219,12 +219,12 @@ export class KitsuAnimeFetcher {
               if (jikanRes.ok) {
                 const jikanData = (await jikanRes.json()) as any
                 const jikanChars = (jikanData.data || [])
-                  .filter((entry: any) => entry.character?.images?.webp?.image_url || entry.character?.images?.jpg?.image_url)
+                  .filter((entry: Record<string, any>) => entry.character?.images?.webp?.image_url || entry.character?.images?.jpg?.image_url)
                   .slice(0, 40)
 
                 if (jikanChars.length > personajes.length) {
                   personajes.length = 0
-                  jikanChars.forEach((entry: any) => {
+                  jikanChars.forEach((entry: Record<string, any>) => {
                     const rawName: string = entry.character.name || 'Desconocido'
                     const nombre = rawName.includes(',') ? rawName.split(',').map((s: string) => s.trim()).reverse().join(' ') : rawName
                     personajes.push({
@@ -250,7 +250,7 @@ export class KitsuAnimeFetcher {
                   const shikiChars = shikiData.filter((r) => r.roles.includes('Main') || r.roles.includes('Supporting')).slice(0, 40)
                   if (shikiChars.length > personajes.length) {
                     personajes.length = 0
-                    shikiChars.forEach((entry: any) => {
+                    shikiChars.forEach((entry: Record<string, any>) => {
                       if (!entry.character) return
                       const img = entry.character.image?.original
                       personajes.push({
@@ -365,23 +365,23 @@ export class KitsuAnimeFetcher {
 
     const target = genre?.toLowerCase()
     const rankeado = (data.data || [])
-      .map((anime: any, index: number) => {
-        const cats = (anime.relationships?.categories?.data || []).map((rel: any) => titleById.get(rel.id) || '').filter(Boolean)
+      .map((anime: Record<string, any>, index: number) => {
+        const cats = (anime.relationships?.categories?.data || []).map((rel: Record<string, any>) => titleById.get(rel.id) || '').filter(Boolean)
         const total = cats.length || 1
         const coincide = cats.some((c: string) => c.toLowerCase() === target)
         return { anime: mapKitsuToAnime(anime), score: coincide ? 1 / total : 0, rank: index }
       })
-      .sort((a: any, b: any) => b.score - a.score || a.rank - b.rank)
+      .sort((a: Record<string, any>, b: Record<string, any>) => b.score - a.score || a.rank - b.rank)
 
     const vistos = new Set<string>()
-    const sinDuplicados = rankeado.filter((entry: any) => {
+    const sinDuplicados = rankeado.filter((entry: Record<string, any>) => {
       const key = (entry.anime.titulo || '').toLowerCase().trim()
       if (!key || vistos.has(key)) return false
       vistos.add(key)
       return true
     })
 
-    const basesDe = (e: any) => {
+    const basesDe = (e: Record<string, any>) => {
       const arr: string[] = []
       if (e.anime.titulo) arr.push(franquiciaBase(e.anime.titulo))
       if (e.anime.tituloRomaji) arr.push(franquiciaBase(e.anime.tituloRomaji))
@@ -398,7 +398,7 @@ export class KitsuAnimeFetcher {
       bases.forEach((b) => franquiciasVistas.add(b))
     }
 
-    const animes = resultado.map((entry: any) => entry.anime)
+    const animes = resultado.map((entry: Record<string, any>) => entry.anime)
     responseCache.set(cacheKey, animes)
     return animes
   }

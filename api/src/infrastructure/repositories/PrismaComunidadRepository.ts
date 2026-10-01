@@ -119,7 +119,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     return !!m
   }
 
-  async buscar(q: string): Promise<any[]> {
+  async buscar(q: string): Promise<Record<string, unknown>[]> {
     return prisma.comunidad.findMany({
       where: {
         OR: [
@@ -166,14 +166,14 @@ export class PrismaComunidadRepository implements IComunidadRepository {
       take: limit,
     })
 
-    return posts.map((p: any) => ({
+    return posts.map((p: Record<string, any>) => ({
       ...p,
       hasLiked: usuarioId ? (p.reacciones?.length ?? 0) > 0 : false,
       reacciones: undefined,
     }))
   }
 
-  async crearPublicacion(dto: any): Promise<any> {
+  async crearPublicacion(dto: Record<string, any>): Promise<Record<string, unknown>> {
     return prisma.publicacion.create({
       data: {
         comunidadId: dto.comunidadId,
@@ -187,7 +187,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         opciones:
           dto.tipo === 'encuesta' && dto.opciones && dto.opciones.length > 0
             ? {
-                create: dto.opciones.map((opt: any) => ({
+                create: dto.opciones.map((opt: Record<string, any> | string) => ({
                   texto: typeof opt === 'string' ? opt : opt.texto,
                   imagenUrl: typeof opt === 'string' ? undefined : opt.imagenUrl,
                 })),
@@ -219,7 +219,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     await prisma.publicacion.delete({ where: { id: pubId } })
   }
 
-  async editarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<any> {
+  async editarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, unknown>> {
     if (!contenido || contenido.trim() === '')
       throw new DomainError('El contenido no puede estar vacío', 400)
     const pub = await prisma.publicacion.findUnique({ where: { id: pubId } })
@@ -277,7 +277,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     return { accion: 'voted' }
   }
 
-  async listarMiembros(comunidadId: string): Promise<any[]> {
+  async listarMiembros(comunidadId: string): Promise<Record<string, unknown>[]> {
     return prisma.miembro.findMany({
       where: { comunidadId },
       include: {
@@ -302,13 +302,15 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     }
     if (adminId === objetivoId) throw new DomainError('No puedes expulsarte a ti mismo', 400)
 
-    await prisma.miembro.delete({
-      where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
-    })
-    await prisma.comunidad.update({
-      where: { id: comunidadId },
-      data: { totalMiembros: { decrement: 1 } },
-    })
+    await prisma.$transaction([
+      prisma.miembro.delete({
+        where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
+      }),
+      prisma.comunidad.update({
+        where: { id: comunidadId },
+        data: { totalMiembros: { decrement: 1 } },
+      })
+    ])
   }
 
   async cambiarRol(
@@ -332,21 +334,23 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     })
   }
 
-  async comentarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<any> {
+  async comentarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, unknown>> {
     if (!contenido?.trim()) throw new DomainError('Comentario vacío', 400)
     const pub = await prisma.publicacion.findUnique({ where: { id: pubId } })
     if (!pub) throw new DomainError('Publicación no encontrada', 404)
 
-    const comentario = await prisma.comentario.create({
-      data: { usuarioId, publicacionId: pubId, contenido: contenido.trim() },
-      include: {
-        usuario: { select: { id: true, username: true, nombreDisplay: true, avatarUrl: true } },
-      },
-    })
-    await prisma.publicacion.update({
-      where: { id: pubId },
-      data: { totalComentarios: { increment: 1 } },
-    })
+    const [comentario, _pub] = await prisma.$transaction([
+      prisma.comentario.create({
+        data: { usuarioId, publicacionId: pubId, contenido: contenido.trim() },
+        include: {
+          usuario: { select: { id: true, username: true, nombreDisplay: true, avatarUrl: true } },
+        },
+      }),
+      prisma.publicacion.update({
+        where: { id: pubId },
+        data: { totalComentarios: { increment: 1 } },
+      })
+    ])
     return comentario
   }
 }

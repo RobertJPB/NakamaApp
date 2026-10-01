@@ -3,7 +3,7 @@ import { ReporteController } from '../controllers/ReporteController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { isModOrAdmin } from '../../infrastructure/auth/RoleMiddleware'
 
-import { validate } from '../middlewares/validate.middleware'
+import { validate, emptySchema } from '../middlewares/validate.middleware'
 import { reporteSchema } from '../validations/schemas'
 
 const router = Router()
@@ -14,6 +14,6 @@ router.post('/', authMiddleware, validate(reporteSchema), ctrl.crear)
 
 // Solo ADMIN / MOD pueden listar y resolver
 router.get('/', authMiddleware, isModOrAdmin, ctrl.listar)
-router.put('/:id', authMiddleware, isModOrAdmin, ctrl.resolver)
+router.put('/:id', authMiddleware, isModOrAdmin, validate(emptySchema), ctrl.resolver)
 
 export default router

@@ -5,6 +5,8 @@ import { logger } from '../../config/logger'
 import { verifyToken } from '../auth/SupabaseAuthMiddleware'
 
 import { checkCorsOrigin } from '../../config/cors'
+import { createAdapter } from '@socket.io/redis-adapter'
+import Redis from 'ioredis'
 
 export class SocketServer {
   private static instance: SocketServer
@@ -17,6 +19,13 @@ export class SocketServer {
         credentials: true,
       },
     })
+
+    if (env.REDIS_URL) {
+      const pubClient = new Redis(env.REDIS_URL)
+      const subClient = pubClient.duplicate()
+      this.io.adapter(createAdapter(pubClient, subClient))
+      logger.info('Redis Adapter configurado para Socket.io')
+    }
 
     this.io.use(async (socket, next) => {
       try {

@@ -6,48 +6,7 @@ describe('Router Validation', () => {
   it('todas las rutas de escritura deben tener validación de esquema', () => {
     const endpoints = listEndpoints(app)
     
-    const excepciones = [
-      '/api/pagos/webhook',
-      '/api/pagos/checkout',
-      '/api/usuarios/me',
-      '/api/usuarios/dispositivos',
-      '/api/usuarios/:id/seguir',
-      '/api/biblioteca/columnas',
-      '/api/biblioteca/columnas/:columnaId',
-      '/api/biblioteca/columnas/:columnaId/guardar',
-      '/api/biblioteca/:animeId/favorito',
-      '/api/biblioteca/invitar/:columnaId',
-      '/api/biblioteca/aceptar',
-      '/api/biblioteca-manga/:mangaId/favorito',
-      '/api/resenas/personaje/:personajeId',
-      '/api/resenas/:id/like',
-      '/api/comunidades',
-      '/api/comunidades/:id',
-      '/api/comunidades/:id/unirse',
-      '/api/comunidades/:id/salir',
-      '/api/comunidades/:id/publicar',
-      '/api/comunidades/:id/miembros/:usuarioId',
-      '/api/comunidades/:id/miembros/:usuarioId/rol',
-      '/api/comunidades/:id/publicaciones/:pubId/comentar',
-      '/api/comunidades/:id/publicaciones/:pubId/like',
-      '/api/comunidades/publicaciones/:pubId',
-      '/api/comunidades/votar-encuesta',
-      '/api/colecciones/:id',
-      '/api/colecciones/:id/animes/:animeId',
-      '/api/feed',
-      '/api/feed/:tipo/:id',
-      '/api/feed/:tipo/:id/like',
-      '/api/feed/:tipo/:id/comentarios',
-      '/api/feed/:tipo/:id/comentarios/:comentarioId',
-      '/api/notificaciones/leer-todo',
-      '/api/notificaciones/:id/leer',
-      '/api/plantillas',
-      '/api/plantillas/:id',
-      '/api/reportes/:id',
-      '/api/recordatorios/toggle',
-      '/api/admin/merchandising',
-      '/api/admin/reindex'
-    ]
+    const excepciones: string[] = []
 
     const rutasEscritura = endpoints.filter((ep) =>
       ep.methods.some((m) => ['POST', 'PUT', 'PATCH', 'DELETE'].includes(m))

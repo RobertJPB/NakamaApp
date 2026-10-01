@@ -7,18 +7,18 @@ export interface IFeedRepository {
     tipo?: string
     opciones?: string[]
     imagenUrl?: string
-  }): Promise<any>
+  }): Promise<Record<string, unknown>>
   eliminarPublicacion(id: string, usuarioId: string): Promise<void>
   eliminarFeedResena(referenciaId: string, usuarioId: string): Promise<void>
   toggleLike(id: string, usuarioId: string): Promise<{ accion: 'liked' | 'unliked' }>
-  obtenerComentarios(tipo: string, id: string): Promise<any[]>
+  obtenerComentarios(tipo: string, id: string): Promise<Record<string, unknown>[]>
   crearComentario(dto: {
     tipo: string
     id: string
     usuarioId: string
     contenido: string
     padreId?: string
-  }): Promise<any>
+  }): Promise<Record<string, unknown>>
   eliminarComentario(
     tipo: string,
     id: string,

@@ -71,14 +71,49 @@ app.use(limiterGeneral)
 import { PagosController } from './controllers/PagosController'
 const pagosCtrl = new PagosController()
 
+import { validate, emptySchema } from './middlewares/validate.middleware'
 // Endpoint de webhook de Stripe DEBE ir antes del middleware express.json()
 // para que el body llegue en formato raw (Buffer) y la firma se valide correctamente.
-app.post('/api/pagos/webhook', express.raw({ type: 'application/json' }), pagosCtrl.webhook)
+app.post('/api/pagos/webhook', express.raw({ type: 'application/json' }), validate(emptySchema), pagosCtrl.webhook)
 
 app.use(express.json({ limit: '1mb' }))
 app.use(express.urlencoded({ limit: '1mb', extended: true }))
 
-app.get('/health', (_req, res) => res.json({ status: 'ok', app: 'Nakama API' }))
+import { prisma } from '../infrastructure/database/prisma/client'
+import Redis from 'ioredis'
+
+app.get('/health', async (_req, res) => {
+  const health: any = {
+    status: 'ok',
+    app: 'Nakama API',
+    db: 'unknown',
+    redis: 'disabled',
+    timestamp: new Date().toISOString()
+  }
+
+  try {
+    await prisma.$queryRaw`SELECT 1`
+    health.db = 'connected'
+  } catch (err) {
+    health.status = 'error'
+    health.db = 'disconnected'
+  }
+
+  if (env.REDIS_URL) {
+    health.redis = 'unknown'
+    try {
+      const tempRedis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1, connectTimeout: 2000 })
+      await tempRedis.ping()
+      health.redis = 'connected'
+      tempRedis.disconnect()
+    } catch (err) {
+      health.status = 'error'
+      health.redis = 'disconnected'
+    }
+  }
+
+  res.status(health.status === 'ok' ? 200 : 503).json(health)
+})
 
 app.use('/api/animes', animeRoutes)
 app.use('/api/mangas', mangaRoutes)

@@ -81,22 +81,36 @@ export class PrismaColeccionRepository implements IColeccionRepository {
     posicion: number,
     nota?: string
   ): Promise<void> {
-    await prisma.coleccionAnime.upsert({
-      where: { coleccionId_animeId: { coleccionId, animeId } },
-      create: { coleccionId, animeId, posicion, nota },
-      update: { posicion, nota },
-    })
-    await prisma.coleccion.update({
-      where: { id: coleccionId },
-      data: { totalAnimes: { increment: 1 } },
+    await prisma.$transaction(async (tx) => {
+      const existe = await tx.coleccionAnime.findUnique({
+        where: { coleccionId_animeId: { coleccionId, animeId } }
+      })
+      if (!existe) {
+        await tx.coleccionAnime.create({
+          data: { coleccionId, animeId, posicion, nota }
+        })
+        await tx.coleccion.update({
+          where: { id: coleccionId },
+          data: { totalAnimes: { increment: 1 } }
+        })
+      } else {
+        await tx.coleccionAnime.update({
+          where: { coleccionId_animeId: { coleccionId, animeId } },
+          data: { posicion, nota }
+        })
+      }
     })
   }
 
   async quitarAnime(coleccionId: string, animeId: string): Promise<void> {
-    await prisma.coleccionAnime.deleteMany({ where: { coleccionId, animeId } })
-    await prisma.coleccion.update({
-      where: { id: coleccionId },
-      data: { totalAnimes: { decrement: 1 } },
+    await prisma.$transaction(async (tx) => {
+      const deleted = await tx.coleccionAnime.deleteMany({ where: { coleccionId, animeId } })
+      if (deleted.count > 0) {
+        await tx.coleccion.update({
+          where: { id: coleccionId },
+          data: { totalAnimes: { decrement: deleted.count } },
+        })
+      }
     })
   }
 

@@ -10,20 +10,20 @@ export interface IComunidadRepository {
   salir(usuarioId: string, comunidadId: string): Promise<void>
   esMiembro(usuarioId: string, comunidadId: string): Promise<boolean>
 
-  buscar(q: string): Promise<any[]>
+  buscar(q: string): Promise<Record<string, unknown>[]>
   listarPublicaciones(
     comunidadId: string,
     seccion?: string,
     page?: number,
     limit?: number,
     usuarioId?: string
-  ): Promise<any[]>
-  crearPublicacion(dto: any): Promise<any>
+  ): Promise<Record<string, unknown>[]>
+  crearPublicacion(dto: Record<string, any>): Promise<Record<string, unknown>>
   eliminarPublicacion(pubId: string, usuarioId: string): Promise<void>
-  editarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<any>
+  editarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, unknown>>
   votarEncuesta(opcionId: string, usuarioId: string): Promise<{ accion: string }>
-  listarMiembros(comunidadId: string): Promise<any[]>
+  listarMiembros(comunidadId: string): Promise<Record<string, unknown>[]>
   expulsarMiembro(comunidadId: string, objetivoId: string, adminId: string): Promise<void>
   cambiarRol(comunidadId: string, objetivoId: string, adminId: string, rol: string): Promise<void>
-  comentarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<any>
+  comentarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, unknown>>
 }
