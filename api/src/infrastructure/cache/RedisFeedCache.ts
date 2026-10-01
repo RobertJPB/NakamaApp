@@ -19,11 +19,11 @@ export class RedisFeedCache implements IFeedCache {
         })
 
         this.redis.on('error', (err) => {
-          logger.warn('[RedisFeedCache] Redis error, disabled cache.', err.message)
+          logger.warn({ err: err.message }, '[RedisFeedCache] Redis error, disabled cache.')
           this.redis = null
         })
       } catch (err) {
-        logger.warn('[RedisFeedCache] Could not init Redis.', err)
+        logger.warn({ err }, '[RedisFeedCache] Could not init Redis.')
         this.redis = null
       }
     }

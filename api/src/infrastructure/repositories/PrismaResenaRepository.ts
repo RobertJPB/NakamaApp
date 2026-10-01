@@ -461,10 +461,10 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    const enriquecidas = resenas.map((r: Record<string, any>) => ({
+    const enriquecidas = resenas.map((r: any) => ({
       ...r,
       hasLiked: r.reacciones.length > 0,
-    }))
+    } as unknown as ResenaFeedDTO))
     return { animeId, page, limit, resenas: enriquecidas }
   }
 
@@ -508,10 +508,10 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    const enriquecidas = resenas.map((r: Record<string, any>) => ({
+    const enriquecidas = resenas.map((r: any) => ({
       ...r,
       hasLiked: r.reacciones.length > 0,
-    }))
+    } as unknown as ResenaFeedDTO))
     return { usuarioId, resenas: enriquecidas }
   }
 }

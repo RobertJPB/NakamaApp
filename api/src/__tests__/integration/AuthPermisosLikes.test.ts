@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { prisma } from '../../infrastructure/database/prisma/client'
 import { PrismaFeedRepository } from '../../infrastructure/repositories/PrismaFeedRepository'
-import { SupabaseAuthService } from '../../infrastructure/auth/SupabaseAuthService'
 
 const feedRepo = new PrismaFeedRepository()
 
@@ -72,7 +71,6 @@ describe('Integracion con Base de Datos: Auth, Permisos y Likes Concurrentes', (
   it('Auth - No permite crear publicación si no está autenticado / es inválido', async () => {
     const pub = feedRepo.crearPublicacion({
       usuarioId: 'usuario-falso-inexistente',
-      titulo: 'falso',
       contenido: 'falso'
     })
     

@@ -23,6 +23,9 @@ export class SocketServer {
     if (env.REDIS_URL) {
       const pubClient = new Redis(env.REDIS_URL)
       const subClient = pubClient.duplicate()
+      pubClient.on('error', (err) => logger.error({ err }, 'Redis PubClient Error in Socket.io'))
+      subClient.on('error', (err) => logger.error({ err }, 'Redis SubClient Error in Socket.io'))
+      
       this.io.adapter(createAdapter(pubClient, subClient))
       logger.info('Redis Adapter configurado para Socket.io')
     }

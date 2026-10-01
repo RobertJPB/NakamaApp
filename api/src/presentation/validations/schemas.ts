@@ -129,3 +129,34 @@ export const adminMerchandisingSchema = z.object({
   precio: z.number().min(0).optional(),
   url: z.string().url().optional()
 })
+
+// === PARAMS SCHEMAS ===
+export const paramsIdSchema = z.object({
+  id: z.string().uuid('El ID debe ser un UUID válido')
+})
+
+export const paramsComunidadPubSchema = z.object({
+  id: z.string().uuid('El ID de comunidad debe ser válido'),
+  pubId: z.string().uuid('El ID de publicación debe ser válido')
+})
+
+export const paramsComunidadMiembroSchema = z.object({
+  id: z.string().uuid('El ID de comunidad debe ser válido'),
+  usuarioId: z.string().uuid('El ID de usuario debe ser válido')
+})
+
+export const paramsDeletePubSchema = z.object({
+  pubId: z.string().uuid('El ID de publicación debe ser válido')
+})
+
+export const paramsUsuarioIdSchema = z.object({
+  usuarioId: z.string().uuid('El ID de usuario debe ser válido')
+})
+
+export const paramsColumnaIdSchema = z.object({
+  columnaId: z.string().uuid('El ID de columna debe ser válido')
+})
+
+export const paramsAnimeIdSchema = z.object({
+  animeId: z.string().min(1, 'El ID de anime debe ser válido')
+})

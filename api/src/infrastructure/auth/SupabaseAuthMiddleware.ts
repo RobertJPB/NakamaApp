@@ -210,7 +210,7 @@ export const requireAdmin = async (req: AuthRequest, res: Response, next: NextFu
 
     next()
   } catch (error) {
-    logger.error('[requireAdmin] Error:', error)
+    logger.error({ err: error }, '[requireAdmin] Error:')
     res.status(500).json({ error: 'Error verificando permisos' })
   }
 }

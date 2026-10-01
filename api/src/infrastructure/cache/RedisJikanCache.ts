@@ -19,11 +19,11 @@ export class RedisJikanCache {
         })
 
         this.redis.on('error', (err) => {
-          logger.warn('[RedisJikanCache] Redis error, disabled cache.', err.message)
+          logger.warn({ err: err.message }, '[RedisJikanCache] Redis error, disabled cache.')
           this.redis = null
         })
       } catch (err) {
-        logger.warn('[RedisJikanCache] Could not init Redis.', err)
+        logger.warn({ err }, '[RedisJikanCache] Could not init Redis.')
         this.redis = null
       }
     }

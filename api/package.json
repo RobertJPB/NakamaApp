@@ -22,7 +22,8 @@
     "seed:mangas-populares": "tsx src/scripts/seed-popular-mangas.ts",
     "seed:update-mangas": "tsx src/scripts/update-mangas.ts",
     "fix:music-categories": "tsx src/scripts/fix-music-categories.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:integration": "vitest run src/__tests__/integration"
   },
   "prisma": {
     "schema": "src/infrastructure/database/prisma/schema.prisma"

@@ -94,7 +94,7 @@ export class KitsuCharactersFetcher {
               .split(' ')
               .every((w) => topAnimeTitles.includes(w))
         )
-      logger.info('DEBUG: busquedaEsAnime =', busquedaEsAnime)
+      logger.info({ busquedaEsAnime }, 'DEBUG: busquedaEsAnime =')
 
       // Obtener personajes del anime detectado (principales primero)
       let animeChars: any[] = []

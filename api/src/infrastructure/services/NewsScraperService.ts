@@ -61,7 +61,7 @@ export class NewsScraperService {
 
       logger.info(`Recolección terminada. Noticias nuevas agregadas: ${agregadas}`)
     } catch (error) {
-      logger.error('Error recolectando noticias:', error)
+      logger.error({ err: error }, 'Error recolectando noticias:')
     }
   }
 }
