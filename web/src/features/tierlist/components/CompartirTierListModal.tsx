@@ -16,8 +16,6 @@ export const CompartirTierListModal: React.FC<Props> = ({ isOpen, onClose, image
   const [destino, setDestino] = useState('feed') // 'feed' o community ID
   const { comunidades } = useComunidades()
 
-  if (!isOpen) return null
-
   const compartirMutation = useMutation({
     mutationFn: async () => {
       if (destino === 'feed') {
@@ -45,6 +43,8 @@ export const CompartirTierListModal: React.FC<Props> = ({ isOpen, onClose, image
       alert('Hubo un error al publicar la tier list.')
     }
   })
+
+  if (!isOpen) return null
 
   const handleCompartir = () => {
     compartirMutation.mutate()
