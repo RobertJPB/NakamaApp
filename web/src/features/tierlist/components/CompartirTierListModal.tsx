@@ -51,11 +51,11 @@ export const CompartirTierListModal: React.FC<Props> = ({ isOpen, onClose, image
   }
 
   return (
-    <div role="button" tabIndex={0} className={styles.modalOverlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={onClose}>
-      <div role="button" tabIndex={0} className={styles.modalContent} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={e => e.stopPropagation()}>
+    <div role="presentation" className={styles.modalOverlay} onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-labelledby="modal-title" className={styles.modalContent} onClick={e => e.stopPropagation()}>
         <div className={styles.modalHeader}>
-          <h3>Publicar Tier List</h3>
-          <button className={styles.btnClose} onClick={onClose}><X size={20} /></button>
+          <h3 id="modal-title">Publicar Tier List</h3>
+          <button className={styles.btnClose} onClick={onClose} aria-label="Cerrar modal"><X size={20} /></button>
         </div>
         
         <div className={styles.modalBody}>
@@ -73,8 +73,9 @@ export const CompartirTierListModal: React.FC<Props> = ({ isOpen, onClose, image
           </div>
 
           <div className={styles.formGroup}>
-            <label>Dónde Publicar</label>
+            <label htmlFor="destinoSelect">Dónde Publicar</label>
             <select
+              id="destinoSelect"
               className={styles.select}
               value={destino}
               onChange={e => setDestino(e.target.value)}
