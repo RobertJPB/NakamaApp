@@ -113,8 +113,8 @@ export const DondeVerPanel: React.FC<DondeVerPanelProps> = ({
       </button>
 
       {abierto && createPortal(
-        <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={() => setAbierto(false)}>
-          <div role="button" tabIndex={0} className={styles.modalContent} onClick={e => e.stopPropagation()}>
+        <div role="button" tabIndex={0} className={styles.modalOverlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => setAbierto(false)}>
+          <div role="button" tabIndex={0} className={styles.modalContent} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={e => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <h4 className={styles.modalTitle}>Dónde ver {tituloAnime}</h4>
               <button className={styles.closeBtn} onClick={() => setAbierto(false)}>

@@ -43,7 +43,6 @@ export async function getMalScoreForKitsuId(kitsuId: string): Promise<number | n
   }
 }
 
-
 export async function translateText(text: string): Promise<string | null> {
   if (!text) return null
 
@@ -168,7 +167,6 @@ export async function translateText(text: string): Promise<string | null> {
   logger.error('[translateText] All translation providers failed.')
   return null
 }
-
 
 export function franquiciaBase(titulo: string): string {
   return (titulo || '')

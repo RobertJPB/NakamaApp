@@ -42,8 +42,12 @@ export class PrismaFeedRepository implements IFeedRepository {
   }
 
   async eliminarPublicacion(id: string, usuarioId: string): Promise<void> {
-    await prisma.publicacion.deleteMany({ where: { id, usuarioId } })
-    await prisma.feed.deleteMany({ where: { tipo: 'publicacion', referenciaId: id, usuarioId } })
+    const pub = await prisma.publicacion.findUnique({ where: { id } })
+    if (!pub) throw new DomainError('No encontrado', 404)
+    if (pub.usuarioId !== usuarioId) throw new DomainError('No autorizado', 403)
+    
+    await prisma.publicacion.delete({ where: { id } })
+    await prisma.feed.deleteMany({ where: { tipo: 'publicacion', referenciaId: id } })
   }
 
   async eliminarFeedResena(referenciaId: string, usuarioId: string): Promise<void> {
@@ -57,7 +61,7 @@ export class PrismaFeedRepository implements IFeedRepository {
         prisma.publicacion.update({
           where: { id },
           data: { totalLikes: { increment: 1 } },
-        })
+        }),
       ])
       if (pub.usuarioId !== usuarioId) {
         const noti = await prisma.notificacion.create({
@@ -87,7 +91,7 @@ export class PrismaFeedRepository implements IFeedRepository {
             prisma.publicacion.update({
               where: { id },
               data: { totalLikes: { decrement: 1 } },
-            })
+            }),
           ])
           return { accion: 'unliked' }
         } catch (err: any) {
@@ -123,10 +127,10 @@ export class PrismaFeedRepository implements IFeedRepository {
       padreId: dto.padreId || null,
       ...(dto.tipo === 'resena' ? { resenaId: dto.id } : { publicacionId: dto.id }),
     }
-    let nuevo, resena, pub;
+    let nuevo, resena, pub
 
     if (dto.tipo === 'resena') {
-      [nuevo, resena] = await prisma.$transaction([
+      ;[nuevo, resena] = await prisma.$transaction([
         prisma.comentario.create({
           data,
           include: {
@@ -136,7 +140,7 @@ export class PrismaFeedRepository implements IFeedRepository {
         prisma.resena.update({
           where: { id: dto.id },
           data: { totalComentarios: { increment: 1 } },
-        })
+        }),
       ])
       if (resena.usuarioId !== dto.usuarioId) {
         const noti = await prisma.notificacion.create({
@@ -156,7 +160,7 @@ export class PrismaFeedRepository implements IFeedRepository {
         }
       }
     } else {
-      [nuevo, pub] = await prisma.$transaction([
+      ;[nuevo, pub] = await prisma.$transaction([
         prisma.comentario.create({
           data,
           include: {
@@ -166,7 +170,7 @@ export class PrismaFeedRepository implements IFeedRepository {
         prisma.publicacion.update({
           where: { id: dto.id },
           data: { totalComentarios: { increment: 1 } },
-        })
+        }),
       ])
       if (pub.usuarioId !== dto.usuarioId) {
         const noti = await prisma.notificacion.create({
@@ -201,7 +205,7 @@ export class PrismaFeedRepository implements IFeedRepository {
     if (tipo === 'resena') {
       await prisma.$transaction([
         prisma.comentario.delete({ where: { id: comentarioId } }),
-        prisma.resena.update({ where: { id }, data: { totalComentarios: { decrement: 1 } } })
+        prisma.resena.update({ where: { id }, data: { totalComentarios: { decrement: 1 } } }),
       ])
     } else {
       await prisma.$transaction([
@@ -209,7 +213,7 @@ export class PrismaFeedRepository implements IFeedRepository {
         prisma.publicacion.update({
           where: { id },
           data: { totalComentarios: { decrement: 1 } },
-        })
+        }),
       ])
     }
   }

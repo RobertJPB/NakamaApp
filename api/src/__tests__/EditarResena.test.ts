@@ -25,7 +25,9 @@ const makeRepo = (overrides: Partial<IResenaRepository> = {}): IResenaRepository
   findFeedByUsuario: vi.fn().mockResolvedValue([]),
   findRecientes: vi.fn().mockResolvedValue([]),
   buscar: vi.fn().mockResolvedValue([]),
-  findByAnimePaginado: vi.fn().mockResolvedValue({ animeId: 'a1', page: 1, limit: 20, resenas: [] }),
+  findByAnimePaginado: vi
+    .fn()
+    .mockResolvedValue({ animeId: 'a1', page: 1, limit: 20, resenas: [] }),
   findByUsuarioPublicas: vi.fn().mockResolvedValue({ usuarioId: 'u1', resenas: [] }),
   ...overrides,
 })
@@ -50,9 +52,7 @@ describe('EditarResena', () => {
   it('lanza error si la nueva calificación es inválida (0)', async () => {
     const repo = makeRepo()
     const uc = new EditarResena(repo)
-    await expect(
-      uc.execute({ resenaId: 'r1', usuarioId: 'u1', calificacion: 0 })
-    ).rejects.toThrow()
+    await expect(uc.execute({ resenaId: 'r1', usuarioId: 'u1', calificacion: 0 })).rejects.toThrow()
   })
 
   it('lanza error si la nueva calificación es inválida (11)', async () => {
@@ -64,11 +64,18 @@ describe('EditarResena', () => {
   })
 
   it('actualiza correctamente solo los campos proporcionados', async () => {
-    const upsert = vi.fn().mockResolvedValue({ ...RESENA_MOCK, calificacion: 9, contenido: 'Genial' })
+    const upsert = vi
+      .fn()
+      .mockResolvedValue({ ...RESENA_MOCK, calificacion: 9, contenido: 'Genial' })
     const repo = makeRepo({ upsert })
     const uc = new EditarResena(repo)
 
-    const result = await uc.execute({ resenaId: 'r1', usuarioId: 'u1', calificacion: 9, contenido: 'Genial' })
+    await uc.execute({
+      resenaId: 'r1',
+      usuarioId: 'u1',
+      calificacion: 9,
+      contenido: 'Genial',
+    })
 
     expect(upsert).toHaveBeenCalledOnce()
     const llamada = upsert.mock.calls[0][0]
@@ -86,6 +93,6 @@ describe('EditarResena', () => {
 
     const llamada = upsert.mock.calls[0][0]
     expect(llamada.calificacion).toBe(RESENA_MOCK.calificacion) // sin cambio
-    expect(llamada.contenido).toBe(RESENA_MOCK.contenido)       // sin cambio
+    expect(llamada.contenido).toBe(RESENA_MOCK.contenido) // sin cambio
   })
 })

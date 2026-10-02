@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation } from '@tanstack/react-query'
 import { Search, X } from 'lucide-react'
 import { api } from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
@@ -57,25 +57,33 @@ export const FollowListModal: React.FC<FollowListModalProps> = ({ isOpen, onClos
     (u.nombreDisplay && u.nombreDisplay.toLowerCase().includes(busqueda.toLowerCase()))
   )
 
-  const handleFollow = async (targetId: string, e: React.MouseEvent) => {
+  const followMutation = useMutation({
+    mutationFn: async (targetId: string) => {
+      await api.post(`/api/usuarios/${targetId}/seguir`)
+    },
+    onError: (err, targetId) => {
+      console.error(err)
+      // Revert optimistic update
+      setLocalSiguiendo(prev => ({ ...prev, [targetId]: !prev[targetId] }))
+    }
+  })
+
+  const handleFollow = (targetId: string, e: React.MouseEvent) => {
     e.stopPropagation()
     if (!estaAutenticado) return
     
+    // Optimistic UI update
     const currentlyFollowing = isFollowing(targetId)
     setLocalSiguiendo(prev => ({ ...prev, [targetId]: !currentlyFollowing }))
 
-    try {
-      await api.post(`/api/usuarios/${targetId}/seguir`)
-    } catch (error) {
-      setLocalSiguiendo(prev => ({ ...prev, [targetId]: currentlyFollowing }))
-    }
+    followMutation.mutate(targetId)
   }
 
   if (!isOpen) return null
 
   return (
-    <div role="button" tabIndex={0} className={styles.overlay} onClick={onClose}>
-      <div role="button" tabIndex={0} className={styles.modal} onClick={e => e.stopPropagation()}>
+    <div role="button" tabIndex={0} className={styles.overlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={onClose}>
+      <div role="button" tabIndex={0} className={styles.modal} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={e => e.stopPropagation()}>
         <div className={styles.header}>
           <h2 className={styles.titulo}>{titulo}</h2>
           <button className={styles.btnClose} onClick={onClose}><X size={20} /></button>

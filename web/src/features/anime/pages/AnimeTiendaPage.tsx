@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { Layout } from '../../../components/shared/Layout'
 import { useAnimeDetalle } from '../../../hooks/useAnime'
@@ -63,56 +64,58 @@ const EditModal: React.FC<EditModalProps> = ({ item, onClose, onSaved, onDeleted
     tienda: item.tienda || '',
     categoria: item.categoria || 'figuras',
   })
-  const [saving, setSaving] = useState(false)
-  const [deleting, setDeleting] = useState(false)
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault()
-    try {
-      setSaving(true)
-      await api.put(`/api/admin/merchandising/${item.id}`, {
-        titulo: form.titulo,
-        precio: form.precio,
-        imagenUrl: form.imagenUrl,
-        url: form.url,
-        tienda: form.tienda,
-        categoria: form.categoria,
-      })
+  const saveMutation = useMutation({
+    mutationFn: async (payload: unknown) => {
+      await api.put(`/api/admin/merchandising/${item.id}`, payload)
+    },
+    onSuccess: (_, payload) => {
       toast.success('Producto actualizado')
       onSaved({
         ...item,
-        titulo: form.titulo,
-        precio: form.precio,
-        imagen: form.imagenUrl,
-        url: form.url,
-        tienda: form.tienda,
-        categoria: form.categoria as MerchandisingItem['categoria'],
+        titulo: payload.titulo,
+        precio: payload.precio,
+        imagen: payload.imagenUrl,
+        url: payload.url,
+        tienda: payload.tienda,
+        categoria: payload.categoria as MerchandisingItem['categoria'],
       })
       onClose()
-    } catch {
-      toast.error('Error al guardar')
-    } finally {
-      setSaving(false)
-    }
-  }
+    },
+    onError: () => toast.error('Error al guardar')
+  })
 
-  const handleDelete = async () => {
-    if (!window.confirm('¿Eliminar este producto de la tienda?')) return
-    try {
-      setDeleting(true)
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
       await api.delete(`/api/admin/merchandising/${item.id}`)
+    },
+    onSuccess: () => {
       toast.success('Producto eliminado')
       onDeleted(item.id!)
       onClose()
-    } catch {
-      toast.error('Error al eliminar')
-    } finally {
-      setDeleting(false)
-    }
+    },
+    onError: () => toast.error('Error al eliminar')
+  })
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault()
+    saveMutation.mutate({
+      titulo: form.titulo,
+      precio: form.precio,
+      imagenUrl: form.imagenUrl,
+      url: form.url,
+      tienda: form.tienda,
+      categoria: form.categoria,
+    })
+  }
+
+  const handleDelete = () => {
+    if (!window.confirm('¿Eliminar este producto de la tienda?')) return
+    deleteMutation.mutate()
   }
 
   return (
-    <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={e => e.target === e.currentTarget && onClose()}>
+    <div role="button" tabIndex={0} className={styles.modalOverlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={e => e.target === e.currentTarget && onClose()}>
       <div className={styles.editModal}>
         <div className={styles.editModalHeader}>
           <div className={styles.editModalTitle}>
@@ -208,17 +211,17 @@ const EditModal: React.FC<EditModalProps> = ({ item, onClose, onSaved, onDeleted
               type="button"
               className={styles.editBtnDelete}
               onClick={handleDelete}
-              disabled={deleting}
+              disabled={deleteMutation.isPending}
             >
-              {deleting ? <Loader2 size={14} className={styles.spinner} /> : <Trash2 size={14} />}
+              {deleteMutation.isPending ? <Loader2 size={14} className={styles.spinner} /> : <Trash2 size={14} />}
               Eliminar
             </button>
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="button" className={styles.editBtnCancel} onClick={onClose}>
                 Cancelar
               </button>
-              <button type="submit" className={styles.editBtnSave} disabled={saving}>
-                {saving ? <Loader2 size={14} className={styles.spinner} /> : <Save size={14} />}
+              <button type="submit" className={styles.editBtnSave} disabled={saveMutation.isPending}>
+                {saveMutation.isPending ? <Loader2 size={14} className={styles.spinner} /> : <Save size={14} />}
                 Guardar
               </button>
             </div>

@@ -21,9 +21,10 @@ export class EditarResena implements IUseCase<EditarResenaInput, any> {
     if (!resena) throw new DomainError('Reseña no encontrada', 404)
     if (resena.usuarioId !== input.usuarioId) throw new DomainError('No autorizado', 403)
 
-    const calificacion = input.calificacion !== undefined
-      ? new Calificacion(input.calificacion).value
-      : resena.calificacion
+    const calificacion =
+      input.calificacion !== undefined
+        ? new Calificacion(input.calificacion).value
+        : resena.calificacion
 
     return this.resenaRepo.upsert({
       ...resena,

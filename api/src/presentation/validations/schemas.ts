@@ -1,6 +1,9 @@
 import { z } from 'zod'
 
-const safeUrl = z.string().url().refine(u => /^https?:\/\//.test(u), 'La URL debe usar http o https')
+const safeUrl = z
+  .string()
+  .url()
+  .refine((u) => /^https?:\/\//.test(u), 'La URL debe usar http o https')
 
 export const registrarUsuarioSchema = z.object({
   id: z.string().min(1, 'El ID de Supabase es requerido'),
@@ -120,43 +123,43 @@ export const actualizarBibliotecaMangaSchema = z.object({
 
 export const plantillaSchema = z.object({
   nombre: z.string().min(1),
-  configuracion: z.any().optional()
+  configuracion: z.record(z.unknown()).optional(),
 })
 
 export const adminMerchandisingSchema = z.object({
   nombre: z.string().min(1),
   tipo: z.string().min(1),
   precio: z.number().min(0).optional(),
-  url: z.string().url().optional()
+  url: z.string().url().optional(),
 })
 
 // === PARAMS SCHEMAS ===
 export const paramsIdSchema = z.object({
-  id: z.string().uuid('El ID debe ser un UUID válido')
+  id: z.string().uuid('El ID debe ser un UUID válido'),
 })
 
 export const paramsComunidadPubSchema = z.object({
   id: z.string().uuid('El ID de comunidad debe ser válido'),
-  pubId: z.string().uuid('El ID de publicación debe ser válido')
+  pubId: z.string().uuid('El ID de publicación debe ser válido'),
 })
 
 export const paramsComunidadMiembroSchema = z.object({
   id: z.string().uuid('El ID de comunidad debe ser válido'),
-  usuarioId: z.string().uuid('El ID de usuario debe ser válido')
+  usuarioId: z.string().uuid('El ID de usuario debe ser válido'),
 })
 
 export const paramsDeletePubSchema = z.object({
-  pubId: z.string().uuid('El ID de publicación debe ser válido')
+  pubId: z.string().uuid('El ID de publicación debe ser válido'),
 })
 
 export const paramsUsuarioIdSchema = z.object({
-  usuarioId: z.string().uuid('El ID de usuario debe ser válido')
+  usuarioId: z.string().uuid('El ID de usuario debe ser válido'),
 })
 
 export const paramsColumnaIdSchema = z.object({
-  columnaId: z.string().uuid('El ID de columna debe ser válido')
+  columnaId: z.string().uuid('El ID de columna debe ser válido'),
 })
 
 export const paramsAnimeIdSchema = z.object({
-  animeId: z.string().min(1, 'El ID de anime debe ser válido')
+  animeId: z.string().min(1, 'El ID de anime debe ser válido'),
 })

@@ -149,6 +149,20 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
     }
   })
 
+  const crearListaMutation = useMutation({
+    mutationFn: async (datos: { nombre: string; descripcion?: string; imagenUrl?: string }) => {
+      await api.post('/api/biblioteca/columnas', {
+        nombre: datos.nombre,
+        descripcion: datos.descripcion,
+        imagenUrl: datos.imagenUrl
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['columnas', perfilId] })
+      setShowCrearModal(false)
+    }
+  })
+
   const isLoading = cargandoListas || cargandoColumnas
 
   return (
@@ -187,7 +201,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
                 else if (nombreLower.includes('terminado') || nombreLower.includes('completed')) { Icon = CheckSquare; iconColor = '#1e90ff'; }
                 
                 return (
-                  <div role="button" tabIndex={0} key={col.id} className={styles.folderCard} onClick={() => onListaSelect(col.nombre)}>
+                  <div role="button" tabIndex={0} key={col.id} className={styles.folderCard} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => onListaSelect(col.nombre)}>
                     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', alignItems: 'flex-start' }}>
                       {col.imagenUrl && (
                         <div style={{ width: '100%', height: '120px', marginBottom: '12px', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
@@ -217,15 +231,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
             <CrearListaModal 
               onClose={() => setShowCrearModal(false)}
               userId={perfilId}
-              onCrear={async (datos: { nombre: string; descripcion?: string; imagenUrl?: string }) => {
-                await api.post('/api/biblioteca/columnas', {
-                  nombre: datos.nombre,
-                  descripcion: datos.descripcion,
-                  imagenUrl: datos.imagenUrl
-                })
-                queryClient.invalidateQueries({ queryKey: ['columnas', perfilId] })
-                setShowCrearModal(false)
-              }}
+              onCrear={(datos) => crearListaMutation.mutate(datos)}
             />
           )}
         </>
@@ -354,8 +360,8 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
 
           {/* Modal Búsqueda de Animes */}
           {showSearch && (
-            <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={() => setShowSearch(false)}>
-              <div role="button" tabIndex={0} className={styles.modalSearchContent} onClick={e => e.stopPropagation()}>
+            <div role="button" tabIndex={0} className={styles.modalOverlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => setShowSearch(false)}>
+              <div role="button" tabIndex={0} className={styles.modalSearchContent} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={e => e.stopPropagation()}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                   <h3 style={{ margin: 0 }}>Añadir Anime</h3>
                   <button onClick={() => setShowSearch(false)} style={{ background: 'none', border: 'none', color: '#999', cursor: 'pointer' }}><X size={24} /></button>
@@ -406,8 +412,8 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
 
           {/* Modal de confirmación para eliminar */}
           {confirmModal && (
-            <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={() => setConfirmModal(null)} style={{ zIndex: 9999 }}>
-              <div role="button" tabIndex={0} className={styles.modalContent} onClick={e => e.stopPropagation()}>
+            <div role="button" tabIndex={0} className={styles.modalOverlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => setConfirmModal(null)} style={{ zIndex: 9999 }}>
+              <div role="button" tabIndex={0} className={styles.modalContent} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={e => e.stopPropagation()}>
                 <h3 style={{ marginTop: 0 }}>¿Eliminar de la lista?</h3>
                 <p>El anime será removido de <strong>{confirmModal.listaNombre}</strong>.</p>
                 <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '24px' }}>

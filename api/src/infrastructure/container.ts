@@ -147,7 +147,13 @@ export const container = {
 
   // Anime
   buscarAnimes: new BuscarAnimes(animeRepo, animeService),
-  obtenerDetalleAnime: new ObtenerDetalleAnime(animeRepo, animeService, resenaRepo, listaRepo, animeCache),
+  obtenerDetalleAnime: new ObtenerDetalleAnime(
+    animeRepo,
+    animeService,
+    resenaRepo,
+    listaRepo,
+    animeCache
+  ),
 
   // Usuario
   registrarUsuario: new RegistrarUsuario(usuarioRepo),

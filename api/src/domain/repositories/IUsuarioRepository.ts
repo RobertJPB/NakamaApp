@@ -10,7 +10,10 @@ export type SeguidorRaw = {
   seguido?: Usuario
 }
 
-export type UsuarioSugerido = Pick<Usuario, 'id' | 'username' | 'nombreDisplay' | 'avatarUrl' | 'marcoUrl' | 'bio'>
+export type UsuarioSugerido = Pick<
+  Usuario,
+  'id' | 'username' | 'nombreDisplay' | 'avatarUrl' | 'marcoUrl' | 'bio'
+>
 
 export interface IUsuarioRepository {
   findById(id: string): Promise<Usuario | null>
@@ -40,5 +43,10 @@ export interface IUsuarioRepository {
     cursor: string | null,
     limit: number
   ): Promise<{ publicaciones: unknown[]; resenas: unknown[] }>
-  upsertDispositivo(usuarioId: string, fcmToken: string, plataforma?: string, modelo?: string): Promise<unknown>
+  upsertDispositivo(
+    usuarioId: string,
+    fcmToken: string,
+    plataforma?: string,
+    modelo?: string
+  ): Promise<unknown>
 }

@@ -20,7 +20,9 @@ const makeRepo = (overrides: Partial<IResenaRepository> = {}): IResenaRepository
   findFeedByUsuario: vi.fn().mockResolvedValue([]),
   findRecientes: vi.fn().mockResolvedValue([]),
   buscar: vi.fn().mockResolvedValue([]),
-  findByAnimePaginado: vi.fn().mockResolvedValue({ animeId: 'a1', page: 1, limit: 20, resenas: [] }),
+  findByAnimePaginado: vi
+    .fn()
+    .mockResolvedValue({ animeId: 'a1', page: 1, limit: 20, resenas: [] }),
   findByUsuarioPublicas: vi.fn().mockResolvedValue({ usuarioId: 'u1', resenas: [] }),
   ...overrides,
 })
@@ -29,17 +31,17 @@ describe('EliminarResena', () => {
   it('lanza 404 si la reseña no existe', async () => {
     const repo = makeRepo({ findById: vi.fn().mockResolvedValue(null) })
     const uc = new EliminarResena(repo)
-    await expect(
-      uc.execute({ resenaId: 'no-existe', usuarioId: 'u1' })
-    ).rejects.toMatchObject({ statusCode: 404 })
+    await expect(uc.execute({ resenaId: 'no-existe', usuarioId: 'u1' })).rejects.toMatchObject({
+      statusCode: 404,
+    })
   })
 
   it('lanza 403 si el usuario no es el autor', async () => {
     const repo = makeRepo()
     const uc = new EliminarResena(repo)
-    await expect(
-      uc.execute({ resenaId: 'r1', usuarioId: 'atacante' })
-    ).rejects.toMatchObject({ statusCode: 403 })
+    await expect(uc.execute({ resenaId: 'r1', usuarioId: 'atacante' })).rejects.toMatchObject({
+      statusCode: 403,
+    })
   })
 
   it('llama a delete con los parámetros correctos cuando el usuario es el autor', async () => {

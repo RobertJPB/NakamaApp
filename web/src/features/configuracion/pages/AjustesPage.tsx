@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
 import { api } from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
@@ -150,7 +150,6 @@ const AjustesPrivacidad = () => {
     resenasPublicas: true,
     listasPublicas: true
   })
-  const [guardando, setGuardando] = useState(false)
   const [msg, setMsg] = useState('')
 
   const { data } = useQuery({
@@ -172,18 +171,22 @@ const AjustesPrivacidad = () => {
     }
   }, [data])
 
-  const guardar = async () => {
-    setGuardando(true)
-    setMsg('')
-    try {
+  const guardarMutation = useMutation({
+    mutationFn: async () => {
       await api.put('/api/usuarios/me', form)
+    },
+    onSuccess: () => {
       setMsg('Cambios de privacidad guardados.')
       setTimeout(() => setMsg(''), 3000)
-    } catch (err) {
+    },
+    onError: () => {
       setMsg('Error al guardar cambios.')
-    } finally {
-      setGuardando(false)
     }
+  })
+
+  const guardar = () => {
+    setMsg('')
+    guardarMutation.mutate()
   }
 
   return (
@@ -238,8 +241,8 @@ const AjustesPrivacidad = () => {
       </div>
 
       <div style={{ marginTop: '24px' }}>
-        <button className={styles.btnSave} onClick={guardar} disabled={guardando}>
-          {guardando ? 'Guardando...' : 'Guardar Privacidad'}
+        <button className={styles.btnSave} onClick={guardar} disabled={guardarMutation.isPending}>
+          {guardarMutation.isPending ? 'Guardando...' : 'Guardar Privacidad'}
         </button>
         {msg && <p className={msg.includes('Error') ? styles.msgError : styles.msgExito}>{msg}</p>}
       </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Search, X } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
 import styles from './ReviewComposer.module.css'
 
@@ -14,8 +14,6 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: { id?: string 
   const [contenido, setContenido] = useState('')
   const [spoiler, setSpoiler] = useState(false)
   const [esPublica, setEsPublica] = useState(true)
-  
-  const [enviando, setEnviando] = useState(false)
   const [forceHideResults, setForceHideResults] = useState(false)
 
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -49,31 +47,34 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: { id?: string 
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const handleSubmit = async () => {
-    if (!animeSeleccionado || calificacion === 0) return
-    setEnviando(true)
-    try {
-      const res = await api.post('/api/resenas', {
-        animeId: animeSeleccionado.id ?? (animeSeleccionado.externalId?.toString() || ""),
-        calificacion,
-        contenido,
-        contieneSpoiler: spoiler,
-        esPublica
-      })
-      if (onReviewPosted) onReviewPosted(res.data)
-      
-      // Reset form
+  const enviarMutation = useMutation({
+    mutationFn: async (payload: unknown) => {
+      const res = await api.post('/api/resenas', payload)
+      return res.data
+    },
+    onSuccess: (data) => {
+      if (onReviewPosted) onReviewPosted(data)
       setAnimeSeleccionado(null)
       setQuery('')
       setCalificacion(0)
       setContenido('')
       setSpoiler(false)
       setEsPublica(true)
-    } catch (err) {
+    },
+    onError: (err) => {
       console.error(err)
-    } finally {
-      setEnviando(false)
     }
+  })
+
+  const handleSubmit = () => {
+    if (!animeSeleccionado || calificacion === 0) return
+    enviarMutation.mutate({
+      animeId: animeSeleccionado.id ?? (animeSeleccionado.externalId?.toString() || ""),
+      calificacion,
+      contenido,
+      contieneSpoiler: spoiler,
+      esPublica
+    })
   }
 
   const showDropdown = debouncedQuery.trim().length >= 3 && resultados.length > 0 && !forceHideResults && !animeSeleccionado
@@ -170,10 +171,10 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: { id?: string 
             
             <button 
               className={styles.btnSubmit} 
-              disabled={!animeSeleccionado || calificacion === 0 || enviando}
+              disabled={!animeSeleccionado || calificacion === 0 || enviarMutation.isPending}
               onClick={handleSubmit}
             >
-              {enviando ? 'Publicando...' : 'Publicar'}
+              {enviarMutation.isPending ? 'Publicando...' : 'Publicar'}
             </button>
           </div>
         </div>

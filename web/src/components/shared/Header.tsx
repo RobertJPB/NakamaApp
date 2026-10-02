@@ -335,7 +335,7 @@ export const Header: React.FC = () => {
 
           {menuMovilAbierto && (
             <>
-              <div role="button" tabIndex={0} className={styles.mobileMenuOverlay} onClick={() => setMenuMovilAbierto(false)} />
+              <div role="button" tabIndex={0} className={styles.mobileMenuOverlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => setMenuMovilAbierto(false)} />
               <div className={styles.mobileMenuDropdown}>
                 <div className={styles.mobileMenuHeader}>
                   <img src="/nakama-cat.png" alt="Nakama Logo" className={styles.mobileMenuLogo} />

@@ -92,7 +92,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         prisma.comunidad.update({
           where: { id: comunidadId },
           data: { totalMiembros: { increment: 1 } },
-        })
+        }),
       ])
     }
   }
@@ -107,7 +107,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         prisma.comunidad.update({
           where: { id: comunidadId },
           data: { totalMiembros: { decrement: 1 } },
-        })
+        }),
       ])
     }
   }
@@ -219,7 +219,11 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     await prisma.publicacion.delete({ where: { id: pubId } })
   }
 
-  async editarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, unknown>> {
+  async editarPublicacion(
+    pubId: string,
+    usuarioId: string,
+    contenido: string
+  ): Promise<Record<string, unknown>> {
     if (!contenido || contenido.trim() === '')
       throw new DomainError('El contenido no puede estar vacío', 400)
     const pub = await prisma.publicacion.findUnique({ where: { id: pubId } })
@@ -309,7 +313,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
       prisma.comunidad.update({
         where: { id: comunidadId },
         data: { totalMiembros: { decrement: 1 } },
-      })
+      }),
     ])
   }
 
@@ -334,7 +338,11 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     })
   }
 
-  async comentarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, unknown>> {
+  async comentarPublicacion(
+    pubId: string,
+    usuarioId: string,
+    contenido: string
+  ): Promise<Record<string, unknown>> {
     if (!contenido?.trim()) throw new DomainError('Comentario vacío', 400)
     const pub = await prisma.publicacion.findUnique({ where: { id: pubId } })
     if (!pub) throw new DomainError('Publicación no encontrada', 404)
@@ -349,7 +357,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
       prisma.publicacion.update({
         where: { id: pubId },
         data: { totalComentarios: { increment: 1 } },
-      })
+      }),
     ])
     return comentario
   }

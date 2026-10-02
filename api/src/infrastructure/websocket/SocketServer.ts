@@ -25,26 +25,28 @@ export class SocketServer {
       const subClient = pubClient.duplicate()
       pubClient.on('error', (err) => logger.error({ err }, 'Redis PubClient Error in Socket.io'))
       subClient.on('error', (err) => logger.error({ err }, 'Redis SubClient Error in Socket.io'))
-      
+
       this.io.adapter(createAdapter(pubClient, subClient))
       logger.info('Redis Adapter configurado para Socket.io')
     }
 
     this.io.use(async (socket, next) => {
       try {
-        const token = socket.handshake.auth.token || socket.handshake.headers.authorization?.replace('Bearer ', '')
+        const token =
+          socket.handshake.auth.token ||
+          socket.handshake.headers.authorization?.replace('Bearer ', '')
         if (!token) {
           return next(new Error('Authentication error: Token requerido'))
         }
-        
+
         const userId = await verifyToken(token)
         if (!userId) {
           return next(new Error('Authentication error: Token inválido'))
         }
-        
+
         ;(socket as any).userId = userId
         next()
-      } catch (err) {
+      } catch (_err) {
         next(new Error('Authentication error: Error interno'))
       }
     })

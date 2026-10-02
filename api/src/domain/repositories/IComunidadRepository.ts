@@ -20,10 +20,18 @@ export interface IComunidadRepository {
   ): Promise<Record<string, unknown>[]>
   crearPublicacion(dto: Record<string, any>): Promise<Record<string, unknown>>
   eliminarPublicacion(pubId: string, usuarioId: string): Promise<void>
-  editarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, unknown>>
+  editarPublicacion(
+    pubId: string,
+    usuarioId: string,
+    contenido: string
+  ): Promise<Record<string, unknown>>
   votarEncuesta(opcionId: string, usuarioId: string): Promise<{ accion: string }>
   listarMiembros(comunidadId: string): Promise<Record<string, unknown>[]>
   expulsarMiembro(comunidadId: string, objetivoId: string, adminId: string): Promise<void>
   cambiarRol(comunidadId: string, objetivoId: string, adminId: string, rol: string): Promise<void>
-  comentarPublicacion(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, unknown>>
+  comentarPublicacion(
+    pubId: string,
+    usuarioId: string,
+    contenido: string
+  ): Promise<Record<string, unknown>>
 }

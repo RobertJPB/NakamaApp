@@ -40,7 +40,7 @@ export class JikanSyncService {
           const sinopsis = item.synopsis || null
           const estadoEmision = item.status || 'Currently Airing'
           const episodios = item.episodes || null
-          const duracionMin = parseInt(item.duration?.split(' ')[0]) || null
+          const _duracionMin = parseInt(item.duration?.split(' ')[0]) || null
           const temporada = item.season || null
           const anio = item.year || null
           const tipo = item.type || 'TV'

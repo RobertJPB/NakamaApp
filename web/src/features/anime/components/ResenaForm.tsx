@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { Star, StarHalf }    from 'lucide-react'
 import { api }             from '../../../lib/axios'
 import styles              from './ResenaForm.module.css'
@@ -13,20 +14,16 @@ export const ResenaForm: React.FC<ResenaFormProps> = ({ animeId, onCreada }) => 
   const [esPublica,       setEsPublica]       = useState(true)
   const [fechaVisto,      setFechaVisto]      = useState('')
   const [etiquetasStr,    setEtiquetasStr]    = useState('')
-  const [enviando,        setEnviando]        = useState(false)
   const [error,           setError]           = useState('')
 
-  const enviar = async () => {
-    if (!calificacion) { setError('Selecciona una calificación'); return }
-    setEnviando(true); setError('')
-    try {
-      const etiquetas = etiquetasStr.split(',').map(s => s.trim()).filter(Boolean)
-      await api.post('/api/resenas', { 
-        animeId, calificacion, contenido, contieneSpoiler, esPublica,
-        fechaVisto: fechaVisto || undefined, etiquetas 
-      })
+  const enviarMutation = useMutation({
+    mutationFn: async (payload: unknown) => {
+      await api.post('/api/resenas', payload)
+    },
+    onSuccess: () => {
       setCalificacion(0); setContenido(''); setEtiquetasStr(''); setFechaVisto(''); onCreada?.()
-    } catch (e: unknown) {
+    },
+    onError: (e: unknown) => {
       const err = e as { response?: { data?: { detalles?: Record<string, string[]>, error?: string } } }
       const data = err.response?.data
       if (data?.detalles) {
@@ -36,7 +33,17 @@ export const ResenaForm: React.FC<ResenaFormProps> = ({ animeId, onCreada }) => 
       } else {
         setError(data?.error ?? 'Error al enviar la reseña')
       }
-    } finally { setEnviando(false) }
+    }
+  })
+
+  const enviar = () => {
+    if (!calificacion) { setError('Selecciona una calificación'); return }
+    setError('')
+    const etiquetas = etiquetasStr.split(',').map(s => s.trim()).filter(Boolean)
+    enviarMutation.mutate({ 
+      animeId, calificacion, contenido, contieneSpoiler, esPublica,
+      fechaVisto: fechaVisto || undefined, etiquetas 
+    })
   }
 
   const displayVal = (hover || calificacion)
@@ -125,8 +132,8 @@ export const ResenaForm: React.FC<ResenaFormProps> = ({ animeId, onCreada }) => 
         </div>
         <div className={styles.actionsRight}>
           {error && <p className={styles.error}>{error}</p>}
-          <button className={styles.btn} onClick={enviar} disabled={enviando}>
-            {enviando ? 'Guardando...' : 'Guardar Reseña'}
+          <button className={styles.btn} onClick={enviar} disabled={enviarMutation.isPending}>
+            {enviarMutation.isPending ? 'Guardando...' : 'Guardar Reseña'}
           </button>
         </div>
       </div>

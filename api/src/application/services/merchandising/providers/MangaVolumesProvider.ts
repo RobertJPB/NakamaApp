@@ -204,7 +204,10 @@ export class MangaVolumesProvider implements MerchandisingProvider {
     })
 
     if (!response.ok) {
-      logger.warn({ status: response.status }, `[MangaVolumesProvider] Open Library [${lang}] responded ${response.status}`)
+      logger.warn(
+        { status: response.status },
+        `[MangaVolumesProvider] Open Library [${lang}] responded ${response.status}`
+      )
       return []
     }
 

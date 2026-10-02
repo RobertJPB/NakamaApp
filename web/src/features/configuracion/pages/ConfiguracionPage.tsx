@@ -102,6 +102,35 @@ export const ConfiguracionPage: React.FC = () => {
     setPreview(URL.createObjectURL(file))
   }
 
+  const guardarMutation = useMutation({
+    mutationFn: async (formPayload: unknown) => {
+      const { data } = await api.put('/api/usuarios/me', formPayload)
+      return data
+    },
+    onSuccess: (data) => {
+      setExito(true)
+      if (usuarioAuth) {
+        const merged = {
+          ...usuarioAuth,
+          ...data,
+          user_metadata: {
+            ...((usuarioAuth.user_metadata || {}) as any),
+            username:   data.username,
+            nombre:     data.nombreDisplay,
+            avatar:     data.avatarUrl,
+          }
+        }
+        setUsuario(merged)
+      }
+      navigate(`/perfil/${data.username}`)
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { error?: string, message?: string } }, message?: string }
+      const msg = err?.response?.data?.error || err?.response?.data?.message || err?.message || 'Error al guardar los cambios'
+      setError(msg)
+    }
+  })
+
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault()
     
@@ -127,7 +156,6 @@ export const ConfiguracionPage: React.FC = () => {
           const uploadErr = error as { message: string }
           console.warn('No se pudo subir el avatar:', uploadErr?.message)
           setError('No se pudo subir la imagen. El perfil se guardará sin cambiar la foto.')
-          // Continuar guardando el resto del perfil sin cambiar el avatar
         }
       }
 
@@ -136,28 +164,7 @@ export const ConfiguracionPage: React.FC = () => {
         avatarUrl: finalAvatarUrl
       }
 
-      const { data } = await api.put('/api/usuarios/me', formPayload)
-      setExito(true)
-      // Re-sync store
-      if (usuarioAuth) {
-        const merged = {
-          ...usuarioAuth,
-          ...data,
-          user_metadata: {
-            ...((usuarioAuth.user_metadata || {}) as any),
-            username:   data.username,
-            nombre:     data.nombreDisplay,
-            avatar:     data.avatarUrl,
-          }
-        }
-        setUsuario(merged)
-      }
-      // Redirect to the profile page
-      navigate(`/perfil/${data.username}`)
-    } catch (error: unknown) {
-      const err = error as { response?: { data?: { error?: string, message?: string } }, message?: string }
-      const msg = err?.response?.data?.error || err?.response?.data?.message || err?.message || 'Error al guardar los cambios'
-      setError(msg)
+      await guardarMutation.mutateAsync(formPayload)
     } finally {
       setGuardando(false)
     }
@@ -216,7 +223,7 @@ export const ConfiguracionPage: React.FC = () => {
               <h2 className={styles.sectionTitle}>Foto y nombre</h2>
 
               <div className={styles.avatarRow}>
-                <div role="button" tabIndex={0} className={styles.avatarWrap} onClick={() => avatarRef.current?.click()}>
+                <div role="button" tabIndex={0} className={styles.avatarWrap} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => avatarRef.current?.click()}>
                   {previewAvatar
                     ? <img src={previewAvatar} alt="Avatar" className={styles.avatarImg} />
                     : <div className={styles.avatarFallback}>

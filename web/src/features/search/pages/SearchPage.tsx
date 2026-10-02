@@ -116,7 +116,7 @@ export const SearchPage: React.FC = () => {
     return (
       <div className={styles.listContainer}>
         {list.map((user: { id: string, username: string, nombreDisplay?: string, avatarUrl?: string }) => (
-          <div role="button" tabIndex={0} key={user.id} className={styles.userRow} onClick={() => navigate(`/perfil/${user.username}`)}>
+          <div role="button" tabIndex={0} key={user.id} className={styles.userRow} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => navigate(`/perfil/${user.username}`)}>
             <div className={styles.avatarWrap}>
               {user.avatarUrl ? (
                 <img src={user.avatarUrl} alt={user.username} className={styles.userAvatar} />
@@ -141,7 +141,7 @@ export const SearchPage: React.FC = () => {
     return (
       <div className={styles.listContainer}>
         {list.map((resena: { id: string, contenido: string, calificacion: number, usuario?: { username: string }, anime?: { externalId: string, titulo: string } }) => (
-          <div role="button" tabIndex={0} key={resena.id} className={`${styles.resenaCard} ${styles.rowCard}`} onClick={() => navigate(`/anime/${resena.anime?.externalId}`)}>
+          <div role="button" tabIndex={0} key={resena.id} className={`${styles.resenaCard} ${styles.rowCard}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => navigate(`/anime/${resena.anime?.externalId}`)}>
             <div className={styles.tipoBadge}><MessageSquare size={15} /></div>
             <div className={styles.cardBody}>
               <div className={styles.resenaHeader}>
@@ -162,7 +162,7 @@ export const SearchPage: React.FC = () => {
     return (
       <div className={styles.listContainer}>
         {list.map((com: { id: string, nombre: string, descripcion?: string, _count?: { miembros: number } }) => (
-          <div role="button" tabIndex={0} key={com.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onClick={() => navigate(`/comunidades/${com.id}`)}>
+          <div role="button" tabIndex={0} key={com.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => navigate(`/comunidades/${com.id}`)}>
             <div className={styles.tipoBadge}><Users size={15} /></div>
             <div className={styles.cardBody}>
               <div className={styles.comName}>{com.nombre}</div>
@@ -181,7 +181,7 @@ export const SearchPage: React.FC = () => {
     return (
       <div className={styles.listContainer}>
         {list.map((lista: { id: string, titulo: string, descripcion?: string, usuario?: { username: string } }) => (
-          <div role="button" tabIndex={0} key={lista.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onClick={() => navigate(`/listas/${lista.id}`)}>
+          <div role="button" tabIndex={0} key={lista.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => navigate(`/listas/${lista.id}`)}>
             <div className={styles.tipoBadge}><Library size={15} /></div>
             <div className={styles.cardBody}>
               <div className={styles.comName}>{lista.titulo}</div>

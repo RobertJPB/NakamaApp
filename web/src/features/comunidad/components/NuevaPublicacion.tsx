@@ -88,7 +88,7 @@ export const NuevaPublicacion: React.FC<Props> = ({ onPublicar, usuarioAvatar, s
   }
 
   if (!abierto) return (
-    <div role="button" tabIndex={0} className={styles.crearBox} onClick={() => setAbierto(true)}>
+    <div role="button" tabIndex={0} className={styles.crearBox} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => setAbierto(true)}>
       {usuarioAvatar ? (
         <img src={usuarioAvatar} alt="Avatar" className={styles.crearAvatar} />
       ) : (

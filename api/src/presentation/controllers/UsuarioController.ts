@@ -15,8 +15,6 @@ export class UsuarioController {
     }
   }
 
-
-
   perfil = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const usuario = await container.usuarioRepo.findPerfilPorUsername(req.params.username)
@@ -230,7 +228,12 @@ export class UsuarioController {
       const { fcmToken, plataforma, modelo } = req.body
       if (!fcmToken) throw new DomainError('FCM token requerido', 400)
 
-      const result = await container.usuarioRepo.upsertDispositivo(userId, fcmToken, plataforma, modelo)
+      const result = await container.usuarioRepo.upsertDispositivo(
+        userId,
+        fcmToken,
+        plataforma,
+        modelo
+      )
 
       res.json({ success: true, dispositivo: result })
     } catch (err) {

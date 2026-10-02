@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
@@ -34,30 +35,53 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const guardarEdicion = async () => {
+  const editarMutation = useMutation({
+    mutationFn: async (payload: { contenido: string }) => {
+      await api.put(`/comunidades/publicaciones/${publicacion.id}`, payload)
+    },
+    onSuccess: (_, payload) => {
+      publicacion.contenido = payload.contenido
+      setEditando(false)
+    },
+    onError: (err) => {
+      console.error(err)
+      alert('Error al guardar edición')
+    }
+  })
+
+  const guardarEdicion = () => {
     if (!editTexto.trim() || editTexto === publicacion.contenido) {
       setEditando(false)
       return
     }
-    try {
-      await api.put(`/comunidades/publicaciones/${publicacion.id}`, { contenido: editTexto })
-      publicacion.contenido = editTexto
-      setEditando(false)
-    } catch (err) {
-      console.error(err)
-      alert('Error al guardar edición')
-    }
+    editarMutation.mutate({ contenido: editTexto })
   }
 
-  const reportar = async (tipo: 'publicacion' | 'comentario', id: string) => {
-    if (!window.confirm(`¿Estás seguro de reportar este ${tipo} como inapropiado?`)) return
-    try {
-      await api.post('/api/reportes', { tipo, referenciaId: id })
+  const reportarMutation = useMutation({
+    mutationFn: async (payload: { tipo: 'publicacion' | 'comentario', referenciaId: string }) => {
+      await api.post('/api/reportes', payload)
+    },
+    onSuccess: () => {
       alert('Reporte enviado a los moderadores. Gracias por mantener la comunidad segura.')
-    } catch (err) {
+    },
+    onError: () => {
       alert('Ocurrió un error al enviar el reporte.')
     }
+  })
+
+  const reportar = (tipo: 'publicacion' | 'comentario', id: string) => {
+    if (!window.confirm(`¿Estás seguro de reportar este ${tipo} como inapropiado?`)) return
+    reportarMutation.mutate({ tipo, referenciaId: id })
   }
+
+  const eliminarMutation = useMutation({
+    mutationFn: async () => {
+      await api.delete(`/api/feed/${publicacion.tipo === 'resena' ? 'resena' : 'publicacion'}/${publicacion.id}`)
+    },
+    onSuccess: () => {
+      window.location.reload()
+    }
+  })
 
   const tiempoRelativo = (fecha: string) => {
     const diff = Date.now() - new Date(fecha).getTime()
@@ -195,7 +219,7 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
           />
           <div className={styles.editarActions}>
             <button className={styles.btnCancelar} onClick={() => { setEditando(false); setEditTexto(publicacion.contenido ?? '') }}>Cancelar</button>
-            <button className={styles.btnGuardar} onClick={guardarEdicion}>Guardar</button>
+            <button className={styles.btnGuardar} onClick={guardarEdicion} disabled={editarMutation.isPending}>{editarMutation.isPending ? 'Guardando...' : 'Guardar'}</button>
           </div>
         </div>
       ) : (
@@ -266,8 +290,8 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
               <button className={styles.modalBtnDelete} onClick={() => { 
                 setConfirmDelete(false); 
                 if (onEliminar) onEliminar(publicacion.id); 
-                else api.delete(`/api/feed/${publicacion.tipo === 'resena' ? 'resena' : 'publicacion'}/${publicacion.id}`).then(() => window.location.reload()) 
-              }}>Eliminar</button>
+                else eliminarMutation.mutate()
+              }} disabled={eliminarMutation.isPending}>{eliminarMutation.isPending ? 'Eliminando...' : 'Eliminar'}</button>
             </div>
           </div>
         </div>

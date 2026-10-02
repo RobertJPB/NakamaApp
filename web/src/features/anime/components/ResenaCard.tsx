@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { useQueryClient, useMutation } from '@tanstack/react-query'
 import { api }             from '../../../lib/axios'
 import styles              from './ResenaCard.module.css'
 import { Star, StarHalf, Lock, MoreHorizontal, Pencil, Trash2, AlertTriangle } from 'lucide-react'
@@ -73,14 +74,22 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
     }
   }, [resena.contenido, spoiler, expanded])
 
-  const handleEliminar = async () => {
+  const queryClient = useQueryClient()
+
+  const eliminarMutation = useMutation({
+    mutationFn: async () => {
+      await api.delete(`/api/resenas/${resena.id}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries()
+      onDeleted?.(resena.id)
+    },
+    onError: () => alert('Error al eliminar reseña')
+  })
+
+  const handleEliminar = () => {
     if (window.confirm('¿Seguro que deseas eliminar esta reseña?')) {
-      try {
-        await api.delete(`/api/resenas/${resena.id}`)
-        onDeleted?.(resena.id)
-      } catch (err) {
-        alert('Error al eliminar reseña')
-      }
+      eliminarMutation.mutate()
     }
   }
 

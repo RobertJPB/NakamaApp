@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation } from '@tanstack/react-query'
 import { useAuth } from '../../../hooks/useAuth'
 import { api } from '../../../lib/axios'
 import { FollowListModal } from '../../perfil/components/FollowListModal'
@@ -32,19 +32,22 @@ export const SuggestedUsers: React.FC<SuggestedUsersProps> = ({ forceLoading }) 
     staleTime: 5 * 60 * 1000
   })
 
-  const handleFollow = async (userId: string) => {
+  const followMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      await api.post(`/api/usuarios/${userId}/seguir`)
+    },
+    onError: (_, userId) => {
+      // Revert optimistic update
+      setSiguiendo(prev => ({ ...prev, [userId]: !prev[userId] }))
+    }
+  })
+
+  const handleFollow = (userId: string) => {
     if (!estaAutenticado) return
     
     // Optistic UI update
-    const isCurrentlyFollowing = siguiendo[userId]
-    setSiguiendo(prev => ({ ...prev, [userId]: !isCurrentlyFollowing }))
-
-    try {
-      await api.post(`/api/usuarios/${userId}/seguir`)
-    } catch (error) {
-      // Revert if error
-      setSiguiendo(prev => ({ ...prev, [userId]: isCurrentlyFollowing }))
-    }
+    setSiguiendo(prev => ({ ...prev, [userId]: !prev[userId] }))
+    followMutation.mutate(userId)
   }
 
   if (isLoading || forceLoading) {

@@ -116,7 +116,7 @@ export class PrismaResenaRepository implements IResenaRepository {
         prisma.resena.update({
           where: { id: resenaId },
           data: { totalLikes: { increment: 1 } },
-        })
+        }),
       ])
 
       if (resena.usuarioId !== usuarioId) {
@@ -147,7 +147,7 @@ export class PrismaResenaRepository implements IResenaRepository {
             prisma.resena.update({
               where: { id: resenaId },
               data: { totalLikes: { decrement: 1 } },
-            })
+            }),
           ])
           return { accion: 'unliked' as const }
         } catch (err: any) {
@@ -202,7 +202,11 @@ export class PrismaResenaRepository implements IResenaRepository {
     return { ids: uniqueIds, comunidadIds }
   }
 
-  async findFeedByUsuario(usuarioId: string, cursor: string | null, limit: number): Promise<Record<string, unknown>[]> {
+  async findFeedByUsuario(
+    usuarioId: string,
+    cursor: string | null,
+    limit: number
+  ): Promise<Record<string, unknown>[]> {
     const { ids: uniqueIds, comunidadIds } = await this.getFeedNetwork(usuarioId)
 
     const cursorWhere: any = {}
@@ -461,10 +465,13 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    const enriquecidas = resenas.map((r: any) => ({
-      ...r,
-      hasLiked: r.reacciones.length > 0,
-    } as unknown as ResenaFeedDTO))
+    const enriquecidas = resenas.map(
+      (r: any) =>
+        ({
+          ...r,
+          hasLiked: r.reacciones.length > 0,
+        }) as unknown as ResenaFeedDTO
+    )
     return { animeId, page, limit, resenas: enriquecidas }
   }
 
@@ -508,10 +515,13 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    const enriquecidas = resenas.map((r: any) => ({
-      ...r,
-      hasLiked: r.reacciones.length > 0,
-    } as unknown as ResenaFeedDTO))
+    const enriquecidas = resenas.map(
+      (r: any) =>
+        ({
+          ...r,
+          hasLiked: r.reacciones.length > 0,
+        }) as unknown as ResenaFeedDTO
+    )
     return { usuarioId, resenas: enriquecidas }
   }
 }

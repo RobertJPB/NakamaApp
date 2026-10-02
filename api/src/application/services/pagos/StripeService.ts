@@ -71,14 +71,18 @@ export class StripeService {
       if (usuarioId) {
         const user = await this.usuarioRepo.findById(usuarioId)
         if (user && !user.isPlus) {
-          await this.usuarioRepo.update(usuarioId, { 
-            isPlus: true, 
-            stripeCustomerId: customerId, 
-            stripeSubscriptionId: subscriptionId 
+          await this.usuarioRepo.update(usuarioId, {
+            isPlus: true,
+            stripeCustomerId: customerId,
+            stripeSubscriptionId: subscriptionId,
           })
-          logger.info(`[Stripe Webhook] Suscripción activada para el usuario ${usuarioId} (Evento: ${event.id})`)
+          logger.info(
+            `[Stripe Webhook] Suscripción activada para el usuario ${usuarioId} (Evento: ${event.id})`
+          )
         } else if (user) {
-          logger.info(`[Stripe Webhook] El usuario ${usuarioId} ya era PREMIUM (Evento: ${event.id})`)
+          logger.info(
+            `[Stripe Webhook] El usuario ${usuarioId} ya era PREMIUM (Evento: ${event.id})`
+          )
         }
       }
     } else if (event.type === 'customer.subscription.deleted') {
@@ -88,11 +92,11 @@ export class StripeService {
       if (customerId) {
         const user = await this.usuarioRepo.findByStripeCustomerId(customerId)
         if (user) {
-           await this.usuarioRepo.update(user.id, { 
-             isPlus: false, 
-             stripeSubscriptionId: undefined 
-           })
-           logger.info(`[Stripe Webhook] Suscripción cancelada para el usuario ${user.id}`)
+          await this.usuarioRepo.update(user.id, {
+            isPlus: false,
+            stripeSubscriptionId: undefined,
+          })
+          logger.info(`[Stripe Webhook] Suscripción cancelada para el usuario ${user.id}`)
         }
       }
     }

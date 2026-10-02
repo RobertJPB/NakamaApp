@@ -2,12 +2,12 @@ import { Router } from 'express'
 import { BibliotecaController } from '../controllers/BibliotecaController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
-import { 
-  bibliotecaSchema, 
+import {
+  bibliotecaSchema,
   actualizarBibliotecaSchema,
   paramsUsuarioIdSchema,
   paramsColumnaIdSchema,
-  paramsAnimeIdSchema
+  paramsAnimeIdSchema,
 } from '../validations/schemas'
 
 const router = Router()
@@ -17,15 +17,51 @@ router.get('/:usuarioId', validateParams(paramsUsuarioIdSchema), ctrl.getLista)
 router.get('/:usuarioId/stats', validateParams(paramsUsuarioIdSchema), ctrl.getStats)
 router.get('/:usuarioId/columnas', validateParams(paramsUsuarioIdSchema), ctrl.getColumnas)
 router.post('/columnas', authMiddleware, ctrl.crearColumna) // requires body validation?
-router.put('/columnas/:columnaId', authMiddleware, validateParams(paramsColumnaIdSchema), ctrl.actualizarColumna)
-router.delete('/columnas/:columnaId', authMiddleware, validateParams(paramsColumnaIdSchema), ctrl.eliminarColumna)
-router.post('/columnas/:columnaId/guardar', authMiddleware, validateParams(paramsColumnaIdSchema), ctrl.guardarColumna)
-router.delete('/columnas/:columnaId/guardar', authMiddleware, validateParams(paramsColumnaIdSchema), ctrl.quitarColumnaGuardada)
+router.put(
+  '/columnas/:columnaId',
+  authMiddleware,
+  validateParams(paramsColumnaIdSchema),
+  ctrl.actualizarColumna
+)
+router.delete(
+  '/columnas/:columnaId',
+  authMiddleware,
+  validateParams(paramsColumnaIdSchema),
+  ctrl.eliminarColumna
+)
+router.post(
+  '/columnas/:columnaId/guardar',
+  authMiddleware,
+  validateParams(paramsColumnaIdSchema),
+  ctrl.guardarColumna
+)
+router.delete(
+  '/columnas/:columnaId/guardar',
+  authMiddleware,
+  validateParams(paramsColumnaIdSchema),
+  ctrl.quitarColumnaGuardada
+)
 router.post('/', authMiddleware, validate(bibliotecaSchema), ctrl.agregar)
-router.put('/:animeId', authMiddleware, validateParams(paramsAnimeIdSchema), validate(actualizarBibliotecaSchema), ctrl.actualizar)
+router.put(
+  '/:animeId',
+  authMiddleware,
+  validateParams(paramsAnimeIdSchema),
+  validate(actualizarBibliotecaSchema),
+  ctrl.actualizar
+)
 router.delete('/:animeId', authMiddleware, validateParams(paramsAnimeIdSchema), ctrl.eliminar)
-router.post('/:animeId/favorito', authMiddleware, validateParams(paramsAnimeIdSchema), ctrl.toggleFavorito)
-router.post('/invitar/:columnaId', authMiddleware, validateParams(paramsColumnaIdSchema), ctrl.generarInvite)
+router.post(
+  '/:animeId/favorito',
+  authMiddleware,
+  validateParams(paramsAnimeIdSchema),
+  ctrl.toggleFavorito
+)
+router.post(
+  '/invitar/:columnaId',
+  authMiddleware,
+  validateParams(paramsColumnaIdSchema),
+  ctrl.generarInvite
+)
 router.post('/aceptar', authMiddleware, ctrl.aceptarInvite)
 
 export default router

@@ -389,8 +389,8 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
       )}
 
       {commentToDelete && (
-        <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={() => setCommentToDelete(null)}>
-          <div role="button" tabIndex={0} className={styles.modalContent} onClick={e => e.stopPropagation()}>
+        <div role="button" tabIndex={0} className={styles.modalOverlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => setCommentToDelete(null)}>
+          <div role="button" tabIndex={0} className={styles.modalContent} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={e => e.stopPropagation()}>
             <h3 className={styles.modalTitle}>¿Eliminar este comentario?</h3>
             <p className={styles.modalText}>Esta acción no se puede deshacer.</p>
             <div className={styles.modalActions}>

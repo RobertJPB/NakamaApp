@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { Layout }          from '../../../components/shared/Layout'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useBiblioteca }   from '../../../hooks/useBiblioteca'
@@ -148,19 +149,35 @@ export const BibliotecaPage: React.FC = () => {
     procesarAgregar();
   }
 
-  const handleInvitar = async () => {
-    if (!listaSeleccionada) return;
-    try {
+  const invitarMutation = useMutation({
+    mutationFn: async () => {
+      if (!listaSeleccionada) throw new Error('No list selected')
       const { data } = await api.post(`/api/biblioteca/invitar/${listaSeleccionada.id}`)
+      return data
+    },
+    onSuccess: (data) => {
       navigator.clipboard.writeText(data.url)
       alert('¡Enlace de invitación copiado al portapapeles!')
-    } catch (error: unknown) {
+    },
+    onError: (error: unknown) => {
       const e = error as { response?: { data?: { mensaje?: string } } }
       alert(e.response?.data?.mensaje || 'Error al generar invitación')
     }
+  })
+
+  const handleInvitar = () => {
+    invitarMutation.mutate()
   }
 
-  // Render Vista Principal (Carpetas con nombres)
+  const dejarGuardarMutation = useMutation({
+    mutationFn: async () => {
+      if (!listaSeleccionada) throw new Error('No list selected')
+      await api.delete(`/api/biblioteca/columnas/${listaSeleccionada.id}/guardar`)
+    },
+    onSuccess: () => {
+      window.location.reload()
+    }
+  })  // Render Vista Principal (Carpetas con nombres)
   if (!listaSeleccionada) {
     return (
       <Layout>
@@ -309,10 +326,7 @@ export const BibliotecaPage: React.FC = () => {
                 
                 {listaSeleccionada.esGuardada ? (
                   <button
-                    onClick={async () => {
-                      await api.delete(`/api/biblioteca/columnas/${listaSeleccionada.id}/guardar`)
-                      window.location.reload()
-                    }}
+                    onClick={() => dejarGuardarMutation.mutate()}
                     style={{
                       background: 'rgba(0,0,0,0.6)', color: 'var(--color-texto)', backdropFilter: 'blur(4px)',
                       fontWeight: 700, fontSize: '0.85rem',
@@ -321,8 +335,9 @@ export const BibliotecaPage: React.FC = () => {
                     }}
                     onMouseEnter={e => e.currentTarget.style.background = 'rgba(0,0,0,0.8)'}
                     onMouseLeave={e => e.currentTarget.style.background = 'rgba(0,0,0,0.6)'}
+                    disabled={dejarGuardarMutation.isPending}
                   >
-                    Dejar de guardar
+                    {dejarGuardarMutation.isPending ? 'Dejando...' : 'Dejar de guardar'}
                   </button>
                 ) : (
                   <button
@@ -391,10 +406,7 @@ export const BibliotecaPage: React.FC = () => {
 
                   {listaSeleccionada.esGuardada ? (
                     <button
-                      onClick={async () => {
-                        await api.delete(`/api/biblioteca/columnas/${listaSeleccionada.id}/guardar`)
-                        window.location.reload()
-                      }}
+                      onClick={() => dejarGuardarMutation.mutate()}
                       style={{
                         background: 'transparent', color: 'var(--color-texto)',
                         fontWeight: 700, fontSize: '0.85rem',
@@ -403,8 +415,9 @@ export const BibliotecaPage: React.FC = () => {
                       }}
                       onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
                       onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                      disabled={dejarGuardarMutation.isPending}
                     >
-                      Dejar de guardar
+                      {dejarGuardarMutation.isPending ? 'Dejando...' : 'Dejar de guardar'}
                     </button>
                   ) : (
                     <button
@@ -571,8 +584,8 @@ export const BibliotecaPage: React.FC = () => {
           animeIdInicial={reviewingAnime.externalId?.toString()}
           animeInicial={reviewingAnime as any}
           onClose={() => setReviewingAnime(null)}
-          onSaved={(res: any) => {
-            setResenas((prev: any) => [...prev, res])
+          onSaved={(res: unknown) => {
+            setResenas((prev: unknown) => [...prev, res])
             setReviewingAnime(null)
           }}
         />

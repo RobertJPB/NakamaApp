@@ -20,40 +20,45 @@ const MOTIVOS = [
   'Otro'
 ]
 
+import { useMutation } from '@tanstack/react-query'
+
 export const ReportarModal: React.FC<Props> = ({ isOpen, onClose, tipoContenido, contenidoId, reportadoId }) => {
   const [motivo, setMotivo] = useState(MOTIVOS[0])
   const [descripcion, setDescripcion] = useState('')
-  const [enviando, setEnviando] = useState(false)
   const [exito, setExito] = useState(false)
 
-  if (!isOpen) return null
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setEnviando(true)
-    try {
-      await api.post('/api/reportes', {
-        tipoContenido,
-        contenidoId,
-        reportadoId,
-        motivo,
-        descripcion
-      })
+  const reportarMutation = useMutation({
+    mutationFn: async (payload: unknown) => {
+      await api.post('/api/reportes', payload)
+    },
+    onSuccess: () => {
       setExito(true)
       setTimeout(() => {
         setExito(false)
         onClose()
       }, 2000)
-    } catch (err) {
+    },
+    onError: () => {
       alert('Error al enviar el reporte. Por favor intenta de nuevo.')
-    } finally {
-      setEnviando(false)
     }
+  })
+
+  if (!isOpen) return null
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    reportarMutation.mutate({
+      tipoContenido,
+      contenidoId,
+      reportadoId,
+      motivo,
+      descripcion
+    })
   }
 
   return (
-    <div role="button" tabIndex={0} className={styles.overlay} onClick={onClose}>
-      <div role="button" tabIndex={0} className={styles.modal} onClick={e => e.stopPropagation()}>
+    <div role="button" tabIndex={0} className={styles.overlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={onClose}>
+      <div role="button" tabIndex={0} className={styles.modal} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={e => e.stopPropagation()}>
         <div className={styles.header}>
           <h2 className={styles.title}>
             <AlertTriangle size={20} className={styles.icon} />
@@ -90,8 +95,8 @@ export const ReportarModal: React.FC<Props> = ({ isOpen, onClose, tipoContenido,
 
             <div className={styles.actions}>
               <button type="button" className={styles.btnCancel} onClick={onClose}>Cancelar</button>
-              <button type="submit" className={styles.btnSubmit} disabled={enviando}>
-                {enviando ? 'Enviando...' : 'Enviar reporte'}
+              <button type="submit" className={styles.btnSubmit} disabled={reportarMutation.isPending}>
+                {reportarMutation.isPending ? 'Enviando...' : 'Enviar reporte'}
               </button>
             </div>
           </form>

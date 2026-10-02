@@ -18,7 +18,10 @@ export const STATIC_ORIGINS = new Set([
   ...originsFromEnv,
 ])
 
-export const checkCorsOrigin = (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
+export const checkCorsOrigin = (
+  origin: string | undefined,
+  cb: (err: Error | null, allow?: boolean) => void
+) => {
   if (!origin || STATIC_ORIGINS.has(origin)) return cb(null, true)
   if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) return cb(null, true)
 

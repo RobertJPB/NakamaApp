@@ -17,7 +17,7 @@ export const ComposerTrigger: React.FC<ComposerTriggerProps> = ({ onClick }) => 
     : (((usuario as any).user_metadata?.avatar_url && (usuario as any).user_metadata?.avatar_url !== 'null') ? (usuario as any).user_metadata.avatar_url : null)
 
   return (
-    <div role="button" tabIndex={0} className={styles.container} onClick={onClick}>
+    <div role="button" tabIndex={0} className={styles.container} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={onClick}>
       <div className={styles.avatarWrap}>
         <div className={styles.avatar}>
           {avatarSrc && !imgError ? (

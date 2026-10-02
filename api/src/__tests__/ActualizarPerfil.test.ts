@@ -36,9 +36,9 @@ describe('ActualizarPerfil', () => {
   it('lanza 404 si el usuario no existe', async () => {
     const repo = makeRepo({ findById: vi.fn().mockResolvedValue(null) })
     const uc = new ActualizarPerfil(repo)
-    await expect(
-      uc.execute({ usuarioId: 'no-existe', username: 'nuevo' })
-    ).rejects.toMatchObject({ statusCode: 404 })
+    await expect(uc.execute({ usuarioId: 'no-existe', username: 'nuevo' })).rejects.toMatchObject({
+      statusCode: 404,
+    })
   })
 
   it('lanza 400 si el username ya está en uso por otro usuario', async () => {
@@ -46,9 +46,9 @@ describe('ActualizarPerfil', () => {
       findByUsername: vi.fn().mockResolvedValue({ id: 'u2', username: 'tomado' }),
     })
     const uc = new ActualizarPerfil(repo)
-    await expect(
-      uc.execute({ usuarioId: 'u1', username: 'tomado' })
-    ).rejects.toMatchObject({ statusCode: 400 })
+    await expect(uc.execute({ usuarioId: 'u1', username: 'tomado' })).rejects.toMatchObject({
+      statusCode: 400,
+    })
   })
 
   it('no valida username si es el mismo que el actual', async () => {
@@ -90,10 +90,13 @@ describe('ActualizarPerfil', () => {
 
     await uc.execute({ usuarioId: 'u1', bio: 'Hola mundo', nombreDisplay: 'Nuevo nombre' })
 
-    expect(update).toHaveBeenCalledWith('u1', expect.objectContaining({
-      bio: 'Hola mundo',
-      nombreDisplay: 'Nuevo nombre',
-    }))
+    expect(update).toHaveBeenCalledWith(
+      'u1',
+      expect.objectContaining({
+        bio: 'Hola mundo',
+        nombreDisplay: 'Nuevo nombre',
+      })
+    )
     // usuarioId no debe estar en los campos
     const [, campos] = update.mock.calls[0]
     expect(campos).not.toHaveProperty('usuarioId')

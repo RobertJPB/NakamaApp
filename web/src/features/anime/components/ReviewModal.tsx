@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
 import { X, Search, Image as ImageIcon } from 'lucide-react'
 import styles from './ReviewModal.module.css'
@@ -98,7 +99,6 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
   const [pregunta, setPregunta] = useState('')
   const [opciones, setOpciones] = useState(['', ''])
 
-  const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
 
   const handleSelectAnime = (anime: ReviewModalAnime) => {
@@ -106,45 +106,59 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
     setPaso('compose')
   }
 
-  const enviarResena = async () => {
-    if (!calificacion) { setError('Selecciona una calificación'); return }
-    if (!contenido.trim()) { setError('El contenido no puede estar vacío'); return }
-    setEnviando(true); setError('')
-    try {
-      const etiquetas = tagsInput.split(',').map((t: string) => t.trim()).filter(Boolean)
-      
+  const resenaMutation = useMutation({
+    mutationFn: async (payload: unknown) => {
       let res;
       if (resenaToEdit) {
-        res = await api.put(`/api/resenas/${resenaToEdit.id}`, {
-          animeId: selectedAnime?.externalId || selectedAnime?.id || resenaToEdit.animeId,
-          calificacion, 
-          contenido, 
-          contieneSpoiler,
-          esPublica,
-          fechaVisto: fechaVisto ? new Date(fechaVisto).toISOString() : undefined,
-          etiquetas
-        })
+        res = await api.put(`/api/resenas/${resenaToEdit.id}`, payload)
       } else {
-        res = await api.post('/api/resenas', { 
-          animeId: selectedAnime?.externalId || selectedAnime?.id, 
-          calificacion, 
-          contenido, 
-          contieneSpoiler, 
-          esPublica,
-          fechaVisto: fechaVisto ? new Date(fechaVisto).toISOString() : undefined,
-          etiquetas
-        })
+        res = await api.post('/api/resenas', payload)
       }
-      onSaved({ ...res.data, anime: selectedAnime, esResena: true })
-    } catch (e: unknown) {
+      return res.data
+    },
+    onSuccess: (data) => {
+      onSaved({ ...data, anime: selectedAnime, esResena: true })
+    },
+    onError: (e: unknown) => {
       const err = e as { response?: { data?: { error?: string } } }
       setError(err.response?.data?.error ?? 'Error al enviar la reseña')
-    } finally { setEnviando(false) }
+    }
+  })
+
+  const enviarResena = () => {
+    if (!calificacion) { setError('Selecciona una calificación'); return }
+    if (!contenido.trim()) { setError('El contenido no puede estar vacío'); return }
+    setError('')
+    const etiquetas = tagsInput.split(',').map((t: string) => t.trim()).filter(Boolean)
+    
+    resenaMutation.mutate({
+      animeId: selectedAnime?.externalId || selectedAnime?.id || resenaToEdit?.animeId,
+      calificacion, 
+      contenido, 
+      contieneSpoiler,
+      esPublica,
+      fechaVisto: fechaVisto ? new Date(fechaVisto).toISOString() : undefined,
+      etiquetas
+    })
   }
+
+  const comentarioMutation = useMutation({
+    mutationFn: async (payload: unknown) => {
+      const res = await api.post('/api/feed', payload)
+      return res.data
+    },
+    onSuccess: (data) => {
+      onSaved({ ...data, esResena: false })
+    },
+    onError: (e: unknown) => {
+      const err = e as { response?: { data?: { error?: string } }, message?: string }
+      setError(err.response?.data?.error ?? err.message ?? 'Error al publicar comentario')
+    }
+  })
 
   const enviarComentario = async () => {
     if (!contenido.trim() && !imagenFile) { setError('El contenido o la imagen no pueden estar vacíos'); return }
-    setEnviando(true); setError('')
+    setError('')
     try {
       let finalImageUrl: string | undefined = undefined
       if (imagenFile && usuario?.id) {
@@ -152,37 +166,44 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
         finalImageUrl = await uploadToStorage('publicaciones', path, imagenFile)
       }
 
-      const res = await api.post('/api/feed', { 
+      comentarioMutation.mutate({ 
         contenido, 
         tema, 
         soloAmigos,
         imagenUrl: finalImageUrl
       })
-      onSaved({ ...res.data, esResena: false })
     } catch (e: unknown) {
       const err = e as { response?: { data?: { error?: string } }, message?: string }
       setError(err.response?.data?.error ?? err.message ?? 'Error al publicar comentario')
-    } finally { setEnviando(false) }
+    }
   }
 
-  const enviarEncuesta = async () => {
+  const encuestaMutation = useMutation({
+    mutationFn: async (payload: unknown) => {
+      const res = await api.post('/api/feed', payload)
+      return res.data
+    },
+    onSuccess: (data) => {
+      onSaved({ ...data, esResena: false })
+      setPregunta('')
+      setOpciones(['', ''])
+    },
+    onError: (e: unknown) => {
+      const err = e as { response?: { data?: { error?: string } } }
+      setError(err.response?.data?.error ?? 'Error al publicar la encuesta')
+    }
+  })
+
+  const enviarEncuesta = () => {
     const opcionesFiltradas = opciones.filter(o => o.trim())
     if (!pregunta.trim()) { setError('Escribe una pregunta'); return }
     if (opcionesFiltradas.length < 2) { setError('Agrega al menos 2 opciones'); return }
-    setEnviando(true); setError('')
-    try {
-      const res = await api.post('/api/feed', {
-        contenido: pregunta,
-        tipo: 'encuesta',
-        opciones: opcionesFiltradas
-      })
-      onSaved({ ...res.data, esResena: false })
-      setPregunta('')
-      setOpciones(['', ''])
-    } catch (e: unknown) {
-      const err = e as { response?: { data?: { error?: string } } }
-      setError(err.response?.data?.error ?? 'Error al publicar la encuesta')
-    } finally { setEnviando(false) }
+    setError('')
+    encuestaMutation.mutate({
+      contenido: pregunta,
+      tipo: 'encuesta',
+      opciones: opcionesFiltradas
+    })
   }
 
   const displayVal = hover || calificacion
@@ -242,7 +263,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
                 {cargando && <p className={styles.cargando}>Buscando...</p>}
                 <div className={styles.searchResults}>
                   {resultados.map((anime: ReviewModalAnime & { anio?: string }) => (
-                    <div role="button" tabIndex={0} key={anime.id || anime.externalId} className={styles.searchResultItem} onClick={() => handleSelectAnime(anime)}>
+                    <div role="button" tabIndex={0} key={anime.id || anime.externalId} className={styles.searchResultItem} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => handleSelectAnime(anime)}>
                       <span className={styles.resultTitle}>{anime.titulo}</span>
                       <span className={styles.resultYear}>{anime.anio}</span>
                     </div>
@@ -353,8 +374,8 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
                   />
                   <span>Privada</span>
                 </label>
-                <button className={styles.saveBtn} onClick={enviarResena} disabled={enviando}>
-                  {enviando ? 'Guardando...' : 'Guardar Reseña'}
+                <button className={styles.saveBtn} onClick={enviarResena} disabled={resenaMutation.isPending}>
+                  {resenaMutation.isPending ? 'Guardando...' : 'Guardar Reseña'}
                 </button>
               </div>
             )}
@@ -413,8 +434,8 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
               </div>
             </div>
             <div className={styles.footer}>
-              <button className={styles.saveBtn} onClick={enviarComentario} disabled={enviando}>
-                {enviando ? 'Publicando...' : 'Publicar'}
+              <button className={styles.saveBtn} onClick={enviarComentario} disabled={comentarioMutation.isPending}>
+                {comentarioMutation.isPending ? 'Publicando...' : 'Publicar'}
               </button>
             </div>
           </>
@@ -473,8 +494,8 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
               </div>
             </div>
             <div className={styles.footer}>
-              <button className={styles.saveBtn} onClick={enviarEncuesta} disabled={enviando}>
-                {enviando ? 'Publicando...' : 'Publicar Encuesta'}
+              <button className={styles.saveBtn} onClick={enviarEncuesta} disabled={encuestaMutation.isPending}>
+                {encuestaMutation.isPending ? 'Publicando...' : 'Publicar Encuesta'}
               </button>
             </div>
           </>

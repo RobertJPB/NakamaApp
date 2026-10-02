@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useParams, useNavigate } from 'react-router-dom'
 import { api } from '../../../lib/axios'
 import { Layout } from '../../../components/shared/Layout'
@@ -9,21 +10,26 @@ export const InvitacionPage: React.FC = () => {
   const [mensaje, setMensaje] = useState('Procesando invitación...')
   const [error, setError] = useState(false)
 
-  useEffect(() => {
-    const aceptarInvitacion = async () => {
-      try {
-        await api.post('/api/biblioteca/aceptar', { columnaId })
-        setMensaje('¡Invitación aceptada con éxito! Redirigiendo a tu biblioteca...')
-        setTimeout(() => navigate('/biblioteca'), 2000)
-      } catch (error: unknown) {
-        const err = error as { response?: { data?: { mensaje?: string } } }
-        console.error(err)
-        setError(true)
-        setMensaje(err.response?.data?.mensaje || 'Error al aceptar la invitación.')
-      }
+  const aceptarMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await api.post('/api/biblioteca/aceptar', { columnaId: id })
+    },
+    onSuccess: () => {
+      setMensaje('¡Invitación aceptada con éxito! Redirigiendo a tu biblioteca...')
+      setTimeout(() => navigate('/biblioteca'), 2000)
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { mensaje?: string } } }
+      console.error(err)
+      setError(true)
+      setMensaje(err.response?.data?.mensaje || 'Error al aceptar la invitación.')
     }
-    
-    if (columnaId) aceptarInvitacion()
+  })
+
+  useEffect(() => {
+    if (columnaId && !aceptarMutation.isPending && !aceptarMutation.isSuccess && !error) {
+      aceptarMutation.mutate(columnaId)
+    }
   }, [columnaId, navigate])
 
   return (

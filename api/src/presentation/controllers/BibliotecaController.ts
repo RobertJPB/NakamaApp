@@ -3,7 +3,6 @@ import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
 import { DomainError } from '../../domain/errors/DomainError'
 
-
 export class BibliotecaController {
   getLista = async (req: Request, res: Response, next: NextFunction) => {
     try {

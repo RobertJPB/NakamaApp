@@ -42,7 +42,10 @@ export class EvaluadorLogrosService {
         }
       }
     } catch (error) {
-      logger.error({ err: error }, `[EvaluadorLogros] Error al evaluar logros para el usuario ${usuarioId}:`)
+      logger.error(
+        { err: error },
+        `[EvaluadorLogros] Error al evaluar logros para el usuario ${usuarioId}:`
+      )
     }
   }
 }

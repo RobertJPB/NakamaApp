@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
 import { useAuth } from '../../../hooks/useAuth'
 import { useNavigate } from 'react-router-dom'
@@ -35,26 +36,31 @@ export const NakamaPlusPage: React.FC = () => {
   const { usuario, estaAutenticado } = useAuth()
   const navigate = useNavigate()
   const [planSeleccionado, setPlanSeleccionado] = useState('anual')
-  const [procesando, setProcesando] = useState(false)
 
-  const handleSuscribirse = async () => {
+  const suscribirseMutation = useMutation({
+    mutationFn: async () => {
+      const res = await api.post('/api/pagos/checkout', {
+        planId: planSeleccionado
+      })
+      return res.data
+    },
+    onSuccess: (data) => {
+      if (data.url) {
+        window.location.href = data.url
+      }
+    },
+    onError: (err) => {
+      console.error(err)
+      alert('Error al inicializar el pago con Stripe.')
+    }
+  })
+
+  const handleSuscribirse = () => {
     if (!estaAutenticado) {
       navigate('/auth', { state: { message: 'Debes iniciar sesión para suscribirte a Premium' } })
       return
     }
-    setProcesando(true)
-    try {
-      const res = await api.post('/api/pagos/checkout', {
-        planId: planSeleccionado
-      })
-      if (res.data.url) {
-        window.location.href = res.data.url
-      }
-    } catch (err) {
-      console.error(err)
-      alert('Error al inicializar el pago con Stripe.')
-      setProcesando(false)
-    }
+    suscribirseMutation.mutate()
   }
 
   const esPremium = (usuario as { esPremium?: boolean, isPlus?: boolean })?.esPremium || (usuario as { esPremium?: boolean, isPlus?: boolean })?.isPlus
@@ -108,10 +114,10 @@ export const NakamaPlusPage: React.FC = () => {
               <button
                 className={styles.btnSuscribirse}
                 onClick={handleSuscribirse}
-                disabled={procesando}
+                disabled={suscribirseMutation.isPending}
               >
                 <CreditCard size={18} />
-                {procesando ? 'Procesando...' : `Suscribirse al plan ${planSeleccionado === 'anual' ? 'Anual' : 'Mensual'}`}
+                {suscribirseMutation.isPending ? 'Procesando...' : `Suscribirse al plan ${planSeleccionado === 'anual' ? 'Anual' : 'Mensual'}`}
               </button>
               <p className={styles.pagoSeguro}>
                 <Lock size={12} /> Pago seguro gestionado por Stripe · Cancela cuando quieras

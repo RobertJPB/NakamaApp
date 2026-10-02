@@ -277,6 +277,21 @@ export const TierListPage: React.FC = () => {
     }
   }
 
+  const guardarPlantillaMutation = useMutation({
+    mutationFn: async (payload: { nombre: string, datos: string }) => {
+      await api.post('/api/plantillas', payload)
+    },
+    onSuccess: () => {
+      setModalAbierto(false)
+      setNombrePlantilla('')
+      queryClient.invalidateQueries({ queryKey: ['tierlist-plantillas'] })
+    },
+    onError: (err) => {
+      console.error(err)
+      alert('Hubo un error al guardar la plantilla.')
+    }
+  })
+
   const handleGuardarPlantilla = async () => {
     if (!nombrePlantilla.trim() || !boardRef.current) return
     setGuardando(true)
@@ -289,16 +304,12 @@ export const TierListPage: React.FC = () => {
       })
       const coverImage = canvas.toDataURL('image/jpeg', 0.5)
 
-      await api.post('/api/plantillas', {
+      await guardarPlantillaMutation.mutateAsync({
         nombre: nombrePlantilla,
         datos: JSON.stringify({ filas: tiers, coverImage })
       })
-      setModalAbierto(false)
-      setNombrePlantilla('')
-      queryClient.invalidateQueries({ queryKey: ['tierlist-plantillas'] })
     } catch (err) {
       console.error(err)
-      alert('Hubo un error al guardar la plantilla.')
     } finally {
       boardRef.current?.classList.remove(styles.exporting)
       setGuardando(false)
@@ -479,7 +490,7 @@ export const TierListPage: React.FC = () => {
                     }
 
                     return (
-                      <div role="button" tabIndex={0} key={p.id} className={styles.plantillaCard} onClick={() => cargarPlantilla(p.datos)}>
+                      <div role="button" tabIndex={0} key={p.id} className={styles.plantillaCard} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => cargarPlantilla(p.datos)}>
                         {usuario && usuario.id === p.usuarioId && (
                           <div className={styles.plantillaOptions}>
                             <button 
@@ -560,8 +571,8 @@ export const TierListPage: React.FC = () => {
                     <div className={styles.resultSection}>
                       <User size={12} /> Personajes
                     </div>
-                    {personajesRes.map((res: any) => (
-                      <div role="button" tabIndex={0} key={`char_${res.externalId}`} className={styles.resultItem} onClick={() => handleAddItem(res as any)}>
+                    {personajesRes.map((res: TierItem) => (
+                      <div role="button" tabIndex={0} key={`char_${res.externalId}`} className={styles.resultItem} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => handleAddItem(res)}>
                         <img src={res.imagenUrl} alt={res.titulo} className={`${styles.resultImg} ${styles.resultImgChar}`} />
                         <div>
                           <span className={styles.resultTitle}>{res.titulo}</span>
@@ -578,8 +589,8 @@ export const TierListPage: React.FC = () => {
                     <div className={styles.resultSection}>
                       <Tv size={12} /> Animes
                     </div>
-                    {animesRes.map((res: { externalId: string, titulo: string, imagenUrl: string }) => (
-                      <div role="button" tabIndex={0} key={res.externalId} className={styles.resultItem} onClick={() => handleAddItem(res as any)}>
+                    {animesRes.map((res: TierItem) => (
+                      <div role="button" tabIndex={0} key={res.externalId} className={styles.resultItem} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => handleAddItem(res)}>
                         <img src={res.imagenUrl} alt={res.titulo} className={styles.resultImg} />
                         <span className={styles.resultTitle}>{res.titulo}</span>
                       </div>
@@ -652,8 +663,8 @@ export const TierListPage: React.FC = () => {
 
       {/* Modal Guardar Plantilla */}
       {modalAbierto && (
-        <div role="button" tabIndex={0} className={styles.modalOverlay} onClick={() => setModalAbierto(false)}>
-          <div role="button" tabIndex={0} className={styles.modalContent} onClick={e => e.stopPropagation()}>
+        <div role="button" tabIndex={0} className={styles.modalOverlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => setModalAbierto(false)}>
+          <div role="button" tabIndex={0} className={styles.modalContent} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={e => e.stopPropagation()}>
             <h3>Guardar Plantilla</h3>
             <p style={{ fontSize: 14, color: 'var(--color-texto-suave)', marginBottom: 16 }}>
               Dale un nombre a tu plantilla para que otros puedan usarla.

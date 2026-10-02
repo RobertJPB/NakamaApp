@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Image as ImageIcon, X } from 'lucide-react'
 import { api } from '../../../lib/axios'
 import styles from './CrearComunidadModal.module.css'
@@ -45,6 +46,44 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
     setBannerPreview(URL.createObjectURL(file))
   }
 
+  const queryClient = useQueryClient()
+
+  const guardarMutation = useMutation({
+    mutationFn: async (payload: unknown) => {
+      if (comunidadToEdit) {
+        return await api.put(`/api/comunidades/${comunidadToEdit.id}`, payload)
+      } else {
+        return await api.post('/api/comunidades', payload)
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['comunidades'] })
+      onCreated()
+      onClose()
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { error?: string, message?: string } }, message?: string }
+      const msg = err.response?.data?.error || err.response?.data?.message || err.message || 'Error al guardar la comunidad'
+      setError(msg)
+    }
+  })
+
+  const eliminarMutation = useMutation({
+    mutationFn: async () => {
+      if (!comunidadToEdit) return
+      return await api.delete(`/api/comunidades/${comunidadToEdit.id}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['comunidades'] })
+      onCreated()
+      onClose()
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { error?: string } } }
+      setError(err.response?.data?.error || 'Error al eliminar la comunidad')
+    }
+  })
+
   const handleCrear = async () => {
     if (!nombre.trim()) {
       setError('El nombre es obligatorio')
@@ -63,7 +102,6 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
         } catch (error: unknown) {
           const uploadErr = error as { message: string }
           console.warn('No se pudo subir el avatar:', uploadErr?.message)
-          // Continuar sin imagen en lugar de bloquear la creación
         }
       } else if (!imagenPreview) {
         finalImagenUrl = ''
@@ -76,7 +114,6 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
         } catch (error: unknown) {
           const uploadErr = error as { message: string }
           console.warn('No se pudo subir el banner:', uploadErr?.message)
-          // Continuar sin banner en lugar de bloquear la creación
         }
       } else if (!bannerPreview) {
         finalBannerUrl = ''
@@ -90,38 +127,19 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
         bannerUrl: finalBannerUrl
       }
 
-      if (comunidadToEdit) {
-        await api.put(`/api/comunidades/${comunidadToEdit.id}`, payload)
-      } else {
-        await api.post('/api/comunidades', payload)
-      }
-      onCreated()
-      onClose()
-    } catch (error: unknown) {
-      const err = error as { response?: { data?: { error?: string, message?: string } }, message?: string }
-      const msg = err.response?.data?.error || err.response?.data?.message || err.message || 'Error al guardar la comunidad'
-      setError(msg)
+      await guardarMutation.mutateAsync(payload)
     } finally {
       setEnviando(false)
     }
   }
 
-  const handleEliminar = async () => {
+  const handleEliminar = () => {
     if (!comunidadToEdit) return
     if (!window.confirm('¿Seguro que quieres eliminar esta comunidad? Esta acción no se puede deshacer.')) return
     
     setEnviando(true)
     setError('')
-    try {
-      await api.delete(`/api/comunidades/${comunidadToEdit.id}`)
-      // Redirigir al inicio o a la lista de comunidades, o solo onCreated() si maneja la recarga
-      onCreated()
-      onClose()
-    } catch (error: unknown) {
-      const err = error as { response?: { data?: { error?: string } } }
-      setError(err.response?.data?.error || 'Error al eliminar la comunidad')
-      setEnviando(false)
-    }
+    eliminarMutation.mutate(undefined, { onSettled: () => setEnviando(false) })
   }
 
   return (

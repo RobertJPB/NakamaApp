@@ -3,7 +3,6 @@ import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
 import { DomainError } from '../../domain/errors/DomainError'
 
-
 /**
  * SRP: solo maneja HTTP (parsear request, llamar caso de uso, devolver response)
  * DIP: usa el container, no instancia nada directamente

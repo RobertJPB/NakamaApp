@@ -1,37 +1,42 @@
 import { z } from 'zod'
 import 'dotenv/config'
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  PORT: z.string().default('4000'),
-  DATABASE_URL: z.string().url(),
-  DIRECT_URL: z.string().url().optional(),
-  SUPABASE_URL: z.string().url(),
-  SUPABASE_ANON_KEY: z.string().min(1),
-  FRONTEND_URL: z
-    .string()
-    .trim()
-    .url()
-    .transform((u) => u.replace(/\/$/, ''))
-    .default('http://localhost:5173'),
-  CORS_ORIGINS: z.string().trim().optional(),
-  NEWS_RSS_URL: z.string().trim().url().default('https://ramenparados.com/feed/'),
-  REDIS_URL: z.string().optional(),
-  RUN_CRON: z.string().optional(),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
-  SENTRY_DSN: z.string().url().optional(),
-  STRIPE_SECRET_KEY: z.string().min(1).optional(),
-  STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
-  STRIPE_PRICE_ID: z.string().min(1).optional(),
-}).refine((data) => {
-  if (data.STRIPE_SECRET_KEY && !data.STRIPE_PRICE_ID) {
-    return false;
-  }
-  return true;
-}, {
-  message: "STRIPE_PRICE_ID is required when STRIPE_SECRET_KEY is defined",
-  path: ["STRIPE_PRICE_ID"],
-})
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+    PORT: z.string().default('4000'),
+    DATABASE_URL: z.string().url(),
+    DIRECT_URL: z.string().url().optional(),
+    SUPABASE_URL: z.string().url(),
+    SUPABASE_ANON_KEY: z.string().min(1),
+    FRONTEND_URL: z
+      .string()
+      .trim()
+      .url()
+      .transform((u) => u.replace(/\/$/, ''))
+      .default('http://localhost:5173'),
+    CORS_ORIGINS: z.string().trim().optional(),
+    NEWS_RSS_URL: z.string().trim().url().default('https://ramenparados.com/feed/'),
+    REDIS_URL: z.string().optional(),
+    RUN_CRON: z.string().optional(),
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+    SENTRY_DSN: z.string().url().optional(),
+    STRIPE_SECRET_KEY: z.string().min(1).optional(),
+    STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+    STRIPE_PRICE_ID: z.string().min(1).optional(),
+  })
+  .refine(
+    (data) => {
+      if (data.STRIPE_SECRET_KEY && !data.STRIPE_PRICE_ID) {
+        return false
+      }
+      return true
+    },
+    {
+      message: 'STRIPE_PRICE_ID is required when STRIPE_SECRET_KEY is defined',
+      path: ['STRIPE_PRICE_ID'],
+    }
+  )
 
 const _env = envSchema.safeParse(process.env)
 

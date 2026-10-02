@@ -8,7 +8,11 @@ export interface IResenaRepository {
   upsert(data: Partial<Resena>): Promise<Resena>
   delete(id: string, usuarioId: string): Promise<void>
   toggleLike(usuarioId: string, resenaId: string): Promise<{ accion: 'liked' | 'unliked' }>
-  findFeedByUsuario(usuarioId: string, cursor: string | null, limit: number): Promise<Record<string, unknown>[]>
+  findFeedByUsuario(
+    usuarioId: string,
+    cursor: string | null,
+    limit: number
+  ): Promise<Record<string, unknown>[]>
 
   findRecientes(limit: number): Promise<ResenaFeedDTO[]>
   buscar(q: string): Promise<ResenaFeedDTO[]>

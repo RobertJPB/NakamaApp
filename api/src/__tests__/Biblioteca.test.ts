@@ -95,14 +95,17 @@ describe('EliminarDeLista', () => {
   it('lanza 404 si el anime no está en la lista del usuario', async () => {
     const repo = makeListaRepo({ findEntrada: vi.fn().mockResolvedValue(null) })
     const uc = new EliminarDeLista(repo)
-    await expect(
-      uc.execute({ usuarioId: 'u1', animeId: 'no-esta' })
-    ).rejects.toMatchObject({ statusCode: 404 })
+    await expect(uc.execute({ usuarioId: 'u1', animeId: 'no-esta' })).rejects.toMatchObject({
+      statusCode: 404,
+    })
   })
 
   it('llama a delete con los parámetros correctos si la entrada existe', async () => {
     const del = vi.fn().mockResolvedValue(undefined)
-    const repo = makeListaRepo({ findEntrada: vi.fn().mockResolvedValue(ENTRADA_MOCK), delete: del })
+    const repo = makeListaRepo({
+      findEntrada: vi.fn().mockResolvedValue(ENTRADA_MOCK),
+      delete: del,
+    })
     const uc = new EliminarDeLista(repo)
 
     await uc.execute({ usuarioId: 'u1', animeId: 'a1' })

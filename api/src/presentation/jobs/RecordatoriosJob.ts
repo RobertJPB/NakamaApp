@@ -46,7 +46,11 @@ export class RecordatoriosJob {
             const user = await container.usuarioRepo.findById(recordatorio.usuarioId)
             if (user && user.email) {
               const linkAnime = `${process.env.FRONTEND_URL || 'https://nakama-app.com'}/anime/${recordatorio.externalId}`
-              await container.emailService.notificarEstreno(user.email, recordatorio.titulo, linkAnime)
+              await container.emailService.notificarEstreno(
+                user.email,
+                recordatorio.titulo,
+                linkAnime
+              )
             }
           } catch (e) {
             logger.error({ err: e }, '[CRON] Error enviando correo de estreno')

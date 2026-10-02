@@ -459,7 +459,7 @@ export const MangaPage: React.FC = () => {
                       <div className={styles.castGrid} ref={scrollRef} onScroll={handleScroll}>
                         {listaFinal.map((p: { id: string, nombre: string, imagenUrl?: string }) => (
                           <div key={p.id} className={styles.castItem}>
-                            <div role="button" tabIndex={0} className={styles.castImgWrapper} onClick={() => setPersonajeSeleccionado(p)}>
+                            <div role="button" tabIndex={0} className={styles.castImgWrapper} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => setPersonajeSeleccionado(p)}>
                               {p.imagenUrl ? (
                                 <img src={p.imagenUrl} alt={p.nombre} loading="lazy" />
                               ) : (

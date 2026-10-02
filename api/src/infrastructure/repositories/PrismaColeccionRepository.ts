@@ -83,20 +83,20 @@ export class PrismaColeccionRepository implements IColeccionRepository {
   ): Promise<void> {
     await prisma.$transaction(async (tx) => {
       const existe = await tx.coleccionAnime.findUnique({
-        where: { coleccionId_animeId: { coleccionId, animeId } }
+        where: { coleccionId_animeId: { coleccionId, animeId } },
       })
       if (!existe) {
         await tx.coleccionAnime.create({
-          data: { coleccionId, animeId, posicion, nota }
+          data: { coleccionId, animeId, posicion, nota },
         })
         await tx.coleccion.update({
           where: { id: coleccionId },
-          data: { totalAnimes: { increment: 1 } }
+          data: { totalAnimes: { increment: 1 } },
         })
       } else {
         await tx.coleccionAnime.update({
           where: { coleccionId_animeId: { coleccionId, animeId } },
-          data: { posicion, nota }
+          data: { posicion, nota },
         })
       }
     })

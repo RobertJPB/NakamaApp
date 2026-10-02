@@ -17,7 +17,8 @@ export class CrearPublicacionFeed {
     imagenUrl?: string
   }) {
     if (dto.opciones) {
-      if (dto.opciones.length < 2) throw new DomainError('Encuesta necesita al menos 2 opciones', 400)
+      if (dto.opciones.length < 2)
+        throw new DomainError('Encuesta necesita al menos 2 opciones', 400)
     }
 
     const result = await this.feedRepo.crearPublicacion(dto)

@@ -54,7 +54,7 @@ export class MerchandisingController {
 
       let [items, total] = await Promise.all([
         container.merchandisingRepo.buscar(q, categoria, anime, skip, limit),
-        container.merchandisingRepo.contar(q, categoria, anime)
+        container.merchandisingRepo.contar(q, categoria, anime),
       ])
 
       // ── Fallback dinámico para mangas ────────────────────────────────────

@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
 import { X } from 'lucide-react'
 import styles from './ReviewModal.module.css'
@@ -25,7 +26,23 @@ export const ResenaPersonajeModal: React.FC<ResenaPersonajeModalProps> = ({
 
   const displayVal = hover || calificacion
 
-  const handleSave = async () => {
+  const saveMutation = useMutation({
+    mutationFn: async (payload: unknown) => {
+      const { data } = await api.post(`/resenas/personaje/${personaje.id}`, payload)
+      return data
+    },
+    onSuccess: (data) => {
+      onSaved(data)
+      onClose()
+    },
+    onError: (err: unknown) => {
+      console.error(err)
+      const e = err as { response?: { data?: { error?: string } } }
+      setError(e.response?.data?.error || 'Ocurrió un error al guardar la reseña.')
+    }
+  })
+
+  const handleSave = () => {
     if (calificacion === 0) {
       setError('Por favor, selecciona una calificación.')
       return
@@ -35,29 +52,18 @@ export const ResenaPersonajeModal: React.FC<ResenaPersonajeModalProps> = ({
       return
     }
 
-    try {
-      setIsSubmitting(true)
-      setError(null)
-      const { data } = await api.post(`/resenas/personaje/${personaje.id}`, {
-        animeId,
-        calificacion,
-        contenido,
-        contieneSpoiler,
-      })
-      onSaved(data)
-      onClose()
-    } catch (err: unknown) {
-      console.error(err)
-      const e = err as { response?: { data?: { error?: string } } }
-      setError(e.response?.data?.error || 'Ocurrió un error al guardar la reseña.')
-    } finally {
-      setIsSubmitting(false)
-    }
+    setError(null)
+    saveMutation.mutate({
+      animeId,
+      calificacion,
+      contenido,
+      contieneSpoiler,
+    })
   }
 
   return (
-    <div role="button" tabIndex={0} className={styles.overlay} onClick={onClose}>
-      <div role="button" tabIndex={0} className={styles.modal} onClick={(e) => e.stopPropagation()}>
+    <div role="button" tabIndex={0} className={styles.overlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={onClose}>
+      <div role="button" tabIndex={0} className={styles.modal} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
           <div className={styles.tabs}>
             <button className={`${styles.tabBtn} ${styles.tabActivo}`}>Reseñar a {personaje.nombre}</button>
@@ -140,9 +146,9 @@ export const ResenaPersonajeModal: React.FC<ResenaPersonajeModalProps> = ({
           <button 
             className={styles.saveBtn} 
             onClick={handleSave}
-            disabled={isSubmitting}
+            disabled={saveMutation.isPending}
           >
-            {isSubmitting ? 'Publicando...' : 'Publicar Reseña'}
+            {saveMutation.isPending ? 'Publicando...' : 'Publicar Reseña'}
           </button>
         </div>
       </div>

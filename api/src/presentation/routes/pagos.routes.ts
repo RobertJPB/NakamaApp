@@ -1,6 +1,4 @@
-import { validate } from '../middlewares/validate.middleware'
 import { Router } from 'express'
-import express from 'express'
 import { PagosController } from '../controllers/PagosController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 

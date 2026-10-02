@@ -1,5 +1,11 @@
 import { KitsuApiClient } from './KitsuApiClient'
-import { getMalScoreForKitsuId, translateText, franquiciaBase, responseCache, KITSU_URL } from './KitsuUtils'
+import {
+  getMalScoreForKitsuId,
+  translateText,
+  franquiciaBase,
+  responseCache,
+  KITSU_URL,
+} from './KitsuUtils'
 import { mapKitsuToAnime, mapKitsuToManga, limpiarSinopsis } from './KitsuMapper'
 import { Anime } from '../../../domain/entities/Anime'
 import { logger } from '../../../config/logger'
@@ -54,8 +60,14 @@ export class KitsuAnimeFetcher {
     }
 
     const results = await Promise.all(promises)
-    const combinedData = results.reduce((acc: any[], curr: Record<string, any>) => acc.concat(curr.data || []), [])
-    const combinedIncluded = results.reduce((acc: any[], curr: Record<string, any>) => acc.concat(curr.included || []), [])
+    const combinedData = results.reduce(
+      (acc: any[], curr: Record<string, any>) => acc.concat(curr.data || []),
+      []
+    )
+    const combinedIncluded = results.reduce(
+      (acc: any[], curr: Record<string, any>) => acc.concat(curr.included || []),
+      []
+    )
     const count = results[0]?.meta?.count || 0
 
     return { data: combinedData, included: combinedIncluded, meta: { count } }
@@ -72,18 +84,26 @@ export class KitsuAnimeFetcher {
     if (cached !== undefined) return cached
 
     const [dataAnime, dataManga] = await Promise.all([
-      this.fetchKitsuPaginated(`/anime?filter[text]=${query}`, limit, offset).catch(() => ({ data: [], meta: { count: 0 } })),
-      this.fetchKitsuPaginated(`/manga?filter[text]=${query}`, limit, offset).catch(() => ({ data: [], meta: { count: 0 } })),
+      this.fetchKitsuPaginated(`/anime?filter[text]=${query}`, limit, offset).catch(() => ({
+        data: [],
+        meta: { count: 0 },
+      })),
+      this.fetchKitsuPaginated(`/manga?filter[text]=${query}`, limit, offset).catch(() => ({
+        data: [],
+        meta: { count: 0 },
+      })),
     ])
 
     const animes = (dataAnime.data || []).map(mapKitsuToAnime)
-    const mangas = (dataManga.data || []).map(mapKitsuToManga).map((manga: Record<string, any>) => ({
-      ...manga,
-      externalId: `manga-${manga.externalId}`,
-      estadoEmision: manga.estadoPublicacion,
-      episodios: manga.capitulos,
-      tipo: manga.tipo ? manga.tipo.toUpperCase() : 'MANGA',
-    }))
+    const mangas = (dataManga.data || [])
+      .map(mapKitsuToManga)
+      .map((manga: Record<string, any>) => ({
+        ...manga,
+        externalId: `manga-${manga.externalId}`,
+        estadoEmision: manga.estadoPublicacion,
+        episodios: manga.capitulos,
+        tipo: manga.tipo ? manga.tipo.toUpperCase() : 'MANGA',
+      }))
 
     const combined = [...animes, ...mangas]
     const q = busqueda.toLowerCase().trim()
@@ -160,7 +180,9 @@ export class KitsuAnimeFetcher {
       if (translatedStr) {
         const translatedArr = translatedStr.split('|').map((s) => s.trim())
         unknownGenres.forEach((cat, index) => {
-          generos.push(translatedArr[index] ? translatedArr[index].replace(/(^[\s,]+|[\s,]+$)/g, '') : cat)
+          generos.push(
+            translatedArr[index] ? translatedArr[index].replace(/(^[\s,]+|[\s,]+$)/g, '') : cat
+          )
         })
       } else {
         unknownGenres.forEach((cat) => generos.push(cat))
@@ -186,17 +208,27 @@ export class KitsuAnimeFetcher {
     if (malScore !== null) animeMapping.calificacionPromedio = malScore
 
     const personajes = included
-      .filter((inc: Record<string, any>) => inc.type === 'characters' || inc.type === 'anime-characters')
+      .filter(
+        (inc: Record<string, any>) => inc.type === 'characters' || inc.type === 'anime-characters'
+      )
       .map((char: Record<string, any>) => ({
         id: char.id,
-        nombre: char.attributes?.names?.en || char.attributes?.canonicalName || char.attributes?.name || 'Desconocido',
+        nombre:
+          char.attributes?.names?.en ||
+          char.attributes?.canonicalName ||
+          char.attributes?.name ||
+          'Desconocido',
         imagenUrl: char.attributes?.image?.original || char.attributes?.image?.large || null,
       }))
       .filter((p: Record<string, any>) => p.imagenUrl)
 
     personajes.forEach((p: Record<string, any>) => {
       if (p.nombre.includes(',')) {
-        p.nombre = p.nombre.split(',').map((s: string) => s.trim()).reverse().join(' ')
+        p.nombre = p.nombre
+          .split(',')
+          .map((s: string) => s.trim())
+          .reverse()
+          .join(' ')
       }
     })
 
@@ -219,18 +251,30 @@ export class KitsuAnimeFetcher {
               if (jikanRes.ok) {
                 const jikanData = (await jikanRes.json()) as any
                 const jikanChars = (jikanData.data || [])
-                  .filter((entry: Record<string, any>) => entry.character?.images?.webp?.image_url || entry.character?.images?.jpg?.image_url)
+                  .filter(
+                    (entry: Record<string, any>) =>
+                      entry.character?.images?.webp?.image_url ||
+                      entry.character?.images?.jpg?.image_url
+                  )
                   .slice(0, 40)
 
                 if (jikanChars.length > personajes.length) {
                   personajes.length = 0
                   jikanChars.forEach((entry: Record<string, any>) => {
                     const rawName: string = entry.character.name || 'Desconocido'
-                    const nombre = rawName.includes(',') ? rawName.split(',').map((s: string) => s.trim()).reverse().join(' ') : rawName
+                    const nombre = rawName.includes(',')
+                      ? rawName
+                          .split(',')
+                          .map((s: string) => s.trim())
+                          .reverse()
+                          .join(' ')
+                      : rawName
                     personajes.push({
                       id: entry.character.mal_id.toString(),
                       nombre,
-                      imagenUrl: entry.character.images?.webp?.image_url || entry.character.images?.jpg?.image_url,
+                      imagenUrl:
+                        entry.character.images?.webp?.image_url ||
+                        entry.character.images?.jpg?.image_url,
                     })
                   })
                   jikanSuccess = true
@@ -247,7 +291,9 @@ export class KitsuAnimeFetcher {
               if (shikiRes.ok) {
                 const shikiData = await shikiRes.json()
                 if (Array.isArray(shikiData)) {
-                  const shikiChars = shikiData.filter((r) => r.roles.includes('Main') || r.roles.includes('Supporting')).slice(0, 40)
+                  const shikiChars = shikiData
+                    .filter((r) => r.roles.includes('Main') || r.roles.includes('Supporting'))
+                    .slice(0, 40)
                   if (shikiChars.length > personajes.length) {
                     personajes.length = 0
                     shikiChars.forEach((entry: Record<string, any>) => {
@@ -272,17 +318,66 @@ export class KitsuAnimeFetcher {
     }
 
     if (animeMapping.titulo?.toLowerCase().includes('orb: on the movements')) {
-      animeMapping.sinopsis = 'En la Europa del siglo XV, la herejía es castigada con la quema en la hoguera. Rafal, un niño prodigio, está destinado a especializarse en teología en la universidad, pero su encuentro con un misterioso erudito lo lleva a descubrir una verdad prohibida: que la Tierra se mueve alrededor del Sol.\n\nAtrapado entre su sed de conocimiento y la implacable persecución de la Inquisición, Rafal deberá decidir si vale la pena arriesgar su propia vida por proteger y transmitir esta revolucionaria investigación a las futuras generaciones.'
+      animeMapping.sinopsis =
+        'En la Europa del siglo XV, la herejía es castigada con la quema en la hoguera. Rafal, un niño prodigio, está destinado a especializarse en teología en la universidad, pero su encuentro con un misterioso erudito lo lleva a descubrir una verdad prohibida: que la Tierra se mueve alrededor del Sol.\n\nAtrapado entre su sed de conocimiento y la implacable persecución de la Inquisición, Rafal deberá decidir si vale la pena arriesgar su propia vida por proteger y transmitir esta revolucionaria investigación a las futuras generaciones.'
       const wrapProxy = (url: string) => `/api/animes/proxy-image?url=${encodeURIComponent(url)}`
       personajes.push(
-        { id: '279996', nombre: 'Nowak', imagenUrl: wrapProxy('https://s4.anilist.co/file/anilistcdn/character/large/b279996-MdHZp8RFDafh.png') },
-        { id: '280003', nombre: 'Draka', imagenUrl: wrapProxy('https://s4.anilist.co/file/anilistcdn/character/large/b280003-Fu17utO1VAsD.png') },
-        { id: '280005', nombre: 'Schmitt', imagenUrl: wrapProxy('https://s4.anilist.co/file/anilistcdn/character/large/b280005-7OvMzRzuFVPx.png') },
-        { id: '280002', nombre: 'Oczy', imagenUrl: wrapProxy('https://s4.anilist.co/file/anilistcdn/character/large/b280002-3E9GkKZ8YH9D.png') },
-        { id: '279999', nombre: 'Badeni', imagenUrl: wrapProxy('https://s4.anilist.co/file/anilistcdn/character/large/b279999-VKadGXZplQiE.png') },
-        { id: '280001', nombre: 'Rafał', imagenUrl: wrapProxy('https://s4.anilist.co/file/anilistcdn/character/large/b280001-40iXrV4vLyqR.png') },
-        { id: '279998', nombre: 'Jolenta', imagenUrl: wrapProxy('https://s4.anilist.co/file/anilistcdn/character/large/b279998-Jxzcihblmclf.png') },
-        { id: '279995', nombre: 'Kolbe', imagenUrl: wrapProxy('https://s4.anilist.co/file/anilistcdn/character/large/b279995-4n4fhISlYg9Z.png') }
+        {
+          id: '279996',
+          nombre: 'Nowak',
+          imagenUrl: wrapProxy(
+            'https://s4.anilist.co/file/anilistcdn/character/large/b279996-MdHZp8RFDafh.png'
+          ),
+        },
+        {
+          id: '280003',
+          nombre: 'Draka',
+          imagenUrl: wrapProxy(
+            'https://s4.anilist.co/file/anilistcdn/character/large/b280003-Fu17utO1VAsD.png'
+          ),
+        },
+        {
+          id: '280005',
+          nombre: 'Schmitt',
+          imagenUrl: wrapProxy(
+            'https://s4.anilist.co/file/anilistcdn/character/large/b280005-7OvMzRzuFVPx.png'
+          ),
+        },
+        {
+          id: '280002',
+          nombre: 'Oczy',
+          imagenUrl: wrapProxy(
+            'https://s4.anilist.co/file/anilistcdn/character/large/b280002-3E9GkKZ8YH9D.png'
+          ),
+        },
+        {
+          id: '279999',
+          nombre: 'Badeni',
+          imagenUrl: wrapProxy(
+            'https://s4.anilist.co/file/anilistcdn/character/large/b279999-VKadGXZplQiE.png'
+          ),
+        },
+        {
+          id: '280001',
+          nombre: 'Rafał',
+          imagenUrl: wrapProxy(
+            'https://s4.anilist.co/file/anilistcdn/character/large/b280001-40iXrV4vLyqR.png'
+          ),
+        },
+        {
+          id: '279998',
+          nombre: 'Jolenta',
+          imagenUrl: wrapProxy(
+            'https://s4.anilist.co/file/anilistcdn/character/large/b279998-Jxzcihblmclf.png'
+          ),
+        },
+        {
+          id: '279995',
+          nombre: 'Kolbe',
+          imagenUrl: wrapProxy(
+            'https://s4.anilist.co/file/anilistcdn/character/large/b279995-4n4fhISlYg9Z.png'
+          ),
+        }
       )
     }
 
@@ -292,7 +387,15 @@ export class KitsuAnimeFetcher {
     return result
   }
 
-  async obtenerPopulares(pagina = 1, perPage = 18, genre?: string, seasonYear?: number, tipo?: string, demografia?: string, temporada?: string) {
+  async obtenerPopulares(
+    pagina = 1,
+    perPage = 18,
+    genre?: string,
+    seasonYear?: number,
+    tipo?: string,
+    demografia?: string,
+    temporada?: string
+  ) {
     const limit = perPage
     const offset = (pagina - 1) * limit
     const cacheKey = `populares_${pagina}_${perPage}_${genre || 'all'}_${seasonYear || 'all'}_${tipo || 'all'}_${demografia || 'all'}_${temporada || 'all'}`
@@ -303,7 +406,13 @@ export class KitsuAnimeFetcher {
 
     const hayFiltros = genre || tipo || demografia || temporada
     if (hayFiltros) {
-      const pool = await this.obtenerPoolPorGenero({ genre, seasonYear, tipo, demografia, temporada })
+      const pool = await this.obtenerPoolPorGenero({
+        genre,
+        seasonYear,
+        tipo,
+        demografia,
+        temporada,
+      })
       animes = pool.slice(offset, offset + limit)
     } else {
       let url = `/anime?sort=-userCount`
@@ -332,7 +441,13 @@ export class KitsuAnimeFetcher {
     return animes
   }
 
-  private async obtenerPoolPorGenero(params: { genre?: string; seasonYear?: number; tipo?: string; demografia?: string; temporada?: string }) {
+  private async obtenerPoolPorGenero(params: {
+    genre?: string
+    seasonYear?: number
+    tipo?: string
+    demografia?: string
+    temporada?: string
+  }) {
     const { genre, seasonYear, tipo, demografia, temporada } = params
     const cacheKey = `pool_${genre || 'all'}_${seasonYear || 'all'}_${tipo || 'all'}_${demografia || 'all'}_${temporada || 'all'}`
     const cached = responseCache.get(cacheKey)
@@ -366,12 +481,16 @@ export class KitsuAnimeFetcher {
     const target = genre?.toLowerCase()
     const rankeado = (data.data || [])
       .map((anime: Record<string, any>, index: number) => {
-        const cats = (anime.relationships?.categories?.data || []).map((rel: Record<string, any>) => titleById.get(rel.id) || '').filter(Boolean)
+        const cats = (anime.relationships?.categories?.data || [])
+          .map((rel: Record<string, any>) => titleById.get(rel.id) || '')
+          .filter(Boolean)
         const total = cats.length || 1
         const coincide = cats.some((c: string) => c.toLowerCase() === target)
         return { anime: mapKitsuToAnime(anime), score: coincide ? 1 / total : 0, rank: index }
       })
-      .sort((a: Record<string, any>, b: Record<string, any>) => b.score - a.score || a.rank - b.rank)
+      .sort(
+        (a: Record<string, any>, b: Record<string, any>) => b.score - a.score || a.rank - b.rank
+      )
 
     const vistos = new Set<string>()
     const sinDuplicados = rankeado.filter((entry: Record<string, any>) => {

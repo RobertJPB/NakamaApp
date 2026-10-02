@@ -1,5 +1,5 @@
 import React from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
 import { PublicacionCard } from '../../comunidad/components/PublicacionCard'
 import styles from '../pages/PerfilPage.module.css'
@@ -20,25 +20,28 @@ export const PerfilTabActividad: React.FC<Props> = ({ usernameLimpio }) => {
     enabled: !!usernameLimpio
   })
 
-  // Esta función se puede mantener como prop de OnVotar si el componente interno maneja el like
-  // o podemos mutar la caché. Asumiremos que el PublicacionCard maneja su propio estado 
-  // optimista para likes, o mutamos aquí.
-  const handleToggleLike = async (id: string, tipo: 'resena'|'publicacion') => {
-    try {
+  const toggleLikeMutation = useMutation({
+    mutationFn: async ({ id, tipo }: { id: string, tipo: 'resena' | 'publicacion' }) => {
       const res = await api.post(`/api/feed/${tipo}/${id}/like`)
-      if (res.data.accion) {
+      return { id, accion: res.data.accion }
+    },
+    onSuccess: (data) => {
+      if (data.accion) {
         queryClient.setQueryData(['actividad', usernameLimpio], (old: { id: string, hasLiked?: boolean, totalLikes: number }[] | undefined) => {
           if (!old) return old
           return old.map((a: { id: string, hasLiked?: boolean, totalLikes: number }) => 
-            a.id === id 
-              ? { ...a, hasLiked: res.data.accion === 'liked', totalLikes: res.data.accion === 'liked' ? a.totalLikes + 1 : a.totalLikes - 1 }
+            a.id === data.id 
+              ? { ...a, hasLiked: data.accion === 'liked', totalLikes: data.accion === 'liked' ? a.totalLikes + 1 : a.totalLikes - 1 }
               : a
           )
         })
       }
-    } catch (e) {
-      console.error(e)
-    }
+    },
+    onError: (e) => console.error(e)
+  })
+
+  const handleToggleLike = (id: string, tipo: 'resena'|'publicacion') => {
+    toggleLikeMutation.mutate({ id, tipo })
   }
 
   return (

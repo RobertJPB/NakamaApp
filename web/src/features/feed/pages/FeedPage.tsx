@@ -217,15 +217,18 @@ export const FeedPage: React.FC = () => {
     setItemToDelete(null)
   }
 
-  const reportar = async (id: string) => {
+  const reportarMutation = useMutation({
+    mutationFn: async ({ id, tipoEntidad, r }: { id: string, tipoEntidad: string, r: string }) => {
+      await api.post('/api/reportes', { entidadId: id, tipoEntidad, razon: r })
+    },
+    onSuccess: () => alert('Denuncia enviada. Gracias por ayudar a mantener la comunidad segura.'),
+    onError: () => alert('Error al enviar la denuncia.')
+  })
+
+  const reportar = (id: string) => {
     const r = window.prompt('Razón de la denuncia (spam, ofensivo, etc):')
     if (r) {
-      try {
-        await api.post('/api/reportes', { entidadId: id, tipoEntidad: 'publicacion', razon: r })
-        alert('Denuncia enviada. Gracias por ayudar a mantener la comunidad segura.')
-      } catch (e) {
-        alert('Error al enviar la denuncia.')
-      }
+      reportarMutation.mutate({ id, tipoEntidad: 'publicacion', r })
     }
   }
 
@@ -301,7 +304,7 @@ export const FeedPage: React.FC = () => {
                 </p>
               </div>
             ) : (
-              feed.map((entrada: any) => {
+              feed.map((entrada: unknown) => {
                 return (
                   <PostCard
                     key={entrada.id}
@@ -345,11 +348,11 @@ export const FeedPage: React.FC = () => {
           resenaToEdit={editingResena}
           onClose={() => setEditingResena(null)}
           onSaved={(res) => {
-            queryClient.setQueryData(['feed'], (old: any) => {
+            queryClient.setQueryData(['feed'], (old: unknown) => {
               if (!old) return old
               return {
                 ...old,
-                pages: old.pages.map((page: any[]) => page.map((p) => {
+                pages: old.pages.map((page: unknown[]) => page.map((p) => {
                   if (p.referenciaId === (res as any).id) return { ...p, referencia: res }
                   if (p.id === (res as any).id) return { ...p, ...(res as any) }
                   return p

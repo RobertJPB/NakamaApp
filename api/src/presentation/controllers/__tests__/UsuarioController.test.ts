@@ -5,17 +5,17 @@ describe('UsuarioController', () => {
   let controller: UsuarioController
   let req: any
   let res: any
-  
+
   beforeEach(() => {
     controller = new UsuarioController()
     req = {
       user: { id: 'user-123' },
       body: {},
-      params: {}
+      params: {},
     }
     res = {
       status: vi.fn().mockReturnThis(),
-      json: vi.fn()
+      json: vi.fn(),
     }
   })
 

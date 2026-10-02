@@ -192,7 +192,10 @@ export class PrismaAnimeRepository implements IAnimeRepository {
     return animes.map((a: any) => a.externalId).filter(Boolean) as string[]
   }
 
-  async upsertFromJikan(externalId: string, data: Partial<Anime>): Promise<{ operacion: 'agregado' | 'actualizado' }> {
+  async upsertFromJikan(
+    externalId: string,
+    data: Partial<Anime>
+  ): Promise<{ operacion: 'agregado' | 'actualizado' }> {
     const existente = await prisma.anime.findUnique({
       where: { externalId },
     })

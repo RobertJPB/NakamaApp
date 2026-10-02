@@ -199,10 +199,10 @@ export const PerfilPage: React.FC = () => {
             <div className={styles.statItem}>
               <strong>{perfil.totalResenas ?? resenas.length}</strong> reseñas
             </div>
-            <div role="button" tabIndex={0} className={`${styles.statItem} ${styles.statClickable}`} onClick={() => openModal('seguidores')}>
+            <div role="button" tabIndex={0} className={`${styles.statItem} ${styles.statClickable}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => openModal('seguidores')}>
               <strong>{perfil.totalSeguidores ?? 0}</strong> seguidores
             </div>
-            <div role="button" tabIndex={0} className={`${styles.statItem} ${styles.statClickable}`} onClick={() => openModal('siguiendo')}>
+            <div role="button" tabIndex={0} className={`${styles.statItem} ${styles.statClickable}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => openModal('siguiendo')}>
               <strong>{perfil.totalSiguiendo ?? 0}</strong> siguiendo
             </div>
           </div>

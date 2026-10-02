@@ -36,10 +36,8 @@ const app = express()
 if (env.SENTRY_DSN) {
   Sentry.init({
     dsn: env.SENTRY_DSN,
-    integrations: [
-      nodeProfilingIntegration(),
-    ],
-    tracesSampleRate: 0.1, 
+    integrations: [nodeProfilingIntegration()],
+    tracesSampleRate: 0.1,
     profileSessionSampleRate: 0.1,
   })
 }
@@ -48,9 +46,11 @@ if (env.SENTRY_DSN) {
 // y no la del balanceador de carga (si no, el rate limit bloquea a todo el mundo a la vez)
 app.set('trust proxy', 1)
 
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: "cross-origin" }
-}))
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+)
 
 import { checkCorsOrigin } from '../config/cors'
 
@@ -71,7 +71,6 @@ app.use(limiterGeneral)
 import { PagosController } from './controllers/PagosController'
 const pagosCtrl = new PagosController()
 
-import { validate } from './middlewares/validate.middleware'
 // Endpoint de webhook de Stripe DEBE ir antes del middleware express.json()
 // para que el body llegue en formato raw (Buffer) y la firma se valide correctamente.
 app.post('/api/pagos/webhook', express.raw({ type: 'application/json' }), pagosCtrl.webhook)
@@ -90,13 +89,13 @@ app.get('/health', async (_req, res) => {
     app: 'Nakama API',
     db: 'unknown',
     redis: 'disabled',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   }
 
   try {
     await prisma.$queryRaw`SELECT 1`
     health.db = 'connected'
-  } catch (err) {
+  } catch (_err) {
     health.status = 'error'
     health.db = 'disconnected'
   }
@@ -105,12 +104,17 @@ app.get('/health', async (_req, res) => {
     health.redis = 'unknown'
     try {
       if (!healthRedisClient) {
-        healthRedisClient = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1, connectTimeout: 2000 })
-        healthRedisClient.on('error', (err) => logger.warn({ err }, 'Redis HealthCheck Client Error'))
+        healthRedisClient = new Redis(env.REDIS_URL, {
+          maxRetriesPerRequest: 1,
+          connectTimeout: 2000,
+        })
+        healthRedisClient.on('error', (err) =>
+          logger.warn({ err }, 'Redis HealthCheck Client Error')
+        )
       }
       await healthRedisClient.ping()
       health.redis = 'connected'
-    } catch (err) {
+    } catch (_err) {
       health.status = 'error'
       health.redis = 'disconnected'
     }

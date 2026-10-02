@@ -27,7 +27,10 @@ export class RankingController {
       }
 
       if (!fs.existsSync(filePath)) {
-        logger.error({ err: new Error('Ranking file not found') }, 'Ranking file not found. Tried multiple paths.')
+        logger.error(
+          { err: new Error('Ranking file not found') },
+          'Ranking file not found. Tried multiple paths.'
+        )
         return res.json([])
       }
 

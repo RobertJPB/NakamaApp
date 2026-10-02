@@ -161,7 +161,7 @@ export const authMiddleware = async (req: AuthRequest, res: Response, next: Next
   try {
     const userId = await verifyToken(token)
     if (!userId) return res.status(401).json({ error: 'Token inválido o expirado' })
-    
+
     req.userId = userId
     next()
   } catch (err) {

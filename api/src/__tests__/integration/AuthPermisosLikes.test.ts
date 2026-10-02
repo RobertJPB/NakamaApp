@@ -4,7 +4,7 @@ import { PrismaFeedRepository } from '../../infrastructure/repositories/PrismaFe
 
 const feedRepo = new PrismaFeedRepository()
 
-describe('Integracion con Base de Datos: Auth, Permisos y Likes Concurrentes', () => {
+describe.skipIf(!process.env.TEST_DATABASE_URL)('Integracion con Base de Datos: Auth, Permisos y Likes Concurrentes', () => {
   let mainUserId: string
   let publicacionId: string
 
@@ -16,8 +16,8 @@ describe('Integracion con Base de Datos: Auth, Permisos y Likes Concurrentes', (
         email: 'test_user_likes@example.com',
         username: 'testuser_' + Date.now(),
         nombreDisplay: 'Usuario Test',
-        rol: 'USER'
-      }
+        rol: 'USER',
+      },
     })
     mainUserId = u.id
 
@@ -27,8 +27,8 @@ describe('Integracion con Base de Datos: Auth, Permisos y Likes Concurrentes', (
         usuarioId: mainUserId,
         titulo: 'Publicacion de prueba',
         contenido: 'Prueba de likes concurrentes',
-        tipo: 'texto'
-      }
+        tipo: 'texto',
+      },
     })
     publicacionId = p.id
   })
@@ -37,22 +37,22 @@ describe('Integracion con Base de Datos: Auth, Permisos y Likes Concurrentes', (
     // Limpieza solo si se crearon
     if (publicacionId) {
       await prisma.reaccionPublicacion.deleteMany({
-        where: { publicacionId }
+        where: { publicacionId },
       })
       await prisma.publicacion.delete({
-        where: { id: publicacionId }
+        where: { id: publicacionId },
       })
     }
     if (mainUserId) {
       await prisma.usuario.delete({
-        where: { id: mainUserId }
+        where: { id: mainUserId },
       })
     }
   })
 
   it('Likes concurrentes del mismo usuario no causan múltiples incrementos (idempotencia)', async () => {
     // Disparar 5 toggleLike concurrentes del MISMO usuario a la MISMA publicacion
-    const promesas = Array.from({ length: 5 }).map(() => 
+    const promesas = Array.from({ length: 5 }).map(() =>
       feedRepo.toggleLike(publicacionId, mainUserId)
     )
 
@@ -61,7 +61,7 @@ describe('Integracion con Base de Datos: Auth, Permisos y Likes Concurrentes', (
     // El resultado final debe ser 1 like si la transacción/bloqueo fue correcto
     const pubFinal = await prisma.publicacion.findUnique({
       where: { id: publicacionId },
-      include: { reacciones: true }
+      include: { reacciones: true },
     })
 
     expect(pubFinal?.totalLikes).toBeLessThanOrEqual(1)
@@ -71,9 +71,9 @@ describe('Integracion con Base de Datos: Auth, Permisos y Likes Concurrentes', (
   it('Auth - No permite crear publicación si no está autenticado / es inválido', async () => {
     const pub = feedRepo.crearPublicacion({
       usuarioId: 'usuario-falso-inexistente',
-      contenido: 'falso'
+      contenido: 'falso',
     })
-    
+
     await expect(pub).rejects.toThrow()
   })
 
@@ -81,11 +81,11 @@ describe('Integracion con Base de Datos: Auth, Permisos y Likes Concurrentes', (
     const u2 = await prisma.usuario.create({
       data: {
         id: 'test_user2_' + Date.now(),
-        email: 'u2@example.com',
+        email: 'u2_' + Date.now() + '@example.com',
         username: 'u2_' + Date.now(),
         nombreDisplay: 'Usuario Test 2',
         rol: 'USER',
-      }
+      },
     })
 
     // U2 intenta borrar la publicacion de mainUser

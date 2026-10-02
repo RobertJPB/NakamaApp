@@ -26,8 +26,24 @@ export class KitsuService implements IAnimeExternalService {
     return this.mangaFetcher.obtenerDetalleManga(externalId)
   }
 
-  async obtenerPopulares(pagina = 1, perPage = 18, genre?: string, seasonYear?: number, tipo?: string, demografia?: string, temporada?: string) {
-    return this.animeFetcher.obtenerPopulares(pagina, perPage, genre, seasonYear, tipo, demografia, temporada)
+  async obtenerPopulares(
+    pagina = 1,
+    perPage = 18,
+    genre?: string,
+    seasonYear?: number,
+    tipo?: string,
+    demografia?: string,
+    temporada?: string
+  ) {
+    return this.animeFetcher.obtenerPopulares(
+      pagina,
+      perPage,
+      genre,
+      seasonYear,
+      tipo,
+      demografia,
+      temporada
+    )
   }
 
   async obtenerEnEmision(pagina = 1, perPage = 20) {
