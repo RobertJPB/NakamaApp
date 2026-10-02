@@ -11,10 +11,11 @@ describe('Accesibilidad: CompartirTierListModal', () => {
   test('no debe tener violaciones de accesibilidad', async () => {
     const { container } = render(
       <MemoryRouter>
-        <CompartirTierListModal onClose={() => {}} tierListId="1" />
+        <CompartirTierListModal isOpen={true} onClose={() => {}} imageSrc="" />
       </MemoryRouter>
     )
     const results = await axe(container)
+    // @ts-expect-error type missing
     expect(results).toHaveNoViolations()
   })
 })

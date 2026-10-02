@@ -304,7 +304,7 @@ export const FeedPage: React.FC = () => {
                 </p>
               </div>
             ) : (
-              feed.map((entrada: unknown) => {
+              feed.map((entrada: any) => {
                 return (
                   <PostCard
                     key={entrada.id}
@@ -348,11 +348,11 @@ export const FeedPage: React.FC = () => {
           resenaToEdit={editingResena}
           onClose={() => setEditingResena(null)}
           onSaved={(res) => {
-            queryClient.setQueryData(['feed'], (old: unknown) => {
+            queryClient.setQueryData(['feed'], (old: any) => {
               if (!old) return old
               return {
                 ...old,
-                pages: old.pages.map((page: unknown[]) => page.map((p) => {
+                pages: old.pages.map((page: any[]) => page.map((p: any) => {
                   if (p.referenciaId === (res as any).id) return { ...p, referencia: res }
                   if (p.id === (res as any).id) return { ...p, ...(res as any) }
                   return p

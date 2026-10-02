@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
 import { api }    from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
@@ -103,11 +103,11 @@ export const ConfiguracionPage: React.FC = () => {
   }
 
   const guardarMutation = useMutation({
-    mutationFn: async (formPayload: unknown) => {
+    mutationFn: async (formPayload: any) => {
       const { data } = await api.put('/api/usuarios/me', formPayload)
       return data
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       setExito(true)
       if (usuarioAuth) {
         const merged = {

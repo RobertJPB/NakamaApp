@@ -66,7 +66,7 @@ const EditModal: React.FC<EditModalProps> = ({ item, onClose, onSaved, onDeleted
   })
 
   const saveMutation = useMutation({
-    mutationFn: async (payload: unknown) => {
+    mutationFn: async (payload: any) => {
       await api.put(`/api/admin/merchandising/${item.id}`, payload)
     },
     onSuccess: (_, payload) => {

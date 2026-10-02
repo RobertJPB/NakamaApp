@@ -585,7 +585,7 @@ export const BibliotecaPage: React.FC = () => {
           animeInicial={reviewingAnime as any}
           onClose={() => setReviewingAnime(null)}
           onSaved={(res: unknown) => {
-            setResenas((prev: unknown) => [...prev, res])
+            setResenas((prev: any) => [...prev, res])
             setReviewingAnime(null)
           }}
         />
