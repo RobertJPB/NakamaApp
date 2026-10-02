@@ -4,7 +4,7 @@ import { UsuarioController } from '../UsuarioController'
 describe('UsuarioController', () => {
   let controller: UsuarioController
   let req: any
-  let res: any
+  let _res: any
 
   beforeEach(() => {
     controller = new UsuarioController()
@@ -13,7 +13,7 @@ describe('UsuarioController', () => {
       body: {},
       params: {},
     }
-    res = {
+    _res = {
       status: vi.fn().mockReturnThis(),
       json: vi.fn(),
     }

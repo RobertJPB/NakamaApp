@@ -46,7 +46,7 @@ export class SocketServer {
 
         ;(socket as any).userId = userId
         next()
-      } catch (_err) {
+      } catch {
         next(new Error('Authentication error: Error interno'))
       }
     })

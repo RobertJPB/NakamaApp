@@ -95,7 +95,7 @@ app.get('/health', async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`
     health.db = 'connected'
-  } catch (_err) {
+  } catch {
     health.status = 'error'
     health.db = 'disconnected'
   }
@@ -114,7 +114,7 @@ app.get('/health', async (_req, res) => {
       }
       await healthRedisClient.ping()
       health.redis = 'connected'
-    } catch (_err) {
+    } catch {
       health.status = 'error'
       health.redis = 'disconnected'
     }

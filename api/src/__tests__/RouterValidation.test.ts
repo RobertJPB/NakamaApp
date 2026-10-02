@@ -64,10 +64,10 @@ describe('Router Validation', () => {
     ).toBe(0)
   })
 
-  it('no debe haber esquemas con z.any() (validacion real)', () => {
+  it('no debe haber esquemas con z.any() (validacion real)', async () => {
     // Usamos glob o fs para leer los schemas/routes y fallar si hay z.any()
-    const fs = require('fs')
-    const path = require('path')
+    const fs = await import('fs')
+    const path = await import('path')
     const baseDir = path.join(__dirname, '../presentation')
     let found = false
     const walk = (dir: string) => {

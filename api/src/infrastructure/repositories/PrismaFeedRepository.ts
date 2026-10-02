@@ -45,7 +45,7 @@ export class PrismaFeedRepository implements IFeedRepository {
     const pub = await prisma.publicacion.findUnique({ where: { id } })
     if (!pub) throw new DomainError('No encontrado', 404)
     if (pub.usuarioId !== usuarioId) throw new DomainError('No autorizado', 403)
-    
+
     await prisma.publicacion.delete({ where: { id } })
     await prisma.feed.deleteMany({ where: { tipo: 'publicacion', referenciaId: id } })
   }
