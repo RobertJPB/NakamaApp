@@ -29,6 +29,7 @@ const makeUsuarioRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioR
   bloquearUsuario: vi.fn().mockResolvedValue(undefined),
   desbloquearUsuario: vi.fn().mockResolvedValue(undefined),
   getBloqueados: vi.fn().mockResolvedValue([]),
+  listarBloqueados: vi.fn().mockResolvedValue([]),
   ...overrides,
 })
 
@@ -84,6 +85,6 @@ describe('ObtenerFeed (sin caché)', () => {
 
     await uc.execute({ usuarioId: 'u1', cursor: '2024-01-01T00:00:00.000Z', limit: 10 })
 
-    expect(findFeedByUsuario).toHaveBeenCalledWith('u1', '2024-01-01T00:00:00.000Z', 10)
+    expect(findFeedByUsuario).toHaveBeenCalledWith('u1', '2024-01-01T00:00:00.000Z', 10, [])
   })
 })

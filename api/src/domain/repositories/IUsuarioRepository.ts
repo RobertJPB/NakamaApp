@@ -15,6 +15,11 @@ export type UsuarioSugerido = Pick<
   'id' | 'username' | 'nombreDisplay' | 'avatarUrl' | 'marcoUrl' | 'bio'
 >
 
+export type UsuarioBloqueadoResumen = Pick<
+  Usuario,
+  'id' | 'username' | 'nombreDisplay' | 'avatarUrl'
+>
+
 export interface IUsuarioRepository {
   findById(id: string): Promise<Usuario | null>
   findByUsername(username: string): Promise<Usuario | null>
@@ -52,4 +57,5 @@ export interface IUsuarioRepository {
   bloquearUsuario(bloqueadorId: string, bloqueadoId: string): Promise<void>
   desbloquearUsuario(bloqueadorId: string, bloqueadoId: string): Promise<void>
   getBloqueados(usuarioId: string): Promise<string[]>
+  listarBloqueados(usuarioId: string): Promise<UsuarioBloqueadoResumen[]>
 }

@@ -1,4 +1,5 @@
 import { IComunidadRepository } from '../../../domain/repositories/IComunidadRepository'
+import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 
 export class BuscarComunidades {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
@@ -8,9 +9,20 @@ export class BuscarComunidades {
 }
 
 export class ListarPublicacionesComunidadDirecto {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(
+    private readonly comunidadRepo: IComunidadRepository,
+    private readonly usuarioRepo: IUsuarioRepository
+  ) {}
   async execute(comunidadId: string, seccion?: string, page = 1, limit = 20, usuarioId?: string) {
-    return this.comunidadRepo.listarPublicaciones(comunidadId, seccion, page, limit, usuarioId)
+    const blockedIds = usuarioId ? await this.usuarioRepo.getBloqueados(usuarioId) : []
+    return this.comunidadRepo.listarPublicaciones(
+      comunidadId,
+      seccion,
+      page,
+      limit,
+      usuarioId,
+      blockedIds
+    )
   }
 }
 

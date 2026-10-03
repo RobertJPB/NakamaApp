@@ -47,15 +47,24 @@ export class StripeService implements IStripeService {
 
   async cancelarSuscripcion(subscriptionId: string): Promise<void> {
     if (!this.stripe) {
-      logger.warn('STRIPE_SECRET_KEY is not configured, cannot cancel subscription')
-      return
+      // Hay una suscripción que cancelar pero no podemos hacerlo: seguiría el cobro.
+      throw new Error('STRIPE_SECRET_KEY no configurado: no se puede cancelar la suscripción')
     }
     try {
       await this.stripe.subscriptions.cancel(subscriptionId)
       logger.info(`[StripeService] Cancelled subscription ${subscriptionId}`)
     } catch (error) {
+      const err = error as { code?: string; statusCode?: number; message?: string }
+      const yaCancelada =
+        err.code === 'resource_missing' ||
+        (err.statusCode === 404 && err.code !== undefined) ||
+        /already (been )?canceled|No such subscription/i.test(err.message ?? '')
+      if (yaCancelada) {
+        logger.info(`[StripeService] Suscripción ${subscriptionId} ya estaba cancelada`)
+        return
+      }
       logger.error({ err: error }, '[StripeService] Error cancelling subscription:')
-      // Don't throw to avoid blocking account deletion, just log
+      throw error
     }
   }
 

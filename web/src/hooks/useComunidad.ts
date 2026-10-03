@@ -82,7 +82,8 @@ export function useComunidadDetalle(id: string | undefined, seccion?: string) {
   })
 
   const expulsarMutation = useMutation({
-    mutationFn: async (usuarioId: string) => api.delete(`/api/comunidades/${id}/miembros/${usuarioId}`),
+    mutationFn: async ({ usuarioId, banear }: { usuarioId: string, banear: boolean }) =>
+      api.delete(`/api/comunidades/${id}/miembros/${usuarioId}`, { data: { banear } }),
     onSuccess: invalidaDetalle
   })
 
@@ -105,7 +106,7 @@ export function useComunidadDetalle(id: string | undefined, seccion?: string) {
     unirse: () => unirseMutation.mutateAsync(),
     salir: () => salirMutation.mutateAsync(),
     votar: (opcionId: string) => votarMutation.mutateAsync(opcionId),
-    expulsar: (usuarioId: string) => expulsarMutation.mutateAsync(usuarioId),
+    expulsar: (usuarioId: string, banear = false) => expulsarMutation.mutateAsync({ usuarioId, banear }),
     cambiarRol: (usuarioId: string, rol: string) => cambiarRolMutation.mutateAsync({ usuarioId, rol }),
     eliminarPublicacion: (pubId: string) => eliminarPublicacionMutation.mutateAsync(pubId)
   }

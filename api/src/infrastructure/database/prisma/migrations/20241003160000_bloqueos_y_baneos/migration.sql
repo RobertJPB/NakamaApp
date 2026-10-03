@@ -48,3 +48,6 @@ CREATE INDEX IF NOT EXISTS "publicaciones_comunidad_id_creado_en_idx" ON "comuni
 CREATE INDEX IF NOT EXISTS "comentarios_publicacion_id_creado_en_idx" ON "comunidad"."comentarios"("publicacion_id", "creado_en");
 CREATE INDEX IF NOT EXISTS "comentarios_resena_id_creado_en_idx" ON "comunidad"."comentarios"("resena_id", "creado_en");
 CREATE INDEX IF NOT EXISTS "comentarios_padre_id_creado_en_idx" ON "comunidad"."comentarios"("padre_id", "creado_en");
+
+CREATE INDEX IF NOT EXISTS "notificaciones_usuario_id_creado_en_leida_idx" ON "sistema"."notificaciones"("usuario_id", "creado_en", "leida");
+CREATE INDEX IF NOT EXISTS "feed_usuario_id_creado_en_idx" ON "sistema"."feed"("usuario_id", "creado_en");

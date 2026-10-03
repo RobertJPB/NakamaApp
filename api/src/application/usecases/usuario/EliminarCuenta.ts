@@ -2,6 +2,7 @@ import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioReposit
 import { DomainError } from '../../../domain/errors/DomainError'
 import { IStripeService } from '../../../domain/services/IStripeService'
 import { IAuthService } from '../../../domain/services/IAuthService'
+import { logger } from '../../../utils/logger'
 
 export class EliminarCuenta {
   constructor(
@@ -16,15 +17,28 @@ export class EliminarCuenta {
       throw new DomainError('Usuario no encontrado', 404)
     }
 
-    // 1. Cancelar suscripción de Stripe si existe
+    // 1. Cancelar suscripción de Stripe (lanza si falla, salvo que ya esté cancelada)
     if (usuario.stripeSubscriptionId) {
       await this.stripeService.cancelarSuscripcion(usuario.stripeSubscriptionId)
     }
 
-    // 2. Eliminar de Supabase Auth
+    // 2. Eliminar de Supabase Auth (idempotente: si ya no existe, continúa)
     await this.authService.deleteUser(usuarioId)
 
-    // 3. Eliminar de la base de datos (con onDelete: Cascade esto borra relaciones)
-    await this.usuarioRepo.delete(usuarioId)
+    // 3. Eliminar de la base de datos (con onDelete: Cascade esto borra relaciones).
+    // Si falla aquí el usuario de Auth ya no existe pero la fila sí: se registra y se
+    // propaga el error. Reintentar es seguro porque los pasos 1 y 2 son idempotentes.
+    try {
+      await this.usuarioRepo.delete(usuarioId)
+    } catch (err) {
+      logger.error(
+        { err, usuarioId },
+        '[EliminarCuenta] CRÍTICO: usuario borrado de Auth pero falló el borrado en BD. Reintentar la eliminación.'
+      )
+      throw new DomainError(
+        'No se pudo completar la eliminación de la cuenta. Inténtalo de nuevo.',
+        500
+      )
+    }
   }
 }

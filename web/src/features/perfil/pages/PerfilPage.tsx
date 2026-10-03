@@ -117,6 +117,22 @@ export const PerfilPage: React.FC = () => {
     }
   })
 
+  const bloquearMutation = useMutation({
+    mutationFn: async () => {
+      await api.post(`/api/usuarios/${perfil.id}/bloquear`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['perfil', usernameLimpio] })
+      queryClient.invalidateQueries({ queryKey: ['bloqueados'] })
+    }
+  })
+
+  const handleBloquear = () => {
+    if (window.confirm(`¿Seguro que deseas bloquear a @${perfil.username}? No podrá ver tu perfil ni interactuar contigo.`)) {
+      bloquearMutation.mutate()
+    }
+  }
+
   // --- Rendering ---
   if (isError) return <Layout><div className={styles.cargando}>Usuario no encontrado</div></Layout>
   
@@ -211,12 +227,23 @@ export const PerfilPage: React.FC = () => {
 
           <div className={styles.actionsRow}>
             {!esMiPerfil && yo && (
-              <button
-                className={`${styles.btnAction} ${perfil.esSeguido ? styles.btnActionOutlined : styles.btnActionSolid}`}
-                onClick={() => toggleSeguirMutation.mutate()}
-              >
-                {perfil.esSeguido ? 'Siguiendo' : 'Seguir'}
-              </button>
+              <>
+                <button
+                  className={`${styles.btnAction} ${perfil.esSeguido ? styles.btnActionOutlined : styles.btnActionSolid}`}
+                  onClick={() => toggleSeguirMutation.mutate()}
+                >
+                  {perfil.esSeguido ? 'Siguiendo' : 'Seguir'}
+                </button>
+                <button
+                  className={`${styles.btnAction} ${styles.btnActionOutlined}`}
+                  style={{ color: '#ff4b4b', borderColor: 'rgba(255, 75, 75, 0.4)' }}
+                  onClick={handleBloquear}
+                  disabled={bloquearMutation.isPending}
+                  title="Bloquear usuario"
+                >
+                  Bloquear
+                </button>
+              </>
             )}
           </div>
         </div>

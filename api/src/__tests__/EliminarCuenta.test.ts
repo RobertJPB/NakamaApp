@@ -56,4 +56,36 @@ describe('EliminarCuenta', () => {
     expect(authServiceMock.deleteUser).toHaveBeenCalledWith('user123')
     expect(usuarioRepoMock.delete).toHaveBeenCalledWith('user123')
   })
+
+  it('no borra Auth ni BD si Stripe falla al cancelar', async () => {
+    usuarioRepoMock.findByIdRaw.mockResolvedValue({
+      id: 'user123',
+      stripeSubscriptionId: 'sub_123',
+    } as any)
+    stripeServiceMock.cancelarSuscripcion.mockRejectedValue(new Error('stripe down'))
+
+    await expect(eliminarCuenta.execute('user123')).rejects.toThrow('stripe down')
+    expect(authServiceMock.deleteUser).not.toHaveBeenCalled()
+    expect(usuarioRepoMock.delete).not.toHaveBeenCalled()
+  })
+
+  it('no borra la BD si falla Supabase Auth (el usuario podría reaparecer)', async () => {
+    usuarioRepoMock.findByIdRaw.mockResolvedValue({ id: 'user123' } as any)
+    authServiceMock.deleteUser.mockRejectedValue(new Error('auth down'))
+
+    await expect(eliminarCuenta.execute('user123')).rejects.toThrow('auth down')
+    expect(usuarioRepoMock.delete).not.toHaveBeenCalled()
+  })
+
+  it('lanza error reintentable si falla la BD tras borrar Auth', async () => {
+    usuarioRepoMock.findByIdRaw.mockResolvedValue({ id: 'user123' } as any)
+    usuarioRepoMock.delete.mockRejectedValueOnce(new Error('db down'))
+
+    await expect(eliminarCuenta.execute('user123')).rejects.toThrow(DomainError)
+
+    // Reintento: todos los pasos son idempotentes
+    usuarioRepoMock.delete.mockResolvedValueOnce(undefined)
+    await expect(eliminarCuenta.execute('user123')).resolves.toBeUndefined()
+    expect(authServiceMock.deleteUser).toHaveBeenCalledTimes(2)
+  })
 })

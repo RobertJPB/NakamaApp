@@ -4,9 +4,11 @@ import {
   UsuarioPerfilRaw,
   SeguidorRaw,
   UsuarioSugerido,
+  UsuarioBloqueadoResumen,
 } from '../../domain/repositories/IUsuarioRepository'
 import { Usuario } from '../../domain/entities/Usuario'
 import { SocketServer } from '../websocket/SocketServer'
+import { DomainError } from '../../domain/errors/DomainError'
 
 export class PrismaUsuarioRepository implements IUsuarioRepository {
   private mapear(raw: any): Usuario {
@@ -388,7 +390,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     const bloqueado = await prisma.usuario.findUnique({ where: { id: bloqueadoId } })
     
     if (!bloqueador || !bloqueado) {
-      throw new Error('Usuario no encontrado')
+      throw new DomainError('Usuario no encontrado', 404)
     }
 
     await prisma.seguidor.deleteMany({
@@ -445,5 +447,23 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     }
 
     return Array.from(blockedIds)
+  }
+
+  async listarBloqueados(usuarioId: string): Promise<UsuarioBloqueadoResumen[]> {
+    const bloqueos = await prisma.usuarioBloqueo.findMany({
+      where: { bloqueadorId: usuarioId },
+      orderBy: { creadoEn: 'desc' },
+      select: {
+        bloqueado: {
+          select: { id: true, username: true, nombreDisplay: true, avatarUrl: true },
+        },
+      },
+    })
+    return bloqueos.map((b) => ({
+      id: b.bloqueado.id,
+      username: b.bloqueado.username,
+      nombreDisplay: b.bloqueado.nombreDisplay,
+      avatarUrl: b.bloqueado.avatarUrl ?? undefined,
+    }))
   }
 }

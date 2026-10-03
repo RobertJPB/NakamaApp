@@ -34,6 +34,12 @@ import { ObtenerDetalleAnime } from '../application/usecases/anime/ObtenerDetall
 import { RegistrarUsuario } from '../application/usecases/usuario/RegistrarUsuario'
 import { ActualizarPerfil } from '../application/usecases/usuario/ActualizarPerfil'
 import { ToggleSeguir } from '../application/usecases/usuario/ToggleSeguir'
+import {
+  BloquearUsuario,
+  DesbloquearUsuario,
+  ListarBloqueados,
+  ComprobarBloqueo,
+} from '../application/usecases/usuario/Bloqueos'
 import { EliminarCuenta } from '../application/usecases/usuario/EliminarCuenta'
 import { AgregarALista } from '../application/usecases/biblioteca/AgregarALista'
 import { EliminarDeLista } from '../application/usecases/biblioteca/EliminarDeLista'
@@ -165,6 +171,10 @@ export const container = {
   actualizarPerfil: new ActualizarPerfil(usuarioRepo),
   eliminarCuenta: new EliminarCuenta(usuarioRepo, stripeService, supabaseAuthService),
   toggleSeguir: new ToggleSeguir(usuarioRepo),
+  bloquearUsuario: new BloquearUsuario(usuarioRepo),
+  desbloquearUsuario: new DesbloquearUsuario(usuarioRepo),
+  listarBloqueados: new ListarBloqueados(usuarioRepo),
+  comprobarBloqueo: new ComprobarBloqueo(usuarioRepo),
   obtenerEstadisticasUsuario: new ObtenerEstadisticasUsuario(estadisticasRepo, usuarioRepo),
 
   // Biblioteca
@@ -208,7 +218,10 @@ export const container = {
 
   // Comunidad
   buscarComunidades: new BuscarComunidades(comunidadRepo),
-  listarPublicacionesComunidadDirecto: new ListarPublicacionesComunidadDirecto(comunidadRepo),
+  listarPublicacionesComunidadDirecto: new ListarPublicacionesComunidadDirecto(
+    comunidadRepo,
+    usuarioRepo
+  ),
   crearPublicacionComunidad: new CrearPublicacionComunidad(comunidadRepo),
   eliminarPublicacionComunidad: new EliminarPublicacionComunidad(comunidadRepo),
   editarPublicacionComunidad: new EditarPublicacionComunidad(comunidadRepo),

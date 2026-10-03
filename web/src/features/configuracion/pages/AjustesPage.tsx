@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import { useQuery, useMutation } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
 import { api } from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
-import { Bell, AlertTriangle, Shield, User, Lock, Palette, Moon, Sun } from 'lucide-react'
+import { Bell, AlertTriangle, Shield, User, Lock, Palette, Moon, Sun, UserX } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import { useTheme } from '../../../hooks/useTheme'
 import styles from './AjustesPage.module.css'
@@ -252,7 +252,93 @@ const AjustesPrivacidad = () => {
         </button>
         {msg && <p className={msg.includes('Error') ? styles.msgError : styles.msgExito}>{msg}</p>}
       </div>
+
+      <AjustesBloqueados />
     </section>
+  )
+}
+
+const AjustesBloqueados = () => {
+  const queryClient = useQueryClient()
+
+  const { data: bloqueados = [], isLoading } = useQuery({
+    queryKey: ['bloqueados'],
+    queryFn: async () => {
+      const res = await api.get('/api/usuarios/bloqueados')
+      return Array.isArray(res.data) ? res.data : []
+    }
+  })
+
+  const desbloquearMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await api.delete(`/api/usuarios/${id}/bloquear`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['bloqueados'] })
+    }
+  })
+
+  return (
+    <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--color-borde)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+        <UserX size={18} style={{ color: '#ff4b4b' }} />
+        <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-texto)', margin: 0 }}>
+          Usuarios Bloqueados
+        </h3>
+      </div>
+      <p style={{ fontSize: '13px', color: 'var(--color-texto-suave)', marginBottom: '16px' }}>
+        Los usuarios bloqueados no pueden ver tu perfil, seguirte ni enviarte comentarios.
+      </p>
+
+      {isLoading ? (
+        <p style={{ fontSize: '13px', color: 'var(--color-texto-muted)' }}>Cargando lista de bloqueados...</p>
+      ) : bloqueados.length === 0 ? (
+        <p style={{ fontSize: '13px', color: 'var(--color-texto-muted)', fontStyle: 'italic' }}>
+          No has bloqueado a ningún usuario.
+        </p>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {bloqueados.map((u: { id: string; username: string; nombreDisplay?: string; avatarUrl?: string }) => (
+            <div
+              key={u.id}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '10px 14px',
+                background: 'var(--color-surface-2)',
+                borderRadius: '8px',
+                border: '1px solid var(--color-borde)'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ width: 36, height: 36, borderRadius: '50%', overflow: 'hidden', background: 'var(--color-surface-3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
+                  {u.avatarUrl ? (
+                    <img src={u.avatarUrl} alt={u.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <span>{(u.nombreDisplay?.[0] || u.username[0]).toUpperCase()}</span>
+                  )}
+                </div>
+                <div>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-texto)' }}>
+                    {u.nombreDisplay || u.username}
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--color-texto-muted)' }}>@{u.username}</div>
+                </div>
+              </div>
+              <button
+                className={styles.btnDanger}
+                style={{ padding: '6px 12px', fontSize: '12px', margin: 0 }}
+                onClick={() => desbloquearMutation.mutate(u.id)}
+                disabled={desbloquearMutation.isPending}
+              >
+                Desbloquear
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 

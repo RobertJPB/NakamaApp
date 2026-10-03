@@ -12,6 +12,12 @@ services:
         value: 10000
       - key: DATABASE_URL
         sync: false   # Lo pegas manualmente en el dashboard de Render
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false   # OBLIGATORIA en producción (borrado real de cuentas en Supabase Auth). Solo servidor.
       - key: FRONTEND_URL
         sync: false   # La URL de Vercel, ej: https://nakama.vercel.app
       - key: CORS_ORIGINS

@@ -1,6 +1,6 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { X, Crown, ShieldAlert, UserMinus } from 'lucide-react'
+import { X, Crown, ShieldAlert, UserMinus, Ban } from 'lucide-react'
 import { useAuth } from '../../../hooks/useAuth'
 import styles from './ComunidadMiembrosModal.module.css'
 
@@ -9,16 +9,24 @@ interface Props {
   onClose: () => void
   miembros: { rol?: string, usuario: { id: string, username: string, avatarUrl?: string, nombreDisplay?: string } }[]
   miRol: 'admin' | 'moderador' | 'miembro' | null
-  onExpulsar: (usuarioId: string) => void
+  creadorId?: string | null
+  onExpulsar: (usuarioId: string, banear?: boolean) => void | Promise<unknown>
   onCambiarRol: (usuarioId: string, rol: string) => void
 }
 
 export const ComunidadMiembrosModal: React.FC<Props> = ({ 
-  isOpen, onClose, miembros, miRol, onExpulsar, onCambiarRol 
+  isOpen, onClose, miembros, miRol, creadorId, onExpulsar, onCambiarRol 
 }) => {
   const { usuario } = useAuth()
+  const [objetivoExpulsion, setObjetivoExpulsion] = useState<{ id: string, nombre: string } | null>(null)
 
   if (!isOpen) return null
+
+  const confirmarExpulsion = async (banear: boolean) => {
+    if (!objetivoExpulsion) return
+    await onExpulsar(objetivoExpulsion.id, banear)
+    setObjetivoExpulsion(null)
+  }
 
   return (
     <div role="button" tabIndex={0} className={styles.overlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={onClose}>
@@ -40,8 +48,9 @@ export const ComunidadMiembrosModal: React.FC<Props> = ({
             const isMe = u.id === usuario?.id
             
             // Permisos
-            const canKick = !isMe && (miRol === 'admin' || (miRol === 'moderador' && m.rol === 'miembro'))
-            const canMod = !isMe && miRol === 'admin'
+            const esCreador = !!creadorId && u.id === creadorId
+            const canKick = !isMe && !esCreador && (miRol === 'admin' || (miRol === 'moderador' && m.rol === 'miembro'))
+            const canMod = !isMe && !esCreador && miRol === 'admin'
 
             return (
               <div key={u.id} className={styles.miembroRow}>
@@ -84,8 +93,9 @@ export const ComunidadMiembrosModal: React.FC<Props> = ({
                   {canKick && (
                     <button 
                       className={`${styles.btnAction} ${styles.btnDanger}`} 
-                      onClick={() => onExpulsar(u.id)}
+                      onClick={() => setObjetivoExpulsion({ id: u.id, nombre: u.nombreDisplay || u.username })}
                       title="Expulsar"
+                      aria-label={`Expulsar a ${u.username}`}
                     >
                       <UserMinus size={16} />
                     </button>
@@ -95,6 +105,26 @@ export const ComunidadMiembrosModal: React.FC<Props> = ({
             )
           })}
         </div>
+
+        {objetivoExpulsion && (
+          <div className={styles.confirmBox} role="alertdialog" aria-label="Confirmar expulsión">
+            <p className={styles.confirmText}>
+              ¿Qué quieres hacer con <strong>{objetivoExpulsion.nombre}</strong>?
+            </p>
+            <div className={styles.confirmActions}>
+              <button className={styles.btnAction} onClick={() => setObjetivoExpulsion(null)}>
+                Cancelar
+              </button>
+              <button className={`${styles.btnAction} ${styles.btnDanger}`} onClick={() => confirmarExpulsion(false)}>
+                <UserMinus size={14} /> Solo expulsar
+              </button>
+              <button className={`${styles.btnAction} ${styles.btnDangerSolid}`} onClick={() => confirmarExpulsion(true)}>
+                <Ban size={14} /> Expulsar y banear
+              </button>
+            </div>
+            <p className={styles.confirmHint}>Un usuario baneado no podrá volver a unirse a esta comunidad.</p>
+          </div>
+        )}
       </div>
     </div>
   )

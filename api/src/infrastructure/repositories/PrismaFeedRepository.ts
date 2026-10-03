@@ -2,6 +2,7 @@ import { prisma } from '../database/prisma/client'
 import { IFeedRepository } from '../../domain/repositories/IFeedRepository'
 import { DomainError } from '../../domain/errors/DomainError'
 import { SocketServer } from '../websocket/SocketServer'
+import { asegurarSinBloqueo } from './bloqueoUtil'
 
 export class PrismaFeedRepository implements IFeedRepository {
   async crearPublicacion(dto: {
@@ -123,6 +124,13 @@ export class PrismaFeedRepository implements IFeedRepository {
     contenido: string
     padreId?: string
   }): Promise<Record<string, unknown>> {
+    const objetivo =
+      dto.tipo === 'resena'
+        ? await prisma.resena.findUnique({ where: { id: dto.id }, select: { usuarioId: true } })
+        : await prisma.publicacion.findUnique({ where: { id: dto.id }, select: { usuarioId: true } })
+    if (!objetivo) throw new DomainError('No encontrado', 404)
+    await asegurarSinBloqueo(dto.usuarioId, objetivo.usuarioId)
+
     const data = {
       usuarioId: dto.usuarioId,
       contenido: dto.contenido,

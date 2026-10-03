@@ -25,6 +25,7 @@ const makeRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioReposito
   bloquearUsuario: vi.fn().mockResolvedValue(undefined),
   desbloquearUsuario: vi.fn().mockResolvedValue(undefined),
   getBloqueados: vi.fn().mockResolvedValue([]),
+  listarBloqueados: vi.fn().mockResolvedValue([]),
   ...overrides,
 })
 
@@ -45,6 +46,19 @@ describe('ToggleSeguir', () => {
     await expect(uc.execute({ seguidorId: 'u1', seguidoId: 'u2' })).rejects.toMatchObject({
       statusCode: 404,
     })
+  })
+
+  it('lanza 403 si el usuario está bloqueado (en cualquier dirección)', async () => {
+    const toggleSeguir = vi.fn()
+    const repo = makeRepo({
+      getBloqueados: vi.fn().mockResolvedValue(['u2']),
+      toggleSeguir,
+    })
+    const uc = new ToggleSeguir(repo)
+    await expect(uc.execute({ seguidorId: 'u1', seguidoId: 'u2' })).rejects.toMatchObject({
+      statusCode: 403,
+    })
+    expect(toggleSeguir).not.toHaveBeenCalled()
   })
 
   it('delega a usuarioRepo.toggleSeguir cuando todo es válido', async () => {

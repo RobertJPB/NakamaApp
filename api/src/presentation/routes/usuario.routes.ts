@@ -2,8 +2,8 @@ import { Router } from 'express'
 import { UsuarioController } from '../controllers/UsuarioController'
 import { EstadisticasController } from '../controllers/EstadisticasController'
 import { authMiddleware, authOpcional } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { validate } from '../middlewares/validate.middleware'
-import { actualizarPerfilSchema, dispositivoSchema } from '../validations/schemas'
+import { validate, validateParams } from '../middlewares/validate.middleware'
+import { actualizarPerfilSchema, dispositivoSchema, paramsIdSchema } from '../validations/schemas'
 import { container } from '../../infrastructure/container'
 
 const router = Router()
@@ -11,6 +11,7 @@ const ctrl = new UsuarioController()
 const statsCtrl = new EstadisticasController(container.obtenerEstadisticasUsuario)
 
 router.get('/me', authMiddleware, ctrl.me)
+router.get('/bloqueados', authMiddleware, ctrl.bloqueados)
 router.get('/sugeridos', authOpcional, ctrl.sugeridos)
 router.get('/buscar', authOpcional, ctrl.buscar)
 router.get('/:username', authOpcional, ctrl.perfil)
@@ -18,11 +19,11 @@ router.get('/:username/estadisticas', authOpcional, statsCtrl.getEstadisticasUsu
 router.get('/:username/actividad', authOpcional, ctrl.actividad)
 router.put('/me', authMiddleware, validate(actualizarPerfilSchema), ctrl.actualizar)
 router.delete('/me', authMiddleware, ctrl.eliminarCuenta)
-router.post('/:id/seguir', authMiddleware, ctrl.toggleSeguir)
+router.post('/:id/seguir', authMiddleware, validateParams(paramsIdSchema), ctrl.toggleSeguir)
 router.get('/:id/seguidores', ctrl.seguidores)
 router.get('/:id/siguiendo', ctrl.siguiendo)
 router.post('/dispositivos', authMiddleware, validate(dispositivoSchema), ctrl.registrarDispositivo)
-router.post('/:id/bloquear', authMiddleware, ctrl.bloquear)
-router.delete('/:id/bloquear', authMiddleware, ctrl.desbloquear)
+router.post('/:id/bloquear', authMiddleware, validateParams(paramsIdSchema), ctrl.bloquear)
+router.delete('/:id/bloquear', authMiddleware, validateParams(paramsIdSchema), ctrl.desbloquear)
 
 export default router

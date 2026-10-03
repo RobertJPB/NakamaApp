@@ -177,3 +177,49 @@
   border-color: #ff4b4b;
   color: #ff4b4b;
 }
+
+.btnDangerSolid {
+  background: #ff4b4b;
+  border-color: #ff4b4b;
+  color: #fff;
+}
+
+.btnDangerSolid:hover {
+  background: #e03a3a;
+  border-color: #e03a3a;
+  color: #fff;
+}
+
+.confirmBox {
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-borde);
+  background: var(--color-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.confirmText {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-texto);
+}
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.confirmActions .btnAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.confirmHint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-texto-muted);
+}

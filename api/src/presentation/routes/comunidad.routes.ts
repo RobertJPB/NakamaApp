@@ -11,7 +11,8 @@ import {
   paramsDeletePubSchema,
   votarEncuestaSchema,
   editarPubSchema,
-  cambiarRolSchema
+  cambiarRolSchema,
+  expulsarMiembroSchema
 } from '../validations/schemas'
 
 const router = Router()
@@ -60,6 +61,7 @@ router.delete(
   '/:id/miembros/:usuarioId',
   authMiddleware,
   validateParams(paramsComunidadMiembroSchema),
+  validate(expulsarMiembroSchema),
   ctrl.expulsarMiembro
 )
 router.patch(

@@ -331,6 +331,7 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
         onClose={() => setModalMiembrosAbierto(false)} 
         miembros={miembros} 
         miRol={miRol} 
+        creadorId={comunidad?.creadoPor ?? null}
         onExpulsar={expulsar} 
         onCambiarRol={cambiarRol} 
       />

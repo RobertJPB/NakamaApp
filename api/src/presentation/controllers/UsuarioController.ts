@@ -20,6 +20,11 @@ export class UsuarioController {
       const usuario = await container.usuarioRepo.findPerfilPorUsername(req.params.username)
       if (!usuario) throw new DomainError('Usuario no encontrado', 404)
 
+      // Un perfil bloqueado (en cualquier dirección) se comporta como inexistente
+      if (req.userId && (await container.comprobarBloqueo.execute(req.userId, usuario.id))) {
+        throw new DomainError('Usuario no encontrado', 404)
+      }
+
       let esSeguido = false
       if (req.userId) {
         const estado = await container.usuarioRepo.obtenerEstadoSeguimiento(req.userId, usuario.id)
@@ -253,7 +258,7 @@ export class UsuarioController {
   bloquear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      await container.usuarioRepo.bloquearUsuario(req.userId, req.params.id)
+      await container.bloquearUsuario.execute(req.userId, req.params.id)
       res.json({ success: true, message: 'Usuario bloqueado' })
     } catch (err) {
       next(err)
@@ -263,8 +268,17 @@ export class UsuarioController {
   desbloquear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      await container.usuarioRepo.desbloquearUsuario(req.userId, req.params.id)
+      await container.desbloquearUsuario.execute(req.userId, req.params.id)
       res.json({ success: true, message: 'Usuario desbloqueado' })
+    } catch (err) {
+      next(err)
+    }
+  }
+
+  bloqueados = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.userId) throw new DomainError('No autenticado', 401)
+      res.json(await container.listarBloqueados.execute(req.userId))
     } catch (err) {
       next(err)
     }

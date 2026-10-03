@@ -16,7 +16,8 @@ export interface IComunidadRepository {
     seccion?: string,
     page?: number,
     limit?: number,
-    usuarioId?: string
+    usuarioId?: string,
+    blockedIds?: string[]
   ): Promise<Record<string, unknown>[]>
   crearPublicacion(dto: Record<string, any>): Promise<Record<string, unknown>>
   eliminarPublicacion(pubId: string, usuarioId: string): Promise<void>

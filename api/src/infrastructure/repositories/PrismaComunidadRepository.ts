@@ -2,6 +2,7 @@ import { prisma } from '../database/prisma/client'
 import { IComunidadRepository } from '../../domain/repositories/IComunidadRepository'
 import { Comunidad } from '../../domain/entities/Comunidad'
 import { DomainError } from '../../domain/errors/DomainError'
+import { asegurarSinBloqueo } from './bloqueoUtil'
 
 export class PrismaComunidadRepository implements IComunidadRepository {
   private mapear(raw: any): Comunidad {
@@ -154,11 +155,13 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     seccion?: string,
     page = 1,
     limit = 20,
-    usuarioId?: string
+    usuarioId?: string,
+    blockedIds: string[] = []
   ): Promise<any[]> {
     const skip = (page - 1) * limit
     const whereClause: any = { comunidadId }
     if (seccion) whereClause.tema = seccion
+    if (blockedIds.length > 0) whereClause.usuarioId = { notIn: blockedIds }
 
     const posts = await prisma.publicacion.findMany({
       where: whereClause,
@@ -167,6 +170,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         opciones: { include: { votosUsuarios: { select: { usuarioId: true } } } },
         resena: { include: { anime: { select: { id: true, titulo: true, imagenUrl: true } } } },
         comentarios: {
+          where: blockedIds.length > 0 ? { usuarioId: { notIn: blockedIds } } : undefined,
           include: {
             usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } },
           },
@@ -319,6 +323,14 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     }
     if (adminId === objetivoId) throw new DomainError('No puedes expulsarte a ti mismo', 400)
 
+    const comunidad = await prisma.comunidad.findUnique({
+      where: { id: comunidadId },
+      select: { creadoPor: true },
+    })
+    if (comunidad?.creadoPor === objetivoId) {
+      throw new DomainError('No puedes expulsar al creador de la comunidad', 403)
+    }
+
     const operaciones: any[] = [
       prisma.miembro.delete({
         where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
@@ -331,8 +343,10 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     
     if (banear) {
       operaciones.push(
-        prisma.comunidadBaneo.create({
-          data: { comunidadId, usuarioId: objetivoId, motivo: 'Expulsado por administrador' }
+        prisma.comunidadBaneo.upsert({
+          where: { comunidadId_usuarioId: { comunidadId, usuarioId: objetivoId } },
+          update: {},
+          create: { comunidadId, usuarioId: objetivoId, motivo: 'Expulsado por administrador' },
         })
       )
     }
@@ -355,6 +369,19 @@ export class PrismaComunidadRepository implements IComunidadRepository {
       throw new DomainError('Solo los administradores pueden cambiar roles', 403)
     if (adminId === objetivoId) throw new DomainError('No puedes cambiar tu propio rol', 400)
 
+    const comunidad = await prisma.comunidad.findUnique({
+      where: { id: comunidadId },
+      select: { creadoPor: true },
+    })
+    if (comunidad?.creadoPor === objetivoId) {
+      throw new DomainError('No se puede cambiar el rol del creador de la comunidad', 403)
+    }
+
+    const objetivo = await prisma.miembro.findUnique({
+      where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
+    })
+    if (!objetivo) throw new DomainError('Miembro no encontrado', 404)
+
     await prisma.miembro.update({
       where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
       data: { rol: rol as any },
@@ -369,6 +396,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     if (!contenido?.trim()) throw new DomainError('Comentario vacío', 400)
     const pub = await prisma.publicacion.findUnique({ where: { id: pubId } })
     if (!pub) throw new DomainError('Publicación no encontrada', 404)
+    await asegurarSinBloqueo(usuarioId, pub.usuarioId)
 
     const [comentario, _pub] = await prisma.$transaction([
       prisma.comentario.create({

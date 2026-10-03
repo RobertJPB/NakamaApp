@@ -9,7 +9,6 @@ describe('Router Validation', () => {
     const excepciones: string[] = [
       '/api/pagos/webhook',
       '/api/usuarios/me',
-      '/api/usuarios/:id/seguir',
       '/api/usuarios/dispositivos',
       '/api/biblioteca/columnas',
       '/api/biblioteca/aceptar',

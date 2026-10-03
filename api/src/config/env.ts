@@ -26,6 +26,10 @@ const envSchema = z
     STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
     STRIPE_PRICE_ID: z.string().min(1).optional(),
   })
+  .refine((data) => data.NODE_ENV !== 'production' || !!data.SUPABASE_SERVICE_ROLE_KEY, {
+    message: 'SUPABASE_SERVICE_ROLE_KEY is required in production',
+    path: ['SUPABASE_SERVICE_ROLE_KEY'],
+  })
   .refine(
     (data) => {
       if (data.STRIPE_SECRET_KEY && !data.STRIPE_PRICE_ID) {
