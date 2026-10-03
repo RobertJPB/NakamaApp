@@ -93,9 +93,15 @@ const AjustesCuenta = ({ correo }: { correo: string }) => {
     }
   }
 
-  const handleDeleteAccount = () => {
+  const handleDeleteAccount = async () => {
     if (window.confirm('¿Estás SEGURO de que deseas eliminar tu cuenta permanentemente? Esta acción no se puede deshacer.')) {
-      alert('Esta es una versión de demostración. La eliminación de cuentas está desactivada para proteger la integridad de los datos de prueba.')
+      try {
+        await api.delete('/api/usuarios/me')
+        await supabase.auth.signOut()
+        window.location.href = '/'
+      } catch (error) {
+        alert('Ocurrió un error al eliminar la cuenta.')
+      }
     }
   }
 

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../../lib/axios'
-import { Download, Search, X, User, Tv, Save, Check, MoreVertical, Trash2, Upload } from 'lucide-react'
+import { Download, Search, X, User, Tv, Save, Check, MoreVertical, Trash2, Upload, Send } from 'lucide-react'
 import styles from './TierListPage.module.css'
 import html2canvas from 'html2canvas'
 import { useAuth } from '../../../hooks/useAuth'
@@ -48,7 +48,7 @@ export const TierListPage: React.FC = () => {
   // -- Plantillas --
   const [modalAbierto, setModalAbierto] = useState(false)
   const [modalCompartirAbierto, setModalCompartirAbierto] = useState(false)
-  const [tierListImage] = useState('')
+  const [tierListImage, setTierListImage] = useState('')
   const [nombrePlantilla, setNombrePlantilla] = useState('')
   const [guardando, setGuardando] = useState(false)
 
@@ -277,6 +277,26 @@ export const TierListPage: React.FC = () => {
     }
   }
 
+  const handleShare = async () => {
+    if (!boardRef.current) return
+    setExportando(true)
+    boardRef.current.classList.add(styles.exporting)
+    try {
+      const canvas = await html2canvas(boardRef.current, {
+        useCORS: true,
+        backgroundColor: '#1a1a1a'
+      })
+      const image = canvas.toDataURL('image/png')
+      setTierListImage(image)
+      setModalCompartirAbierto(true)
+    } catch (err) {
+      alert('Hubo un error al generar la imagen para compartir.')
+    } finally {
+      boardRef.current?.classList.remove(styles.exporting)
+      setExportando(false)
+    }
+  }
+
   const guardarPlantillaMutation = useMutation({
     mutationFn: async (payload: { nombre: string, datos: string }) => {
       await api.post('/api/plantillas', payload)
@@ -385,6 +405,10 @@ export const TierListPage: React.FC = () => {
                   <button className={styles.btnGuardar} onClick={() => setModalAbierto(true)}>
                     <Save size={18} />
                     Guardar Plantilla
+                  </button>
+                  <button className={styles.btnGuardar} onClick={handleShare} disabled={exportando}>
+                    <Send size={18} />
+                    Compartir
                   </button>
                 </>
               )}

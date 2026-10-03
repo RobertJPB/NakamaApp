@@ -322,6 +322,9 @@ model Usuario {
   reportesRecibidos       Reporte[]               @relation("ReportesRecibidos")
   reportesResueltos       Reporte[]               @relation("ReportesResueltos")
   dispositivos            Dispositivo[]
+  bloqueos                UsuarioBloqueo[]        @relation("Bloqueador")
+  bloqueadoPor            UsuarioBloqueo[]        @relation("Bloqueado")
+  baneosComunidad         ComunidadBaneo[]
 
   @@map("usuarios")
   @@schema("social")
@@ -355,6 +358,20 @@ model Seguidor {
   @@id([seguidorId, seguidoId])
   @@index([seguidoId])
   @@map("seguidores")
+  @@schema("social")
+}
+
+model UsuarioBloqueo {
+  bloqueadorId String   @map("bloqueador_id")
+  bloqueadoId  String   @map("bloqueado_id")
+  creadoEn     DateTime @default(now()) @map("creado_en")
+
+  bloqueador Usuario @relation("Bloqueador", fields: [bloqueadorId], references: [id], onDelete: Cascade)
+  bloqueado  Usuario @relation("Bloqueado", fields: [bloqueadoId], references: [id], onDelete: Cascade)
+
+  @@id([bloqueadorId, bloqueadoId])
+  @@index([bloqueadoId])
+  @@map("usuario_bloqueos")
   @@schema("social")
 }
 
@@ -630,6 +647,7 @@ model Comunidad {
   creador       Usuario?      @relation(fields: [creadoPor], references: [id], onDelete: SetNull)
   miembros      Miembro[]
   publicaciones Publicacion[]
+  baneos        ComunidadBaneo[]
 
   @@map("comunidades")
   @@schema("comunidad")
@@ -648,6 +666,21 @@ model Miembro {
   @@index([usuarioId])
   @@index([comunidadId])
   @@map("miembros")
+  @@schema("comunidad")
+}
+
+model ComunidadBaneo {
+  comunidadId String   @map("comunidad_id")
+  usuarioId   String   @map("usuario_id")
+  motivo      String?
+  creadoEn    DateTime @default(now()) @map("creado_en")
+
+  comunidad Comunidad @relation(fields: [comunidadId], references: [id], onDelete: Cascade)
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@id([comunidadId, usuarioId])
+  @@index([usuarioId])
+  @@map("comunidad_baneos")
   @@schema("comunidad")
 }
 

@@ -163,3 +163,9 @@ export const paramsColumnaIdSchema = z.object({
 export const paramsAnimeIdSchema = z.object({
   animeId: z.string().min(1, 'El ID de anime debe ser válido'),
 })
+
+export const emptySchema = z.object({}).strict();
+export const votarEncuestaSchema = z.object({ opcionId: z.string().min(1) });
+export const editarPubSchema = z.object({ contenido: z.string().min(1).max(2000) });
+export const cambiarRolSchema = z.object({ rol: z.enum(['admin', 'moderador', 'miembro']) });
+export const dispositivoSchema = z.object({ fcmToken: z.string().min(1), plataforma: z.string().optional(), modelo: z.string().optional() });

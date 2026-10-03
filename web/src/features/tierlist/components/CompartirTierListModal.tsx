@@ -3,6 +3,8 @@ import { useMutation } from '@tanstack/react-query'
 import { X, Send } from 'lucide-react'
 import { api } from '../../../lib/axios'
 import { useComunidades } from '../../../hooks/useComunidad'
+import { useAuth } from '../../../hooks/useAuth'
+import { uploadToStorage } from '../../../lib/uploadToStorage'
 import styles from './CompartirTierListModal.module.css'
 
 interface Props {
@@ -15,19 +17,31 @@ export const CompartirTierListModal: React.FC<Props> = ({ isOpen, onClose, image
   const [contenido, setContenido] = useState('')
   const [destino, setDestino] = useState('feed') // 'feed' o community ID
   const { comunidades } = useComunidades()
+  const { usuario } = useAuth()
 
   const compartirMutation = useMutation({
     mutationFn: async () => {
+      if (!usuario) throw new Error('No autenticado')
+
+      // 1. Convertir base64 a File
+      const res = await fetch(imageSrc)
+      const blob = await res.blob()
+      const file = new File([blob], `tierlist-${Date.now()}.png`, { type: 'image/png' })
+
+      // 2. Subir a storage
+      const uploadedUrl = await uploadToStorage('publicaciones', `${usuario.id}/tierlists-${Date.now()}.png`, file)
+
+      // 3. Crear publicación
       if (destino === 'feed') {
         await api.post('/api/feed', {
           contenido,
-          imagenUrl: imageSrc,
+          imagenUrl: uploadedUrl,
           tipo: 'texto'
         })
       } else {
         await api.post(`/api/comunidades/${destino}/publicaciones`, {
           contenido,
-          imagenUrl: imageSrc,
+          imagenUrl: uploadedUrl,
           tipo: 'texto'
         })
       }

@@ -32,6 +32,7 @@ import { ObtenerDetalleAnime } from '../application/usecases/anime/ObtenerDetall
 import { RegistrarUsuario } from '../application/usecases/usuario/RegistrarUsuario'
 import { ActualizarPerfil } from '../application/usecases/usuario/ActualizarPerfil'
 import { ToggleSeguir } from '../application/usecases/usuario/ToggleSeguir'
+import { EliminarCuenta } from '../application/usecases/usuario/EliminarCuenta'
 import { AgregarALista } from '../application/usecases/biblioteca/AgregarALista'
 import { EliminarDeLista } from '../application/usecases/biblioteca/EliminarDeLista'
 import {
@@ -158,6 +159,7 @@ export const container = {
   // Usuario
   registrarUsuario: new RegistrarUsuario(usuarioRepo),
   actualizarPerfil: new ActualizarPerfil(usuarioRepo),
+  eliminarCuenta: new EliminarCuenta(usuarioRepo),
   toggleSeguir: new ToggleSeguir(usuarioRepo),
   obtenerEstadisticasUsuario: new ObtenerEstadisticasUsuario(estadisticasRepo, usuarioRepo),
 

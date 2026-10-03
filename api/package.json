@@ -23,7 +23,8 @@
     "seed:update-mangas": "tsx src/scripts/update-mangas.ts",
     "fix:music-categories": "tsx src/scripts/fix-music-categories.ts",
     "typecheck": "tsc --noEmit",
-    "test:integration": "vitest run -c vitest.integration.config.ts"
+    "test:integration": "vitest run -c vitest.integration.config.ts",
+    "postinstall": "prisma generate"
   },
   "prisma": {
     "schema": "src/infrastructure/database/prisma/schema.prisma"

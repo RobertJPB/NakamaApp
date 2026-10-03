@@ -52,6 +52,16 @@ export class UsuarioController {
     }
   }
 
+  eliminarCuenta = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.userId) throw new DomainError('No autenticado', 401)
+      await container.eliminarCuenta.execute(req.userId)
+      res.json({ message: 'Cuenta eliminada exitosamente' })
+    } catch (err) {
+      next(err)
+    }
+  }
+
   toggleSeguir = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
