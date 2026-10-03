@@ -106,7 +106,6 @@ export class FeedController {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { tipo, id } = req.params
       const { contenido, padreId } = req.body
-      if (!contenido || !contenido.trim()) throw new DomainError('Comentario vacio', 400)
 
       const nuevo = await container.crearComentario.execute({
         tipo,

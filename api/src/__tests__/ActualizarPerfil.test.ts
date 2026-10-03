@@ -29,6 +29,9 @@ const makeRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioReposito
   findActividad: vi.fn().mockResolvedValue({ publicaciones: [], resenas: [] }),
   findByStripeCustomerId: vi.fn().mockResolvedValue(null),
   upsertDispositivo: vi.fn().mockResolvedValue({}),
+  bloquearUsuario: vi.fn().mockResolvedValue(undefined),
+  desbloquearUsuario: vi.fn().mockResolvedValue(undefined),
+  getBloqueados: vi.fn().mockResolvedValue([]),
   ...overrides,
 })
 

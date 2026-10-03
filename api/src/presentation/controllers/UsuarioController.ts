@@ -236,7 +236,6 @@ export class UsuarioController {
       if (!userId) throw new DomainError('No autorizado', 401)
 
       const { fcmToken, plataforma, modelo } = req.body
-      if (!fcmToken) throw new DomainError('FCM token requerido', 400)
 
       const result = await container.usuarioRepo.upsertDispositivo(
         userId,

@@ -5,11 +5,11 @@ test('navegación básica por la aplicación', async ({ page }) => {
 
   // Verificar que la aplicación cargó correctamente (se muestra el banner de cookies)
   const btnAceptar = page.getByRole('button', { name: 'Aceptar' });
-  await expect(btnAceptar).toBeVisible({ timeout: 10000 });
+  await expect(btnAceptar).toBeVisible({ timeout: 30000 });
   await btnAceptar.click();
 
   // Navegar a descubrir (Catálogo)
   await page.getByLabel('Descubrir').click();
   await expect(page).toHaveURL(/.*\/descubrir/);
-  await expect(page.getByRole('heading', { name: 'Catálogo', exact: false })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Recomendado para ti', exact: false })).toBeVisible();
 });

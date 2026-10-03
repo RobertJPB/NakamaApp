@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, Mocked } from 'vitest'
 import { EliminarCuenta } from '../application/usecases/usuario/EliminarCuenta'
 import { IUsuarioRepository } from '../domain/repositories/IUsuarioRepository'
 import { IStripeService } from '../domain/services/IStripeService'
@@ -6,24 +6,24 @@ import { IAuthService } from '../domain/services/IAuthService'
 import { DomainError } from '../domain/errors/DomainError'
 
 describe('EliminarCuenta', () => {
-  let usuarioRepoMock: vi.Mocked<IUsuarioRepository>
-  let stripeServiceMock: vi.Mocked<IStripeService>
-  let authServiceMock: vi.Mocked<IAuthService>
+  let usuarioRepoMock: Mocked<IUsuarioRepository>
+  let stripeServiceMock: Mocked<IStripeService>
+  let authServiceMock: Mocked<IAuthService>
   let eliminarCuenta: EliminarCuenta
 
   beforeEach(() => {
     usuarioRepoMock = {
       findByIdRaw: vi.fn(),
       delete: vi.fn(),
-    } as unknown as vi.Mocked<IUsuarioRepository>
+    } as unknown as Mocked<IUsuarioRepository>
 
     stripeServiceMock = {
       cancelarSuscripcion: vi.fn(),
-    } as unknown as vi.Mocked<IStripeService>
+    } as unknown as Mocked<IStripeService>
 
     authServiceMock = {
       deleteUser: vi.fn(),
-    } as unknown as vi.Mocked<IAuthService>
+    } as unknown as Mocked<IAuthService>
 
     eliminarCuenta = new EliminarCuenta(usuarioRepoMock, stripeServiceMock, authServiceMock)
   })
