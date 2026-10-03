@@ -250,4 +250,24 @@ export class UsuarioController {
       next(err)
     }
   }
+
+  bloquear = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.userId) throw new DomainError('No autenticado', 401)
+      await container.usuarioRepo.bloquearUsuario(req.userId, req.params.id)
+      res.json({ success: true, message: 'Usuario bloqueado' })
+    } catch (err) {
+      next(err)
+    }
+  }
+
+  desbloquear = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.userId) throw new DomainError('No autenticado', 401)
+      await container.usuarioRepo.desbloquearUsuario(req.userId, req.params.id)
+      res.json({ success: true, message: 'Usuario desbloqueado' })
+    } catch (err) {
+      next(err)
+    }
+  }
 }

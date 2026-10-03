@@ -7,6 +7,7 @@ import styles from './TierListPage.module.css'
 import html2canvas from 'html2canvas'
 import { useAuth } from '../../../hooks/useAuth'
 import { CompartirTierListModal } from '../components/CompartirTierListModal'
+import { uploadToStorage } from '../../../lib/uploadToStorage'
 
 interface TierItem {
   id: string
@@ -228,7 +229,7 @@ export const TierListPage: React.FC = () => {
     setDragOverItemInfo(null)
   }
 
-  const handleImageImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
     if (!file.type.startsWith('image/')) {
@@ -236,22 +237,24 @@ export const TierListPage: React.FC = () => {
       return
     }
 
-    const reader = new FileReader()
-    reader.onload = (event) => {
-      const base64 = event.target?.result as string
+    try {
+      const uploadedUrl = await uploadToStorage('plantillas', `${usuario?.id || 'anon'}/custom-${Date.now()}-${file.name}`, file)
       const newItem: TierItem = {
         id: `custom_${Date.now()}`,
         externalId: `custom_${Date.now()}`,
         titulo: file.name.split('.')[0] || 'Personalizado',
-        imagenUrl: base64,
+        imagenUrl: uploadedUrl,
         esPersonaje: true
       }
       setPool(prev => [...prev, newItem])
+    } catch (err) {
+      console.error(err)
+      alert('Hubo un error al subir la imagen.')
+    } finally {
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
     }
-    reader.readAsDataURL(file)
   }
 
   // -- Acciones --
@@ -322,14 +325,20 @@ export const TierListPage: React.FC = () => {
         backgroundColor: '#1a1a1a',
         scale: 0.5
       })
-      const coverImage = canvas.toDataURL('image/jpeg', 0.5)
+      const coverImageBase64 = canvas.toDataURL('image/jpeg', 0.5)
+      
+      const res = await fetch(coverImageBase64)
+      const blob = await res.blob()
+      const file = new File([blob], `template-cover-${Date.now()}.jpg`, { type: 'image/jpeg' })
+      const uploadedCoverUrl = await uploadToStorage('plantillas', `${usuario?.id || 'anon'}/cover-${Date.now()}.jpg`, file)
 
       await guardarPlantillaMutation.mutateAsync({
         nombre: nombrePlantilla,
-        datos: JSON.stringify({ filas: tiers, coverImage })
+        datos: JSON.stringify({ filas: tiers, coverImage: uploadedCoverUrl })
       })
     } catch (err) {
       console.error(err)
+      alert('Hubo un error al guardar la plantilla.')
     } finally {
       boardRef.current?.classList.remove(styles.exporting)
       setGuardando(false)

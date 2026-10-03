@@ -103,8 +103,10 @@ export class PrismaFeedRepository implements IFeedRepository {
     }
   }
 
-  async obtenerComentarios(tipo: string, id: string): Promise<Record<string, unknown>[]> {
-    const filter = tipo === 'resena' ? { resenaId: id } : { publicacionId: id }
+  async obtenerComentarios(tipo: string, id: string, blockedIds: string[] = []): Promise<Record<string, unknown>[]> {
+    const filter = tipo === 'resena' 
+      ? { resenaId: id, usuarioId: { notIn: blockedIds } } 
+      : { publicacionId: id, usuarioId: { notIn: blockedIds } }
     return prisma.comentario.findMany({
       where: filter,
       include: {
@@ -222,9 +224,12 @@ export class PrismaFeedRepository implements IFeedRepository {
     tipo: string,
     id: string,
     cursor: string | null,
-    limit: number
+    limit: number,
+    blockedIds: string[] = []
   ): Promise<{ comentarios: any[]; total: number; hasMore: boolean; nextCursor: string | null }> {
-    const filter = tipo === 'resena' ? { resenaId: id } : { publicacionId: id }
+    const filter = tipo === 'resena' 
+      ? { resenaId: id, usuarioId: { notIn: blockedIds } } 
+      : { publicacionId: id, usuarioId: { notIn: blockedIds } }
 
     const [comentarios, total] = await prisma.$transaction([
       prisma.comentario.findMany({

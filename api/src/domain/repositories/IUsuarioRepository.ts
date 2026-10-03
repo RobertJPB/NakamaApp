@@ -49,4 +49,7 @@ export interface IUsuarioRepository {
     plataforma?: string,
     modelo?: string
   ): Promise<unknown>
+  bloquearUsuario(bloqueadorId: string, bloqueadoId: string): Promise<void>
+  desbloquearUsuario(bloqueadorId: string, bloqueadoId: string): Promise<void>
+  getBloqueados(usuarioId: string): Promise<string[]>
 }

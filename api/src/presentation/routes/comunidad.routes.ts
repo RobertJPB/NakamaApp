@@ -9,6 +9,9 @@ import {
   paramsComunidadPubSchema,
   paramsComunidadMiembroSchema,
   paramsDeletePubSchema,
+  votarEncuestaSchema,
+  editarPubSchema,
+  cambiarRolSchema
 } from '../validations/schemas'
 
 const router = Router()
@@ -27,9 +30,10 @@ router.put(
   '/publicaciones/:pubId',
   authMiddleware,
   validateParams(paramsDeletePubSchema),
+  validate(editarPubSchema),
   ctrl.editarPublicacion
 )
-router.post('/votar-encuesta', authMiddleware, ctrl.votarEncuesta)
+router.post('/votar-encuesta', authMiddleware, validate(votarEncuestaSchema), ctrl.votarEncuesta)
 
 // Rutas dinámicas con :id deben ir debajo
 router.get('/:id', validateParams(paramsIdSchema), ctrl.detalle)
@@ -62,6 +66,7 @@ router.patch(
   '/:id/miembros/:usuarioId/rol',
   authMiddleware,
   validateParams(paramsComunidadMiembroSchema),
+  validate(cambiarRolSchema),
   ctrl.cambiarRol
 )
 router.post(

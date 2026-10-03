@@ -205,7 +205,8 @@ export class PrismaResenaRepository implements IResenaRepository {
   async findFeedByUsuario(
     usuarioId: string,
     cursor: string | null,
-    limit: number
+    limit: number,
+    blockedIds: string[] = []
   ): Promise<Record<string, unknown>[]> {
     const { ids: uniqueIds, comunidadIds } = await this.getFeedNetwork(usuarioId)
 
@@ -217,7 +218,7 @@ export class PrismaResenaRepository implements IResenaRepository {
 
     const resenas = await prisma.resena.findMany({
       where: {
-        usuarioId: { in: uniqueIds },
+        usuarioId: { in: uniqueIds, notIn: blockedIds },
         esPublica: true,
         ...cursorWhere,
       },
@@ -242,6 +243,7 @@ export class PrismaResenaRepository implements IResenaRepository {
 
     const publicaciones = await prisma.publicacion.findMany({
       where: {
+        usuarioId: { notIn: blockedIds },
         OR: [
           // Posts personales (sin comunidad) de usuarios seguidos o del propio usuario
           { comunidadId: null, usuarioId: { in: uniqueIds }, soloAmigos: false },

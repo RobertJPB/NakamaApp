@@ -382,4 +382,68 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       },
     })
   }
+
+  async bloquearUsuario(bloqueadorId: string, bloqueadoId: string): Promise<void> {
+    const bloqueador = await prisma.usuario.findUnique({ where: { id: bloqueadorId } })
+    const bloqueado = await prisma.usuario.findUnique({ where: { id: bloqueadoId } })
+    
+    if (!bloqueador || !bloqueado) {
+      throw new Error('Usuario no encontrado')
+    }
+
+    await prisma.seguidor.deleteMany({
+      where: {
+        OR: [
+          { seguidorId: bloqueadorId, seguidoId: bloqueadoId },
+          { seguidorId: bloqueadoId, seguidoId: bloqueadorId }
+        ]
+      }
+    })
+
+    await prisma.usuarioBloqueo.upsert({
+      where: {
+        bloqueadorId_bloqueadoId: {
+          bloqueadorId,
+          bloqueadoId
+        }
+      },
+      update: {},
+      create: {
+        bloqueadorId,
+        bloqueadoId
+      }
+    })
+  }
+
+  async desbloquearUsuario(bloqueadorId: string, bloqueadoId: string): Promise<void> {
+    await prisma.usuarioBloqueo.deleteMany({
+      where: {
+        bloqueadorId,
+        bloqueadoId
+      }
+    })
+  }
+
+  async getBloqueados(usuarioId: string): Promise<string[]> {
+    const bloqueos = await prisma.usuarioBloqueo.findMany({
+      where: {
+        OR: [
+          { bloqueadorId: usuarioId },
+          { bloqueadoId: usuarioId }
+        ]
+      },
+      select: {
+        bloqueadorId: true,
+        bloqueadoId: true
+      }
+    })
+
+    const blockedIds = new Set<string>()
+    for (const b of bloqueos) {
+      if (b.bloqueadorId !== usuarioId) blockedIds.add(b.bloqueadorId)
+      if (b.bloqueadoId !== usuarioId) blockedIds.add(b.bloqueadoId)
+    }
+
+    return Array.from(blockedIds)
+  }
 }

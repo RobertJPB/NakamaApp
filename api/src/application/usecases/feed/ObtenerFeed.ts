@@ -28,7 +28,8 @@ export class ObtenerFeed {
     const usuario = await this.usuarioRepo.findById(dto.usuarioId)
     if (!usuario) throw new DomainError('Usuario no encontrado', 404)
 
-    const feed = await this.resenaRepo.findFeedByUsuario(dto.usuarioId, cursor, limit)
+    const blockedIds = await this.usuarioRepo.getBloqueados(dto.usuarioId)
+    let feed = await this.resenaRepo.findFeedByUsuario(dto.usuarioId, cursor, limit, blockedIds)
 
     if (!cursor) {
       await this.feedCache.set(dto.usuarioId, feed)

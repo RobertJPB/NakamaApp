@@ -23,6 +23,8 @@ import { PrismaMerchandisingRepository } from './repositories/PrismaMerchandisin
 // Servicios
 import { KitsuService } from './external/kitsu/KitsuService'
 import { EmailService } from '../application/services/EmailService'
+import { StripeService } from '../application/services/pagos/StripeService'
+import { SupabaseAuthService } from './auth/SupabaseAuthService'
 import { prisma } from './database/prisma/client'
 
 // Casos de uso (Application)
@@ -121,6 +123,8 @@ const merchandisingRepo = new PrismaMerchandisingRepository(prisma)
 const animeService = new KitsuService()
 const recordatorioController = new RecordatorioController()
 const emailService = new EmailService()
+const stripeService = new StripeService(usuarioRepo)
+const supabaseAuthService = new SupabaseAuthService()
 
 // Casos de uso con dependencias inyectadas
 
@@ -159,7 +163,7 @@ export const container = {
   // Usuario
   registrarUsuario: new RegistrarUsuario(usuarioRepo),
   actualizarPerfil: new ActualizarPerfil(usuarioRepo),
-  eliminarCuenta: new EliminarCuenta(usuarioRepo),
+  eliminarCuenta: new EliminarCuenta(usuarioRepo, stripeService, supabaseAuthService),
   toggleSeguir: new ToggleSeguir(usuarioRepo),
   obtenerEstadisticasUsuario: new ObtenerEstadisticasUsuario(estadisticasRepo, usuarioRepo),
 

@@ -83,6 +83,19 @@ export class PrismaComunidadRepository implements IComunidadRepository {
   }
 
   async unirse(usuarioId: string, comunidadId: string): Promise<void> {
+    const isBanned = await prisma.comunidadBaneo.findUnique({
+      where: {
+        comunidadId_usuarioId: {
+          comunidadId,
+          usuarioId
+        }
+      }
+    })
+    
+    if (isBanned) {
+      throw new DomainError('Estás baneado de esta comunidad', 403)
+    }
+
     const yaEs = await this.esMiembro(usuarioId, comunidadId)
     if (!yaEs) {
       await prisma.$transaction([
@@ -291,7 +304,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     })
   }
 
-  async expulsarMiembro(comunidadId: string, objetivoId: string, adminId: string): Promise<void> {
+  async expulsarMiembro(comunidadId: string, objetivoId: string, adminId: string, banear?: boolean): Promise<void> {
     const yo = await prisma.miembro.findUnique({
       where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
     })
@@ -306,7 +319,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     }
     if (adminId === objetivoId) throw new DomainError('No puedes expulsarte a ti mismo', 400)
 
-    await prisma.$transaction([
+    const operaciones: any[] = [
       prisma.miembro.delete({
         where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
       }),
@@ -314,7 +327,17 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         where: { id: comunidadId },
         data: { totalMiembros: { decrement: 1 } },
       }),
-    ])
+    ]
+    
+    if (banear) {
+      operaciones.push(
+        prisma.comunidadBaneo.create({
+          data: { comunidadId, usuarioId: objetivoId, motivo: 'Expulsado por administrador' }
+        })
+      )
+    }
+
+    await prisma.$transaction(operaciones)
   }
 
   async cambiarRol(

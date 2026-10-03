@@ -11,7 +11,7 @@ export interface IFeedRepository {
   eliminarPublicacion(id: string, usuarioId: string): Promise<void>
   eliminarFeedResena(referenciaId: string, usuarioId: string): Promise<void>
   toggleLike(id: string, usuarioId: string): Promise<{ accion: 'liked' | 'unliked' }>
-  obtenerComentarios(tipo: string, id: string): Promise<Record<string, unknown>[]>
+  obtenerComentarios(tipo: string, id: string, blockedIds?: string[]): Promise<Record<string, unknown>[]>
   crearComentario(dto: {
     tipo: string
     id: string
@@ -29,6 +29,7 @@ export interface IFeedRepository {
     tipo: string,
     id: string,
     cursor: string | null,
-    limit: number
+    limit: number,
+    blockedIds?: string[]
   ): Promise<{ comentarios: any[]; total: number; hasMore: boolean; nextCursor: string | null }>
 }

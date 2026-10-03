@@ -2,8 +2,8 @@ import { INotificacionRepository } from '../../../domain/repositories/INotificac
 
 export class ListarNotificaciones {
   constructor(private readonly notificacionRepo: INotificacionRepository) {}
-  async execute(usuarioId: string) {
-    return this.notificacionRepo.listar(usuarioId)
+  async execute(usuarioId: string, blockedIds?: string[]) {
+    return this.notificacionRepo.listar(usuarioId, blockedIds)
   }
 }
 

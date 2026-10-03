@@ -11,7 +11,8 @@ export interface IResenaRepository {
   findFeedByUsuario(
     usuarioId: string,
     cursor: string | null,
-    limit: number
+    limit: number,
+    blockedIds?: string[]
   ): Promise<Record<string, unknown>[]>
 
   findRecientes(limit: number): Promise<ResenaFeedDTO[]>

@@ -51,8 +51,8 @@ export class ListarMiembrosComunidad {
 
 export class ExpulsarMiembro {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
-  async execute(comunidadId: string, objetivoId: string, adminId: string) {
-    await this.comunidadRepo.expulsarMiembro(comunidadId, objetivoId, adminId)
+  async execute(comunidadId: string, objetivoId: string, adminId: string, banear?: boolean) {
+    await this.comunidadRepo.expulsarMiembro(comunidadId, objetivoId, adminId, banear)
   }
 }
 

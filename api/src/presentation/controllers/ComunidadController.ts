@@ -204,9 +204,10 @@ export class ComunidadController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { id: comunidadId, usuarioId: objetivoId } = req.params
-      await container.expulsarMiembro.execute(comunidadId, objetivoId, req.userId)
+      const { banear } = req.body
+      await container.expulsarMiembro.execute(comunidadId, objetivoId, req.userId, banear)
 
-      res.json({ mensaje: 'Miembro expulsado' })
+      res.json({ mensaje: banear ? 'Miembro expulsado y baneado' : 'Miembro expulsado' })
     } catch (err) {
       next(err)
     }

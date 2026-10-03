@@ -27,7 +27,7 @@ export interface IComunidadRepository {
   ): Promise<Record<string, unknown>>
   votarEncuesta(opcionId: string, usuarioId: string): Promise<{ accion: string }>
   listarMiembros(comunidadId: string): Promise<Record<string, unknown>[]>
-  expulsarMiembro(comunidadId: string, objetivoId: string, adminId: string): Promise<void>
+  expulsarMiembro(comunidadId: string, objetivoId: string, adminId: string, banear?: boolean): Promise<void>
   cambiarRol(comunidadId: string, objetivoId: string, adminId: string, rol: string): Promise<void>
   comentarPublicacion(
     pubId: string,

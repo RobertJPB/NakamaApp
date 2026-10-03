@@ -3,7 +3,9 @@ import Stripe from 'stripe'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { env } from '../../../config/env'
 
-export class StripeService {
+import { IStripeService } from '../../../domain/services/IStripeService'
+
+export class StripeService implements IStripeService {
   private stripe: Stripe | null = null
   private processedEvents = new Set<string>()
 
@@ -40,6 +42,20 @@ export class StripeService {
     } catch (error) {
       logger.error({ err: error }, '[StripeService] Error creando checkout:')
       return null
+    }
+  }
+
+  async cancelarSuscripcion(subscriptionId: string): Promise<void> {
+    if (!this.stripe) {
+      logger.warn('STRIPE_SECRET_KEY is not configured, cannot cancel subscription')
+      return
+    }
+    try {
+      await this.stripe.subscriptions.cancel(subscriptionId)
+      logger.info(`[StripeService] Cancelled subscription ${subscriptionId}`)
+    } catch (error) {
+      logger.error({ err: error }, '[StripeService] Error cancelling subscription:')
+      // Don't throw to avoid blocking account deletion, just log
     }
   }
 
