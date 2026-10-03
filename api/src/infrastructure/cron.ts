@@ -2,6 +2,7 @@ import cron from 'node-cron'
 import { NewsScraperService } from './services/NewsScraperService'
 import { SyncJikanJob } from '../presentation/jobs/SyncJikanJob'
 import { RecordatoriosJob } from '../presentation/jobs/RecordatoriosJob'
+import { LimpiarUsuariosHuerfanosJob } from '../presentation/jobs/LimpiarUsuariosHuerfanosJob'
 import { logger } from '../config/logger'
 
 const newsScraper = new NewsScraperService()
@@ -30,4 +31,7 @@ export function initCronJobs() {
 
   // Recordatorios de estreno
   RecordatoriosJob.init()
+
+  // Limpieza de usuarios huérfanos de Auth
+  LimpiarUsuariosHuerfanosJob.init()
 }

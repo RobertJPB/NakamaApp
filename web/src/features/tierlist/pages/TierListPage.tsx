@@ -223,8 +223,8 @@ export const TierListPage: React.FC = () => {
       if (targetId === 'pool') {
         setPool(prev => [...prev, item])
       }
-    } catch (err) {
-      console.warn('Error during drop', err)
+    } catch {
+      // error handled silently
     }
     setDragOverItemInfo(null)
   }
@@ -247,8 +247,7 @@ export const TierListPage: React.FC = () => {
         esPersonaje: true
       }
       setPool(prev => [...prev, newItem])
-    } catch (err) {
-      console.error(err)
+    } catch {
       alert('Hubo un error al subir la imagen.')
     } finally {
       if (fileInputRef.current) {
@@ -272,7 +271,7 @@ export const TierListPage: React.FC = () => {
       link.href = image
       link.download = 'nakama-tierlist.png'
       link.click()
-    } catch (err) {
+    } catch {
       alert('Hubo un error al exportar la imagen. Verifica que el navegador lo permita.')
     } finally {
       boardRef.current?.classList.remove(styles.exporting)
@@ -292,7 +291,7 @@ export const TierListPage: React.FC = () => {
       const image = canvas.toDataURL('image/png')
       setTierListImage(image)
       setModalCompartirAbierto(true)
-    } catch (err) {
+    } catch {
       alert('Hubo un error al generar la imagen para compartir.')
     } finally {
       boardRef.current?.classList.remove(styles.exporting)
@@ -309,8 +308,7 @@ export const TierListPage: React.FC = () => {
       setNombrePlantilla('')
       queryClient.invalidateQueries({ queryKey: ['tierlist-plantillas'] })
     },
-    onError: (err) => {
-      console.error(err)
+    onError: () => {
       alert('Hubo un error al guardar la plantilla.')
     }
   })
@@ -336,8 +334,7 @@ export const TierListPage: React.FC = () => {
         nombre: nombrePlantilla,
         datos: JSON.stringify({ filas: tiers, coverImage: uploadedCoverUrl })
       })
-    } catch (err) {
-      console.error(err)
+    } catch {
       alert('Hubo un error al guardar la plantilla.')
     } finally {
       boardRef.current?.classList.remove(styles.exporting)
@@ -382,8 +379,8 @@ export const TierListPage: React.FC = () => {
           window.scrollTo({ top: 0, behavior: 'smooth' })
         }
       }, 150)
-    } catch(e) {
-      console.error(e)
+    } catch {
+      // error silent
     }
   }
 
@@ -518,8 +515,8 @@ export const TierListPage: React.FC = () => {
                         const items = [...(d.pozo || []), ...(d.filas || d || []).flatMap((f: { items?: unknown[] }) => f.items || [])]
                         imagenDestacada = items.find((i: { imagenUrl?: string } | undefined) => i && i.imagenUrl)?.imagenUrl || null
                       }
-                    } catch (e) {
-                      console.warn('Error parsing template data', e)
+                    } catch {
+                      // ignore parse errors
                     }
 
                     return (

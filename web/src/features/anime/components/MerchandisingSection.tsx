@@ -76,8 +76,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
         if (!res.ok) throw new Error('Error fetching merch')
         const data = await res.json()
         if (data && data.data) setProductos(data.data)
-      } catch (err) {
-        console.error(err)
+      } catch {
         setError(true)
       } finally {
         setCargando(false)

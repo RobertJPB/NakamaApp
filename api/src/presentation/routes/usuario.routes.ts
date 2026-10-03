@@ -3,7 +3,7 @@ import { UsuarioController } from '../controllers/UsuarioController'
 import { EstadisticasController } from '../controllers/EstadisticasController'
 import { authMiddleware, authOpcional } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
-import { actualizarPerfilSchema, dispositivoSchema, paramsIdSchema } from '../validations/schemas'
+import { actualizarPerfilSchema, dispositivoSchema, paramsIdSchema, emptySchema } from '../validations/schemas'
 import { container } from '../../infrastructure/container'
 
 const router = Router()
@@ -18,7 +18,7 @@ router.get('/:username', authOpcional, ctrl.perfil)
 router.get('/:username/estadisticas', authOpcional, statsCtrl.getEstadisticasUsuario)
 router.get('/:username/actividad', authOpcional, ctrl.actividad)
 router.put('/me', authMiddleware, validate(actualizarPerfilSchema), ctrl.actualizar)
-router.delete('/me', authMiddleware, ctrl.eliminarCuenta)
+router.delete('/me', authMiddleware, validate(emptySchema), ctrl.eliminarCuenta)
 router.post('/:id/seguir', authMiddleware, validateParams(paramsIdSchema), ctrl.toggleSeguir)
 router.get('/:id/seguidores', ctrl.seguidores)
 router.get('/:id/siguiendo', ctrl.siguiendo)

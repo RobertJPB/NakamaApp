@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express'
+import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { IPlantillaRepository } from '../../domain/repositories/IPlantillaRepository'
 
 export class PlantillaController {
@@ -13,10 +14,10 @@ export class PlantillaController {
     }
   }
 
-  crear = async (req: Request, res: Response, next: NextFunction) => {
+  crear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { nombre, datos } = req.body
-      const usuarioId = (req as any).userId
+      const usuarioId = req.userId
 
       if (!usuarioId) {
         return res.status(401).json({ error: 'No autorizado' })
@@ -34,10 +35,10 @@ export class PlantillaController {
     }
   }
 
-  eliminar = async (req: Request, res: Response, next: NextFunction) => {
+  eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params
-      const usuarioId = (req as any).userId
+      const usuarioId = req.userId
 
       if (!usuarioId) {
         return res.status(401).json({ error: 'No autorizado' })
@@ -51,3 +52,4 @@ export class PlantillaController {
     }
   }
 }
+

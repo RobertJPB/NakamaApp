@@ -11,6 +11,7 @@ import './styles/variables.css'
 
 import { useTheme }       from './hooks/useTheme'
 import { UsuarioAutenticado } from './store/authStore'
+import { initCapacitorDeepLinks } from './lib/capacitor'
 
 const App: React.FC = () => {
   const setUsuario = useAuthStore(s => s.setUsuario)
@@ -58,8 +59,7 @@ const App: React.FC = () => {
 
 
 
-      } catch (err) {
-        console.error('Error syncing user profile:', err)
+      } catch {
         // Fallback robusto para evitar que RequireProfile mande al usuario a /perfil/editar por error de conexión
         const currentState = useAuthStore.getState().usuario;
         if (sessionUser?.user_metadata) {
@@ -78,13 +78,14 @@ const App: React.FC = () => {
       }
     }
 
+    initCapacitorDeepLinks()
+
     // Sincronizar sesión de Supabase con el store global
     supabase.auth.getSession()
       .then(({ data }) => {
         syncUsuario(data.session?.user ?? null)
       })
-      .catch((err) => {
-        console.error('Failed to get Supabase session on startup:', err)
+      .catch(() => {
         syncUsuario(null)
       })
 

@@ -47,8 +47,7 @@ export const BotonLista: React.FC<{ animeId: string, onListaChange?: (estado?: s
     
     try {
       await agregar(animeId, estado)
-    } catch (error) {
-      console.error("Error al actualizar la lista", error)
+    } catch {
       setOptimisticEstados(estadosActivos)
       if (onListaChange) onListaChange(estado, estadosActivos.includes(estado)) // revert
     }

@@ -1,24 +1,25 @@
 import { logger } from '../../utils/logger'
-import { Request, Response } from 'express'
+import { Response } from 'express'
+import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
 
 export class RecordatorioController {
-  obtenerMisRecordatorios = async (req: Request, res: Response) => {
+  obtenerMisRecordatorios = async (req: AuthRequest, res: Response) => {
     try {
-      const usuarioId = (req as any).userId
+      const usuarioId = req.userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
 
       const recordatorios = await container.recordatorioRepo.findActivosByUsuario(usuarioId)
       res.json(recordatorios)
-    } catch (err: any) {
+    } catch (err: unknown) {
       logger.error({ err })
       res.status(500).json({ error: 'Error al obtener recordatorios' })
     }
   }
 
-  toggle = async (req: Request, res: Response) => {
+  toggle = async (req: AuthRequest, res: Response) => {
     try {
-      const usuarioId = (req as any).userId
+      const usuarioId = req.userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
 
       const { externalId, titulo, imagenUrl, fechaEstreno } = req.body
@@ -36,9 +37,10 @@ export class RecordatorioController {
       })
 
       res.json(resultado)
-    } catch (err: any) {
+    } catch (err: unknown) {
       logger.error({ err })
       res.status(500).json({ error: 'Error al alternar recordatorio' })
     }
   }
 }
+

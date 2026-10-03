@@ -80,7 +80,7 @@ export const BibliotecaPage: React.FC = () => {
     if (usuario?.id) {
       api.get(`/api/resenas/usuario/${usuario.id}`)
         .then(res => setResenas(res.data.resenas || []))
-        .catch(err => console.error('Error cargando reseñas', err))
+        .catch(() => {})
     }
   }, [usuario])
 
@@ -106,8 +106,8 @@ export const BibliotecaPage: React.FC = () => {
       try {
         const { data } = await api.get(`/api/animes?busqueda=${encodeURIComponent(searchQuery)}`)
         setSearchResults(data.animes ? data.animes.slice(0, 20) : [])
-      } catch (e) {
-        console.error(e)
+      } catch {
+        // error silent
       } finally {
         setIsSearching(false)
       }
@@ -129,8 +129,7 @@ export const BibliotecaPage: React.FC = () => {
         try {
           const { data } = await api.get(`/api/animes/${anime.externalId}`)
           localAnimeId = data.anime?.id
-        } catch (e) {
-          console.error("Error obteniendo detalles del anime", e);
+        } catch {
           setAddingStates(prev => ({ ...prev, [key]: 'error' }))
           return;
         }

@@ -52,7 +52,7 @@ export const HomePage: React.FC = () => {
   useEffect(() => {
     api.get('/api/ranking', { params: { limit: 10 } })
       .then(res => setTopRanking(res.data))
-      .catch(err => console.error('Error al cargar ranking:', err))
+      .catch(() => {})
       .finally(() => setCargandoRanking(false))
 
     api.get('/api/resenas/recientes')
@@ -61,7 +61,7 @@ export const HomePage: React.FC = () => {
         const filtradas = data
         setResenasRecientes(filtradas)
       })
-      .catch(err => console.error('Error al cargar reseñas recientes:', err))
+      .catch(() => {})
       .finally(() => setCargandoResenas(false))
   }, [])
 

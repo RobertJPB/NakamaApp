@@ -8,6 +8,8 @@ import {
   paramsUsuarioIdSchema,
   paramsColumnaIdSchema,
   paramsAnimeIdSchema,
+  crearColumnaSchema,
+  aceptarInviteSchema,
 } from '../validations/schemas'
 
 const router = Router()
@@ -16,7 +18,7 @@ const ctrl = new BibliotecaController()
 router.get('/:usuarioId', validateParams(paramsUsuarioIdSchema), ctrl.getLista)
 router.get('/:usuarioId/stats', validateParams(paramsUsuarioIdSchema), ctrl.getStats)
 router.get('/:usuarioId/columnas', validateParams(paramsUsuarioIdSchema), ctrl.getColumnas)
-router.post('/columnas', authMiddleware, ctrl.crearColumna) // requires body validation?
+router.post('/columnas', authMiddleware, validate(crearColumnaSchema), ctrl.crearColumna)
 router.put(
   '/columnas/:columnaId',
   authMiddleware,
@@ -62,6 +64,6 @@ router.post(
   validateParams(paramsColumnaIdSchema),
   ctrl.generarInvite
 )
-router.post('/aceptar', authMiddleware, ctrl.aceptarInvite)
+router.post('/aceptar', authMiddleware, validate(aceptarInviteSchema), ctrl.aceptarInvite)
 
 export default router

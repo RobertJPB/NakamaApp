@@ -12,7 +12,8 @@ import {
   votarEncuestaSchema,
   editarPubSchema,
   cambiarRolSchema,
-  expulsarMiembroSchema
+  expulsarMiembroSchema,
+  comentarioSchema,
 } from '../validations/schemas'
 
 const router = Router()
@@ -75,6 +76,7 @@ router.post(
   '/:id/publicaciones/:pubId/comentar',
   authMiddleware,
   validateParams(paramsComunidadPubSchema),
+  validate(comentarioSchema),
   ctrl.comentar
 )
 router.post(

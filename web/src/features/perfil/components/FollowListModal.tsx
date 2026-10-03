@@ -61,8 +61,7 @@ export const FollowListModal: React.FC<FollowListModalProps> = ({ isOpen, onClos
     mutationFn: async (targetId: string) => {
       await api.post(`/api/usuarios/${targetId}/seguir`)
     },
-    onError: (err, targetId) => {
-      console.error(err)
+    onError: (_err, targetId) => {
       // Revert optimistic update
       setLocalSiguiendo(prev => ({ ...prev, [targetId]: !prev[targetId] }))
     }

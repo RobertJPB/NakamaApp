@@ -18,18 +18,18 @@ export const CookieConsent: React.FC = () => {
       if (!consent) {
         setIsVisible(true)
       }
-    } catch (e) {
-      console.warn('Error reading cookie consent', e)
+    } catch {
+      // ignore
     }
   }, [])
 
   const handleAccept = () => {
-    try { localStorage.setItem('nakama_cookie_consent', 'accepted') } catch (e) { console.warn(e) }
+    try { localStorage.setItem('nakama_cookie_consent', 'accepted') } catch { /* ignore */ }
     setIsVisible(false)
   }
 
   const handleDecline = () => {
-    try { localStorage.setItem('nakama_cookie_consent', 'declined') } catch (e) { console.warn(e) }
+    try { localStorage.setItem('nakama_cookie_consent', 'declined') } catch { /* ignore */ }
     setIsVisible(false)
   }
 

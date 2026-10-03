@@ -6,31 +6,12 @@ describe('Router Validation', () => {
   it('todas las rutas de escritura deben tener validación de esquema', () => {
     const endpoints = listEndpoints(app)
 
+    // Rutas con GET y POST/PUT/DELETE en la misma URL donde express-list-endpoints hereda los middlewares de GET
     const excepciones: string[] = [
-      '/api/pagos/webhook',
       '/api/usuarios/me',
-      '/api/usuarios/dispositivos',
-      '/api/biblioteca/columnas',
-      '/api/biblioteca/aceptar',
-      '/api/biblioteca-manga/:mangaId/favorito',
-      '/api/resenas/personaje/:personajeId',
-      '/api/resenas/:id/like',
       '/api/comunidades',
-      '/api/comunidades/votar-encuesta',
-      '/api/colecciones/:id',
-      '/api/colecciones/:id/animes/:animeId',
       '/api/feed',
-      '/api/feed/:tipo/:id',
-      '/api/feed/:tipo/:id/like',
-      '/api/feed/:tipo/:id/comentarios',
-      '/api/feed/:tipo/:id/comentarios/:comentarioId',
-      '/api/notificaciones/leer-todo',
-      '/api/notificaciones/:id/leer',
       '/api/plantillas',
-      '/api/plantillas/:id',
-      '/api/reportes/:id',
-      '/api/pagos/checkout',
-      '/api/recordatorios/toggle',
       '/api/admin/merchandising',
     ]
     const rutasEscritura = endpoints.filter((ep) =>

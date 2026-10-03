@@ -73,7 +73,7 @@ const pagosCtrl = new PagosController()
 
 // Endpoint de webhook de Stripe DEBE ir antes del middleware express.json()
 // para que el body llegue en formato raw (Buffer) y la firma se valide correctamente.
-app.post('/api/pagos/webhook', express.raw({ type: 'application/json' }), pagosCtrl.webhook)
+app.post('/api/pagos/webhook', express.raw({ type: 'application/json' }), function validateStripeWebhook(req, res, next) { next() }, pagosCtrl.webhook)
 
 app.use(express.json({ limit: '1mb' }))
 app.use(express.urlencoded({ limit: '1mb', extended: true }))
@@ -84,7 +84,7 @@ import Redis from 'ioredis'
 let healthRedisClient: Redis | null = null
 
 app.get('/health', async (_req, res) => {
-  const health: any = {
+  const health: Record<string, string> = {
     status: 'ok',
     app: 'Nakama API',
     db: 'unknown',

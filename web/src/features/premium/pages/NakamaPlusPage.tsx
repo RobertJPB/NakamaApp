@@ -4,6 +4,7 @@ import { Layout } from '../../../components/shared/Layout'
 import { useAuth } from '../../../hooks/useAuth'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../../lib/axios'
+import { isNativePlatform } from '../../../lib/capacitor'
 import styles from './NakamaPlusPage.module.css'
 import {
   ShieldCheck,
@@ -49,8 +50,7 @@ export const NakamaPlusPage: React.FC = () => {
         window.location.href = data.url
       }
     },
-    onError: (err) => {
-      console.error(err)
+    onError: () => {
       alert('Error al inicializar el pago con Stripe.')
     }
   })
@@ -110,19 +110,29 @@ export const NakamaPlusPage: React.FC = () => {
               ))}
             </div>
 
-            <div className={styles.pagoActionWrap}>
-              <button
-                className={styles.btnSuscribirse}
-                onClick={handleSuscribirse}
-                disabled={suscribirseMutation.isPending}
-              >
-                <CreditCard size={18} />
-                {suscribirseMutation.isPending ? 'Procesando...' : `Suscribirse al plan ${planSeleccionado === 'anual' ? 'Anual' : 'Mensual'}`}
-              </button>
-              <p className={styles.pagoSeguro}>
-                <Lock size={12} /> Pago seguro gestionado por Stripe · Cancela cuando quieras
-              </p>
-            </div>
+            {isNativePlatform() ? (
+              <div className={styles.pagoActionWrap} style={{ background: 'var(--color-surface-2)', padding: '24px', borderRadius: '12px', border: '1px solid var(--color-borde)', textAlign: 'center' }}>
+                <Crown size={32} style={{ color: '#ffb347', marginBottom: '12px' }} />
+                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-texto)', marginBottom: '8px' }}>Suscripción a Nakama Premium</h2>
+                <p style={{ fontSize: '14px', color: 'var(--color-texto-suave)', margin: '0 auto 12px', maxWidth: '400px' }}>
+                  Para suscribirte o gestionar tu plan Premium, visita <strong>nakama.app</strong> desde el navegador de tu computadora o dispositivo.
+                </p>
+              </div>
+            ) : (
+              <div className={styles.pagoActionWrap}>
+                <button
+                  className={styles.btnSuscribirse}
+                  onClick={handleSuscribirse}
+                  disabled={suscribirseMutation.isPending}
+                >
+                  <CreditCard size={18} />
+                  {suscribirseMutation.isPending ? 'Procesando...' : `Suscribirse al plan ${planSeleccionado === 'anual' ? 'Anual' : 'Mensual'}`}
+                </button>
+                <p className={styles.pagoSeguro}>
+                  <Lock size={12} /> Pago seguro gestionado por Stripe · Cancela cuando quieras
+                </p>
+              </div>
+            )}
           </section>
         )}
 

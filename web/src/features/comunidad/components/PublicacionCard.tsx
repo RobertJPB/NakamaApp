@@ -43,8 +43,7 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
       publicacion.contenido = payload.contenido
       setEditando(false)
     },
-    onError: (err) => {
-      console.error(err)
+    onError: () => {
       alert('Error al guardar edición')
     }
   })

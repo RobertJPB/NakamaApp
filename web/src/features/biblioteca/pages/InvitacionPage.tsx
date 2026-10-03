@@ -20,7 +20,6 @@ export const InvitacionPage: React.FC = () => {
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { mensaje?: string } } }
-      console.error(err)
       setError(true)
       setMensaje(err.response?.data?.mensaje || 'Error al aceptar la invitación.')
     }

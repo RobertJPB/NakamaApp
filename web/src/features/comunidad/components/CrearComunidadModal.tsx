@@ -99,9 +99,8 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
         try {
           const path = buildStoragePath(usuario.id, 'comunidad-avatar', imagenFile)
           finalImagenUrl = await uploadToStorage('publicaciones', path, imagenFile)
-        } catch (error: unknown) {
-          const uploadErr = error as { message: string }
-          console.warn('No se pudo subir el avatar:', uploadErr?.message)
+        } catch {
+          // fail silently
         }
       } else if (!imagenPreview) {
         finalImagenUrl = ''
@@ -111,9 +110,8 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
         try {
           const path = buildStoragePath(usuario.id, 'comunidad-banner', bannerFile)
           finalBannerUrl = await uploadToStorage('publicaciones', path, bannerFile)
-        } catch (error: unknown) {
-          const uploadErr = error as { message: string }
-          console.warn('No se pudo subir el banner:', uploadErr?.message)
+        } catch {
+          // fail silently
         }
       } else if (!bannerPreview) {
         finalBannerUrl = ''

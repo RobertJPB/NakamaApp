@@ -37,7 +37,7 @@ export const PerfilTabActividad: React.FC<Props> = ({ usernameLimpio }) => {
         })
       }
     },
-    onError: (e) => console.error(e)
+    onError: () => {}
   })
 
   const handleToggleLike = (id: string, tipo: 'resena'|'publicacion') => {

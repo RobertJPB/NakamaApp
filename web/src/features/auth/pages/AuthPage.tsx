@@ -5,7 +5,18 @@ import styles              from './AuthPage.module.css'
 import toast from 'react-hot-toast'
 
 export const AuthPage: React.FC = () => {
-  const { signIn, signUp, signInWithGoogle, estaAutenticado, usuario } = useAuth()
+  const { signIn, signUp, signInWithGoogle, signInWithApple, estaAutenticado, usuario } = useAuth()
+
+  const loginApple = async () => {
+    setError(''); setCargando(true)
+    try {
+      await signInWithApple()
+    } catch (error: unknown) {
+      const e = error as { message: string }
+      setError(e.message)
+      setCargando(false)
+    }
+  }
   const location = useLocation()
   const navigate = useNavigate()
   const messageFromState = location.state?.message
@@ -110,7 +121,7 @@ export const AuthPage: React.FC = () => {
             <p className={styles.tagline}>Tu plataforma social de anime, manga y más</p>
           </div>
 
-          <div className={styles.oauthSection}>
+          <div className={styles.oauthSection} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <button
               type="button"
               className={styles.googleBtn}
@@ -126,6 +137,20 @@ export const AuthPage: React.FC = () => {
                 </svg>
               </span>
               Continuar con Google
+            </button>
+            <button
+              type="button"
+              className={styles.googleBtn}
+              style={{ background: '#000', color: '#fff', border: '1px solid #333' }}
+              onClick={loginApple}
+              disabled={cargando}
+            >
+              <span className={styles.googleIcon} style={{ filter: 'brightness(0) invert(1)' }}>
+                <svg viewBox="0 0 170 170" width="18" height="18" fill="currentColor" aria-hidden="true">
+                  <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.34.13-9.14-1.9-14.4-6.1-3.69-3.04-7.69-7.85-12.01-14.44-6.19-9.35-11.11-19.78-14.77-31.31-3.66-11.53-5.49-22.37-5.49-32.53 0-14.88 3.74-27.1 11.21-36.65 7.48-9.55 16.9-14.39 28.27-14.52 4.45 0 9.47 1.14 15.06 3.42 5.59 2.28 9.53 3.42 11.83 3.42 1.9 0 5.92-1.18 12.05-3.54 6.13-2.36 11.36-3.46 15.69-3.3 10.15.51 18.66 4.19 25.53 11.05-9.13 5.52-13.62 13.33-13.47 23.42.15 7.87 3.12 14.67 8.91 20.4 5.79 5.73 12.78 8.87 20.97 9.42-2.18 6.35-4.99 12.63-8.43 18.84zm-30.82-99.21c0 6.6-2.4 12.82-7.2 17.65-4.8 4.83-10.74 7.54-17.82 8.13-.13-1.02-.2-1.91-.2-2.67 0-6.73 2.53-13.25 7.59-19.56 5.06-6.31 11.23-9.84 18.51-10.59.08.97.12 1.99.12 3.04z"/>
+                </svg>
+              </span>
+              Continuar con Apple
             </button>
             <div className={styles.divider}>
               <span>o</span>

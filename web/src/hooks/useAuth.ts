@@ -1,5 +1,6 @@
 import { useAuthStore } from '../store/authStore'
 import { supabase }     from '../lib/supabase'
+import { openOAuthUrl, isNativePlatform } from '../lib/capacitor'
 
 export function useAuth() {
   const { usuario, cargando, signOut } = useAuthStore()
@@ -23,8 +24,14 @@ export function useAuth() {
     if (error) throw new Error(error.message)
   }
 
+  const getRedirectUrl = () => {
+    if (import.meta.env.VITE_AUTH_REDIRECT_URL) return import.meta.env.VITE_AUTH_REDIRECT_URL
+    if (isNativePlatform()) return 'com.nakama.app://auth'
+    return `${window.location.origin}/auth`
+  }
+
   const signInWithGoogle = async () => {
-    const redirectTo = import.meta.env.VITE_AUTH_REDIRECT_URL || `${window.location.origin}/auth`
+    const redirectTo = getRedirectUrl()
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -43,12 +50,35 @@ export function useAuth() {
     }
 
     if (data?.url) {
-      window.location.replace(data.url)
+      await openOAuthUrl(data.url)
       return
     }
 
     throw new Error('No se pudo iniciar sesión con Google')
   }
 
-  return { usuario, cargando, signIn, signUp, signInWithGoogle, signOut, estaAutenticado: !!usuario }
+  const signInWithApple = async () => {
+    const redirectTo = getRedirectUrl()
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'apple',
+      options: {
+        redirectTo,
+        flowType: 'pkce',
+      } as Parameters<typeof supabase.auth.signInWithOAuth>[0]['options']
+    })
+
+    if (error) {
+      throw new Error(error.message || 'No se pudo iniciar sesión con Apple')
+    }
+
+    if (data?.url) {
+      await openOAuthUrl(data.url)
+      return
+    }
+
+    throw new Error('No se pudo iniciar sesión con Apple')
+  }
+
+  return { usuario, cargando, signIn, signUp, signInWithGoogle, signInWithApple, signOut, estaAutenticado: !!usuario }
 }

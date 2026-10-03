@@ -61,9 +61,7 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: { id?: string 
       setSpoiler(false)
       setEsPublica(true)
     },
-    onError: (err) => {
-      console.error(err)
-    }
+    onError: () => {}
   })
 
   const handleSubmit = () => {

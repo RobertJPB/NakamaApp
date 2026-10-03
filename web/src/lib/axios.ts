@@ -1,9 +1,14 @@
 import axios from 'axios'
+import { Capacitor } from '@capacitor/core'
 import { supabase } from './supabase'
 import { toast } from 'react-hot-toast'
 
+const isNative = Capacitor.isNativePlatform()
+const defaultApiUrl = 'https://nakamaapp.onrender.com'
+const envApiUrl = import.meta.env.VITE_API_URL
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: envApiUrl || (isNative ? defaultApiUrl : ''),
   timeout: 60000, // 60 second timeout para permitir cold starts en Render
 })
 
@@ -71,9 +76,6 @@ api.interceptors.response.use(
   (err) => {
     if (err.response?.status === 401) {
       cachedToken = null // invalidate local token cache, but don't force sign out
-    }
-    if (err.code === 'ECONNABORTED' || !err.response) {
-      console.warn('[API] No se pudo conectar con la API:', err.message)
     }
     return Promise.reject(err)
   }

@@ -52,8 +52,7 @@ export const CompartirTierListModal: React.FC<Props> = ({ isOpen, onClose, image
       setContenido('')
       setDestino('feed')
     },
-    onError: (err) => {
-      console.error(err)
+    onError: () => {
       alert('Hubo un error al publicar la tier list.')
     }
   })

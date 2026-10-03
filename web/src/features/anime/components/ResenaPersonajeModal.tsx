@@ -36,7 +36,6 @@ export const ResenaPersonajeModal: React.FC<ResenaPersonajeModalProps> = ({
       onClose()
     },
     onError: (err: unknown) => {
-      console.error(err)
       const e = err as { response?: { data?: { error?: string } } }
       setError(e.response?.data?.error || 'Ocurrió un error al guardar la reseña.')
     }

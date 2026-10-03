@@ -102,8 +102,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
       setHasLiked(!hasLiked)
       setLikes(prev => Math.max(0, hasLiked ? prev - 1 : prev + 1))
     },
-    onError: (err) => {
-      console.error(err)
+    onError: () => {
       setHasLiked(hasLiked)
       setLikes(likes)
     },
@@ -122,8 +121,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
       setShowConfirmDelete(false)
       onDeleted(itemId)
     },
-    onError: (err) => {
-      console.error(err)
+    onError: () => {
       alert('Error al eliminar el elemento. Refresca la página.')
     }
   })
@@ -168,8 +166,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
         setComments(prev => prev.map(c => c.id === context.tempId ? resData : c))
       }
     },
-    onError: (err, variables, context) => {
-      console.error(err)
+    onError: (_err, variables, context) => {
       if (context?.tempId) {
         setComments(prev => prev.filter(c => c.id !== context.tempId))
         setCommentsCount(prev => Math.max(0, prev - 1))
@@ -199,8 +196,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
       setComments(prev => prev.filter(c => c.id !== commentId))
       setCommentsCount(prev => Math.max(0, prev - 1))
     },
-    onError: (err) => {
-      console.error(err)
+    onError: () => {
       alert('Error al eliminar comentario')
     }
   })

@@ -152,9 +152,7 @@ export const ConfiguracionPage: React.FC = () => {
         try {
           const path = buildStoragePath(usuarioAuth.id, 'avatar', avatarFile)
           finalAvatarUrl = await uploadToStorage('publicaciones', path, avatarFile)
-        } catch (error: unknown) {
-          const uploadErr = error as { message: string }
-          console.warn('No se pudo subir el avatar:', uploadErr?.message)
+        } catch {
           setError('No se pudo subir la imagen. El perfil se guardará sin cambiar la foto.')
         }
       }

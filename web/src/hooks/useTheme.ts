@@ -7,8 +7,8 @@ export function useTheme() {
     try {
       const saved = localStorage.getItem('nakama_theme') as Theme
       if (saved) return saved
-    } catch (e) {
-      console.warn('Error reading theme from localStorage', e)
+    } catch {
+      // ignore
     }
     // Check system preference
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
@@ -20,8 +20,8 @@ export function useTheme() {
   useEffect(() => {
     try {
       localStorage.setItem('nakama_theme', theme)
-    } catch (e) {
-      console.warn('Error saving theme to localStorage', e)
+    } catch {
+      // ignore
     }
     
     if (theme === 'light') {

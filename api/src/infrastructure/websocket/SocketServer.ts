@@ -8,6 +8,10 @@ import { checkCorsOrigin } from '../../config/cors'
 import { createAdapter } from '@socket.io/redis-adapter'
 import Redis from 'ioredis'
 
+interface AuthenticatedSocket extends Socket {
+  userId?: string
+}
+
 export class SocketServer {
   private static instance: SocketServer
   private io: Server
@@ -15,7 +19,8 @@ export class SocketServer {
   private constructor(server: HttpServer) {
     this.io = new Server(server, {
       cors: {
-        origin: checkCorsOrigin as any,
+        origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) =>
+          checkCorsOrigin(origin, callback),
         credentials: true,
       },
     })
@@ -30,7 +35,7 @@ export class SocketServer {
       logger.info('Redis Adapter configurado para Socket.io')
     }
 
-    this.io.use(async (socket, next) => {
+    this.io.use(async (socket: AuthenticatedSocket, next) => {
       try {
         const token =
           socket.handshake.auth.token ||
@@ -44,7 +49,7 @@ export class SocketServer {
           return next(new Error('Authentication error: Token inválido'))
         }
 
-        ;(socket as any).userId = userId
+        socket.userId = userId
         next()
       } catch {
         next(new Error('Authentication error: Error interno'))
@@ -52,7 +57,8 @@ export class SocketServer {
     })
 
     this.io.on('connection', (socket: Socket) => {
-      const userId = (socket as any).userId
+      const authSocket = socket as AuthenticatedSocket
+      const userId = authSocket.userId
       socket.join(`user_${userId}`)
       // El cliente ya no necesita emitir 'join_user_room', se une automáticamente de forma segura.
 
@@ -84,7 +90,8 @@ export class SocketServer {
   /**
    * Emite un evento a una sala específica (ej. un usuario)
    */
-  public emitToUser(userId: string, event: string, data: any) {
+  public emitToUser(userId: string, event: string, data: unknown) {
     this.io.to(`user_${userId}`).emit(event, data)
   }
 }
+

@@ -23,11 +23,11 @@ export class AnimeController {
       )
 
       // Enriquecer con notas MAL de la base de datos local
-      let animesList: any[] = []
+      let animesList: Array<{ externalId: string }> = []
       if (Array.isArray(resultado)) {
-        animesList = resultado
-      } else if (resultado && (resultado as any).animes) {
-        animesList = (resultado as any).animes
+        animesList = resultado as Array<{ externalId: string }>
+      } else if (resultado && typeof resultado === 'object' && 'animes' in resultado) {
+        animesList = (resultado as { animes: Array<{ externalId: string }> }).animes
       }
 
       if (animesList && animesList.length > 0) {
@@ -147,7 +147,7 @@ export class AnimeController {
         { signal: AbortSignal.timeout(4000) }
       )
 
-      const json = (await resp.json()) as any
+      const json = (await resp.json()) as { data?: unknown[] }
       if (json && json.data) {
         await jikanCache.set('upcoming', json)
       }
@@ -168,7 +168,7 @@ export class AnimeController {
         signal: AbortSignal.timeout(4000),
       })
 
-      const json = (await resp.json()) as any
+      const json = (await resp.json()) as { data?: unknown[] }
       if (json && json.data) {
         await jikanCache.set('schedules', json)
       }
@@ -178,7 +178,7 @@ export class AnimeController {
     }
   }
   jikanScheduleByDay = async (req: Request, res: Response, _next: NextFunction) => {
-    const FALLBACK: Record<string, any[]> = {
+    const FALLBACK: Record<string, Array<{ mal_id: number; title: string; images: { jpg: { image_url: string } }; score: number; broadcast: { time: string }; genres: Array<{ name: string }>; synopsis: string }>> = {
       monday: [
         {
           mal_id: 21,
@@ -410,11 +410,11 @@ export class AnimeController {
       const resp = await fetch(`https://api.jikan.moe/v4/schedules?filter=${day}&limit=25`, {
         signal: AbortSignal.timeout(6000),
       })
-      const json = (await resp.json()) as any
+      const json = (await resp.json()) as { data?: Array<{ score?: number }> }
 
       if (json?.data && json.data.length > 0) {
         // Sort by score descending for most relevant first
-        const sorted = [...json.data].sort((a: any, b: any) => (b.score || 0) - (a.score || 0))
+        const sorted = [...json.data].sort((a, b) => (b.score || 0) - (a.score || 0))
         await jikanCache.set(cacheKey, sorted)
         return res.json({ data: sorted, source: 'jikan' })
       }
