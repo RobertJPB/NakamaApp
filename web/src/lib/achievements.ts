@@ -117,7 +117,14 @@ export const PIXEL_ICONS: Record<string, string> = {
   </svg>`,
 };
 
-export const getPixelSvgForLogro = (logro: { nombre?: string, condicion?: string }): string => {
+import DOMPurify from 'dompurify'
+
+export const sanitizeLogroSvg = (svgHtml: string): string => {
+  if (!svgHtml) return ''
+  return DOMPurify.sanitize(svgHtml, { USE_PROFILES: { svg: true } })
+}
+
+export const getPixelSvgForLogro = (logro: { nombre?: string, condicion?: string } | null | undefined): string => {
   if (!logro) return PIXEL_ICONS.ESTRELLA;
   const name = (logro.condicion || logro.nombre || '').toUpperCase();
   if (name.includes('ANIME') || name.includes('VER') || name.includes('MARATONISTA') || name.includes('COLECCIONISTA')) return PIXEL_ICONS.ANIME;

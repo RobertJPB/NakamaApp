@@ -8,7 +8,7 @@ export class AdminMerchController {
     try {
       const animeTitulo = req.query.anime as string
 
-      const items = await container.merchandisingRepo.buscar('', '', animeTitulo || '', 0, 1000)
+      const items = await container.merchandisingDataService.buscar('', '', animeTitulo || '', 0, 1000)
 
       res.json({ data: items })
     } catch (error) {
@@ -27,7 +27,7 @@ export class AdminMerchController {
         return
       }
 
-      const newItem = await container.merchandisingRepo.create({
+      const newItem = await container.merchandisingDataService.create({
         animeTitulo: animeTitulo.toLowerCase(), // Normalizamos para que coincida en búsquedas
         titulo,
         precio,
@@ -50,7 +50,7 @@ export class AdminMerchController {
       const { id } = req.params
       const { animeTitulo, titulo, precio, imagenUrl, url, tienda, categoria } = req.body
 
-      const updatedItem = await container.merchandisingRepo.update(id, {
+      const updatedItem = await container.merchandisingDataService.update(id, {
         animeTitulo: animeTitulo ? animeTitulo.toLowerCase() : undefined,
         titulo,
         precio,
@@ -72,7 +72,7 @@ export class AdminMerchController {
     try {
       const { id } = req.params
 
-      await container.merchandisingRepo.delete(id)
+      await container.merchandisingDataService.delete(id)
 
       res.status(204).send()
     } catch (error) {

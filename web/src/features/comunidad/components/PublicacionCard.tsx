@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
 import { MoreHorizontal, Flag, Pencil, AlertTriangle, Trash2 } from 'lucide-react'
 import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions'
-import { getPixelSvgForLogro } from '../../../lib/achievements'
+import { getPixelSvgForLogro, sanitizeLogroSvg } from '../../../lib/achievements'
 import DOMPurify from 'dompurify'
 import styles from './PublicacionCard.module.css'
 
@@ -148,7 +148,7 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
                 <span 
                   style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 14, height: 14 }}
                   title={(publicacion.usuario?.logroDestacado as { nombre: string })?.nombre}
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPixelSvgForLogro(publicacion.usuario?.logroDestacado as any)) }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeLogroSvg(getPixelSvgForLogro(publicacion.usuario?.logroDestacado as any)) }}
                 />
               )}
             </p>

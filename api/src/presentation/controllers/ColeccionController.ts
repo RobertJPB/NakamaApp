@@ -8,7 +8,7 @@ export class ColeccionController {
     try {
       const page = Number(req.query.page) || 1
       const limit = Number(req.query.limit) || 20
-      const resultado = await container.coleccionRepo.findEditoriales(page, limit)
+      const resultado = await container.coleccionDataService.findEditoriales(page, limit)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -17,7 +17,7 @@ export class ColeccionController {
 
   porUsuario = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const resultado = await container.coleccionRepo.findByUsuario(req.params.usuarioId)
+      const resultado = await container.coleccionDataService.findByUsuario(req.params.usuarioId)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -36,7 +36,7 @@ export class ColeccionController {
 
   detalle = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const coleccion = await container.coleccionRepo.findById(req.params.id)
+      const coleccion = await container.coleccionDataService.findById(req.params.id)
       if (!coleccion) throw new DomainError('Colección no encontrada', 404)
       res.json(coleccion)
     } catch (err) {
@@ -47,7 +47,7 @@ export class ColeccionController {
   crear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resultado = await container.coleccionRepo.create({
+      const resultado = await container.coleccionDataService.create({
         usuarioId: req.userId,
         titulo: req.body.titulo,
         descripcion: req.body.descripcion,
@@ -63,7 +63,7 @@ export class ColeccionController {
   editar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resultado = await container.coleccionRepo.update(req.params.id, req.body)
+      const resultado = await container.coleccionDataService.update(req.params.id, req.body)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -73,7 +73,7 @@ export class ColeccionController {
   eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      await container.coleccionRepo.delete(req.params.id, req.userId)
+      await container.coleccionDataService.delete(req.params.id, req.userId)
       res.status(204).send()
     } catch (err) {
       next(err)
@@ -83,7 +83,7 @@ export class ColeccionController {
   agregarAnime = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      await container.coleccionRepo.agregarAnime(
+      await container.coleccionDataService.agregarAnime(
         req.params.id,
         req.body.animeId,
         req.body.posicion ?? 0,
@@ -98,7 +98,7 @@ export class ColeccionController {
   quitarAnime = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      await container.coleccionRepo.quitarAnime(req.params.id, req.params.animeId)
+      await container.coleccionDataService.quitarAnime(req.params.id, req.params.animeId)
       res.status(204).send()
     } catch (err) {
       next(err)

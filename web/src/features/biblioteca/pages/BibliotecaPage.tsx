@@ -11,6 +11,10 @@ import { AnimeCard }       from '../../../components/ui/AnimeCard'
 import { ReviewModal }     from '../../anime/components/ReviewModal'
 import { CrearListaModal } from '../components/CrearListaModal'
 import { EditarListaModal } from '../components/EditarListaModal'
+import { ConfirmEliminarAnimeModal } from '../components/ConfirmEliminarAnimeModal'
+import { SearchModal } from '../components/SearchModal'
+import { ListaGrid } from '../components/ListaGrid'
+import { FolderGrid } from '../components/FolderGrid'
 import { Heart, Clock, Eye, CheckSquare, Tv, Film, Trash2, Settings } from 'lucide-react'
 
 // Función para determinar el ícono según el nombre de la lista
@@ -211,44 +215,12 @@ export const BibliotecaPage: React.FC = () => {
           </div>
 
 
-          <div className={styles.folderGrid}>
-            {cargando && columnas.length === 0 ? (
-              <div className={styles.folderCard}>Cargando...</div>
-            ) : (
-              columnas.map((col: { id: string, nombre: string, descripcion?: string, imagenUrl?: string }) => {
-                const animesEnColumna = lista.filter((e: { estados?: string[] }) => e.estados?.includes(col.nombre))
-
-                
-                return (
-                  <div role="button" tabIndex={0} 
-                    key={col.id} 
-                    className={styles.folderCard}
-                    onClick={() => setListaSeleccionada(col)}
-                  >
-                    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', alignItems: 'flex-start' }}>
-                    {col.imagenUrl && (
-                      <div style={{ width: '100%', height: '120px', marginBottom: '12px', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
-                        <img src={col.imagenUrl} alt={col.nombre} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      </div>
-                    )}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: '12px' }}>
-                      <div className={styles.folderName} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        <span style={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>{getIconForList(col.nombre)}</span>
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', marginLeft: '8px' }}>{col.nombre}</span>
-                      </div>
-                      <span className={styles.folderCount}>{animesEnColumna.length}</span>
-                    </div>
-                    {col.descripcion && (
-                      <div style={{ marginTop: '8px', fontSize: 'var(--text-sm)', color: 'var(--color-texto-muted)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                        {col.descripcion}
-                      </div>
-                    )}
-                    </div>
-                  </div>
-                )
-              })
-            )}
-          </div>
+          <FolderGrid
+            cargando={cargando}
+            columnas={columnas}
+            lista={lista}
+            setListaSeleccionada={setListaSeleccionada}
+          />
         </div>
         {showCrearModal && (
           <CrearListaModal 
@@ -437,145 +409,27 @@ export const BibliotecaPage: React.FC = () => {
           </div>
         )}
 
-        {animesEnColumna.length === 0 ? (
-          <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--color-texto-muted)' }}>
-            <p>Esta lista está vacía.</p>
-          </div>
-        ) : (
-          <div className={styles.listaGrid}>
-            {animesEnColumna.map((entrada: { id?: string, animeId?: string, mangaId?: string, estados?: string[], anime?: { titulo?: string, externalId?: string, imagenUrl?: string, tipo?: string, episodios?: string | number, calificacionPromedio?: number | string }, manga?: { titulo?: string, externalId?: string, imagenUrl?: string, tipo?: string, calificacionPromedio?: number | string } }) => {
-              const item = entrada.anime || entrada.manga
-              if (!item) return null
-              
-              const resena = resenas.find(r => r.anime?.externalId === item.externalId || r.manga?.externalId === item.externalId)
-              
-              return (
-                <div key={entrada.id || entrada.animeId || entrada.mangaId} className={styles.listRow}
-                  style={{ flexDirection: 'column', gap: '4px', padding: '8px' }}>
-                  
-                  <div style={{ width: '100%', position: 'relative' }}>
-                    <AnimeCard
-                      externalId={item.externalId || ''}
-                      titulo={item.titulo || ''}
-                      imagenUrl={item.imagenUrl || ''}
-                      tipo={item.tipo}
-                      onClick={() => item.externalId && navigate(`/${(tipoBiblioteca as any) === 'manga' ? 'manga' : 'anime'}/${item.externalId}`, { state: { initialData: item } })}
-                    />
-                    <button
-                      onClick={(e: React.MouseEvent) => {
-                        setConfirmBiblModal({ animeId: entrada.animeId || entrada.mangaId || '', propietarioId: listaSeleccionada?.propietario?.id || '', listaNombre: listaSeleccionada?.nombre || '' })
-                      }}
-                      style={{ position: 'absolute', top: 0, right: 0, background: 'none', border: 'none', color: '#666', cursor: 'pointer', padding: 0, lineHeight: 1 }}
-                      title="Eliminar de la lista"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-xs)', color: 'var(--color-texto-muted)' }}>
-                    <span>
-                      <span style={{ color: '#f1c40f' }}>★</span>{' '}
-                      {Number(item.calificacionPromedio) > 0 ? Number(item.calificacionPromedio).toFixed(1) : '—'}
-                    </span>
-
-                    {(entrada.anime?.episodios || entrada.anime?.titulo?.toLowerCase().includes('one piece')) && (
-                      <span style={{ opacity: 0.7 }}>
-                        {entrada.anime?.titulo?.toLowerCase().includes('one piece') ? '+1000' : entrada.anime.episodios} ep.
-                      </span>
-                    )}
-
-                    {resena?.calificacion && (
-                      <span style={{ color: '#f1c40f', fontWeight: 700 }}><span>★</span> Tu nota: {resena.calificacion}</span>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
+        <ListaGrid
+          animesEnColumna={animesEnColumna}
+          resenas={resenas}
+          tipoBiblioteca={tipoBiblioteca}
+          listaSeleccionada={listaSeleccionada}
+          setConfirmBiblModal={setConfirmBiblModal}
+        />
 
         {/* Modal de Búsqueda Flotante */}
-        {showSearch && (
-          <div role="button" tabIndex={0} style={{
-            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-            background: 'rgba(0,0,0,0.8)', zIndex: 9999,
-            display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: '10vh'
-          }} onClick={() => setShowSearch(false)}>
-            <div role="button" tabIndex={0} style={{
-              background: '#121212', padding: '24px', borderRadius: '8px',
-              width: '90%', maxWidth: '500px', border: '1px solid var(--color-borde)',
-              display: 'flex', flexDirection: 'column', gap: '16px'
-            }} onClick={e => e.stopPropagation()}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Buscar Anime</h3>
-                <button onClick={() => setShowSearch(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}>✕</button>
-              </div>
-              <input
-                autoFocus
-                placeholder="Escribe el nombre del anime..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                style={{
-                  width: '100%', padding: '12px', borderRadius: '4px',
-                  background: 'rgba(0,0,0,0.4)', border: '1px solid var(--color-borde-suave)',
-                  color: '#fff', fontSize: '1rem'
-                }}
-              />
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '300px', overflowY: 'auto' }}>
-                {isSearching ? (
-                  <p style={{ color: 'var(--color-texto-muted)', textAlign: 'center' }}>Buscando...</p>
-                ) : searchResults.length > 0 ? (
-                  searchResults.map(anime => {
-                    const yaEsta = listaSeleccionada ? lista.some((e: { animeId?: string | number, anime?: { externalId?: string | number }, estados?: string[] }) => 
-                      (e.animeId === (anime.externalId || anime.id) || e.anime?.externalId === (anime.externalId || anime.id)) &&
-                      e.estados?.includes(listaSeleccionada.nombre)
-                    ) : false;
-
-                    return (
-                    <div role="button" tabIndex={0} 
-                      key={anime.id || anime.externalId || anime.titulo}
-                      style={{
-                        display: 'flex', gap: '12px', padding: '8px', borderRadius: '4px',
-                        background: 'rgba(0,0,0,0.4)', cursor: yaEsta ? 'default' : 'pointer', alignItems: 'center'
-                      }}
-                      onClick={() => !yaEsta && handleAgregarAnime(anime)}
-                      onMouseEnter={e => !yaEsta && (e.currentTarget.style.background = 'rgba(0,0,0,0.6)')}
-                      onMouseLeave={e => (e.currentTarget.style.background = 'rgba(0,0,0,0.4)')}
-                    >
-                      <img 
-                        src={anime.imagenUrl || anime.coverImage?.large || 'https://placehold.co/40x56/1e2023/5c6066?text=?'} 
-                        alt={anime.titulo || anime.title?.romaji || 'Anime'} 
-                        style={{ width: '40px', height: '56px', objectFit: 'cover', borderRadius: '4px' }} 
-                        onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => { e.currentTarget.src = 'https://placehold.co/40x56/1e2023/5c6066?text=?' }}
-                      />
-                      <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <h4 style={{ fontSize: '0.9rem', margin: 0 }}>{anime.titulo || anime.title?.romaji}</h4>
-                        {anime.tipo === 'MANGA' || anime.tipo === 'NOVEL' ? (
-                          <span style={{ fontSize: '0.6rem', padding: '2px 6px', background: 'var(--color-primario)', borderRadius: '4px', fontWeight: 'bold' }}>
-                            {anime.tipo === 'MANGA' ? 'Manga' : 'Novela'}
-                          </span>
-                        ) : null}
-                      </div>
-                      {addingStates[anime.id || anime.externalId || anime.titulo || 'default'] === 'adding' ? (
-                        <span style={{ color: '#b0b3b8', fontSize: '0.8rem' }}>Añadiendo...</span>
-                      ) : addingStates[anime.id || anime.externalId || anime.titulo || 'default'] === 'error' ? (
-                        <span style={{ color: '#e74c3c', fontSize: '0.8rem', fontWeight: 'bold' }}>Error</span>
-                      ) : yaEsta ? (
-                        <span style={{ color: 'var(--color-texto-muted)', fontSize: '0.8rem', fontWeight: 'bold' }}>En lista</span>
-                      ) : (
-                        <span style={{ color: 'var(--color-acento)', fontSize: '0.8rem', fontWeight: 'bold' }}>+ Añadir</span>
-                      )}
-                    </div>
-                  );
-                  })
-                ) : searchQuery ? (
-                  <p style={{ color: 'var(--color-texto-muted)', textAlign: 'center' }}>No se encontraron resultados</p>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        )}
+        <SearchModal
+          isOpen={showSearch}
+          onClose={() => setShowSearch(false)}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          isSearching={isSearching}
+          searchResults={searchResults}
+          listaSeleccionada={listaSeleccionada}
+          lista={lista}
+          handleAgregarAnime={handleAgregarAnime}
+          addingStates={addingStates}
+        />
       </div>
 
       {reviewingAnime && (
@@ -610,58 +464,16 @@ export const BibliotecaPage: React.FC = () => {
         />
       )}
       {/* Modal de confirmación para eliminar anime */}
-      {confirmBiblModal && (
-        <div role="button" tabIndex={0} style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          background: 'rgba(0,0,0,0.85)', zIndex: 10000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: '16px'
-        }} onClick={() => setConfirmBiblModal(null)}>
-          <div role="button" tabIndex={0} style={{
-            background: '#1f2124', borderRadius: '12px', padding: '24px',
-            width: '100%', maxWidth: '360px', border: '1px solid var(--color-borde)',
-            display: 'flex', flexDirection: 'column', gap: '16px',
-            boxShadow: '0 20px 60px rgba(0,0,0,0.6)'
-          }} onClick={e => e.stopPropagation()}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ background: 'rgba(255,71,87,0.15)', borderRadius: '50%', padding: '10px', display: 'flex' }}>
-                <Trash2 size={20} color="#ff4757" />
-              </div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Eliminar de la lista</h3>
-            </div>
-            <p style={{ margin: 0, color: 'var(--color-texto-muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-              ¿Estás seguro de que quieres eliminar este anime de la lista? Esta acción no se puede deshacer.
-            </p>
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button
-                onClick={() => setConfirmBiblModal(null)}
-                style={{
-                  background: 'transparent', border: '1px solid var(--color-borde)',
-                  color: 'var(--color-texto)', padding: '8px 16px',
-                  borderRadius: '8px', cursor: 'pointer', fontWeight: 600, fontSize: '0.9rem'
-                }}
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={() => {
-                  if (confirmBiblModal) {
-                    eliminar(confirmBiblModal.animeId, confirmBiblModal.propietarioId, confirmBiblModal.listaNombre)
-                    setConfirmBiblModal(null)
-                  }
-                }}
-                style={{
-                  background: '#ff4757', border: 'none', color: '#fff',
-                  padding: '8px 16px', borderRadius: '8px', cursor: 'pointer',
-                  fontWeight: 700, fontSize: '0.9rem'
-                }}
-              >
-                Eliminar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmEliminarAnimeModal
+        isOpen={!!confirmBiblModal}
+        onClose={() => setConfirmBiblModal(null)}
+        onConfirm={() => {
+          if (confirmBiblModal) {
+            eliminar(confirmBiblModal.animeId, confirmBiblModal.propietarioId, confirmBiblModal.listaNombre)
+            setConfirmBiblModal(null)
+          }
+        }}
+      />
     </Layout>
   )
 }

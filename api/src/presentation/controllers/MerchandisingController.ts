@@ -53,8 +53,8 @@ export class MerchandisingController {
       const skip = (page - 1) * limit
 
       let [items, total] = await Promise.all([
-        container.merchandisingRepo.buscar(q, categoria, anime, skip, limit),
-        container.merchandisingRepo.contar(q, categoria, anime),
+        container.merchandisingDataService.buscar(q, categoria, anime, skip, limit),
+        container.merchandisingDataService.contar(q, categoria, anime),
       ])
 
       // ── Fallback dinámico para mangas ────────────────────────────────────
@@ -75,9 +75,9 @@ export class MerchandisingController {
             // Persistir en BD para acelerar futuras consultas
             const inserted: typeof items = []
             for (const item of mangaItems) {
-              const exists = await container.merchandisingRepo.findByUrl(item.url)
+              const exists = await container.merchandisingDataService.findByUrl(item.url)
               if (!exists) {
-                const created = await container.merchandisingRepo.create({
+                const created = await container.merchandisingDataService.create({
                   animeTitulo: searchTerm.toLowerCase(),
                   titulo: item.titulo,
                   precio: item.precio || '',
@@ -132,7 +132,7 @@ export class MerchandisingController {
       }
 
       // 1. Buscar en BD primero
-      const dbItems = await container.merchandisingRepo.findPorAnime(anime, 'mangas', limit)
+      const dbItems = await container.merchandisingDataService.findPorAnime(anime, 'mangas', limit)
 
       // 2. Si la BD tiene suficientes, los devolvemos
       if (dbItems.length >= 5) {
@@ -151,7 +151,7 @@ export class MerchandisingController {
       for (const item of mangaItems) {
         if (existingUrls.has(item.url)) continue
         try {
-          const created = await container.merchandisingRepo.create({
+          const created = await container.merchandisingDataService.create({
             animeTitulo: anime.toLowerCase(),
             titulo: item.titulo,
             precio: item.precio || '',
@@ -180,7 +180,7 @@ export class MerchandisingController {
    */
   tendencias = async (req: Request, res: Response): Promise<void> => {
     try {
-      const { figuras, mangas, ropa } = await container.merchandisingRepo.findTendencias()
+      const { figuras, mangas, ropa } = await container.merchandisingDataService.findTendencias()
 
       // Interleave items (mix them up a bit)
       const tendencias = [...figuras]

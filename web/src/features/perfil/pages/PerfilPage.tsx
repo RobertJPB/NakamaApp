@@ -6,7 +6,7 @@ import { api } from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
 import { SEO } from '../../../components/shared/SEO'
 import { FollowListModal } from '../components/FollowListModal'
-import { getPixelSvgForLogro } from '../../../lib/achievements'
+import { getPixelSvgForLogro, sanitizeLogroSvg } from '../../../lib/achievements'
 import DOMPurify from 'dompurify'
 import styles from './PerfilPage.module.css'
 
@@ -200,7 +200,7 @@ export const PerfilPage: React.FC = () => {
                   <span 
                     title={`Logro destacado: ${perfil.logroDestacado.nombre}`}
                     style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '8px', verticalAlign: 'middle', width: 24, height: 24 }}
-                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPixelSvgForLogro(perfil.logroDestacado)) }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeLogroSvg(getPixelSvgForLogro(perfil.logroDestacado)) }}
                   />
                 )}
               </h1>

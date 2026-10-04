@@ -68,7 +68,7 @@ export class ResenaController {
         animeIdEnDb = anime.id
         externalId = anime.externalId
       } else if (animeIdEnDb) {
-        const anime = await container.animeRepo.findById(animeIdEnDb)
+        const anime = await container.animeDataService.findById(animeIdEnDb)
         if (anime) externalId = anime.externalId
       }
 
@@ -84,9 +84,8 @@ export class ResenaController {
         animeExternalId: externalId,
       })
 
-      // Evaluar logros de forma asíncrona
       import('../../application/services/EvaluadorLogrosService').then(({ evaluadorLogros }) => {
-        evaluadorLogros.evaluarLogros(req.userId!)
+        evaluadorLogros.evaluarLogros(req.userId!, container.logrosUseCases)
       })
 
       res.status(201).json(resena)
@@ -115,11 +114,11 @@ export class ResenaController {
   eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resena = await container.resenaRepo.findById(req.params.id)
+      const resena = await container.resenaDataService.findById(req.params.id)
       await container.eliminarResena.execute({ resenaId: req.params.id, usuarioId: req.userId })
 
       if (resena?.animeId) {
-        const anime = await container.animeRepo.findById(resena.animeId)
+        const anime = await container.animeDataService.findById(resena.animeId)
         if (anime) container.animeCache.delete(`detalle_exec_${anime.externalId}`)
       }
 
@@ -143,7 +142,7 @@ export class ResenaController {
       })
 
       if (resena?.animeId) {
-        const anime = await container.animeRepo.findById(resena.animeId)
+        const anime = await container.animeDataService.findById(resena.animeId)
         if (anime) container.animeCache.delete(`detalle_exec_${anime.externalId}`)
       }
 

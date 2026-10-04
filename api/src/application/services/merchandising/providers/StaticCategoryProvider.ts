@@ -1,9 +1,11 @@
 import { logger } from '../../../../utils/logger'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
-import { container } from '../../../../infrastructure/container'
+import { IMerchandisingRepository } from '../../../../domain/repositories/IMerchandisingRepository'
 
 export class StaticCategoryProvider implements MerchandisingProvider {
   readonly name = 'Nakama Shop'
+
+  constructor(private merchandisingRepo?: IMerchandisingRepository) {}
 
   async searchProducts(
     query: string,
@@ -19,7 +21,10 @@ export class StaticCategoryProvider implements MerchandisingProvider {
     const baseWords = title.split(' ').slice(0, 2).join(' ')
 
     try {
-      const items = await container.merchandisingRepo.findPorAnime(baseWords, undefined, limit * 2)
+      if (!this.merchandisingRepo) {
+        return []
+      }
+      const items = await this.merchandisingRepo.findPorAnime(baseWords, undefined, limit * 2)
 
       // Filtramos en memoria para asegurar que haya una coincidencia razonable bidireccional
       // Ej: "Attack on Titan" incluye a "Attack on Titan", y "Attack on Titan Season 2" incluye a "Attack on Titan"

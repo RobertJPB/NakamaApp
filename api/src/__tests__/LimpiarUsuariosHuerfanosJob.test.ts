@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { LimpiarUsuariosHuerfanosJob } from '../presentation/jobs/LimpiarUsuariosHuerfanosJob'
+import { LimpiarUsuariosHuerfanosJob } from '../infrastructure/jobs/LimpiarUsuariosHuerfanosJob'
 import { prisma } from '../infrastructure/database/prisma/client'
 
 vi.mock('../infrastructure/database/prisma/client', () => ({

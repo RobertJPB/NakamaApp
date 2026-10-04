@@ -4,6 +4,8 @@ import { authMiddleware, authOpcional } from '../../infrastructure/auth/Supabase
 import { validate, validateParams } from '../middlewares/validate.middleware'
 import {
   crearComunidadSchema,
+  unirseComunidadSchema,
+  responderSolicitudSchema,
   postFeedSchema,
   paramsIdSchema,
   paramsComunidadPubSchema,
@@ -39,6 +41,7 @@ router.post('/votar-encuesta', authMiddleware, validate(votarEncuestaSchema), ct
 
 // Rutas dinámicas con :id deben ir debajo
 router.get('/:id', validateParams(paramsIdSchema), ctrl.detalle)
+router.get('/:id/estado-membresia', authOpcional, validateParams(paramsIdSchema), ctrl.obtenerEstadoMembresia)
 router.get('/:id/publicaciones', authOpcional, validateParams(paramsIdSchema), ctrl.publicaciones)
 router.put(
   '/:id',
@@ -48,8 +51,16 @@ router.put(
   ctrl.editar
 )
 router.delete('/:id', authMiddleware, validateParams(paramsIdSchema), ctrl.eliminar)
-router.post('/:id/unirse', authMiddleware, validateParams(paramsIdSchema), ctrl.unirse)
+router.post('/:id/unirse', authMiddleware, validateParams(paramsIdSchema), validate(unirseComunidadSchema), ctrl.unirse)
 router.post('/:id/salir', authMiddleware, validateParams(paramsIdSchema), ctrl.salir)
+router.get('/:id/solicitudes', authMiddleware, validateParams(paramsIdSchema), ctrl.listarSolicitudes)
+router.post(
+  '/:id/solicitudes/responder',
+  authMiddleware,
+  validateParams(paramsIdSchema),
+  validate(responderSolicitudSchema),
+  ctrl.responderSolicitud
+)
 router.post(
   '/:id/publicar',
   authMiddleware,

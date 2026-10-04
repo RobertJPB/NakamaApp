@@ -1,4 +1,4 @@
-import { prisma } from '../../infrastructure/database/prisma/client'
+import { prisma } from '../database/prisma/client'
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
 import { env } from '../../config/env'
 import { logger } from '../../utils/logger'

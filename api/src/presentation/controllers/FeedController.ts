@@ -80,7 +80,7 @@ export class FeedController {
   getComments = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { tipo, id } = req.params
-      const blockedIds = req.userId ? await container.usuarioRepo.getBloqueados(req.userId) : []
+      const blockedIds = req.userId ? await container.usuarioDataService.getBloqueados(req.userId) : []
       const comentarios = await container.obtenerComentarios.execute(tipo, id, blockedIds)
       res.json(comentarios)
     } catch (err) {
@@ -93,7 +93,7 @@ export class FeedController {
       const { tipo, id } = req.params
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
       const limit = Number(req.query.limit) || 20
-      const blockedIds = req.userId ? await container.usuarioRepo.getBloqueados(req.userId) : []
+      const blockedIds = req.userId ? await container.usuarioDataService.getBloqueados(req.userId) : []
       const resultado = await container.obtenerComentariosPaginados.execute(tipo, id, cursor, limit, blockedIds)
       res.json(resultado)
     } catch (err) {

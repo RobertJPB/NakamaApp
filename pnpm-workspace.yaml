@@ -7,9 +7,11 @@ allowBuilds:
   '1': '@prisma/engines'
   '2': esbuild
   '3': prisma
+  '@firebase/util': set this to true or false
   '@prisma/client': true
   '@prisma/engines': true
   '@sentry/node-cpu-profiler': true
   esbuild: true
   prisma: true
+  protobufjs: set this to true or false
   puppeteer: true

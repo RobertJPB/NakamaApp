@@ -5,7 +5,7 @@ import { StripeService } from '../../application/services/pagos/StripeService'
 import { DomainError } from '../../domain/errors/DomainError'
 import { container } from '../../infrastructure/container'
 
-const stripeService = new StripeService(container.usuarioRepo)
+const stripeService = new StripeService(container.usuarioDataService)
 
 export class PagosController {
   crearCheckout = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -14,7 +14,7 @@ export class PagosController {
         throw new DomainError('No autenticado', 401)
       }
 
-      const usuario = await container.usuarioRepo.findById(req.userId)
+      const usuario = await container.usuarioDataService.findById(req.userId)
       if (!usuario || !usuario.email) throw new DomainError('Usuario no encontrado', 404)
 
       const url = await stripeService.crearCheckoutSession(req.userId, usuario.email)

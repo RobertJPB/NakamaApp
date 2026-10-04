@@ -9,7 +9,7 @@ export class RecordatorioController {
       const usuarioId = req.userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
 
-      const recordatorios = await container.recordatorioRepo.findActivosByUsuario(usuarioId)
+      const recordatorios = await container.recordatorioDataService.findActivosByUsuario(usuarioId)
       res.json(recordatorios)
     } catch (err: unknown) {
       logger.error({ err })
@@ -29,7 +29,7 @@ export class RecordatorioController {
         parsedDate = new Date(fechaEstreno)
       }
 
-      const resultado = await container.recordatorioRepo.toggleRecordatorio(usuarioId, {
+      const resultado = await container.recordatorioDataService.toggleRecordatorio(usuarioId, {
         externalId,
         titulo,
         imagenUrl,

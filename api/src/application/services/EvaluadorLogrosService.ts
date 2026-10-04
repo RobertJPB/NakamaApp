@@ -1,22 +1,31 @@
 import { logger } from '../../utils/logger'
-import { container } from '../../infrastructure/container'
+import { LogrosUseCases } from '../usecases/logros/LogrosUseCases'
 import { Server } from 'socket.io'
 
 export class EvaluadorLogrosService {
-  constructor(private io?: Server) {}
+  constructor(private logrosUseCases?: LogrosUseCases, private io?: Server) {}
 
   public setSocketServer(io: Server) {
     this.io = io
+  }
+
+  public setLogrosUseCases(logrosUseCases: LogrosUseCases) {
+    this.logrosUseCases = logrosUseCases
   }
 
   /**
    * Evalúa todos los logros de un usuario.
    * Si desbloquea alguno nuevo, lo guarda y emite un evento por WebSocket.
    */
-  async evaluarLogros(usuarioId: string) {
+  async evaluarLogros(usuarioId: string, customUseCases?: LogrosUseCases) {
+    const activeUseCases = customUseCases || this.logrosUseCases
+    if (!activeUseCases) {
+      logger.warn(`[EvaluadorLogros] LogrosUseCases no provisto para el usuario ${usuarioId}`)
+      return
+    }
     try {
-      const todosLosLogros = await container.logrosUseCases.obtenerTodosLosLogros()
-      const logrosUsuario = await container.logrosUseCases.obtenerLogrosUsuario(usuarioId)
+      const todosLosLogros = await activeUseCases.obtenerTodosLosLogros()
+      const logrosUsuario = await activeUseCases.obtenerLogrosUsuario(usuarioId)
 
       const logrosDesbloqueadosIds = new Set(
         logrosUsuario.filter((lu: any) => lu.desbloqueado).map((lu: any) => lu.id)
@@ -24,7 +33,7 @@ export class EvaluadorLogrosService {
 
       for (const logro of todosLosLogros) {
         if (!logrosDesbloqueadosIds.has(logro.id)) {
-          const desbloqueado = await container.logrosUseCases.verificarYOtorgarLogro(
+          const desbloqueado = await activeUseCases.verificarYOtorgarLogro(
             usuarioId,
             logro.condicion
           )

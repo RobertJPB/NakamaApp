@@ -7,7 +7,7 @@ export class NotificacionController {
   listar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const blockedIds = await container.usuarioRepo.getBloqueados(req.userId)
+      const blockedIds = await container.usuarioDataService.getBloqueados(req.userId)
       const notificaciones = await container.listarNotificaciones.execute(req.userId, blockedIds)
       res.json(notificaciones)
     } catch (err) {

@@ -53,12 +53,38 @@ export function useComunidadDetalle(id: string | undefined, seccion?: string) {
     enabled: !!id
   })
 
+  const { data: estadoMembresiaData } = useQuery({
+    queryKey: ['comunidad-estado-membresia', id],
+    queryFn: async () => {
+      if (!id) return { esMiembro: false, solicitudPendiente: false, miRol: null }
+      const res = await api.get(`/api/comunidades/${id}/estado-membresia`)
+      return res.data
+    },
+    enabled: !!id
+  })
+
+  const { data: solicitudesData } = useQuery({
+    queryKey: ['comunidad-solicitudes', id],
+    queryFn: async () => {
+      if (!id) return []
+      try {
+        const res = await api.get(`/api/comunidades/${id}/solicitudes`)
+        return Array.isArray(res.data) ? res.data : []
+      } catch {
+        return []
+      }
+    },
+    enabled: !!id && (miembrosData?.some((m: { usuario?: { id?: string }, rol?: string }) => m.rol === 'admin' || m.rol === 'moderador') ?? true)
+  })
+
   const cargando = isLoadingComunidad || isLoadingPublicaciones || isLoadingMiembros
 
   const invalidaDetalle = () => {
     queryClient.invalidateQueries({ queryKey: ['comunidad', id] })
     queryClient.invalidateQueries({ queryKey: ['comunidad-publicaciones', id] })
     queryClient.invalidateQueries({ queryKey: ['comunidad-miembros', id] })
+    queryClient.invalidateQueries({ queryKey: ['comunidad-solicitudes', id] })
+    queryClient.invalidateQueries({ queryKey: ['comunidad-estado-membresia', id] })
   }
 
   const publicarMutation = useMutation({
@@ -72,7 +98,16 @@ export function useComunidadDetalle(id: string | undefined, seccion?: string) {
   })
 
   const unirseMutation = useMutation({
-    mutationFn: async () => api.post(`/api/comunidades/${id}/unirse`),
+    mutationFn: async (conInvitacion?: boolean) => {
+      const res = await api.post(`/api/comunidades/${id}/unirse`, { conInvitacion })
+      return res.data
+    },
+    onSuccess: invalidaDetalle
+  })
+
+  const responderSolicitudMutation = useMutation({
+    mutationFn: async ({ solicitudId, aceptar }: { solicitudId: string, aceptar: boolean }) =>
+      api.post(`/api/comunidades/${id}/solicitudes/responder`, { solicitudId, aceptar }),
     onSuccess: invalidaDetalle
   })
 
@@ -101,9 +136,12 @@ export function useComunidadDetalle(id: string | undefined, seccion?: string) {
     comunidad: comunidad ?? null, 
     publicaciones: publicacionesData ?? [], 
     miembros: miembrosData ?? [], 
+    solicitudes: solicitudesData ?? [],
+    estadoMembresia: estadoMembresiaData ?? { esMiembro: false, solicitudPendiente: false, miRol: null },
     cargando, 
     publicar: (datos: Record<string, unknown>) => publicarMutation.mutateAsync(datos),
-    unirse: () => unirseMutation.mutateAsync(),
+    unirse: (conInvitacion?: boolean) => unirseMutation.mutateAsync(conInvitacion),
+    responderSolicitud: (solicitudId: string, aceptar: boolean) => responderSolicitudMutation.mutateAsync({ solicitudId, aceptar }),
     salir: () => salirMutation.mutateAsync(),
     votar: (opcionId: string) => votarMutation.mutateAsync(opcionId),
     expulsar: (usuarioId: string, banear = false) => expulsarMutation.mutateAsync({ usuarioId, banear }),

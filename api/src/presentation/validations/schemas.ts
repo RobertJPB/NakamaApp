@@ -64,6 +64,16 @@ export const crearComunidadSchema = z.object({
   imagenUrl: safeUrl.optional().or(z.literal('')),
   bannerUrl: safeUrl.optional().or(z.literal('')),
   tipo: z.string().optional(),
+  esPrivada: z.boolean().optional(),
+})
+
+export const unirseComunidadSchema = z.object({
+  conInvitacion: z.boolean().optional(),
+})
+
+export const responderSolicitudSchema = z.object({
+  solicitudId: z.string().uuid('ID de solicitud inválido'),
+  aceptar: z.boolean(),
 })
 
 export const comentarioSchema = z.object({

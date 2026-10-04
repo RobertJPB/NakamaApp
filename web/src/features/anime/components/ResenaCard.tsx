@@ -4,7 +4,7 @@ import { api }             from '../../../lib/axios'
 import styles              from './ResenaCard.module.css'
 import { Star, StarHalf, Lock, MoreHorizontal, Pencil, Trash2, AlertTriangle } from 'lucide-react'
 import { Link }            from 'react-router-dom'
-import { getPixelSvgForLogro } from '../../../lib/achievements'
+import { getPixelSvgForLogro, sanitizeLogroSvg } from '../../../lib/achievements'
 import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions'
 import { useAuth } from '../../../hooks/useAuth'
 import { ReviewModal } from './ReviewModal'
@@ -123,7 +123,7 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
                 <span 
                   style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 14, height: 14 }}
                   title={resena.usuario.logroDestacado.nombre}
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPixelSvgForLogro(resena.usuario.logroDestacado)) }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeLogroSvg(getPixelSvgForLogro(resena.usuario.logroDestacado)) }}
                 />
               )}
             </Link>

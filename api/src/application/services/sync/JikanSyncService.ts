@@ -1,11 +1,17 @@
 import { logger } from '../../../utils/logger'
-import { container } from '../../../infrastructure/container'
+import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
 
 export class JikanSyncService {
+  constructor(private animeRepo?: IAnimeRepository) {}
+
   /**
    * Sincroniza los animes actualmente en emisión (Temporada Actual) desde Jikan API.
    */
-  async syncTemporadaActual(): Promise<{ agregados: number; actualizados: number }> {
+  async syncTemporadaActual(repo?: IAnimeRepository): Promise<{ agregados: number; actualizados: number }> {
+    const activeRepo = repo || this.animeRepo
+    if (!activeRepo) {
+      throw new Error('[JikanSyncService] IAnimeRepository de datos no provisto')
+    }
     logger.info('[JikanSyncService] Iniciando sincronización de temporada actual...')
 
     let page = 1
@@ -46,7 +52,7 @@ export class JikanSyncService {
           const tipo = item.type || 'TV'
           const estudio = item.studios?.[0]?.name || null
 
-          const { operacion } = await container.animeRepo.upsertFromJikan(externalId, {
+          const { operacion } = await activeRepo.upsertFromJikan(externalId, {
             titulo,
             tituloJapones,
             imagenUrl,

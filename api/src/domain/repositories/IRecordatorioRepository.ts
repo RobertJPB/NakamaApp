@@ -1,4 +1,4 @@
-import { RecordatorioEstreno } from '@prisma/client'
+import { RecordatorioEstreno } from '../entities/RecordatorioEstreno'
 
 export interface IRecordatorioRepository {
   findActivosByUsuario(usuarioId: string): Promise<RecordatorioEstreno[]>

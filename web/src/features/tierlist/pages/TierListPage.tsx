@@ -7,6 +7,9 @@ import styles from './TierListPage.module.css'
 import html2canvas from 'html2canvas'
 import { useAuth } from '../../../hooks/useAuth'
 import { CompartirTierListModal } from '../components/CompartirTierListModal'
+import { GuardarPlantillaModal } from '../components/GuardarPlantillaModal'
+import { PlantillasGrid } from '../components/PlantillasGrid'
+import { TierListSidebar } from '../components/TierListSidebar'
 import { uploadToStorage } from '../../../lib/uploadToStorage'
 
 interface TierItem {
@@ -420,306 +423,63 @@ export const TierListPage: React.FC = () => {
               )}
             </div>
 
-            <div className={styles.tierBoard} ref={boardRef}>
-              {tiers.map((tier) => (
-                <div
-                  id={`tier-${tier.id}`}
-                  key={tier.id}
-                  className={styles.tierRow}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={(e) => handleDrop(e, tier.id)}
-                >
-                  <div className={styles.tierLabel} style={{ backgroundColor: tier.color }}>
-                    <span
-                      contentEditable
-                      suppressContentEditableWarning
-                      className={styles.tierLabelEditable}
-                      onBlur={(e) => {
-                        const val = e.currentTarget.textContent || '';
-                        setTiers(prev => prev.map(t => t.id === tier.id ? { ...t, label: val } : t));
-                      }}
-                    >
-                      {tier.label}
-                    </span>
-                  </div>
-                  <div className={styles.tierContent}>
-                    {tier.items.map(item => (
-                      <div
-                        data-item-key={itemKey(item)}
-                        key={itemKey(item)}
-                        className={`${styles.animeCard} ${
-                          dragOverItemInfo?.id === itemKey(item)
-                            ? dragOverItemInfo.position === 'left' ? styles.dragIndicatorLeft : styles.dragIndicatorRight
-                            : ''
-                        }`}
-                        draggable
-                        onDragStart={(e) => handleDragStart(e, item, tier.id)}
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation(); 
-                          const rect = e.currentTarget.getBoundingClientRect();
-                          const x = e.clientX - rect.left;
-                          const position = x < rect.width / 2 ? 'left' : 'right';
-                          setDragOverItemInfo({ id: itemKey(item), tierId: tier.id, position });
-                        }}
-                        onDragLeave={() => {}}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleDrop(e, tier.id);
-                        }}
-                        title={item.titulo + (item.animeTitulo ? ` (${item.animeTitulo})` : '')}
-                      >
-                        {item.imagenUrl && (
-                          <img 
-                            src={getImageUrl(item.imagenUrl)} 
-                            alt={item.titulo} 
-                            crossOrigin="anonymous" 
-                            className={styles.animeImg}
-                            onError={(e) => { 
-                              if (e.currentTarget.src !== item.imagenUrl && !item.imagenUrl.startsWith('data:')) {
-                                e.currentTarget.removeAttribute('crossOrigin');
-                                e.currentTarget.src = item.imagenUrl;
-                              } else {
-                                e.currentTarget.style.display = 'none'; 
-                              }
-                            }} 
-                          />
-                        )}
-                        <span className={styles.animeFallbackText}>{item.titulo}</span>
-                        <button className={styles.removeBtn} onClick={() => removeItem(item)}>
-                          <X size={12} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <TierBoard
+              tiers={tiers}
+              setTiers={setTiers}
+              boardRef={boardRef}
+              dragOverItemInfo={dragOverItemInfo}
+              setDragOverItemInfo={setDragOverItemInfo}
+              handleDragOver={handleDragOver}
+              handleDragLeave={handleDragLeave}
+              handleDrop={handleDrop}
+              handleDragStart={handleDragStart}
+              removeItem={removeItem}
+              getImageUrl={getImageUrl}
+              itemKey={itemKey}
+            />
 
-            {/* Plantillas de la Comunidad */}
-            <div className={styles.plantillasSeccion}>
-              <h2 className={styles.plantillasTitulo}>Plantillas de la Comunidad</h2>
-              {plantillas.length === 0 ? (
-                <p style={{ color: 'var(--color-texto-muted)', fontSize: 14 }}>Aún no hay plantillas guardadas.</p>
-              ) : (
-                <div className={styles.plantillasGrid}>
-                  {plantillas.map((p: { id: string, nombre: string, usuarioId: string, usuario: { username: string }, datos: string | { filas?: { items?: { imagenUrl?: string }[] }[], pozo?: { imagenUrl?: string }[], coverImage?: string } }) => {
-                    let imagenDestacada = null
-                    try {
-                      const d = typeof p.datos === 'string' ? JSON.parse(p.datos) : p.datos
-                      if (d.coverImage) {
-                        imagenDestacada = d.coverImage
-                      } else {
-                        const items = [...(d.pozo || []), ...(d.filas || d || []).flatMap((f: { items?: unknown[] }) => f.items || [])]
-                        imagenDestacada = items.find((i: { imagenUrl?: string } | undefined) => i && i.imagenUrl)?.imagenUrl || null
-                      }
-                    } catch {
-                      // ignore parse errors
-                    }
-
-                    return (
-                      <div role="button" tabIndex={0} key={p.id} className={styles.plantillaCard} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => cargarPlantilla(p.datos)}>
-                        {usuario && usuario.id === p.usuarioId && (
-                          <div className={styles.plantillaOptions}>
-                            <button 
-                              className={styles.btnOptions} 
-                              onClick={(e) => { e.stopPropagation(); setOpenDropdownId(openDropdownId === p.id ? null : p.id) }}
-                            >
-                              <MoreVertical size={16} />
-                            </button>
-                            {openDropdownId === p.id && (
-                              <div className={styles.dropdownMenu}>
-                                <button className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`} onClick={(e) => handleEliminarPlantilla(p.id, e)}>
-                                  <Trash2 size={14} /> Eliminar
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                        <div className={styles.plantillaPortada}>
-                          {imagenDestacada ? (
-                            <img 
-                              src={imagenDestacada.startsWith('data:') ? imagenDestacada : `/api/animes/proxy-image?url=${encodeURIComponent(imagenDestacada)}`} 
-                              alt={p.nombre} 
-                              loading="lazy" 
-                              crossOrigin="anonymous" 
-                            />
-                          ) : (
-                            <div className={styles.plantillaFallback}><Tv size={32} /></div>
-                          )}
-                        </div>
-                        <div className={styles.plantillaInfo}>
-                          <h4 className={styles.plantillaName}>{p.nombre}</h4>
-                          <span className={styles.plantillaAuthor}>Por @{p.usuario.username}</span>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
+            <PlantillasGrid
+              plantillas={plantillas}
+              usuario={usuario}
+              openDropdownId={openDropdownId}
+              setOpenDropdownId={setOpenDropdownId}
+              handleEliminarPlantilla={handleEliminarPlantilla}
+              cargarPlantilla={cargarPlantilla}
+            />
           </div>
 
-          {/* Zona de Búsqueda y Pozo */}
-          <div className={styles.sidebar}>
-            <div className={styles.searchBox}>
-              <Search size={16} className={styles.searchIcon} />
-              <input
-                type="text"
-                placeholder="Buscar animes o personajes..."
-                className={styles.searchInput}
-                value={busqueda}
-                onChange={handleSearch}
-                maxLength={60}
-                autoComplete="off"
-                autoCapitalize="off"
-                aria-label="Buscar animes o personajes"
-              />
-              {buscando && (
-                <span className={styles.searchSpinner} title="Buscando...">
-                  <span className={styles.spinner} />
-                </span>
-              )}
-            </div>
-
-            {queryValida && (hasResults || buscando) && (
-              <div className={`${styles.searchResults} ${buscando ? styles.searchResultsLoading : ''}`}>
-                {buscando && personajesRes.length === 0 && animesRes.length === 0 && (
-                  <div className={styles.searchStatus}>
-                    <span className={styles.spinner} /> Buscando "{debouncedBusqueda.trim()}"...
-                  </div>
-                )}
-                {!buscando && !hasResults && (
-                  <div className={styles.searchStatus}>
-                    Sin resultados para "{debouncedBusqueda.trim()}"
-                  </div>
-                )}
-                {personajesRes.length > 0 && (
-                  <>
-                    <div className={styles.resultSection}>
-                      <User size={12} /> Personajes
-                    </div>
-                    {personajesRes.map((res: any) => (
-                      <div role="button" tabIndex={0} key={`char_${res.externalId}`} className={styles.resultItem} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => handleAddItem(res)}>
-                        <img src={res.imagenUrl} alt={res.titulo} className={`${styles.resultImg} ${styles.resultImgChar}`} />
-                        <div>
-                          <span className={styles.resultTitle}>{res.titulo}</span>
-                          {res.animeTitulo && (
-                            <span className={styles.resultAnime}>{res.animeTitulo}</span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </>
-                )}
-                {animesRes.length > 0 && (
-                  <>
-                    <div className={styles.resultSection}>
-                      <Tv size={12} /> Animes
-                    </div>
-                    {animesRes.map((res: TierItem) => (
-                      <div role="button" tabIndex={0} key={res.externalId} className={styles.resultItem} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => handleAddItem(res)}>
-                        <img src={res.imagenUrl} alt={res.titulo} className={styles.resultImg} />
-                        <span className={styles.resultTitle}>{res.titulo}</span>
-                      </div>
-                    ))}
-                  </>
-                )}
-              </div>
-            )}
-
-            <div className={styles.poolHeader}>
-              <h3 className={styles.poolTitle}>
-                Disponibles (Arrastra desde aquí)
-              </h3>
-              <button 
-                onClick={() => fileInputRef.current?.click()} 
-                className={styles.btnImportar}
-              >
-                <Upload size={14} /> Importar
-              </button>
-              <input 
-                type="file" 
-                ref={fileInputRef} 
-                onChange={handleImageImport} 
-                accept="image/*" 
-                style={{ display: 'none' }} 
-              />
-            </div>
-
-            <div
-              className={styles.pool}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={(e) => handleDrop(e, 'pool')}
-            >
-              {pool.length === 0 && <span style={{ color: 'var(--color-texto-muted)', fontSize: '12px', padding: '8px' }}>Busca animes o personajes para añadirlos aquí.</span>}
-              {pool.map(item => (
-                <div
-                  key={itemKey(item)}
-                  className={styles.animeCard}
-                  draggable
-                  onDragStart={(e) => handleDragStart(e, item, 'pool')}
-                  title={item.titulo + (item.animeTitulo ? ` (${item.animeTitulo})` : '')}
-                >
-                  {item.imagenUrl && (
-                    <img 
-                      src={getImageUrl(item.imagenUrl)} 
-                      alt={item.titulo} 
-                      crossOrigin="anonymous" 
-                      className={styles.animeImg} 
-                      onError={(e) => { 
-                        if (e.currentTarget.src !== item.imagenUrl && !item.imagenUrl.startsWith('data:')) {
-                          e.currentTarget.removeAttribute('crossOrigin');
-                          e.currentTarget.src = item.imagenUrl;
-                        } else {
-                          e.currentTarget.style.display = 'none'; 
-                        }
-                      }}
-                    />
-                  )}
-                  <span className={styles.animeFallbackText}>{item.titulo}</span>
-                  <button className={styles.removeBtn} onClick={() => removeItem(item)}>
-                    <X size={12} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+          <TierListSidebar
+            busqueda={busqueda}
+            handleSearch={handleSearch}
+            buscando={buscando}
+            queryValida={queryValida}
+            hasResults={hasResults}
+            debouncedBusqueda={debouncedBusqueda}
+            personajesRes={personajesRes}
+            animesRes={animesRes}
+            handleAddItem={handleAddItem}
+            pool={pool}
+            handleDragOver={handleDragOver}
+            handleDragLeave={handleDragLeave}
+            handleDrop={handleDrop}
+            handleDragStart={handleDragStart}
+            removeItem={removeItem}
+            fileInputRef={fileInputRef}
+            handleImageImport={handleImageImport}
+            getImageUrl={getImageUrl}
+            itemKey={itemKey}
+          />
         </div>
       </div>
 
-      {/* Modal Guardar Plantilla */}
-      {modalAbierto && (
-        <div role="button" tabIndex={0} className={styles.modalOverlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => setModalAbierto(false)}>
-          <div role="button" tabIndex={0} className={styles.modalContent} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={e => e.stopPropagation()}>
-            <h3>Guardar Plantilla</h3>
-            <p style={{ fontSize: 14, color: 'var(--color-texto-suave)', marginBottom: 16 }}>
-              Dale un nombre a tu plantilla para que otros puedan usarla.
-            </p>
-            <input
-              type="text"
-              placeholder="Ej: Personajes de Jujutsu Kaisen"
-              className={styles.modalInput}
-              value={nombrePlantilla}
-              onChange={e => setNombrePlantilla(e.target.value)}
-              autoFocus
-            />
-            <div className={styles.modalActions}>
-              <button className={styles.btnCancel} onClick={() => setModalAbierto(false)}>Cancelar</button>
-              <button 
-                className={styles.btnSubmit} 
-                onClick={handleGuardarPlantilla} 
-                disabled={!nombrePlantilla.trim() || guardando}
-              >
-                {guardando ? 'Guardando...' : <><Check size={16}/> Guardar</>}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <GuardarPlantillaModal
+        isOpen={modalAbierto}
+        onClose={() => setModalAbierto(false)}
+        nombrePlantilla={nombrePlantilla}
+        setNombrePlantilla={setNombrePlantilla}
+        guardando={guardando}
+        onGuardar={handleGuardarPlantilla}
+      />
 
       <CompartirTierListModal 
         isOpen={modalCompartirAbierto}

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Search, Sliders, Bell, Menu, X, Library, Table2, Settings, Trophy, LogOut, BarChart2, Calendar, Crown, ShoppingBag } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
-import { getPixelSvgForLogro } from '../../lib/achievements'
+import { getPixelSvgForLogro, sanitizeLogroSvg } from '../../lib/achievements'
 import DOMPurify from 'dompurify'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotificaciones } from '../../hooks/useNotificaciones'
@@ -420,7 +420,7 @@ export const Header: React.FC = () => {
                         <span 
                           style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 16, height: 16 }}
                           title={((usuario as Record<string, unknown>).logroDestacado as { nombre: string }).nombre}
-                          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPixelSvgForLogro((usuario as Record<string, unknown>).logroDestacado as { id?: string; nombre?: string; icono?: string })) }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeLogroSvg(getPixelSvgForLogro((usuario as Record<string, unknown>).logroDestacado as { id?: string; nombre?: string; icono?: string })) }}
                         />
                       )}
                     </p>

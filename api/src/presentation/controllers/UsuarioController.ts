@@ -7,7 +7,7 @@ export class UsuarioController {
   me = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const usuario = await container.usuarioRepo.findByIdRaw(req.userId)
+      const usuario = await container.usuarioDataService.findByIdRaw(req.userId)
       if (!usuario) throw new DomainError('Usuario no encontrado', 404)
       res.json(usuario)
     } catch (err) {
@@ -17,7 +17,7 @@ export class UsuarioController {
 
   perfil = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const usuario = await container.usuarioRepo.findPerfilPorUsername(req.params.username)
+      const usuario = await container.usuarioDataService.findPerfilPorUsername(req.params.username)
       if (!usuario) throw new DomainError('Usuario no encontrado', 404)
 
       // Un perfil bloqueado (en cualquier dirección) se comporta como inexistente
@@ -27,7 +27,7 @@ export class UsuarioController {
 
       let esSeguido = false
       if (req.userId) {
-        const estado = await container.usuarioRepo.obtenerEstadoSeguimiento(req.userId, usuario.id)
+        const estado = await container.usuarioDataService.obtenerEstadoSeguimiento(req.userId, usuario.id)
         esSeguido = estado === 'aceptado'
       }
 
@@ -83,7 +83,7 @@ export class UsuarioController {
   seguidores = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params
-      const seguidores = await container.usuarioRepo.findSeguidores(id)
+      const seguidores = await container.usuarioDataService.findSeguidores(id)
       res.json({ usuarioId: id, usuarios: seguidores.map((s: any) => s.seguidor) })
     } catch (err) {
       next(err)
@@ -93,7 +93,7 @@ export class UsuarioController {
   siguiendo = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params
-      const siguiendo = await container.usuarioRepo.findSiguiendo(id)
+      const siguiendo = await container.usuarioDataService.findSiguiendo(id)
       res.json({ usuarioId: id, usuarios: siguiendo.map((s: any) => s.seguido) })
     } catch (err) {
       next(err)
@@ -104,7 +104,7 @@ export class UsuarioController {
       const q = String(req.query.q ?? '').trim()
       if (q.length < 2) return res.json([])
 
-      const usuarios = await container.usuarioRepo.buscarUsuarios(q)
+      const usuarios = await container.usuarioDataService.buscarUsuarios(q)
 
       res.json(usuarios)
     } catch (err) {
@@ -121,11 +121,11 @@ export class UsuarioController {
 
       if (req.userId) {
         excludedIds.push(req.userId)
-        excludedIds.push(...(await container.usuarioRepo.findSeguidoIds(req.userId)))
+        excludedIds.push(...(await container.usuarioDataService.findSeguidoIds(req.userId)))
       }
 
       const all = req.query.all === 'true'
-      let sugeridos = await container.usuarioRepo.findSugeridos(excludedIds, all ? 50 : 4)
+      let sugeridos = await container.usuarioDataService.findSugeridos(excludedIds, all ? 50 : 4)
 
       res.json(all ? { usuarios: sugeridos } : sugeridos)
     } catch (err) {
@@ -136,13 +136,13 @@ export class UsuarioController {
   actividad = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const username = req.params.username
-      const usuario = await container.usuarioRepo.findByUsername(username)
+      const usuario = await container.usuarioDataService.findByUsername(username)
       if (!usuario) throw new DomainError('Usuario no encontrado', 404)
 
       const limit = Number(req.query.limit) || 20
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
 
-      const { publicaciones, resenas } = await container.usuarioRepo.findActividad(
+      const { publicaciones, resenas } = await container.usuarioDataService.findActividad(
         usuario.id,
         req.userId,
         cursor,
@@ -242,7 +242,7 @@ export class UsuarioController {
 
       const { fcmToken, plataforma, modelo } = req.body
 
-      const result = await container.usuarioRepo.upsertDispositivo(
+      const result = await container.usuarioDataService.upsertDispositivo(
         userId,
         fcmToken,
         plataforma,

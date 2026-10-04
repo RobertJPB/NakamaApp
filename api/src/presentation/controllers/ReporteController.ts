@@ -7,7 +7,7 @@ export class ReporteController {
   crear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const reporte = await container.crearReporte.execute({
+      const reporte = await container.crearDataServicerte.execute({
         reportadorId: req.userId,
         reportadoId: req.body.reportadoId,
         tipoContenido: req.body.tipoContenido,
@@ -24,12 +24,12 @@ export class ReporteController {
   listar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const admin = await container.usuarioRepo.findById(req.userId)
+      const admin = await container.usuarioDataService.findById(req.userId)
       if (!admin || (admin.role !== 'ADMIN' && admin.role !== 'MOD')) {
         throw new DomainError('Acceso denegado', 403)
       }
 
-      const reportes = await container.listarReportes.execute({
+      const reportes = await container.listarDataServicertes.execute({
         estado: req.query.estado as string,
       })
       res.json(reportes)
@@ -42,7 +42,7 @@ export class ReporteController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
 
-      const reporte = await container.resolverReporte.execute({
+      const reporte = await container.resolverDataServicerte.execute({
         adminId: req.userId,
         reporteId: req.params.id,
         estado: req.body.estado,

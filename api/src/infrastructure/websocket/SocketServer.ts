@@ -90,8 +90,36 @@ export class SocketServer {
   /**
    * Emite un evento a una sala específica (ej. un usuario)
    */
-  public emitToUser(userId: string, event: string, data: unknown) {
+  public emitToUser(userId: string, event: string, data: any) {
     this.io.to(`user_${userId}`).emit(event, data)
+
+    // Si es una notificación, disparamos también Push a sus dispositivos
+    if (event === 'nueva_notificacion') {
+      this.sendPushFallback(userId, data)
+    }
+  }
+
+  private async sendPushFallback(userId: string, noti: any) {
+    try {
+      // Importamos dinámicamente para evitar dependencias circulares tempranas
+      const { prisma } = await import('../database/prisma/client')
+      const { firebaseService } = await import('../services/FirebaseService')
+      
+      const dispositivos = await prisma.dispositivo.findMany({
+        where: { usuarioId: userId }
+      })
+      
+      const tokens = dispositivos.map(d => d.fcmToken)
+      if (tokens.length > 0) {
+        await firebaseService.sendPushNotificationToUser(
+          tokens,
+          'Nueva Notificación en Nakama',
+          noti.mensaje || 'Tienes una nueva notificación'
+        )
+      }
+    } catch (error) {
+      logger.error({ error }, 'Error al enviar Push Fallback en SocketServer')
+    }
   }
 }
 

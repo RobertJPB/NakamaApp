@@ -15,6 +15,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
       tipo: raw.tipo,
       referenciaId: raw.referenciaId ?? undefined,
       esOficial: raw.esOficial,
+      esPrivada: raw.esPrivada ?? false,
       totalMiembros: raw.totalMiembros,
       creadoPor: raw.creadoPor ?? undefined,
       creadoEn: raw.creadoEn,
@@ -53,6 +54,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         bannerUrl: data.bannerUrl,
         tipo: data.tipo!,
         referenciaId: data.referenciaId,
+        esPrivada: data.esPrivada ?? false,
         creadoPor: data.creadoPor,
         totalMiembros: data.creadoPor ? 1 : 0,
       },
@@ -74,6 +76,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         imagenUrl: data.imagenUrl,
         bannerUrl: data.bannerUrl,
         tipo: data.tipo,
+        esPrivada: data.esPrivada !== undefined ? data.esPrivada : undefined,
       },
     })
     return this.mapear(raw)
@@ -83,7 +86,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     await prisma.comunidad.delete({ where: { id } })
   }
 
-  async unirse(usuarioId: string, comunidadId: string): Promise<void> {
+  async unirse(usuarioId: string, comunidadId: string, conInvitacion = false): Promise<{ estado: 'unido' | 'pendiente' }> {
     const isBanned = await prisma.comunidadBaneo.findUnique({
       where: {
         comunidadId_usuarioId: {
@@ -98,16 +101,131 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     }
 
     const yaEs = await this.esMiembro(usuarioId, comunidadId)
-    if (!yaEs) {
-      await prisma.$transaction([
-        prisma.miembro.create({
-          data: { usuarioId, comunidadId },
-        }),
-        prisma.comunidad.update({
-          where: { id: comunidadId },
-          data: { totalMiembros: { increment: 1 } },
-        }),
-      ])
+    if (yaEs) {
+      return { estado: 'unido' }
+    }
+
+    const comunidad = await prisma.comunidad.findUnique({ where: { id: comunidadId } })
+    if (!comunidad) {
+      throw new DomainError('Comunidad no encontrada', 404)
+    }
+
+    // Si la comunidad es privada y NO viene por enlace de invitación, crear solicitud pendiente
+    if (comunidad.esPrivada && !conInvitacion) {
+      await prisma.comunidadSolicitud.upsert({
+        where: { comunidadId_usuarioId: { comunidadId, usuarioId } },
+        update: { estado: 'pendiente' },
+        create: { comunidadId, usuarioId, estado: 'pendiente' },
+      })
+      return { estado: 'pendiente' }
+    }
+
+    // Si es pública o entra con enlace de invitación, unir directamente
+    await prisma.$transaction([
+      prisma.miembro.create({
+        data: { usuarioId, comunidadId },
+      }),
+      prisma.comunidad.update({
+        where: { id: comunidadId },
+        data: { totalMiembros: { increment: 1 } },
+      }),
+      prisma.comunidadSolicitud.deleteMany({
+        where: { comunidadId, usuarioId },
+      }),
+    ])
+
+    return { estado: 'unido' }
+  }
+
+  async listarSolicitudes(comunidadId: string, adminId: string): Promise<Record<string, unknown>[]> {
+    const miMiembro = await prisma.miembro.findUnique({
+      where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
+    })
+    if (!miMiembro || (miMiembro.rol !== 'admin' && miMiembro.rol !== 'moderador')) {
+      throw new DomainError('No tienes permisos para ver solicitudes', 403)
+    }
+
+    const solicitudes = await prisma.comunidadSolicitud.findMany({
+      where: { comunidadId, estado: 'pendiente' },
+      include: {
+        usuario: { select: { id: true, username: true, nombreDisplay: true, avatarUrl: true } },
+      },
+      orderBy: { creadoEn: 'desc' },
+    })
+
+    return solicitudes
+  }
+
+  async responderSolicitud(
+    comunidadId: string,
+    solicitudId: string,
+    adminId: string,
+    aceptar: boolean
+  ): Promise<void> {
+    const miMiembro = await prisma.miembro.findUnique({
+      where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
+    })
+    if (!miMiembro || (miMiembro.rol !== 'admin' && miMiembro.rol !== 'moderador')) {
+      throw new DomainError('No tienes permisos para gestionar solicitudes', 403)
+    }
+
+    const solicitud = await prisma.comunidadSolicitud.findUnique({
+      where: { id: solicitudId },
+    })
+    if (!solicitud || solicitud.comunidadId !== comunidadId) {
+      throw new DomainError('Solicitud no encontrada', 404)
+    }
+
+    if (aceptar) {
+      const yaEs = await this.esMiembro(solicitud.usuarioId, comunidadId)
+      if (!yaEs) {
+        await prisma.$transaction([
+          prisma.miembro.create({
+            data: { usuarioId: solicitud.usuarioId, comunidadId },
+          }),
+          prisma.comunidad.update({
+            where: { id: comunidadId },
+            data: { totalMiembros: { increment: 1 } },
+          }),
+          prisma.comunidadSolicitud.update({
+            where: { id: solicitudId },
+            data: { estado: 'aceptada' },
+          }),
+        ])
+      } else {
+        await prisma.comunidadSolicitud.delete({ where: { id: solicitudId } })
+      }
+    } else {
+      await prisma.comunidadSolicitud.update({
+        where: { id: solicitudId },
+        data: { estado: 'rechazada' },
+      })
+    }
+  }
+
+  async obtenerEstadoMembresia(
+    usuarioId: string | undefined,
+    comunidadId: string
+  ): Promise<{ esMiembro: boolean; solicitudPendiente: boolean; miRol: string | null }> {
+    if (!usuarioId) {
+      return { esMiembro: false, solicitudPendiente: false, miRol: null }
+    }
+
+    const miembro = await prisma.miembro.findUnique({
+      where: { usuarioId_comunidadId: { usuarioId, comunidadId } },
+    })
+    if (miembro) {
+      return { esMiembro: true, solicitudPendiente: false, miRol: miembro.rol }
+    }
+
+    const solicitud = await prisma.comunidadSolicitud.findUnique({
+      where: { comunidadId_usuarioId: { comunidadId, usuarioId } },
+    })
+
+    return {
+      esMiembro: false,
+      solicitudPendiente: solicitud?.estado === 'pendiente',
+      miRol: null,
     }
   }
 

@@ -163,12 +163,11 @@ export class BibliotecaController {
         notasPrivadas: notasPrivadas,
       })
 
-      const animeDb = await container.animeRepo.findById(animeIdEnDb)
+      const animeDb = await container.animeDataService.findById(animeIdEnDb)
       if (animeDb?.externalId) container.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
 
-      // Evaluar logros de forma asíncrona
       import('../../application/services/EvaluadorLogrosService').then(({ evaluadorLogros }) => {
-        evaluadorLogros.evaluarLogros(targetUserId)
+        evaluadorLogros.evaluarLogros(targetUserId, container.logrosUseCases)
       })
 
       res.status(201).json(entrada)
@@ -233,7 +232,7 @@ export class BibliotecaController {
         animeId: animeIdEnDb,
       })
 
-      const animeDb = await container.animeRepo.findById(animeIdEnDb)
+      const animeDb = await container.animeDataService.findById(animeIdEnDb)
       if (animeDb?.externalId) container.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
 
       res.status(204).send()
@@ -248,7 +247,7 @@ export class BibliotecaController {
       const { animeId } = req.params
       const resultado = await container.toggleFavoritoBiblioteca.execute(animeId, req.userId)
 
-      const animeDb = await container.animeRepo.findById(animeId)
+      const animeDb = await container.animeDataService.findById(animeId)
       if (animeDb?.externalId) container.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
 
       res.json(resultado)

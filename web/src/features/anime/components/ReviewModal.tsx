@@ -6,6 +6,7 @@ import styles from './ReviewModal.module.css'
 import { useBusqueda } from '../../../hooks/useAnime'
 import { useAuth } from '../../../hooks/useAuth'
 import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
+import { EncuestaTab } from './EncuestaTab'
 
 export interface ReviewModalAnime {
   id?: string;
@@ -443,62 +444,15 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
 
         {/* CONTENIDO ENCUESTA */}
         {tab === 'encuesta' && (
-          <>
-            <div className={styles.composeBody}>
-              <div className={styles.formColFull}>
-                <div className={styles.inputGroup}>
-                  <label>Pregunta</label>
-                  <input
-                    type="text"
-                    autoFocus
-                    placeholder="¿Cuál es tu personaje favorito de Chainsaw Man?"
-                    className={styles.temaInput}
-                    value={pregunta}
-                    onChange={e => setPregunta(e.target.value)}
-                  />
-                </div>
-
-                <div className={styles.inputGroup} style={{ marginTop: 16 }}>
-                  <label>Opciones</label>
-                  {opciones.map((op, i) => (
-                    <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'center' }}>
-                      <input
-                        type="text"
-                        placeholder={`Opción ${i + 1}`}
-                        className={styles.temaInput}
-                        value={op}
-                        onChange={e => {
-                          const next = [...opciones]
-                          next[i] = e.target.value
-                          setOpciones(next)
-                        }}
-                      />
-                      {opciones.length > 2 && (
-                        <button
-                          className={styles.changeAnimeBtn}
-                          onClick={() => setOpciones(opciones.filter((_, idx) => idx !== i))}
-                        >✕</button>
-                      )}
-                    </div>
-                  ))}
-                  {opciones.length < 4 && (
-                    <button
-                      className={styles.changeAnimeBtn}
-                      style={{ marginTop: 4 }}
-                      onClick={() => setOpciones([...opciones, ''])}
-                    >Agregar opción</button>
-                  )}
-                </div>
-
-                {error && <p className={styles.error}>{error}</p>}
-              </div>
-            </div>
-            <div className={styles.footer}>
-              <button className={styles.saveBtn} onClick={enviarEncuesta} disabled={encuestaMutation.isPending}>
-                {encuestaMutation.isPending ? 'Publicando...' : 'Publicar Encuesta'}
-              </button>
-            </div>
-          </>
+          <EncuestaTab
+            pregunta={pregunta}
+            setPregunta={setPregunta}
+            opciones={opciones}
+            setOpciones={setOpciones}
+            error={error}
+            enviarEncuesta={enviarEncuesta}
+            isPending={encuestaMutation.isPending}
+          />
         )}
       </div>
     </div>

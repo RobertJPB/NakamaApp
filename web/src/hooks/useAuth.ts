@@ -37,12 +37,11 @@ export function useAuth() {
       provider: 'google',
       options: {
         redirectTo,
-        flowType: 'pkce',
         queryParams: {
           access_type: 'offline',
           prompt: 'consent'
         }
-      } as Parameters<typeof supabase.auth.signInWithOAuth>[0]['options']
+      }
     })
 
     if (error) {
@@ -64,8 +63,7 @@ export function useAuth() {
       provider: 'apple',
       options: {
         redirectTo,
-        flowType: 'pkce',
-      } as Parameters<typeof supabase.auth.signInWithOAuth>[0]['options']
+      }
     })
 
     if (error) {

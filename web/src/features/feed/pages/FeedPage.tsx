@@ -105,9 +105,9 @@ export const FeedPage: React.FC = () => {
         return {
           ...old,
           pages: old.pages.map((page: { id: string, opciones?: { id: string, hasVoted?: boolean, votos: number }[], referencia?: { opciones?: { id: string, hasVoted?: boolean, votos: number }[], contenido?: string }, contenido?: string, referenciaId?: string, tipo?: string }[]) => page.map((entrada) => {
-            if (entrada.id === publicacionId && (entrada.opciones || (entrada.referencia as any)?.opciones)) {
-              const isRef = !!(entrada.referencia as any)?.opciones
-              const opts = isRef ? (entrada.referencia as any).opciones : entrada.opciones
+            if (entrada.id === publicacionId && (entrada.opciones || entrada.referencia?.opciones)) {
+              const isRef = !!entrada.referencia?.opciones
+              const opts = isRef ? entrada.referencia?.opciones : entrada.opciones
               
               const votedOption = opts?.find((o: { hasVoted?: boolean }) => o.hasVoted)
               let accion = 'voted'
@@ -255,14 +255,14 @@ export const FeedPage: React.FC = () => {
                         if (!old) return old
                         const newPages = [...old.pages]
                         if (newPages.length > 0) {
-                          const resData = resultado as any;
+                          const resData = resultado as Record<string, unknown>;
                           const isResena = resData.esResena
                           const base = {
                             ...resData,
-                            actorUsername: usuario?.username || (usuario as any)?.user_metadata?.username,
-                            actorNombre: usuario?.nombreDisplay || (usuario as any)?.user_metadata?.nombreDisplay,
-                            actorAvatar: usuario?.avatarUrl || (usuario as any)?.user_metadata?.avatar_url,
-                            actorMarco: usuario?.marcoUrl || (usuario as any)?.user_metadata?.marcoUrl,
+                            actorUsername: usuario?.username || (usuario as { user_metadata?: { username?: string } })?.user_metadata?.username,
+                            actorNombre: usuario?.nombreDisplay || (usuario as { user_metadata?: { nombreDisplay?: string } })?.user_metadata?.nombreDisplay,
+                            actorAvatar: usuario?.avatarUrl || (usuario as { user_metadata?: { avatar_url?: string } })?.user_metadata?.avatar_url,
+                            actorMarco: usuario?.marcoUrl || (usuario as { user_metadata?: { marcoUrl?: string } })?.user_metadata?.marcoUrl,
                           }
                           const newEntry = isResena 
                             ? {
@@ -304,7 +304,7 @@ export const FeedPage: React.FC = () => {
                 </p>
               </div>
             ) : (
-              feed.map((entrada: any) => {
+              feed.map((entrada: Record<string, unknown>) => {
                 return (
                   <PostCard
                     key={entrada.id}
@@ -348,13 +348,14 @@ export const FeedPage: React.FC = () => {
           resenaToEdit={editingResena}
           onClose={() => setEditingResena(null)}
           onSaved={(res) => {
-            queryClient.setQueryData(['feed'], (old: any) => {
+            queryClient.setQueryData(['feed'], (old: { pages: Record<string, unknown>[][] } | undefined) => {
               if (!old) return old
               return {
                 ...old,
-                pages: old.pages.map((page: any[]) => page.map((p: any) => {
-                  if (p.referenciaId === (res as any).id) return { ...p, referencia: res }
-                  if (p.id === (res as any).id) return { ...p, ...(res as any) }
+                pages: old.pages.map((page: Record<string, unknown>[]) => page.map((p: Record<string, unknown>) => {
+                  const r = res as { id: string }
+                  if (p.referenciaId === r.id) return { ...p, referencia: res }
+                  if (p.id === r.id) return { ...p, ...r }
                   return p
                 }))
               }

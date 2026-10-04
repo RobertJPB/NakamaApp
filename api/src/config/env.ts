@@ -25,6 +25,7 @@ const envSchema = z
     STRIPE_SECRET_KEY: z.string().min(1).optional(),
     STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
     STRIPE_PRICE_ID: z.string().min(1).optional(),
+    FIREBASE_SERVICE_ACCOUNT: z.string().min(1).optional(),
   })
   .refine((data) => data.NODE_ENV !== 'production' || !!data.SUPABASE_SERVICE_ROLE_KEY, {
     message: 'SUPABASE_SERVICE_ROLE_KEY is required in production',

@@ -3,7 +3,6 @@ import { getPixelSvgForLogro, PIXEL_ICONS } from '../../lib/achievements'
 
 describe('getPixelSvgForLogro', () => {
   it('devuelve PIXEL_ICONS.ESTRELLA para logro nulo/vacío', () => {
-    // @ts-expect-error -- test de null
     expect(getPixelSvgForLogro(null)).toBe(PIXEL_ICONS.ESTRELLA)
   })
 

@@ -10,6 +10,7 @@ export interface Comunidad {
   tipo: TipoComunidad
   referenciaId?: string
   esOficial: boolean
+  esPrivada?: boolean
   totalMiembros: number
   creadoPor?: string
   creadoEn: Date

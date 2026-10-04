@@ -1,14 +1,17 @@
 import React from 'react'
+import { getPixelSvgForLogro, sanitizeLogroSvg } from '../../../lib/achievements'
+import styles from './LogroCard.module.css'
+
 export interface Logro {
   id: string;
   nombre: string;
   descripcion: string;
-  imagenUrl: string;
+  imagenUrl?: string | null;
   condicion: string;
-  obtenido: boolean;
-  obtenidoEn: string | null;
+  obtenido?: boolean;
+  desbloqueado?: boolean;
+  obtenidoEn?: string | null;
 }
-import styles from './LogroCard.module.css'
 
 interface LogroCardProps {
   logro: Logro
@@ -18,28 +21,33 @@ interface LogroCardProps {
 }
 
 export const LogroCard: React.FC<LogroCardProps> = ({ logro, esMio, equipado, onEquipar }) => {
-  const isBloqueado = !logro.obtenido
+  const isObtenido = (logro.obtenido ?? logro.desbloqueado) ?? false
+  const isBloqueado = !isObtenido
+  const svgContent = sanitizeLogroSvg(getPixelSvgForLogro(logro))
 
   return (
     <div className={`${styles.logroCard} ${isBloqueado ? styles.bloqueado : ''}`}>
       <div className={styles.imagenContainer}>
-        {logro.imagenUrl ? (
+        {logro.imagenUrl && (logro.imagenUrl.startsWith('http') || logro.imagenUrl.startsWith('/')) ? (
           <img src={logro.imagenUrl} alt={logro.nombre} className={styles.imagen} />
         ) : (
-          <div className={styles.placeholderImagen} />
+          <div 
+            style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            dangerouslySetInnerHTML={{ __html: svgContent }}
+          />
         )}
       </div>
       <div className={styles.info}>
         <h4 className={styles.nombre}>{logro.nombre}</h4>
         <p className={styles.descripcion}>{logro.descripcion}</p>
-        {logro.obtenido && logro.obtenidoEn && (
+        {isObtenido && logro.obtenidoEn && (
           <span className={styles.fecha}>
             Obtenido el {new Date(logro.obtenidoEn).toLocaleDateString()}
           </span>
         )}
         
         {/* Lógica de Equipar */}
-        {!isBloqueado && esMio && onEquipar && (
+        {isObtenido && onEquipar && (
           <button 
             className={`${styles.btnEquipar} ${equipado ? styles.btnEquipado : ''}`}
             onClick={(e) => {

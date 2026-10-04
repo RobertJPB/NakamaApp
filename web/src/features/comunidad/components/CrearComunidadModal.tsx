@@ -9,7 +9,7 @@ import { useAuth } from '../../../hooks/useAuth'
 interface Props {
   onClose: () => void
   onCreated: () => void
-  comunidadToEdit?: { id?: string, nombre?: string, descripcion?: string, tipo?: string, imagenUrl?: string, bannerUrl?: string }
+  comunidadToEdit?: { id?: string, nombre?: string, descripcion?: string, tipo?: string, imagenUrl?: string, bannerUrl?: string, esPrivada?: boolean }
 }
 
 export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comunidadToEdit }) => {
@@ -17,6 +17,7 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
   const [nombre, setNombre] = useState(comunidadToEdit?.nombre || '')
   const [descripcion, setDescripcion] = useState(comunidadToEdit?.descripcion || '')
   const [tipo] = useState(comunidadToEdit?.tipo || 'anime')
+  const [esPrivada, setEsPrivada] = useState(comunidadToEdit?.esPrivada || false)
   const [imagenFile, setImagenFile] = useState<File | null>(null)
   const [bannerFile, setBannerFile] = useState<File | null>(null)
   const [imagenPreview, setImagenPreview] = useState<string | null>(comunidadToEdit?.imagenUrl || null)
@@ -121,6 +122,7 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
         nombre,
         descripcion,
         tipo,
+        esPrivada,
         imagenUrl: finalImagenUrl,
         bannerUrl: finalBannerUrl
       }
@@ -175,6 +177,22 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
               maxLength={500}
               rows={3}
             />
+          </div>
+
+          <div className={styles.field} style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '12px' }}>
+            <label htmlFor="esPrivada" style={{ cursor: 'pointer', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.95rem' }}>
+              <input 
+                type="checkbox" 
+                id="esPrivada" 
+                checked={esPrivada} 
+                onChange={e => setEsPrivada(e.target.checked)} 
+                style={{ width: 18, height: 18, cursor: 'pointer', accentColor: 'var(--color-acento)' }}
+              />
+              🔒 Hacer esta comunidad privada
+            </label>
+            <p style={{ fontSize: '0.82rem', color: 'var(--color-texto-suave)', margin: 0, paddingLeft: '26px' }}>
+              Si activas esta opción, solo los miembros con enlace de invitación o cuyas solicitudes apruebes podrán unirse y ver las publicaciones.
+            </p>
           </div>
 
           <div className={styles.field}>

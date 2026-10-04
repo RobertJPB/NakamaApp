@@ -325,6 +325,7 @@ model Usuario {
   bloqueos                UsuarioBloqueo[]        @relation("Bloqueador")
   bloqueadoPor            UsuarioBloqueo[]        @relation("Bloqueado")
   baneosComunidad         ComunidadBaneo[]
+  solicitudesComunidad    ComunidadSolicitud[]
 
   @@map("usuarios")
   @@schema("social")
@@ -640,14 +641,16 @@ model Comunidad {
   tipo          TipoComunidad
   referenciaId  String?       @map("referencia_id")
   esOficial     Boolean       @default(false) @map("es_oficial")
+  esPrivada     Boolean       @default(false) @map("es_privada")
   totalMiembros Int           @default(0) @map("total_miembros")
   creadoPor     String?       @map("creado_por")
   creadoEn      DateTime      @default(now()) @map("creado_en")
 
-  creador       Usuario?      @relation(fields: [creadoPor], references: [id], onDelete: SetNull)
+  creador       Usuario?             @relation(fields: [creadoPor], references: [id], onDelete: SetNull)
   miembros      Miembro[]
   publicaciones Publicacion[]
   baneos        ComunidadBaneo[]
+  solicitudes   ComunidadSolicitud[]
 
   @@map("comunidades")
   @@schema("comunidad")
@@ -681,6 +684,23 @@ model ComunidadBaneo {
   @@id([comunidadId, usuarioId])
   @@index([usuarioId])
   @@map("comunidad_baneos")
+  @@schema("comunidad")
+}
+
+model ComunidadSolicitud {
+  id          String   @id @default(uuid())
+  comunidadId String   @map("comunidad_id")
+  usuarioId   String   @map("usuario_id")
+  estado      String   @default("pendiente") // 'pendiente', 'aceptada', 'rechazada'
+  creadoEn    DateTime @default(now()) @map("creado_en")
+
+  comunidad Comunidad @relation(fields: [comunidadId], references: [id], onDelete: Cascade)
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([comunidadId, usuarioId])
+  @@index([comunidadId])
+  @@index([usuarioId])
+  @@map("comunidad_solicitudes")
   @@schema("comunidad")
 }
 

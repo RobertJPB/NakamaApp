@@ -3,13 +3,14 @@ import { MerchandisingItem, MerchandisingProvider } from './MerchandisingProvide
 import { ItunesProvider } from './providers/ItunesProvider'
 import { StaticCategoryProvider } from './providers/StaticCategoryProvider'
 import { MangaVolumesProvider } from './providers/MangaVolumesProvider'
+import { IMerchandisingRepository } from '../../../domain/repositories/IMerchandisingRepository'
 
 export class MerchandisingScraperService {
   private providers: MerchandisingProvider[] = []
 
-  constructor() {
+  constructor(merchandisingRepo?: IMerchandisingRepository) {
     // Registrar proveedor de categorías y Apple Music
-    this.providers.push(new StaticCategoryProvider())
+    this.providers.push(new StaticCategoryProvider(merchandisingRepo))
     this.providers.push(new ItunesProvider())
     // Proveedor de volúmenes de manga automáticos (Open Library + Amazon links)
     this.providers.push(new MangaVolumesProvider())

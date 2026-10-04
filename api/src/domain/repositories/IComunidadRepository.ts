@@ -6,9 +6,15 @@ export interface IComunidadRepository {
   create(data: Partial<Comunidad>): Promise<Comunidad>
   update(id: string, data: Partial<Comunidad>): Promise<Comunidad>
   delete(id: string): Promise<void>
-  unirse(usuarioId: string, comunidadId: string): Promise<void>
+  unirse(usuarioId: string, comunidadId: string, conInvitacion?: boolean): Promise<{ estado: 'unido' | 'pendiente' }>
   salir(usuarioId: string, comunidadId: string): Promise<void>
   esMiembro(usuarioId: string, comunidadId: string): Promise<boolean>
+  listarSolicitudes(comunidadId: string, adminId: string): Promise<Record<string, unknown>[]>
+  responderSolicitud(comunidadId: string, solicitudId: string, adminId: string, aceptar: boolean): Promise<void>
+  obtenerEstadoMembresia(
+    usuarioId: string | undefined,
+    comunidadId: string
+  ): Promise<{ esMiembro: boolean; solicitudPendiente: boolean; miRol: string | null }>
 
   buscar(q: string): Promise<Record<string, unknown>[]>
   listarPublicaciones(

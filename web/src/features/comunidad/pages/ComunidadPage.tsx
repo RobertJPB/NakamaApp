@@ -7,7 +7,7 @@ import { CrearComunidadModal } from '../components/CrearComunidadModal'
 import { ComunidadMiembrosModal } from '../components/ComunidadMiembrosModal'
 import { useComunidades, useComunidadDetalle } from '../../../hooks/useComunidad'
 import { useAuth }             from '../../../hooks/useAuth'
-import { Users, Calendar, MoreVertical, Search }     from 'lucide-react'
+import { Users, Calendar, MoreVertical, Search, Lock, Share2 }     from 'lucide-react'
 import styles                  from './ComunidadPage.module.css'
 
 const TIPOS = [
@@ -86,7 +86,7 @@ const ListaComunidades: React.FC = () => {
         </div>
       ) : (
         <div className={styles.grid}>
-          {comunidadesFiltradas.map((c: { id: string, bannerUrl?: string, nombre: string, descripcion?: string, miembrosAvatares?: string[], totalMiembros?: number }) => (
+          {comunidadesFiltradas.map((c: { id: string, bannerUrl?: string, nombre: string, descripcion?: string, miembrosAvatares?: string[], totalMiembros?: number, esPrivada?: boolean }) => (
             <Link key={c.id} to={`/comunidades/${c.id}`} className={styles.comunidadCard}>
               <div className={styles.cardBanner}>
                 {c.bannerUrl
@@ -94,6 +94,11 @@ const ListaComunidades: React.FC = () => {
                   : <div className={styles.cardBannerDefault} />
                 }
                 <div className={styles.bannerGradient} />
+                {c.esPrivada && (
+                  <span style={{ position: 'absolute', top: 10, right: 10, background: 'rgba(0,0,0,0.7)', color: '#ffb347', padding: '4px 8px', borderRadius: 12, fontSize: '0.75rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 4, backdropFilter: 'blur(4px)' }}>
+                    <Lock size={12} /> Privada
+                  </span>
+                )}
               </div>
               <div className={styles.cardInfo}>
                 <h3 className={styles.cardNombre}>{c.nombre}</h3>
@@ -130,21 +135,35 @@ const ListaComunidades: React.FC = () => {
 // Vista: detalle de una comunidad
 const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
   const [seccion, setSeccion] = useState<string>('')
-  const { comunidad, publicaciones, miembros, cargando, publicar, unirse, salir, votar, expulsar, cambiarRol, eliminarPublicacion } = useComunidadDetalle(id, seccion)
+  const { comunidad, publicaciones, miembros, solicitudes, estadoMembresia, cargando, publicar, unirse, responderSolicitud, salir, votar, expulsar, cambiarRol, eliminarPublicacion } = useComunidadDetalle(id, seccion)
   const { usuario, estaAutenticado } = useAuth()
   const [modalMiembrosAbierto, setModalMiembrosAbierto] = useState(false)
   const [modalEditarAbierto, setModalEditarAbierto] = useState(false)
   const [menuOpcionesAbierto, setMenuOpcionesAbierto] = useState(false)
-  
-  const miRol = miembros.find((m: { usuario: { id: string }, rol?: string }) => m.usuario.id === usuario?.id)?.rol || null
-  const esMiembro = miRol !== null
+  const [copiado, setCopiado] = useState(false)
+
+  const hasInvite = new URLSearchParams(window.location.search).get('invite') === 'true'
+
+  const miRol = miembros.find((m: { usuario: { id: string }, rol?: string }) => m.usuario.id === usuario?.id)?.rol || estadoMembresia.miRol || null
+  const esMiembro = estadoMembresia.esMiembro || miRol !== null
+  const solicitudPendiente = estadoMembresia.solicitudPendiente
 
   const handleUnirse = async () => {
-    await unirse()
+    await unirse(hasInvite)
   }
 
   const handleSalir = async () => {
     await salir()
+  }
+
+  const handleCompartirInvitacion = () => {
+    const inviteUrl = `${window.location.origin}/comunidades/${id}?invite=true`
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(inviteUrl)
+    }
+    setCopiado(true)
+    setTimeout(() => setCopiado(false), 3000)
+    setMenuOpcionesAbierto(false)
   }
 
   if (cargando && !comunidad) return (
@@ -175,7 +194,11 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
 
   return (
     <div className={styles.detalleWrap}>
-
+      {copiado && (
+        <div style={{ position: 'fixed', bottom: 24, right: 24, background: '#2ed573', color: '#fff', padding: '12px 20px', borderRadius: 8, fontWeight: 'bold', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', zIndex: 9999, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Share2 size={16} /> ¡Enlace de invitación copiado al portapapeles!
+        </div>
+      )}
 
       {/* Banner de comunidad */}
       <div className={styles.detalleBanner}>
@@ -204,6 +227,11 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
                 {comunidad.referenciaTipo && !comunidad.oficial && (
                   <span className={styles.detalleTipo}>{comunidad.referenciaTipo}</span>
                 )}
+                {comunidad.esPrivada && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(255, 179, 71, 0.15)', color: '#ffb347', padding: '2px 8px', borderRadius: '12px', fontSize: '0.78rem', fontWeight: 600, border: '1px solid rgba(255, 179, 71, 0.3)' }}>
+                    <Lock size={12} /> Privada
+                  </span>
+                )}
                 <span 
                   className={styles.clickableMiembros} 
                   onClick={() => setModalMiembrosAbierto(true)}
@@ -216,7 +244,23 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
             
             <div className={styles.detalleTopRight}>
               {!esMiembro && estaAutenticado && (
-                <button className={styles.btnUnirse} onClick={handleUnirse}>Unirse</button>
+                <button 
+                  className={styles.btnUnirse} 
+                  onClick={handleUnirse}
+                  disabled={solicitudPendiente}
+                  style={{
+                    opacity: solicitudPendiente ? 0.7 : 1,
+                    cursor: solicitudPendiente ? 'default' : 'pointer',
+                    background: solicitudPendiente ? 'var(--color-surface-3)' : undefined,
+                    color: solicitudPendiente ? 'var(--color-texto-suave)' : undefined,
+                  }}
+                >
+                  {solicitudPendiente
+                    ? 'Solicitud Enviada'
+                    : comunidad.esPrivada
+                      ? (hasInvite ? 'Unirte con invitación' : 'Solicitar unirse')
+                      : 'Unirse'}
+                </button>
               )}
               {estaAutenticado && (
                 <div style={{ position: 'relative' }}>
@@ -229,6 +273,14 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
                   </button>
                   {menuOpcionesAbierto && (
                     <div className={styles.opcionesMenu}>
+                      <button onClick={handleCompartirInvitacion}>
+                        <Share2 size={14} style={{ marginRight: 6 }} /> Copiar enlace de invitación
+                      </button>
+                      {(comunidad.creadoPor === usuario?.id || miRol === 'admin' || miRol === 'moderador') && (
+                        <button onClick={() => { setModalMiembrosAbierto(true); setMenuOpcionesAbierto(false); }}>
+                          <Users size={14} style={{ marginRight: 6 }} /> Ver miembros / solicitudes
+                        </button>
+                      )}
                       {comunidad.creadoPor === usuario?.id && (
                         <button onClick={() => { setModalEditarAbierto(true); setMenuOpcionesAbierto(false); }}>
                           Editar comunidad
@@ -257,45 +309,68 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
       {/* Layout: publicaciones + sidebar */}
       <div className={styles.detalleLayout}>
         <div className={styles.publicacionesCol}>
-          {/* Tabs de Secciones */}
-          <div className={styles.seccionesTabs}>
-            {[{id: '', label: 'Todos'}, {id: 'Debate', label: 'Debates'}, {id: 'Teoría', label: 'Teorías'}, {id: 'Fanart', label: 'Fanarts'}].map(tab => (
-              <button 
-                key={tab.label}
-                className={`${styles.seccionTab} ${seccion === tab.id ? styles.seccionTabActiva : ''}`}
-                onClick={() => setSeccion(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          {comunidad.esPrivada && !esMiembro ? (
+            <div style={{ background: 'var(--color-surface-2)', borderRadius: 'var(--radius-lg)', padding: '40px 24px', textAlign: 'center', border: '1px solid var(--color-borde-suave)', margin: '16px 0' }}>
+              <Lock size={48} style={{ color: '#ffb347', marginBottom: '16px' }} />
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-texto)', marginBottom: '8px' }}>Esta comunidad es privada</h3>
+              <p style={{ color: 'var(--color-texto-suave)', maxWidth: '440px', margin: '0 auto 20px', fontSize: '0.95rem' }}>
+                Las publicaciones y debates de esta comunidad solo están disponibles para sus miembros. Solicita acceso o únete a través de un enlace de invitación para participar.
+              </p>
+              {solicitudPendiente ? (
+                <span style={{ background: 'var(--color-surface-3)', color: 'var(--color-texto-suave)', padding: '10px 20px', borderRadius: '8px', fontWeight: 600, display: 'inline-block' }}>
+                  Tu solicitud está pendiente de aprobación por el líder
+                </span>
+              ) : estaAutenticado ? (
+                <button className={styles.btnUnirse} onClick={handleUnirse}>
+                  {hasInvite ? 'Aceptar invitación y unirse' : 'Solicitar unirse a la comunidad'}
+                </button>
+              ) : (
+                <p style={{ color: 'var(--color-texto-suave)', fontSize: '0.9rem' }}>Debes iniciar sesión para solicitar acceso.</p>
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Tabs de Secciones */}
+              <div className={styles.seccionesTabs}>
+                {[{id: '', label: 'Todos'}, {id: 'Debate', label: 'Debates'}, {id: 'Teoría', label: 'Teorías'}, {id: 'Fanart', label: 'Fanarts'}].map(tab => (
+                  <button 
+                    key={tab.label}
+                    className={`${styles.seccionTab} ${seccion === tab.id ? styles.seccionTabActiva : ''}`}
+                    onClick={() => setSeccion(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
 
-          {/* Formulario nueva publicación */}
-          {estaAutenticado && (
-            <NuevaPublicacion key={seccion} onPublicar={publicar as unknown as (datos: { tipo: string; titulo?: string; contenido?: string; imagenUrl?: string; opciones?: string[]; resenaId?: string; seccion?: string }) => Promise<void>} usuarioAvatar={usuario?.avatarUrl || undefined} seccionActiva={seccion} />
-          )}
+              {/* Formulario nueva publicación */}
+              {estaAutenticado && (
+                <NuevaPublicacion key={seccion} onPublicar={publicar as unknown as (datos: { tipo: string; titulo?: string; contenido?: string; imagenUrl?: string; opciones?: string[]; resenaId?: string; seccion?: string }) => Promise<void>} usuarioAvatar={usuario?.avatarUrl || undefined} seccionActiva={seccion} />
+              )}
 
-          {/* Lista de publicaciones */}
-          <div style={{ opacity: cargando ? 0.5 : 1, transition: 'opacity 0.2s', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-            {publicaciones.length === 0 ? (
-              <div className={styles.vacio}>
-                <p>No hay publicaciones aún.</p>
-                {estaAutenticado && (
-                  <p className={styles.vacioSub}>¡Sé el primero en publicar!</p>
+              {/* Lista de publicaciones */}
+              <div style={{ opacity: cargando ? 0.5 : 1, transition: 'opacity 0.2s', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+                {publicaciones.length === 0 ? (
+                  <div className={styles.vacio}>
+                    <p>No hay publicaciones aún.</p>
+                    {estaAutenticado && (
+                      <p className={styles.vacioSub}>¡Sé el primero en publicar!</p>
+                    )}
+                  </div>
+                ) : (
+                  publicaciones.map((p: { id: string, tipo?: string, contenido?: string, titulo?: string, opciones?: { id: string, texto?: string, votos?: number, imagenUrl?: string, votosUsuarios?: { usuarioId: string }[] }[], resena?: { contieneSpoiler?: boolean, anime?: { titulo?: string, imagenUrl?: string }, calificacion?: number }, resenaPersonaje?: { contieneSpoiler?: boolean, contenido?: string, personajeImagen?: string, personajeNombre?: string, calificacion?: number }, imagenUrl?: string, totalLikes?: number, totalComentarios?: number, comentarios?: unknown[], hasLiked?: boolean, usuario?: { id: string, username?: string, avatarUrl?: string, nombreDisplay?: string, logroDestacado?: unknown }, creadoEn: string, comunidad?: { nombre?: string }, comunidadId?: string }) => (
+                    <PublicacionCard 
+                      key={p.id} 
+                      publicacion={p} 
+                      onVotar={votar} 
+                      miRol={miRol}
+                      onEliminar={eliminarPublicacion}
+                    />
+                  ))
                 )}
               </div>
-            ) : (
-              publicaciones.map((p: { id: string, tipo?: string, contenido?: string, titulo?: string, opciones?: { id: string, texto?: string, votos?: number, imagenUrl?: string, votosUsuarios?: { usuarioId: string }[] }[], resena?: { contieneSpoiler?: boolean, anime?: { titulo?: string, imagenUrl?: string }, calificacion?: number }, resenaPersonaje?: { contieneSpoiler?: boolean, contenido?: string, personajeImagen?: string, personajeNombre?: string, calificacion?: number }, imagenUrl?: string, totalLikes?: number, totalComentarios?: number, comentarios?: unknown[], hasLiked?: boolean, usuario?: { id: string, username?: string, avatarUrl?: string, nombreDisplay?: string, logroDestacado?: unknown }, creadoEn: string, comunidad?: { nombre?: string }, comunidadId?: string }) => (
-                <PublicacionCard 
-                  key={p.id} 
-                  publicacion={p} 
-                  onVotar={votar} 
-                  miRol={miRol}
-                  onEliminar={eliminarPublicacion}
-                />
-              ))
-            )}
-          </div>
+            </>
+          )}
         </div>
 
         {/* Sidebar info comunidad */}
@@ -330,10 +405,12 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
         isOpen={modalMiembrosAbierto} 
         onClose={() => setModalMiembrosAbierto(false)} 
         miembros={miembros} 
+        solicitudes={solicitudes}
         miRol={miRol} 
         creadorId={comunidad?.creadoPor ?? null}
         onExpulsar={expulsar} 
         onCambiarRol={cambiarRol} 
+        onResponderSolicitud={responderSolicitud}
       />
 
       {modalEditarAbierto && (

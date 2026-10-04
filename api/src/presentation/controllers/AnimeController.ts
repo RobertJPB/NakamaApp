@@ -31,7 +31,7 @@ export class AnimeController {
       }
 
       if (animesList && animesList.length > 0) {
-        await container.animeRepo.enriquecerConCalificaciones(animesList)
+        await container.animeDataService.enriquecerConCalificaciones(animesList)
       }
 
       res.json(resultado)
@@ -65,7 +65,7 @@ export class AnimeController {
 
       // Enriquecer con notas MAL de la base de datos local
       if (resultado && resultado.length > 0) {
-        await container.animeRepo.enriquecerConCalificaciones(resultado)
+        await container.animeDataService.enriquecerConCalificaciones(resultado)
       }
 
       res.json(resultado)
@@ -81,7 +81,7 @@ export class AnimeController {
 
       // Enriquecer con notas MAL de la base de datos local
       if (resultado && resultado.length > 0) {
-        await container.animeRepo.enriquecerConCalificaciones(resultado)
+        await container.animeDataService.enriquecerConCalificaciones(resultado)
       }
 
       res.json(resultado)
@@ -120,7 +120,7 @@ export class AnimeController {
   clearSynopsis = async (req: Request, res: Response, next: NextFunction) => {
     try {
       // 1. Limpiar sinopsis en la BD
-      const animesIds = await container.animeRepo.limpiarSinopsisTodas()
+      const animesIds = await container.animeDataService.limpiarSinopsisTodas()
 
       // 2. Invalidar caché en memoria para cada anime (fuerza re-fetch con traducción)
       for (const externalId of animesIds) {

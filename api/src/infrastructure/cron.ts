@@ -2,7 +2,7 @@ import cron from 'node-cron'
 import { NewsScraperService } from './services/NewsScraperService'
 import { SyncJikanJob } from '../presentation/jobs/SyncJikanJob'
 import { RecordatoriosJob } from '../presentation/jobs/RecordatoriosJob'
-import { LimpiarUsuariosHuerfanosJob } from '../presentation/jobs/LimpiarUsuariosHuerfanosJob'
+import { LimpiarUsuariosHuerfanosJob } from './jobs/LimpiarUsuariosHuerfanosJob'
 import { logger } from '../config/logger'
 
 const newsScraper = new NewsScraperService()

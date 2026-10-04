@@ -8,7 +8,7 @@ export class RecomendacionController {
       const { usuarioId } = req.params
 
       // 1. Obtener las reseñas del usuario para buscar sus animes favoritos
-      const resenas = await container.resenaRepo.findByUsuario(usuarioId, 1, 100)
+      const resenas = await container.resenaDataService.findByUsuario(usuarioId, 1, 100)
 
       // Filtrar los que tienen buena nota (>= 7)
       const animesTop = resenas.filter((r: any) => r.calificacion >= 7).map((r: any) => r.anime)
