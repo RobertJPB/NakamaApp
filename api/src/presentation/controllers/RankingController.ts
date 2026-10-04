@@ -2,9 +2,10 @@ import { logger } from '../../utils/logger'
 import { Request, Response, NextFunction } from 'express'
 import fs from 'fs'
 import path from 'path'
+import { ObtenerRanking } from "../../application/usecases/ranking/ObtenerRanking";
 
 export class RankingController {
-  constructor(private obtenerRanking: any) {}
+  constructor(private obtenerRanking: ObtenerRanking) {}
 
   global = async (req: Request, res: Response, next: NextFunction) => {
     try {

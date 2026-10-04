@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { X, Send } from 'lucide-react'
-import { api } from '../../../lib/axios'
+import { tierlistApi } from '../api'
 import { useComunidades } from '../../../hooks/useComunidad'
 import { useAuth } from '../../../hooks/useAuth'
 import { uploadToStorage } from '../../../lib/uploadToStorage'
@@ -33,13 +33,13 @@ export const CompartirTierListModal: React.FC<Props> = ({ isOpen, onClose, image
 
       // 3. Crear publicación
       if (destino === 'feed') {
-        await api.post('/api/feed', {
+        await tierlistApi.publicarEnFeed({
           contenido,
           imagenUrl: uploadedUrl,
           tipo: 'texto'
         })
       } else {
-        await api.post(`/api/comunidades/${destino}/publicaciones`, {
+        await tierlistApi.publicarEnComunidad(destino, {
           contenido,
           imagenUrl: uploadedUrl,
           tipo: 'texto'

@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { api } from '../lib/axios'
+import { animeApi } from '../features/anime/api'
 
 export function useAnimePopulares(pagina = 1) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['anime-populares', pagina],
     queryFn: async () => {
-      const { data } = await api.get(`/api/animes/populares?page=${pagina}`)
+      const { data } = await animeApi.populares(`?page=${pagina}`)
       return Array.isArray(data) ? data : []
     }
   })
@@ -23,7 +23,7 @@ export function useAnimeDetalle(externalId: string | null, initialData?: Record<
     queryKey: ['anime', externalId],
     queryFn: async () => {
       if (!externalId) return null
-      const { data } = await api.get(`/api/animes/${externalId}`)
+      const { data } = await animeApi.getAnime(externalId)
       return data
     },
     enabled: !!externalId,
@@ -40,13 +40,9 @@ export function useAnimeDetalle(externalId: string | null, initialData?: Record<
 }
 
 export function prefetchAnimeDetalle(externalId: string) {
-  // Petición silenciosa para llenar la caché (ahora puede delegarse al queryClient si es posible, pero esto mantiene compatibilidad)
-  api.get(`/api/animes/${externalId}`).catch(() => {})
+  animeApi.prefetch(externalId)
 }
 
-// Prefetch de detalles cuando una tarjeta está a punto de entrar al viewport (cubre touch/móvil,
-// donde no hay hover). Cada elemento debe llevar `data-external-id` y ref={refForCard}.
-// maxPrefetch limita las peticiones totales por página para no saturar el backend.
 export function usePrefetchAnimeDetalleOnView(maxPrefetch = 12) {
   const observers = useRef(new Map<Element, IntersectionObserver>())
   const prefetched = useRef(new Set<string>())
@@ -62,11 +58,10 @@ export function usePrefetchAnimeDetalleOnView(maxPrefetch = 12) {
     const io = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting && prefetched.current.size < limit.current) {
         prefetched.current.add(externalId)
-        // Prefetch with React Query
         queryClient.prefetchQuery({
           queryKey: ['anime', externalId],
           queryFn: async () => {
-            const { data } = await api.get(`/api/animes/${externalId}`)
+            const { data } = await animeApi.getAnime(externalId)
             return data
           }
         })
@@ -99,7 +94,7 @@ export function useBusqueda(query: string) {
     queryKey: ['busqueda-animes', debouncedQuery],
     queryFn: async () => {
       if (!debouncedQuery.trim()) return []
-      const { data } = await api.get(`/api/animes?busqueda=${encodeURIComponent(debouncedQuery)}`)
+      const { data } = await animeApi.buscar(debouncedQuery)
       return data.animes ?? []
     },
     enabled: !!debouncedQuery.trim()
@@ -113,7 +108,7 @@ export function useMangaDetalle(externalId: string | null, initialData?: Record<
     queryKey: ['manga', externalId],
     queryFn: async () => {
       if (!externalId) return null
-      const res = await api.get(`/api/mangas/detalle/${externalId}`)
+      const res = await animeApi.getMangaDetalle(externalId)
       return res.data
     },
     enabled: !!externalId,

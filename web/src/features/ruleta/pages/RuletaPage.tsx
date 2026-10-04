@@ -4,7 +4,7 @@ import { Library, Dices, Film, ChevronDown, ChevronUp } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import { useAuth } from '../../../hooks/useAuth'
 import { useBiblioteca } from '../../../hooks/useBiblioteca'
-import { api } from '../../../lib/axios'
+import { ruletaApi } from '../api'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
 import styles from './RuletaPage.module.css'
 
@@ -49,7 +49,7 @@ export const RuletaPage: React.FC = () => {
       }
 
       const resultados = await Promise.all(
-        paginas.map(p => api.get('/api/animes/populares', { params: { ...params, page: p } }).catch(() => ({ data: [] })))
+        paginas.map(p => ruletaApi.populares({ ...params, page: p }).catch(() => ({ data: [] })))
       )
 
       const todos = resultados.flatMap(r => r.data).map((a: { externalId: string, titulo: string, imagenUrl: string, tipo?: string, anio?: number, generos?: string[] }) => ({

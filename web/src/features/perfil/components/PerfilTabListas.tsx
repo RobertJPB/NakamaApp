@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Folder, Heart, Clock, Eye, CheckSquare, Settings, Trash2, X } from 'lucide-react'
-import { api } from '../../../lib/axios'
+import { useBibliotecaPerfil, useColumnasBiblioteca, useActualizarColumnas } from '../queries'
+import { bibliotecaPerfilApi, perfilApi } from '../api'
 import { AnimeCard } from '../../../components/ui/AnimeCard'
 import { CrearListaModal } from '../../biblioteca/components/CrearListaModal'
 import { EditarListaModal } from '../../biblioteca/components/EditarListaModal'
@@ -26,23 +27,9 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
   const queryClient = useQueryClient()
 
   // -- Queries --
-  const { data: listaPublicaRaw = [], isLoading: cargandoListas } = useQuery({
-    queryKey: ['biblioteca', perfilId],
-    queryFn: async () => {
-      const res = await api.get(`/api/biblioteca/${perfilId}`)
-      return res.data.lista ?? []
-    },
-    enabled: !!perfilId
-  })
+  const { data: listaPublicaRaw = [], isLoading: cargandoListas } = useBibliotecaPerfil(perfilId)
 
-  const { data: columnasRaw = [], isLoading: cargandoColumnas } = useQuery({
-    queryKey: ['columnas', perfilId],
-    queryFn: async () => {
-      const res = await api.get(`/api/biblioteca/${perfilId}/columnas`)
-      return res.data.columnas ?? []
-    },
-    enabled: !!perfilId
-  })
+  const { data: columnasRaw = [], isLoading: cargandoColumnas } = useColumnasBiblioteca(perfilId)
 
   // -- Derived State --
   const columnasVisibles = esMiPerfil ? columnasRaw : columnasRaw.filter((c: { esPrivada?: boolean }) => !c.esPrivada)
@@ -73,8 +60,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
     queryKey: ['animes-search', debouncedQuery],
     queryFn: async () => {
       if (!debouncedQuery.trim()) return []
-      const { data } = await api.get(`/api/animes?busqueda=${encodeURIComponent(debouncedQuery)}`)
-      return data.animes ? data.animes.slice(0, 20) : []
+      return perfilApi.buscarAnimes(debouncedQuery)
     },
     enabled: !!debouncedQuery.trim(),
     staleTime: 5 * 60 * 1000
@@ -83,7 +69,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
   // -- Mutations --
   const deleteAnimeMutation = useMutation({
     mutationFn: async ({ animeId, listaNombre }: { animeId: string, listaNombre: string }) => {
-      await api.post(`/api/biblioteca/${animeId}/eliminar`, { propietarioId: perfilId, listaNombre })
+      await bibliotecaPerfilApi.eliminarLista(animeId, perfilId, listaNombre)
     },
     onMutate: async ({ animeId, listaNombre }) => {
       await queryClient.cancelQueries({ queryKey: ['biblioteca', perfilId] })
@@ -112,7 +98,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
     mutationFn: async ({ anime, listaNombre }: { anime: { id?: string, externalId?: string, titulo?: string }, listaNombre: string }) => {
       const key = anime.id || anime.externalId || anime.titulo
       setAddingStates(prev => ({ ...prev, [key as string]: 'adding' }))
-      await api.post('/api/biblioteca', { animeId: anime.externalId, estado: listaNombre, propietarioId: perfilId, animeInfo: anime })
+      await bibliotecaPerfilApi.agregarLista({ animeId: anime.externalId as string, estado: listaNombre, propietarioId: perfilId, animeInfo: anime })
       setAddingStates(prev => ({ ...prev, [key as string]: 'added' }))
     },
     onMutate: async ({ anime, listaNombre }) => {
@@ -151,7 +137,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
 
   const crearListaMutation = useMutation({
     mutationFn: async (datos: { nombre: string; descripcion?: string; imagenUrl?: string }) => {
-      await api.post('/api/biblioteca/columnas', {
+      await bibliotecaPerfilApi.crearLista({
         nombre: datos.nombre,
         descripcion: datos.descripcion,
         imagenUrl: datos.imagenUrl

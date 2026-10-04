@@ -1,12 +1,17 @@
 import { Request, Response, NextFunction } from 'express'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
+import { Anime } from '../../domain/entities/Anime'
 
 import { RedisJikanCache } from '../../infrastructure/cache/RedisJikanCache'
-
+import { BuscarAnimes } from "../../application/usecases/anime/BuscarAnimes";
+import { IAnimeRepository } from "../../domain/repositories/IAnimeRepository";
+import { ObtenerDetalleAnime } from "../../application/usecases/anime/ObtenerDetalleAnime";
+import { IAnimeExternalService } from "../../application/interfaces/IAnimeExternalService";
+import { ICache } from "../../domain/cache/ICache";
 const jikanCache = new RedisJikanCache()
 
 export class AnimeController {
-  constructor(private buscarAnimes: any, private animeDataService: any, private obtenerDetalleAnime: any, private animeService: any, private animeCache: any) {}
+  constructor(private buscarAnimes: BuscarAnimes, private animeDataService: IAnimeRepository, private obtenerDetalleAnime: ObtenerDetalleAnime, private animeService: IAnimeExternalService, private animeCache: ICache<any>) {}
 
   buscar = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -66,7 +71,9 @@ export class AnimeController {
 
       // Enriquecer con notas MAL de la base de datos local
       if (resultado && resultado.length > 0) {
-        await this.animeDataService.enriquecerConCalificaciones(resultado)
+        await this.animeDataService.enriquecerConCalificaciones(
+          resultado as (Partial<Anime> & { externalId: string })[]
+        )
       }
 
       res.json(resultado)
@@ -82,7 +89,9 @@ export class AnimeController {
 
       // Enriquecer con notas MAL de la base de datos local
       if (resultado && resultado.length > 0) {
-        await this.animeDataService.enriquecerConCalificaciones(resultado)
+        await this.animeDataService.enriquecerConCalificaciones(
+          resultado as (Partial<Anime> & { externalId: string })[]
+        )
       }
 
       res.json(resultado)

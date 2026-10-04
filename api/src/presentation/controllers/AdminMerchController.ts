@@ -1,8 +1,9 @@
 import { logger } from '../../utils/logger'
 import { Request, Response } from 'express'
+import { IMerchandisingRepository } from "../../domain/repositories/IMerchandisingRepository";
 
 export class AdminMerchController {
-  constructor(private merchandisingDataService: any) {}
+  constructor(private merchandisingDataService: IMerchandisingRepository) {}
 
   // Listar items, opcionalmente filtrados por anime
   list = async (req: Request, res: Response): Promise<void> => {

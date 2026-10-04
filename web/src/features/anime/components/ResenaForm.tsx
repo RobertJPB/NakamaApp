@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Star, StarHalf }    from 'lucide-react'
-import { api }             from '../../../lib/axios'
+import { animeApi } from '../api'
 import styles              from './ResenaForm.module.css'
 
 interface ResenaFormProps { animeId: string; onCreada?: () => void }
@@ -18,7 +18,7 @@ export const ResenaForm: React.FC<ResenaFormProps> = ({ animeId, onCreada }) => 
 
   const enviarMutation = useMutation({
     mutationFn: async (payload: unknown) => {
-      await api.post('/api/resenas', payload)
+      await animeApi.crearResena(payload)
     },
     onSuccess: () => {
       setCalificacion(0); setContenido(''); setEtiquetasStr(''); setFechaVisto(''); onCreada?.()

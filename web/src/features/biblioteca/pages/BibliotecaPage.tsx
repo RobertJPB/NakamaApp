@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useBiblioteca }   from '../../../hooks/useBiblioteca'
 import { useBibliotecaManga } from '../../../hooks/useBibliotecaManga'
 import { useAuthStore }    from '../../../store/authStore'
-import { api }             from '../../../lib/axios'
+import { bibliotecaApi } from '../api'
 import styles              from './BibliotecaPage.module.css'
 import { AnimeCard }       from '../../../components/ui/AnimeCard'
 import { ReviewModal }     from '../../anime/components/ReviewModal'
@@ -82,7 +82,7 @@ export const BibliotecaPage: React.FC = () => {
 
   useEffect(() => {
     if (usuario?.id) {
-      api.get(`/api/resenas/usuario/${usuario.id}`)
+      bibliotecaApi.getResenasUsuario(usuario.id)
         .then(res => setResenas(res.data.resenas || []))
         .catch(() => {})
     }
@@ -108,7 +108,7 @@ export const BibliotecaPage: React.FC = () => {
     const timer = setTimeout(async () => {
       setIsSearching(true)
       try {
-        const { data } = await api.get(`/api/animes?busqueda=${encodeURIComponent(searchQuery)}`)
+        const { data } = await bibliotecaApi.buscarAnimes(searchQuery)
         setSearchResults(data.animes ? data.animes.slice(0, 20) : [])
       } catch {
         // error silent
@@ -131,7 +131,7 @@ export const BibliotecaPage: React.FC = () => {
       let localAnimeId = anime.id;
       if (!localAnimeId) {
         try {
-          const { data } = await api.get(`/api/animes/${anime.externalId}`)
+          const { data } = await bibliotecaApi.getAnime(anime.externalId)
           localAnimeId = data.anime?.id
         } catch {
           setAddingStates(prev => ({ ...prev, [key]: 'error' }))
@@ -155,7 +155,7 @@ export const BibliotecaPage: React.FC = () => {
   const invitarMutation = useMutation({
     mutationFn: async () => {
       if (!listaSeleccionada) throw new Error('No list selected')
-      const { data } = await api.post(`/api/biblioteca/invitar/${listaSeleccionada.id}`)
+      const { data } = await bibliotecaApi.invitar(listaSeleccionada.id)
       return data
     },
     onSuccess: (data) => {
@@ -175,7 +175,7 @@ export const BibliotecaPage: React.FC = () => {
   const dejarGuardarMutation = useMutation({
     mutationFn: async () => {
       if (!listaSeleccionada) throw new Error('No list selected')
-      await api.delete(`/api/biblioteca/columnas/${listaSeleccionada.id}/guardar`)
+      await bibliotecaApi.dejarDeGuardar(listaSeleccionada.id)
     },
     onSuccess: () => {
       window.location.reload()

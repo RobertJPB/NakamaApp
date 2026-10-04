@@ -1,30 +1,37 @@
 import { Comunidad } from '../entities/Comunidad'
 
 export interface IComunidadRepository {
-  isBanned(usuarioId: string, comunidadId: string): Promise<boolean>
-  crearSolicitud(usuarioId: string, comunidadId: string): Promise<void>
-  agregarMiembro(usuarioId: string, comunidadId: string): Promise<void>
-  obtenerRolMiembro(usuarioId: string, comunidadId: string): Promise<{ rol: string } | null>
-  eliminarMiembro(usuarioId: string, comunidadId: string): Promise<void>
-  banearUsuario(usuarioId: string, comunidadId: string): Promise<void>
-  actualizarRol(usuarioId: string, comunidadId: string, rol: string): Promise<void>
-
+  // ─── CRUD ──────────────────────────────────────────────────────────────────
   findById(id: string): Promise<Comunidad | null>
   findMany(tipo?: string, page?: number, limit?: number): Promise<Comunidad[]>
   create(data: Partial<Comunidad>): Promise<Comunidad>
   update(id: string, data: Partial<Comunidad>): Promise<Comunidad>
   delete(id: string): Promise<void>
-  unirse(usuarioId: string, comunidadId: string, conInvitacion?: boolean): Promise<{ estado: 'unido' | 'pendiente' }>
-  salir(usuarioId: string, comunidadId: string): Promise<void>
+  buscar(q: string): Promise<Record<string, unknown>[]>
+
+  // ─── Membresía ─────────────────────────────────────────────────────────────
   esMiembro(usuarioId: string, comunidadId: string): Promise<boolean>
-  listarSolicitudes(comunidadId: string, adminId: string): Promise<Record<string, unknown>[]>
-  responderSolicitud(comunidadId: string, solicitudId: string, adminId: string, aceptar: boolean): Promise<void>
+  isBanned(usuarioId: string, comunidadId: string): Promise<boolean>
+  obtenerRolMiembro(usuarioId: string, comunidadId: string): Promise<{ rol: string } | null>
+  agregarMiembro(usuarioId: string, comunidadId: string): Promise<void>
+  eliminarMiembro(usuarioId: string, comunidadId: string): Promise<void>
+  banearUsuario(usuarioId: string, comunidadId: string): Promise<void>
+  actualizarRol(usuarioId: string, comunidadId: string, rol: string): Promise<void>
   obtenerEstadoMembresia(
     usuarioId: string | undefined,
     comunidadId: string
   ): Promise<{ esMiembro: boolean; solicitudPendiente: boolean; miRol: string | null }>
+  /** @deprecated Use SalirComunidad use case instead */
+  salir(usuarioId: string, comunidadId: string): Promise<void>
+  listarMiembros(comunidadId: string): Promise<Record<string, unknown>[]>
 
-  buscar(q: string): Promise<Record<string, unknown>[]>
+  // ─── Solicitudes ───────────────────────────────────────────────────────────
+  crearSolicitud(usuarioId: string, comunidadId: string): Promise<void>
+  obtenerSolicitudes(comunidadId: string): Promise<Record<string, unknown>[]>
+  obtenerSolicitud(solicitudId: string): Promise<Record<string, unknown> | null>
+  actualizarSolicitud(solicitudId: string, estado: string): Promise<void>
+
+  // ─── Publicaciones ─────────────────────────────────────────────────────────
   listarPublicaciones(
     comunidadId: string,
     seccion?: string,
@@ -33,20 +40,14 @@ export interface IComunidadRepository {
     usuarioId?: string,
     blockedIds?: string[]
   ): Promise<Record<string, unknown>[]>
-  crearPublicacion(dto: Record<string, any>): Promise<Record<string, unknown>>
-  eliminarPublicacion(pubId: string, usuarioId: string): Promise<void>
-  editarPublicacion(
-    pubId: string,
-    usuarioId: string,
-    contenido: string
-  ): Promise<Record<string, unknown>>
-  votarEncuesta(opcionId: string, usuarioId: string): Promise<{ accion: string }>
-  listarMiembros(comunidadId: string): Promise<Record<string, unknown>[]>
-  expulsarMiembro(comunidadId: string, objetivoId: string, adminId: string, banear?: boolean): Promise<void>
-  cambiarRol(comunidadId: string, objetivoId: string, adminId: string, rol: string): Promise<void>
-  comentarPublicacion(
-    pubId: string,
-    usuarioId: string,
-    contenido: string
-  ): Promise<Record<string, unknown>>
+  crearPublicacion(dto: Record<string, unknown>): Promise<Record<string, unknown>>
+  obtenerPublicacion(pubId: string): Promise<Record<string, unknown> | null>
+  eliminarPublicacionById(pubId: string): Promise<void>
+  editarPublicacionById(pubId: string, contenido: string): Promise<void>
+  crearComentarioPub(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, unknown>>
+
+  // ─── Encuestas ─────────────────────────────────────────────────────────────
+  obtenerOpcionEncuesta(opcionId: string): Promise<Record<string, unknown> | null>
+  haVotadoEncuesta(publicacionId: string, usuarioId: string): Promise<boolean>
+  registrarVotoEncuesta(opcionId: string, usuarioId: string): Promise<void>
 }

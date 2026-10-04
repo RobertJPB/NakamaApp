@@ -1,9 +1,26 @@
 import { Request, Response, NextFunction } from 'express'
+import { ICache } from "../../domain/cache/ICache";
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
+import { ObtenerListaBiblioteca } from "../../application/usecases/biblioteca/BibliotecaUseCasesPrisma";
+import { ObtenerColumnasBiblioteca } from "../../application/usecases/biblioteca/BibliotecaUseCasesPrisma";
+import { GuardarColumnaBiblioteca } from "../../application/usecases/biblioteca/BibliotecaUseCasesPrisma";
+import { QuitarColumnaGuardada } from "../../application/usecases/biblioteca/BibliotecaUseCasesPrisma";
+import { GenerarInviteColumna } from "../../application/usecases/biblioteca/BibliotecaUseCasesPrisma";
+import { AceptarInviteColumna } from "../../application/usecases/biblioteca/BibliotecaUseCasesPrisma";
+import { CrearColumnaBiblioteca } from "../../application/usecases/biblioteca/BibliotecaUseCasesPrisma";
+import { ActualizarColumnaBiblioteca } from "../../application/usecases/biblioteca/BibliotecaUseCasesPrisma";
+import { EliminarColumnaBiblioteca } from "../../application/usecases/biblioteca/BibliotecaUseCasesPrisma";
+import { VerificarColaborador } from "../../application/usecases/biblioteca/BibliotecaUseCasesPrisma";
+import { ObtenerDetalleAnime } from "../../application/usecases/anime/ObtenerDetalleAnime";
+import { AgregarALista } from "../../application/usecases/biblioteca/AgregarALista";
+import { IAnimeRepository } from "../../domain/repositories/IAnimeRepository";
+import { LogrosUseCases } from "../../application/usecases/logros/LogrosUseCases";
+import { EliminarDeLista } from "../../application/usecases/biblioteca/EliminarDeLista";
+import { ToggleFavoritoBiblioteca } from "../../application/usecases/biblioteca/BibliotecaUseCasesPrisma";
 
 export class BibliotecaController {
-  constructor(private obtenerListaBiblioteca: any, private obtenerColumnasBiblioteca: any, private guardarColumnaBiblioteca: any, private quitarColumnaGuardadaUseCase: any, private generarInviteColumna: any, private aceptarInviteColumna: any, private crearColumnaBiblioteca: any, private actualizarColumnaBiblioteca: any, private eliminarColumnaBiblioteca: any, private verificarColaborador: any, private obtenerDetalleAnime: any, private agregarALista: any, private animeDataService: any, private animeCache: any, private logrosUseCases: any, private eliminarDeLista: any, private toggleFavoritoBiblioteca: any) {}
+  constructor(private obtenerListaBiblioteca: ObtenerListaBiblioteca, private obtenerColumnasBiblioteca: ObtenerColumnasBiblioteca, private guardarColumnaBiblioteca: GuardarColumnaBiblioteca, private quitarColumnaGuardadaUseCase: QuitarColumnaGuardada, private generarInviteColumna: GenerarInviteColumna, private aceptarInviteColumna: AceptarInviteColumna, private crearColumnaBiblioteca: CrearColumnaBiblioteca, private actualizarColumnaBiblioteca: ActualizarColumnaBiblioteca, private eliminarColumnaBiblioteca: EliminarColumnaBiblioteca, private verificarColaborador: VerificarColaborador, private obtenerDetalleAnime: ObtenerDetalleAnime, private agregarALista: AgregarALista, private animeDataService: IAnimeRepository, private animeCache: ICache<any>, private logrosUseCases: LogrosUseCases, private eliminarDeLista: EliminarDeLista, private toggleFavoritoBiblioteca: ToggleFavoritoBiblioteca) {}
 
   getLista = async (req: Request, res: Response, next: NextFunction) => {
     try {

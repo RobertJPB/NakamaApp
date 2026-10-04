@@ -1,8 +1,9 @@
 import { Request, Response } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
+import { IListaMangaRepository } from "../../domain/repositories/IListaMangaRepository";
 
 export class BibliotecaMangaController {
-  constructor(private listaMangaDataService: any) {}
+  constructor(private listaMangaDataService: IListaMangaRepository) {}
 
   getLista = async (req: Request, res: Response) => {
     try {

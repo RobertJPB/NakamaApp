@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { api } from '../../../lib/axios'
+import { comunidadApi } from '../api'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
 import { MoreHorizontal, Flag, Pencil, AlertTriangle, Trash2 } from 'lucide-react'
@@ -37,7 +37,7 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
 
   const editarMutation = useMutation({
     mutationFn: async (payload: { contenido: string }) => {
-      await api.put(`/comunidades/publicaciones/${publicacion.id}`, payload)
+      await comunidadApi.editarPublicacion(publicacion.id, payload)
     },
     onSuccess: (_, payload) => {
       publicacion.contenido = payload.contenido
@@ -58,7 +58,7 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
 
   const reportarMutation = useMutation({
     mutationFn: async (payload: { tipo: 'publicacion' | 'comentario', referenciaId: string }) => {
-      await api.post('/api/reportes', payload)
+      await comunidadApi.reportar(payload)
     },
     onSuccess: () => {
       alert('Reporte enviado a los moderadores. Gracias por mantener la comunidad segura.')
@@ -75,7 +75,7 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
 
   const eliminarMutation = useMutation({
     mutationFn: async () => {
-      await api.delete(`/api/feed/${publicacion.tipo === 'resena' ? 'resena' : 'publicacion'}/${publicacion.id}`)
+      await comunidadApi.eliminarItemFeed(publicacion.tipo, publicacion.id)
     },
     onSuccess: () => {
       window.location.reload()

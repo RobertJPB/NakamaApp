@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
-
+import { IAnimeExternalService } from "../../application/interfaces/IAnimeExternalService";
 export class MangaController {
-  constructor(private animeService: any) {}
+  constructor(private animeService: IAnimeExternalService) {}
 
   buscar = async (req: Request, res: Response, next: NextFunction) => {
     try {

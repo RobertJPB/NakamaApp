@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useParams, useNavigate } from 'react-router-dom'
-import { api } from '../../../lib/axios'
+import { bibliotecaApi } from '../api'
 import { Layout } from '../../../components/shared/Layout'
 
 export const InvitacionPage: React.FC = () => {
@@ -12,7 +12,7 @@ export const InvitacionPage: React.FC = () => {
 
   const aceptarMutation = useMutation({
     mutationFn: async (id: string) => {
-      await api.post('/api/biblioteca/aceptar', { columnaId: id })
+      await bibliotecaApi.aceptarInvitacion(id)
     },
     onSuccess: () => {
       setMensaje('¡Invitación aceptada con éxito! Redirigiendo a tu biblioteca...')

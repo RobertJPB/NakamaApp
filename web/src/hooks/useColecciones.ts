@@ -1,11 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { api } from '../lib/axios'
+import { coleccionesApi } from '../features/shared/miscApi'
 
 export function useColeccionesEditoriales() {
   const { data: colecciones = [], isLoading } = useQuery({
     queryKey: ['colecciones', 'editoriales'],
     queryFn: async () => {
-      const res = await api.get('/api/colecciones/editoriales')
+      const res = await coleccionesApi.getEditoriales()
       return Array.isArray(res.data) ? res.data : []
     },
     staleTime: 5 * 60 * 1000
@@ -18,7 +18,7 @@ export function useColeccionDetalle(id: string | undefined) {
     queryKey: ['coleccion', id],
     queryFn: async () => {
       if (!id) return null
-      const res = await api.get(`/api/colecciones/${id}`)
+      const res = await coleccionesApi.getDetalle(id)
       return res.data
     },
     enabled: !!id
@@ -33,7 +33,7 @@ export function useColeccionesUsuario(usuarioId: string | null) {
     queryKey: ['colecciones', 'usuario', usuarioId],
     queryFn: async () => {
       if (!usuarioId) return []
-      const res = await api.get(`/api/colecciones/usuario/${usuarioId}`)
+      const res = await coleccionesApi.getUsuario(usuarioId)
       return Array.isArray(res.data) ? res.data : []
     },
     enabled: !!usuarioId
@@ -41,7 +41,7 @@ export function useColeccionesUsuario(usuarioId: string | null) {
 
   const crearMutation = useMutation({
     mutationFn: async ({ titulo, descripcion }: { titulo: string, descripcion?: string }) => {
-      await api.post('/api/colecciones', { titulo, descripcion })
+      await coleccionesApi.crear({ titulo, descripcion })
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['colecciones', 'usuario', usuarioId] })

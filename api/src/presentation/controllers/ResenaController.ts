@@ -1,13 +1,27 @@
 import { Response, NextFunction } from 'express'
+import { ICache } from "../../domain/cache/ICache";
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
+import { ObtenerResenasRecientes } from "../../application/usecases/resena/ResenaUseCasesPrisma";
+import { BuscarResenas } from "../../application/usecases/resena/ResenaUseCasesPrisma";
+import { ObtenerResenasPorAnime } from "../../application/usecases/resena/ResenaUseCasesPrisma";
+import { ObtenerResenasPorUsuario } from "../../application/usecases/resena/ResenaUseCasesPrisma";
+import { ObtenerDetalleAnime } from "../../application/usecases/anime/ObtenerDetalleAnime";
+import { IAnimeRepository } from "../../domain/repositories/IAnimeRepository";
+import { CrearResena } from "../../application/usecases/resena/CrearResena";
+import { LogrosUseCases } from "../../application/usecases/logros/LogrosUseCases";
+import { CrearResenaPersonaje } from "../../application/usecases/contenido/CrearResenaPersonaje";
+import { IResenaRepository } from "../../domain/repositories/IResenaRepository";
+import { EliminarResena } from "../../application/usecases/resena/EliminarResena";
+import { EditarResena } from "../../application/usecases/resena/EditarResena";
+import { ToggleLikeResena } from "../../application/usecases/resena/ToggleLikeResena";
 
 /**
  * SRP: solo maneja HTTP (parsear request, llamar caso de uso, devolver response)
  * DIP: usa el container, no instancia nada directamente
  */
 export class ResenaController {
-  constructor(private obtenerResenasRecientes: any, private buscarResenas: any, private obtenerResenasPorAnime: any, private obtenerResenasPorUsuario: any, private obtenerDetalleAnime: any, private animeDataService: any, private crearResena: any, private logrosUseCases: any, private crearResenaPersonaje: any, private resenaDataService: any, private eliminarResena: any, private animeCache: any, private editarResena: any, private toggleLikeResena: any) {}
+  constructor(private obtenerResenasRecientes: ObtenerResenasRecientes, private buscarResenas: BuscarResenas, private obtenerResenasPorAnime: ObtenerResenasPorAnime, private obtenerResenasPorUsuario: ObtenerResenasPorUsuario, private obtenerDetalleAnime: ObtenerDetalleAnime, private animeDataService: IAnimeRepository, private crearResena: CrearResena, private logrosUseCases: LogrosUseCases, private crearResenaPersonaje: CrearResenaPersonaje, private resenaDataService: IResenaRepository, private eliminarResena: EliminarResena, private animeCache: ICache<any>, private editarResena: EditarResena, private toggleLikeResena: ToggleLikeResena) {}
 
   recientes = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {

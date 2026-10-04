@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { api } from '../../../lib/axios'
+import { animeApi } from '../api'
 import { X, Search, Image as ImageIcon } from 'lucide-react'
 import styles from './ReviewModal.module.css'
 import { useBusqueda } from '../../../hooks/useAnime'
@@ -111,9 +111,9 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
     mutationFn: async (payload: unknown) => {
       let res;
       if (resenaToEdit) {
-        res = await api.put(`/api/resenas/${resenaToEdit.id}`, payload)
+        res = await animeApi.actualizarResena(resenaToEdit.id, payload)
       } else {
-        res = await api.post('/api/resenas', payload)
+        res = await animeApi.crearResena(payload)
       }
       return res.data
     },
@@ -145,7 +145,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
 
   const comentarioMutation = useMutation({
     mutationFn: async (payload: unknown) => {
-      const res = await api.post('/api/feed', payload)
+      const res = await animeApi.publicarEnFeed(payload)
       return res.data
     },
     onSuccess: (data) => {
@@ -181,7 +181,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
 
   const encuestaMutation = useMutation({
     mutationFn: async (payload: unknown) => {
-      const res = await api.post('/api/feed', payload)
+      const res = await animeApi.publicarEnFeed(payload)
       return res.data
     },
     onSuccess: (data) => {

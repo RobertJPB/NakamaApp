@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { api } from '../../../lib/axios'
+import { adminApi } from '../../admin/api'
 import toast from 'react-hot-toast'
 import { Pencil, X, ShoppingBag, Loader2, Trash2, Save } from 'lucide-react'
 import styles from '../pages/AnimeTiendaPage.module.css'
@@ -25,7 +25,7 @@ export const EditMerchModal: React.FC<EditModalProps> = ({ item, onClose, onSave
 
   const saveMutation = useMutation({
     mutationFn: async (payload: any) => {
-      await api.put(`/api/admin/merchandising/${item.id}`, payload)
+      await adminApi.actualizarMerch(item.id, payload)
     },
     onSuccess: (_, payload) => {
       toast.success('Producto actualizado')
@@ -45,7 +45,7 @@ export const EditMerchModal: React.FC<EditModalProps> = ({ item, onClose, onSave
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
-      await api.delete(`/api/admin/merchandising/${item.id}`)
+      await adminApi.eliminarMerch(item.id)
     },
     onSuccess: () => {
       toast.success('Producto eliminado')

@@ -32,6 +32,27 @@ module.exports = {
       to: {
         path: '^src/infrastructure/database'
       }
+    },
+    {
+      name: 'presentation-must-not-depend-on-infra-repositories',
+      severity: 'error',
+      comment: 'Presentation no debe usar repositorios directamente, salvo en el cableado de rutas.',
+      from: {
+        path: '^src/presentation',
+        pathNot: '^src/presentation/routes'
+      },
+      to: {
+        path: '^src/infrastructure/repositories'
+      }
+    },
+    {
+      name: 'no-circular',
+      severity: 'error',
+      comment: 'No se permiten dependencias circulares.',
+      from: {},
+      to: {
+        circular: true
+      }
     }
   ],
   options: {

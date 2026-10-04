@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
-import { api }    from '../../../lib/axios'
+import { configuracionApi } from '../api'
 import { useAuth } from '../../../hooks/useAuth'
 import { useAuthStore } from '../../../store/authStore'
 import styles from './ConfiguracionPage.module.css'
@@ -67,7 +67,7 @@ export const ConfiguracionPage: React.FC = () => {
   const { data, isLoading: cargando } = useQuery({
     queryKey: ['me'],
     queryFn: async () => {
-      const res = await api.get('/api/usuarios/me')
+      const res = await configuracionApi.getMe()
       return res.data
     },
     enabled: estaAutenticado
@@ -104,7 +104,7 @@ export const ConfiguracionPage: React.FC = () => {
 
   const guardarMutation = useMutation({
     mutationFn: async (formPayload: any) => {
-      const { data } = await api.put('/api/usuarios/me', formPayload)
+      const { data } = await configuracionApi.actualizarMe(formPayload)
       return data
     },
     onSuccess: (data: any) => {

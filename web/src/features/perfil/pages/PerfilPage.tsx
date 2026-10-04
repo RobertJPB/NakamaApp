@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { useParams, Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
-import { api } from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
 import { SEO } from '../../../components/shared/SEO'
 import { FollowListModal } from '../components/FollowListModal'
@@ -15,6 +14,7 @@ import { PerfilTabResenas } from '../components/PerfilTabResenas'
 import { PerfilTabListas } from '../components/PerfilTabListas'
 import { PerfilTabActividad } from '../components/PerfilTabActividad'
 import { PerfilTabMedallas } from '../components/PerfilTabMedallas'
+import { usePerfil, useBibliotecaPerfil, useSeguirToggle, useEquiparLogro, useBloquearUsuario } from '../queries'
 
 type Tab = 'resenas' | 'listas' | 'actividad' | 'medallas'
 
@@ -45,31 +45,19 @@ export const PerfilPage: React.FC = () => {
   }
 
   // --- Queries ---
-  const { data: perfil, isLoading: cargandoPerfil, isError } = useQuery({
-    queryKey: ['perfil', usernameLimpio],
-    queryFn: async () => {
-      const res = await api.get(`/api/usuarios/${usernameLimpio}`)
-      return res.data
-    },
-    retry: false
-  })
+  const { data: perfil, isLoading: cargandoPerfil, isError } = usePerfil(usernameLimpio)
 
   // Para mostrar los favoritos en el header
-  const { data: listaPublica = [] } = useQuery({
-    queryKey: ['biblioteca', perfil?.id],
-    queryFn: async () => {
-      const res = await api.get(`/api/biblioteca/${perfil?.id}`)
-      return res.data.lista ?? []
-    },
-    enabled: !!perfil?.id
-  })
+  const { data: listaPublica = [] } = useBibliotecaPerfil(perfil?.id)
 
   // Las reseñas se cargan aquí para pasarlas a Listas (para mostrar las calificaciones) y poder mostrar el contador en el header
+  // Las reseñas se cargan aquí para pasarlas a Listas (para mostrar las calificaciones) y poder mostrar el contador en el header
+  // (Assuming we want to use the API directly or a hook, let's just use the queryClient or api inside the component if we don't have the hook here)
   const { data: resenas = [] } = useQuery({
     queryKey: ['resenas-usuario', perfil?.id],
     queryFn: async () => {
-      const res = await api.get(`/api/resenas/usuario/${perfil?.id}`)
-      return res.data.resenas ?? []
+      const { resenasPerfilApi } = await import('../api');
+      return resenasPerfilApi.getResenas(perfil?.id)
     },
     enabled: !!perfil?.id
   })
@@ -85,47 +73,9 @@ export const PerfilPage: React.FC = () => {
   }
 
   // --- Mutations ---
-  const toggleSeguirMutation = useMutation({
-    mutationFn: async () => {
-      await api.post(`/api/usuarios/${perfil.id}/seguir`)
-    },
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: ['perfil', usernameLimpio] })
-      const prev = queryClient.getQueryData(['perfil', usernameLimpio])
-      queryClient.setQueryData(['perfil', usernameLimpio], (old: { esSeguido?: boolean, totalSeguidores: number } | undefined) => {
-        if (!old) return old
-        return {
-          ...old,
-          esSeguido: !old.esSeguido,
-          totalSeguidores: old.totalSeguidores + (old.esSeguido ? -1 : 1)
-        }
-      })
-      return { prev }
-    },
-    onError: (err, variables, context) => {
-      if (context?.prev) queryClient.setQueryData(['perfil', usernameLimpio], context.prev)
-    }
-  })
-
-  const equiparLogroMutation = useMutation({
-    mutationFn: async (logroId: string) => {
-      const res = await api.put(`/api/usuarios/me`, { logroDestacadoId: logroId === perfil.logroDestacadoId ? null : logroId })
-      return res.data
-    },
-    onSuccess: (updatedPerfil) => {
-      queryClient.setQueryData(['perfil', usernameLimpio], updatedPerfil)
-    }
-  })
-
-  const bloquearMutation = useMutation({
-    mutationFn: async () => {
-      await api.post(`/api/usuarios/${perfil.id}/bloquear`)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['perfil', usernameLimpio] })
-      queryClient.invalidateQueries({ queryKey: ['bloqueados'] })
-    }
-  })
+  const toggleSeguirMutation = useSeguirToggle(usernameLimpio, perfil?.id)
+  const equiparLogroMutation = useEquiparLogro(usernameLimpio)
+  const bloquearMutation = useBloquearUsuario(usernameLimpio, perfil?.id)
 
   const handleBloquear = () => {
     if (window.confirm(`¿Seguro que deseas bloquear a @${perfil.username}? No podrá ver tu perfil ni interactuar contigo.`)) {

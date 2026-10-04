@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { api } from '../lib/axios'
+import { bibliotecaApi } from '../features/biblioteca/api'
 
 export function useBiblioteca(usuarioId: string | null) {
   const queryClient = useQueryClient()
@@ -8,7 +8,7 @@ export function useBiblioteca(usuarioId: string | null) {
   const { data: lista = [], isLoading: cargandoLista } = useQuery({
     queryKey: ['biblioteca', usuarioId],
     queryFn: async () => {
-      const res = await api.get(`/api/biblioteca/${usuarioId}`)
+      const res = await bibliotecaApi.getLista(usuarioId!)
       return res.data.lista ?? []
     },
     enabled
@@ -17,7 +17,7 @@ export function useBiblioteca(usuarioId: string | null) {
   const { data: stats = null, isLoading: cargandoStats } = useQuery({
     queryKey: ['biblioteca-stats', usuarioId],
     queryFn: async () => {
-      const res = await api.get(`/api/biblioteca/${usuarioId}/stats`)
+      const res = await bibliotecaApi.getStats(usuarioId!)
       return res.data.stats ?? null
     },
     enabled
@@ -26,7 +26,7 @@ export function useBiblioteca(usuarioId: string | null) {
   const { data: columnas = [], isLoading: cargandoColumnas } = useQuery({
     queryKey: ['biblioteca-columnas', usuarioId],
     queryFn: async () => {
-      const res = await api.get(`/api/biblioteca/${usuarioId}/columnas`)
+      const res = await bibliotecaApi.getColumnas(usuarioId!)
       return res.data.columnas ?? []
     },
     enabled
@@ -41,38 +41,38 @@ export function useBiblioteca(usuarioId: string | null) {
   }
 
   const agregar = async (animeId: string, estado: string, propietarioId?: string) => {
-    await api.post('/api/biblioteca', { animeId, estado, propietarioId })
+    await bibliotecaApi.agregar({ animeId, estado, propietarioId })
     cargar()
   }
 
   const actualizar = async (animeId: string, datos: Record<string, unknown>, propietarioId?: string) => {
-    await api.put(`/api/biblioteca/${animeId}`, { ...datos, propietarioId })
+    await bibliotecaApi.actualizar(animeId, { ...datos, propietarioId })
     cargar()
   }
 
   const eliminar = async (animeId: string, propietarioId?: string, estado?: string) => {
-    await api.delete(`/api/biblioteca/${animeId}`, { data: { propietarioId, estado } })
+    await bibliotecaApi.eliminar(animeId, { propietarioId, estado })
     cargar()
   }
 
   const toggleFavorito = async (animeId: string) => {
-    const res = await api.post(`/api/biblioteca/${animeId}/favorito`)
+    const res = await bibliotecaApi.toggleFavorito(animeId)
     cargar()
     return res.data.esFavorito
   }
 
   const crearLista = async (datos: { nombre: string; descripcion?: string; imagenUrl?: string }) => {
-    await api.post('/api/biblioteca/columnas', datos)
+    await bibliotecaApi.crearLista(datos)
     cargar()
   }
 
   const editarLista = async (columnaId: string, datos: { nombre?: string; descripcion?: string; imagenUrl?: string; esPrivada?: boolean }) => {
-    await api.put(`/api/biblioteca/columnas/${columnaId}`, datos)
+    await bibliotecaApi.editarLista(columnaId, datos)
     cargar()
   }
 
   const eliminarLista = async (columnaId: string) => {
-    await api.delete(`/api/biblioteca/columnas/${columnaId}`)
+    await bibliotecaApi.eliminarLista(columnaId)
     cargar()
   }
 

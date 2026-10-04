@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Layout } from '../../../components/shared/Layout'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { api } from '../../../lib/axios'
+import { tierlistApi } from '../api'
 import { Download, Search, X, User, Tv, Save, Check, MoreVertical, Trash2, Upload, Send } from 'lucide-react'
 import styles from './TierListPage.module.css'
 import html2canvas from 'html2canvas'
@@ -71,7 +71,7 @@ export const TierListPage: React.FC = () => {
   const { data: plantillas = [] } = useQuery({
     queryKey: ['tierlist-plantillas'],
     queryFn: async () => {
-      const res = await api.get('/api/plantillas')
+      const res = await tierlistApi.getPlantillas()
       return res.data
     }
   })
@@ -90,7 +90,7 @@ export const TierListPage: React.FC = () => {
     queryKey: ['tierlist-search-animes', debouncedBusqueda],
     queryFn: async () => {
       const val = debouncedBusqueda
-      const res = await api.get(`/api/animes?busqueda=${encodeURIComponent(val)}&limit=6`)
+      const res = await tierlistApi.buscarAnimes(val)
       const data = Array.isArray(res.data) ? res.data : (res.data?.animes ?? [])
       return data.slice(0, 6)
     },
@@ -102,7 +102,7 @@ export const TierListPage: React.FC = () => {
     queryKey: ['tierlist-search-personajes', debouncedBusqueda],
     queryFn: async () => {
       const val = debouncedBusqueda
-      const res = await api.get(`/api/animes/personajes?busqueda=${encodeURIComponent(val)}`)
+      const res = await tierlistApi.buscarPersonajes(val)
       const list = (Array.isArray(res.data) ? res.data : []).map((c: { id: string, nombre?: string, imagenUrl?: string, animeTitulo?: string }) => ({
         id: `char_${c.id}`,
         externalId: String(c.id),
@@ -305,7 +305,7 @@ export const TierListPage: React.FC = () => {
 
   const guardarPlantillaMutation = useMutation({
     mutationFn: async (payload: { nombre: string, datos: string }) => {
-      await api.post('/api/plantillas', payload)
+      await tierlistApi.crearPlantilla(payload)
     },
     onSuccess: () => {
       setModalAbierto(false)
@@ -349,7 +349,7 @@ export const TierListPage: React.FC = () => {
 
 
   const eliminarPlantillaMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/plantillas/${id}`),
+    mutationFn: (id: string) => tierlistApi.eliminarPlantilla(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tierlist-plantillas'] })
   })
 

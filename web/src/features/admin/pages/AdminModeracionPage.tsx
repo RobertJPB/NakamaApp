@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Layout } from '../../../components/shared/Layout'
-import { api } from '../../../lib/axios'
+import { adminApi } from '../api'
 import { Shield, CheckCircle, AlertTriangle, MessageSquare, User, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -35,14 +35,14 @@ export const AdminModeracionPage: React.FC = () => {
   const { data: reportes = [], isLoading: cargando } = useQuery({
     queryKey: ['admin-reportes', filtro],
     queryFn: async () => {
-      const res = await api.get(`/api/reportes?estado=${filtro}`)
+      const res = await adminApi.getReportes(filtro)
       return res.data as Reporte[]
     }
   })
 
   const resolverMutation = useMutation({
     mutationFn: async ({ id, estado, notasAdmin }: { id: string, estado: string, notasAdmin: string }) => {
-      await api.put(`/api/reportes/${id}/resolver`, { estado, notasAdmin })
+      await adminApi.resolverReporte(id, estado, notasAdmin)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-reportes', filtro] })

@@ -45,4 +45,6 @@ export interface IAnimeExternalService {
   ): Promise<Partial<Anime>[]>
 
   obtenerEnEmision(pagina?: number, perPage?: number): Promise<Partial<Anime>[]>
+  
+  buscarPersonajes(busqueda: string): Promise<any[]>
 }

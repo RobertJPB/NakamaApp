@@ -2,8 +2,8 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { Search, X } from 'lucide-react'
-import { api } from '../../../lib/axios'
 import { useAuth } from '../../../hooks/useAuth'
+import { perfilApi } from '../api'
 import styles from './FollowListModal.module.css'
 
 interface FollowListModalProps {
@@ -23,9 +23,12 @@ export const FollowListModal: React.FC<FollowListModalProps> = ({ isOpen, onClos
   const { data: usuarios = [], isLoading: cargandoUsuarios } = useQuery({
     queryKey: ['follow-list', usuarioId, tipo],
     queryFn: async () => {
-      const endpoint = tipo === 'sugeridos' ? '/api/usuarios/sugeridos?all=true' : `/api/usuarios/${usuarioId}/${tipo}`
-      const { data } = await api.get(endpoint)
-      return data.usuarios || []
+      if (tipo === 'sugeridos') {
+        const { api: axiosApi } = await import('../../../lib/axios')
+        const { data } = await axiosApi.get('/api/usuarios/sugeridos?all=true')
+        return data.usuarios || []
+      }
+      return tipo === 'seguidores' ? (await perfilApi.getSeguidores(usuarioId)).usuarios : (await perfilApi.getSiguiendo(usuarioId)).usuarios
     },
     enabled: isOpen
   })
@@ -37,7 +40,7 @@ export const FollowListModal: React.FC<FollowListModalProps> = ({ isOpen, onClos
     queryKey: ['my-following-map', currentUser?.id],
     queryFn: async () => {
       if (!currentUser?.id) return {}
-      const { data } = await api.get(`/api/usuarios/${currentUser.id}/siguiendo`)
+      const data = await perfilApi.getSiguiendo(currentUser.id)
       const map: Record<string, boolean> = {}
       data.usuarios.forEach((u: { id: string }) => { map[u.id] = true })
       return map
@@ -59,7 +62,7 @@ export const FollowListModal: React.FC<FollowListModalProps> = ({ isOpen, onClos
 
   const followMutation = useMutation({
     mutationFn: async (targetId: string) => {
-      await api.post(`/api/usuarios/${targetId}/seguir`)
+      await perfilApi.seguirUsuario(targetId)
     },
     onError: (_err, targetId) => {
       // Revert optimistic update

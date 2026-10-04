@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Layout }   from '../../../components/shared/Layout'
-
-import { api } from '../../../lib/axios'
+import { feedApi } from '../api'
 import { useAuthStore } from '../../../store/authStore'
 import { ComposerTrigger } from '../components/ComposerTrigger'
 import { ReviewModal } from '../../anime/components/ReviewModal'
@@ -65,9 +64,9 @@ export const FeedPage: React.FC = () => {
     queryKey: ['feed'],
     queryFn: async ({ pageParam = '' }) => {
       const url = pageParam 
-        ? `/api/feed?cursor=${encodeURIComponent(pageParam)}&limit=20` 
+        ? `/api/feed?cursor=${encodeURIComponent(pageParam as string)}&limit=20` 
         : '/api/feed?limit=20'
-      const { data } = await api.get(url)
+      const data = await feedApi.getFeedCursor(url)
       return Array.isArray(data) ? data : []
     },
     getNextPageParam: (lastPage) => {
@@ -94,7 +93,7 @@ export const FeedPage: React.FC = () => {
   // Mutations
   const votarMutation = useMutation({
     mutationFn: async ({ opcionId }: { publicacionId: string, opcionId: string }) => {
-      await api.post('/api/comunidades/votar-encuesta', { opcionId })
+      await feedApi.votarEncuesta(opcionId)
     },
     onMutate: async ({ publicacionId, opcionId }) => {
       await queryClient.cancelQueries({ queryKey: ['feed'] })
@@ -144,7 +143,7 @@ export const FeedPage: React.FC = () => {
 
   const editarMutation = useMutation({
     mutationFn: async ({ id, contenido }: { id: string, contenido: string }) => {
-      await api.put(`/api/comunidades/publicaciones/${id}`, { contenido })
+      await feedApi.editarPublicacion(id, contenido)
     },
     onMutate: async ({ id, contenido }) => {
       await queryClient.cancelQueries({ queryKey: ['feed'] })
@@ -175,7 +174,7 @@ export const FeedPage: React.FC = () => {
 
   const eliminarMutation = useMutation({
     mutationFn: async ({ id, tipo }: { id: string, tipo: string }) => {
-      await api.delete(`/api/feed/${tipo === 'resena' ? 'resena' : 'publicacion'}/${id}`)
+      await feedApi.eliminarItemFeed(tipo === 'resena' ? 'resena' : 'publicacion', id)
     },
     onSuccess: (data, variables) => {
       queryClient.setQueryData(['feed'], (old: { pages: { id: string }[][] } | undefined) => {
@@ -219,7 +218,7 @@ export const FeedPage: React.FC = () => {
 
   const reportarMutation = useMutation({
     mutationFn: async ({ id, tipoEntidad, r }: { id: string, tipoEntidad: string, r: string }) => {
-      await api.post('/api/reportes', { entidadId: id, tipoEntidad, razon: r })
+      await feedApi.reportarItem(id, tipoEntidad, r)
     },
     onSuccess: () => alert('Denuncia enviada. Gracias por ayudar a mantener la comunidad segura.'),
     onError: () => alert('Error al enviar la denuncia.')

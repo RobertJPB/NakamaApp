@@ -1,7 +1,7 @@
 import React from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { api } from '../../../lib/axios'
+import { resenasPerfilApi } from '../api'
 import { ResenaCard } from '../../anime/components/ResenaCard'
 import styles from '../pages/PerfilPage.module.css'
 
@@ -16,8 +16,7 @@ export const PerfilTabResenas: React.FC<Props> = ({ perfilId, esMiPerfil }) => {
   const { data: resenas = [], isLoading } = useQuery({
     queryKey: ['resenas-usuario', perfilId],
     queryFn: async () => {
-      const res = await api.get(`/api/resenas/usuario/${perfilId}`)
-      return res.data.resenas ?? []
+      return resenasPerfilApi.getResenas(perfilId)
     },
     enabled: !!perfilId
   })
@@ -25,7 +24,7 @@ export const PerfilTabResenas: React.FC<Props> = ({ perfilId, esMiPerfil }) => {
   // Mutación para actualización optimista cuando se borra
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      await api.delete(`/api/resenas/${id}`)
+      await resenasPerfilApi.eliminarResena(id)
     },
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ['resenas-usuario', perfilId] })

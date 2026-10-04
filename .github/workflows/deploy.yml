@@ -40,6 +40,9 @@ jobs:
       - name: Lint API
         run: cd api && pnpm lint
 
+      - name: Architecture check
+        run: cd api && pnpm arch
+
       - name: Test API
         run: cd api && pnpm test
         env:

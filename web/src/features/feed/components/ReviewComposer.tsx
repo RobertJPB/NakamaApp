@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Search, X } from 'lucide-react'
 import { useQuery, useMutation } from '@tanstack/react-query'
-import { api } from '../../../lib/axios'
+import { feedApi } from '../api'
 import styles from './ReviewComposer.module.css'
 
 export const ReviewComposer: React.FC<{ onReviewPosted?: (review: { id?: string }) => void }> = ({ onReviewPosted }) => {
@@ -30,8 +30,7 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: { id?: string 
     queryKey: ['animes-search', debouncedQuery],
     queryFn: async () => {
       if (debouncedQuery.trim().length < 3) return []
-      const res = await api.get(`/api/animes?search=${encodeURIComponent(debouncedQuery)}&limit=5`)
-      return res.data
+      return feedApi.buscarAnimeResena(debouncedQuery)
     },
     enabled: debouncedQuery.trim().length >= 3,
     staleTime: 5 * 60 * 1000
@@ -49,8 +48,7 @@ export const ReviewComposer: React.FC<{ onReviewPosted?: (review: { id?: string 
 
   const enviarMutation = useMutation({
     mutationFn: async (payload: unknown) => {
-      const res = await api.post('/api/resenas', payload)
-      return res.data
+      return feedApi.publicarResena(payload)
     },
     onSuccess: (data) => {
       if (onReviewPosted) onReviewPosted(data)

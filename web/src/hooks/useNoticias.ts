@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { api } from '../lib/axios'
+import { noticiasApi } from '../features/shared/miscApi'
 
 interface Noticia {
   id: string
@@ -16,7 +16,7 @@ export function useNoticias(limit = 5, variant: 'default' | 'popular' = 'default
     queryKey: ['noticias', variant, limit],
     queryFn: async () => {
       const endpoint = variant === 'popular' ? '/api/noticias/popular' : `/api/noticias?limit=${limit}`;
-      const { data } = await api.get(endpoint)
+      const { data } = await noticiasApi.getNoticias(endpoint)
       return data as Noticia[]
     },
     staleTime: 5 * 60 * 1000

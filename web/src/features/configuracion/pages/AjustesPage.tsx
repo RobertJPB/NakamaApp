@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
-import { api } from '../../../lib/axios'
+import { Lock } from 'lucide-react'
+import { configuracionApi } from '../api'
 import { useAuth } from '../../../hooks/useAuth'
 import { Bell, Shield, User, Palette, Moon, Sun, UserX } from 'lucide-react'
 import { AjustesCuenta } from '../components/AjustesCuenta'
@@ -84,7 +85,7 @@ const AjustesPrivacidad = () => {
   const { data } = useQuery({
     queryKey: ['me'],
     queryFn: async () => {
-      const res = await api.get('/api/usuarios/me')
+      const res = await configuracionApi.getMe()
       return res.data
     },
     staleTime: 5 * 60 * 1000
@@ -102,7 +103,7 @@ const AjustesPrivacidad = () => {
 
   const guardarMutation = useMutation({
     mutationFn: async () => {
-      await api.put('/api/usuarios/me', form)
+      await configuracionApi.actualizarMe(form)
     },
     onSuccess: () => {
       setMsg('Cambios de privacidad guardados.')
@@ -187,14 +188,14 @@ const AjustesBloqueados = () => {
   const { data: bloqueados = [], isLoading } = useQuery({
     queryKey: ['bloqueados'],
     queryFn: async () => {
-      const res = await api.get('/api/usuarios/bloqueados')
+      const res = await configuracionApi.getBloqueados()
       return Array.isArray(res.data) ? res.data : []
     }
   })
 
   const desbloquearMutation = useMutation({
     mutationFn: async (id: string) => {
-      await api.delete(`/api/usuarios/${id}/bloquear`)
+      await configuracionApi.desbloquear(id)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bloqueados'] })
@@ -419,7 +420,7 @@ const AjustesLegal = () => {
           rel="noopener noreferrer"
           style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', background: 'var(--color-surface-2)', borderRadius: '8px', textDecoration: 'none', color: 'var(--color-texto)', fontWeight: 500, border: '1px solid var(--color-borde)' }}
         >
-          🔒 Política de Privacidad
+          <Lock size={16} /> Política de Privacidad
         </a>
       </div>
     </section>

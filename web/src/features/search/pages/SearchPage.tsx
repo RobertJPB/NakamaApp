@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
-import { api } from '../../../lib/axios'
+import { searchApi } from '../api'
 import { Search, Tv, User, MessageSquare, Users, Library } from 'lucide-react'
 import styles from './SearchPage.module.css'
 
@@ -35,7 +35,7 @@ export const SearchPage: React.FC = () => {
       {
         queryKey: ['search-animes', query],
         queryFn: async () => {
-          const res = await api.get(`/api/animes?busqueda=${query}&limit=20`).catch(() => ({ data: [] }))
+          const res = await searchApi.animes(query).catch(() => ({ data: [] }))
           return Array.isArray(res.data) ? res.data : (res.data.animes ?? [])
         },
         enabled: isSearchValid,
@@ -43,7 +43,7 @@ export const SearchPage: React.FC = () => {
       {
         queryKey: ['search-usuarios', query],
         queryFn: async () => {
-          const res = await api.get(`/api/usuarios/buscar?q=${query}`).catch(() => ({ data: [] }))
+          const res = await searchApi.usuarios(query).catch(() => ({ data: [] }))
           return Array.isArray(res.data) ? res.data : []
         },
         enabled: isSearchValid,
@@ -51,7 +51,7 @@ export const SearchPage: React.FC = () => {
       {
         queryKey: ['search-resenas', query],
         queryFn: async () => {
-          const res = await api.get(`/api/resenas/buscar?q=${query}`).catch(() => ({ data: [] }))
+          const res = await searchApi.resenas(query).catch(() => ({ data: [] }))
           return Array.isArray(res.data) ? res.data : []
         },
         enabled: isSearchValid,
@@ -59,7 +59,7 @@ export const SearchPage: React.FC = () => {
       {
         queryKey: ['search-comunidades', query],
         queryFn: async () => {
-          const res = await api.get(`/api/comunidades/buscar?q=${query}`).catch(() => ({ data: [] }))
+          const res = await searchApi.comunidades(query).catch(() => ({ data: [] }))
           return Array.isArray(res.data) ? res.data : []
         },
         enabled: isSearchValid,
@@ -67,7 +67,7 @@ export const SearchPage: React.FC = () => {
       {
         queryKey: ['search-colecciones', query],
         queryFn: async () => {
-          const res = await api.get(`/api/colecciones/buscar?q=${query}`).catch(() => ({ data: [] }))
+          const res = await searchApi.colecciones(query).catch(() => ({ data: [] }))
           return Array.isArray(res.data) ? res.data : []
         },
         enabled: isSearchValid,

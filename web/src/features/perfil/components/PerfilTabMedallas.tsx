@@ -1,7 +1,6 @@
 import React from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { api } from '../../../lib/axios'
 import { LogroCard } from '../components/LogroCard'
+import { useLogrosPerfil } from '../queries'
 import styles from '../pages/PerfilPage.module.css'
 
 interface Props {
@@ -12,14 +11,7 @@ interface Props {
 }
 
 export const PerfilTabMedallas: React.FC<Props> = ({ perfilId, esMiPerfil, onEquiparLogro, logroDestacadoId }) => {
-  const { data: logros = [], isLoading } = useQuery({
-    queryKey: ['logros', perfilId],
-    queryFn: async () => {
-      const res = await api.get(`/api/logros/usuario/${perfilId}`)
-      return res.data ?? []
-    },
-    enabled: !!perfilId
-  })
+  const { data: logros = [], isLoading } = useLogrosPerfil(perfilId)
 
   if (isLoading) {
     return (

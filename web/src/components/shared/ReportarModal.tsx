@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { AlertTriangle, X } from 'lucide-react'
-import { api } from '../../lib/axios'
+import { sharedApi } from './api'
 import styles from './ReportarModal.module.css'
 
 interface Props {
@@ -29,7 +29,7 @@ export const ReportarModal: React.FC<Props> = ({ isOpen, onClose, tipoContenido,
 
   const reportarMutation = useMutation({
     mutationFn: async (payload: unknown) => {
-      await api.post('/api/reportes', payload)
+      await sharedApi.reportar(payload)
     },
     onSuccess: () => {
       setExito(true)

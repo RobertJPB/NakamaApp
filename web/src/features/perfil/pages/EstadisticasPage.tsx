@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { api } from '../../../lib/axios'
 import { useQuery, useQueries } from '@tanstack/react-query'
+import { perfilApi } from '../api'
 import { Eye, Bookmark, Star, ThumbsDown, Sparkles, TrendingUp } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import styles from './EstadisticasPage.module.css'
@@ -54,8 +54,8 @@ export const EstadisticasPage: React.FC = () => {
       queryKey: ['estadisticas', usernameLimpio, m],
       queryFn: async () => {
         try {
-          const r = await api.get(`/api/usuarios/${usernameLimpio}/estadisticas?period=${m}`)
-          return { mes: m, data: r.data }
+          const r = await perfilApi.getEstadisticas(usernameLimpio, m)
+          return { mes: m, data: r }
         } catch (error: unknown) {
           const e = error as { response?: { data?: { error?: string } }, message: string }
           return { mes: m, data: { errorServer: e.response?.data?.error || e.message } }
@@ -71,8 +71,7 @@ export const EstadisticasPage: React.FC = () => {
   const { data: estadisticasGlobales } = useQuery({
     queryKey: ['estadisticas-global', usernameLimpio],
     queryFn: async () => {
-      const r = await api.get(`/api/usuarios/${usernameLimpio}/estadisticas`)
-      return r.data
+      return perfilApi.getEstadisticas(usernameLimpio)
     },
     enabled: !!usernameLimpio
   })
@@ -83,7 +82,8 @@ export const EstadisticasPage: React.FC = () => {
   const { data: animeFallback } = useQuery({
     queryKey: ['anime', ultimoAnimeId],
     queryFn: async () => {
-      const r = await api.get(`/api/anime/${ultimoAnimeId}`)
+      const { api: axiosApi } = await import('../../../lib/axios')
+      const r = await axiosApi.get(`/api/anime/${ultimoAnimeId}`)
       return r.data
     },
     enabled: !!ultimoAnimeId

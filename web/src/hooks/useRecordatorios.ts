@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from './useAuth'
-import { api } from '../lib/axios'
+import { recordatoriosApi } from '../features/shared/miscApi'
 
 export function useRecordatorios() {
   const { estaAutenticado } = useAuth()
@@ -9,7 +9,7 @@ export function useRecordatorios() {
   const { data: recordatorios = [], isLoading, refetch } = useQuery({
     queryKey: ['recordatorios'],
     queryFn: async () => {
-      const res = await api.get('/api/recordatorios/mis-recordatorios')
+      const res = await recordatoriosApi.getMisRecordatorios()
       return res.data.map((r: { externalId: string }) => r.externalId)
     },
     enabled: !!estaAutenticado
@@ -17,7 +17,7 @@ export function useRecordatorios() {
 
   const toggleMutation = useMutation({
     mutationFn: async ({ externalId, titulo, imagenUrl, fechaEstreno }: { externalId: string, titulo: string, imagenUrl?: string, fechaEstreno?: string }) => {
-      const res = await api.post('/api/recordatorios/toggle', { 
+      const res = await recordatoriosApi.toggle({ 
         externalId, 
         titulo, 
         imagenUrl, 

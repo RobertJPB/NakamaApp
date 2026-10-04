@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { api } from '../lib/axios'
+import { animeApi } from '../features/anime/api'
 
 export interface AnimeItem {
   externalId: string
@@ -29,12 +29,11 @@ interface UseAnimesResult {
 
 export function useAnimes(): UseAnimesResult {
   const [pagina, setPagina] = useState(1)
-  const params = { page: pagina, perPage: 24 }
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['animes-populares', pagina],
     queryFn: async () => {
-      const res = await api.get<AnimeItem[]>('/api/animes/populares', { params })
+      const res = await animeApi.populares(`?page=${pagina}&perPage=24`)
       return res.data
     },
     staleTime: 5 * 60 * 1000 // 5 minutes cache

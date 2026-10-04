@@ -1,13 +1,77 @@
 import { IComunidadRepository } from '../../../domain/repositories/IComunidadRepository'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
+import { TipoComunidad } from '../../../domain/entities/Comunidad'
+
+// ─── Comunidad CRUD ──────────────────────────────────────────────────────────
+
+export class CrearComunidad {
+  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
+  async execute(data: {
+    nombre: string
+    descripcion?: string
+    imagenUrl?: string
+    bannerUrl?: string
+    tipo: string
+    esPrivada?: boolean
+    creadoPor?: string
+  }) {
+    if (!data.nombre?.trim()) throw new DomainError('El nombre es obligatorio', 400)
+    return this.comunidadRepo.create({
+      ...data,
+      tipo: data.tipo as TipoComunidad,
+    })
+  }
+}
+
+export class EditarComunidad {
+  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
+  async execute(
+    comunidadId: string,
+    usuarioId: string,
+    data: { nombre?: string; descripcion?: string; imagenUrl?: string; bannerUrl?: string; tipo?: string; esPrivada?: boolean }
+  ) {
+    const comunidad = await this.comunidadRepo.findById(comunidadId)
+    if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
+
+    const rol = await this.comunidadRepo.obtenerRolMiembro(usuarioId, comunidadId)
+    if (comunidad.creadoPor !== usuarioId && rol?.rol !== 'admin') {
+      throw new DomainError('No tienes permisos para editar esta comunidad', 403)
+    }
+
+    return this.comunidadRepo.update(comunidadId, {
+      ...data,
+      tipo: data.tipo as TipoComunidad | undefined,
+    })
+  }
+}
+
+export class EliminarComunidad {
+  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
+  async execute(comunidadId: string, usuarioId: string) {
+    const comunidad = await this.comunidadRepo.findById(comunidadId)
+    if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
+
+    if (comunidad.creadoPor !== usuarioId) {
+      throw new DomainError('Solo el creador puede eliminar esta comunidad', 403)
+    }
+
+    await this.comunidadRepo.delete(comunidadId)
+  }
+}
+
+// ─── Membresía ───────────────────────────────────────────────────────────────
 
 export class UnirseComunidad {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
   async execute(usuarioId: string, comunidadId: string, conInvitacion = false) {
     const isBanned = await this.comunidadRepo.isBanned(usuarioId, comunidadId)
     if (isBanned) throw new DomainError('Estás baneado de esta comunidad', 403)
-    
+
     const yaEs = await this.comunidadRepo.esMiembro(usuarioId, comunidadId)
     if (yaEs) return { estado: 'unido' }
 
@@ -24,9 +88,30 @@ export class UnirseComunidad {
   }
 }
 
+export class SalirComunidad {
+  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
+  async execute(usuarioId: string, comunidadId: string) {
+    const comunidad = await this.comunidadRepo.findById(comunidadId)
+    if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
+
+    if (comunidad.creadoPor === usuarioId) {
+      throw new DomainError('El creador no puede salir de la comunidad', 400)
+    }
+
+    const esMiembro = await this.comunidadRepo.esMiembro(usuarioId, comunidadId)
+    if (!esMiembro) throw new DomainError('No eres miembro de esta comunidad', 400)
+
+    await this.comunidadRepo.eliminarMiembro(usuarioId, comunidadId)
+  }
+}
+
 export class ExpulsarMiembro {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
   async execute(comunidadId: string, objetivoId: string, adminId: string, banear = false) {
+    if (adminId === objetivoId) throw new DomainError('No puedes expulsarte a ti mismo', 400)
+
     const yo = await this.comunidadRepo.obtenerRolMiembro(adminId, comunidadId)
     const objetivo = await this.comunidadRepo.obtenerRolMiembro(objetivoId, comunidadId)
 
@@ -35,8 +120,7 @@ export class ExpulsarMiembro {
     if (yo.rol === 'moderador' && objetivo.rol !== 'miembro') {
       throw new DomainError('No puedes expulsar a este usuario', 403)
     }
-    if (adminId === objetivoId) throw new DomainError('No puedes expulsarte a ti mismo', 400)
-    
+
     const comunidad = await this.comunidadRepo.findById(comunidadId)
     if (comunidad?.creadoPor === objetivoId) {
       throw new DomainError('No puedes expulsar al creador', 403)
@@ -51,12 +135,13 @@ export class ExpulsarMiembro {
 
 export class CambiarRolMiembro {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
   async execute(comunidadId: string, objetivoId: string, adminId: string, rol: string) {
     if (!['admin', 'moderador', 'miembro'].includes(rol)) throw new DomainError('Rol inválido', 400)
-    
+    if (adminId === objetivoId) throw new DomainError('No puedes cambiar tu propio rol', 400)
+
     const yo = await this.comunidadRepo.obtenerRolMiembro(adminId, comunidadId)
     if (yo?.rol !== 'admin') throw new DomainError('Solo admins pueden cambiar roles', 403)
-    if (adminId === objetivoId) throw new DomainError('No puedes cambiar tu rol', 400)
 
     const comunidad = await this.comunidadRepo.findById(comunidadId)
     if (comunidad?.creadoPor === objetivoId) {
@@ -70,39 +155,142 @@ export class CambiarRolMiembro {
   }
 }
 
-// Keep the rest of the usecases but stripped of business logic if needed...
+// ─── Solicitudes ─────────────────────────────────────────────────────────────
+
+export class ListarSolicitudes {
+  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
+  async execute(comunidadId: string, usuarioId: string) {
+    const rol = await this.comunidadRepo.obtenerRolMiembro(usuarioId, comunidadId)
+    if (rol?.rol !== 'admin' && rol?.rol !== 'moderador') {
+      throw new DomainError('No tienes permisos para ver solicitudes', 403)
+    }
+    return this.comunidadRepo.obtenerSolicitudes(comunidadId)
+  }
+}
+
+export class ResponderSolicitud {
+  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
+  async execute(solicitudId: string, adminId: string, aceptar: boolean) {
+    const sol = await this.comunidadRepo.obtenerSolicitud(solicitudId)
+    if (!sol) throw new DomainError('Solicitud no encontrada', 404)
+
+    const comunidadId = sol.comunidadId as string
+    const solUsuarioId = sol.usuarioId as string
+
+    const rol = await this.comunidadRepo.obtenerRolMiembro(adminId, comunidadId)
+    if (rol?.rol !== 'admin' && rol?.rol !== 'moderador') {
+      throw new DomainError('No tienes permisos para gestionar solicitudes', 403)
+    }
+
+    if (aceptar) {
+      await this.comunidadRepo.agregarMiembro(solUsuarioId, comunidadId)
+      await this.comunidadRepo.actualizarSolicitud(solicitudId, 'aceptada')
+    } else {
+      await this.comunidadRepo.actualizarSolicitud(solicitudId, 'rechazada')
+    }
+  }
+}
+
+// ─── Publicaciones ───────────────────────────────────────────────────────────
+
 export class BuscarComunidades {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
   async execute(q: string) { return this.comunidadRepo.buscar(q) }
 }
+
 export class ListarPublicacionesComunidadDirecto {
-  constructor(private readonly comunidadRepo: IComunidadRepository, private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(
+    private readonly comunidadRepo: IComunidadRepository,
+    private readonly usuarioRepo: IUsuarioRepository
+  ) {}
+
   async execute(comunidadId: string, seccion?: string, page = 1, limit = 20, usuarioId?: string) {
     const blockedIds = usuarioId ? await this.usuarioRepo.getBloqueados(usuarioId) : []
     return this.comunidadRepo.listarPublicaciones(comunidadId, seccion, page, limit, usuarioId, blockedIds)
   }
 }
+
 export class CrearPublicacionComunidad {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
-  async execute(dto: any) { return this.comunidadRepo.crearPublicacion(dto) }
+
+  async execute(dto: {
+    comunidadId: string
+    usuarioId: string
+    tipo: string
+    seccion?: string
+    titulo?: string
+    contenido?: string
+    imagenUrl?: string
+    resenaId?: string
+    opciones?: unknown
+  }) {
+    return this.comunidadRepo.crearPublicacion(dto as Record<string, unknown>)
+  }
 }
+
 export class EliminarPublicacionComunidad {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
-  async execute(pubId: string, usuarioId: string) { await this.comunidadRepo.eliminarPublicacion(pubId, usuarioId) }
+
+  async execute(pubId: string, usuarioId: string) {
+    const pub = await this.comunidadRepo.obtenerPublicacion(pubId)
+    if (!pub) throw new DomainError('Publicación no encontrada', 404)
+
+    let autorizado = pub.usuarioId === usuarioId
+    if (!autorizado && pub.comunidadId) {
+      const rol = await this.comunidadRepo.obtenerRolMiembro(usuarioId, pub.comunidadId as string)
+      autorizado = rol?.rol === 'admin' || rol?.rol === 'moderador'
+    }
+    if (!autorizado) throw new DomainError('No autorizado', 403)
+
+    await this.comunidadRepo.eliminarPublicacionById(pubId)
+  }
 }
+
 export class EditarPublicacionComunidad {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
-  async execute(pubId: string, usuarioId: string, contenido: string) { return this.comunidadRepo.editarPublicacion(pubId, usuarioId, contenido) }
+
+  async execute(pubId: string, usuarioId: string, contenido: string) {
+    if (!contenido?.trim()) throw new DomainError('El contenido no puede estar vacío', 400)
+
+    const pub = await this.comunidadRepo.obtenerPublicacion(pubId)
+    if (!pub) throw new DomainError('Publicación no encontrada', 404)
+    if (pub.usuarioId !== usuarioId) throw new DomainError('No autorizado para editar', 403)
+
+    await this.comunidadRepo.editarPublicacionById(pubId, contenido)
+  }
 }
+
 export class VotarEncuestaComunidad {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
-  async execute(opcionId: string, usuarioId: string) { return this.comunidadRepo.votarEncuesta(opcionId, usuarioId) }
+
+  async execute(opcionId: string, usuarioId: string) {
+    const op = await this.comunidadRepo.obtenerOpcionEncuesta(opcionId)
+    if (!op) throw new DomainError('Opción no encontrada', 404)
+
+    const yaVoto = await this.comunidadRepo.haVotadoEncuesta(op.publicacionId as string, usuarioId)
+    if (yaVoto) throw new DomainError('Ya has votado en esta encuesta', 400)
+
+    await this.comunidadRepo.registrarVotoEncuesta(opcionId, usuarioId)
+    return { ok: true }
+  }
 }
+
 export class ListarMiembrosComunidad {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
   async execute(comunidadId: string) { return this.comunidadRepo.listarMiembros(comunidadId) }
 }
+
 export class ComentarPublicacionComunidad {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
-  async execute(pubId: string, usuarioId: string, contenido: string) { return this.comunidadRepo.comentarPublicacion(pubId, usuarioId, contenido) }
+
+  async execute(pubId: string, usuarioId: string, contenido: string) {
+    if (!contenido?.trim()) throw new DomainError('Comentario vacío', 400)
+
+    const pub = await this.comunidadRepo.obtenerPublicacion(pubId)
+    if (!pub) throw new DomainError('Publicación no encontrada', 404)
+
+    return this.comunidadRepo.crearComentarioPub(pubId, usuarioId, contenido)
+  }
 }

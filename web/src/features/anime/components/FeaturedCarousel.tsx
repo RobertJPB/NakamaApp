@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Calendar, Tv, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { api } from '../../../lib/axios'
+import { animeApi } from '../api'
 import { prefetchAnimeDetalle } from '../../../hooks/useAnime'
 import styles from '../pages/HomePage.module.css'
 
@@ -68,7 +68,7 @@ export const FeaturedCarousel: React.FC = () => {
 
   useEffect(() => {
     FEATURED.forEach(item => {
-      api.get(`/api/animes/${item.id}`)
+      animeApi.getAnime(item.id)
         .then(({ data }) => {
           const s = data?.anime?.calificacionPromedio
           if (s && Number(s) > 0) {

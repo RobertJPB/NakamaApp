@@ -1,7 +1,8 @@
 import React from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { api } from '../../../lib/axios'
+import { useQueryClient, useMutation } from '@tanstack/react-query'
 import { PublicacionCard } from '../../comunidad/components/PublicacionCard'
+import { useActividadPerfil } from '../queries'
+import { perfilApi } from '../api'
 import styles from '../pages/PerfilPage.module.css'
 
 interface Props {
@@ -11,19 +12,12 @@ interface Props {
 export const PerfilTabActividad: React.FC<Props> = ({ usernameLimpio }) => {
   const queryClient = useQueryClient()
 
-  const { data: actividadFeed = [], isLoading } = useQuery({
-    queryKey: ['actividad', usernameLimpio],
-    queryFn: async () => {
-      const res = await api.get(`/api/usuarios/${usernameLimpio}/actividad`)
-      return res.data ?? []
-    },
-    enabled: !!usernameLimpio
-  })
+  const { data: actividadFeed = [], isLoading } = useActividadPerfil(usernameLimpio)
 
   const toggleLikeMutation = useMutation({
     mutationFn: async ({ id, tipo }: { id: string, tipo: 'resena' | 'publicacion' }) => {
-      const res = await api.post(`/api/feed/${tipo}/${id}/like`)
-      return { id, accion: res.data.accion }
+      const res = await perfilApi.toggleLike(tipo, id)
+      return { id, accion: res.accion }
     },
     onSuccess: (data) => {
       if (data.accion) {

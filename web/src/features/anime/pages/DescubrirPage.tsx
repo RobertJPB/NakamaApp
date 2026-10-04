@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import { Layout }    from '../../../components/shared/Layout'
 import { AnimeCard } from '../../../components/ui/AnimeCard'
-import { api } from '../../../lib/axios'
+import { animeApi } from '../api'
 import { useBusqueda } from '../../../hooks/useAnime'
 import { useAuth } from '../../../hooks/useAuth'
 import { useQuery, useQueries } from '@tanstack/react-query'
@@ -164,18 +164,18 @@ export const DescubrirPage: React.FC = () => {
 
   const queries = useQueries({
     queries: [
-      { queryKey: ['animes', 'populares'], queryFn: () => api.get('/api/animes/populares').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
-      { queryKey: ['animes', 'recomendados', usuario?.id], queryFn: () => api.get(usuario ? `/api/recomendaciones/usuario/${usuario.id}` : '/api/animes/populares?page=2').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
-      { queryKey: ['animes', 'clasicos'], queryFn: () => api.get('/api/animes/populares?anio=1998').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
-      { queryKey: ['animes', 'romance'], queryFn: () => api.get('/api/animes/populares?genero=Romance').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
-      { queryKey: ['animes', 'accion'], queryFn: () => api.get('/api/animes/populares?genero=Action').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
-      { queryKey: ['animes', 'comedia'], queryFn: () => api.get('/api/animes/populares?genero=Comedy').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
-      { queryKey: ['animes', 'terror'], queryFn: () => api.get('/api/animes/populares?genero=Horror').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
-      { queryKey: ['animes', 'scifi'], queryFn: () => api.get('/api/animes/populares?genero=Sci-Fi').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
-      { queryKey: ['animes', 'fantasia'], queryFn: () => api.get('/api/animes/populares?genero=Fantasy').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
-      { queryKey: ['animes', 'deportes'], queryFn: () => api.get('/api/animes/populares?genero=Sports').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
-      { queryKey: ['animes', 'misterio'], queryFn: () => api.get('/api/animes/populares?genero=Mystery').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
-      { queryKey: ['animes', 'mecha'], queryFn: () => api.get('/api/animes/populares?genero=Mecha').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'populares'], queryFn: () => animeApi.populares().then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'recomendados', usuario?.id], queryFn: () => (usuario ? animeApi.recomendaciones(usuario.id) : animeApi.populares('?page=2')).then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'clasicos'], queryFn: () => animeApi.populares('?anio=1998').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'romance'], queryFn: () => animeApi.populares('?genero=Romance').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'accion'], queryFn: () => animeApi.populares('?genero=Action').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'comedia'], queryFn: () => animeApi.populares('?genero=Comedy').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'terror'], queryFn: () => animeApi.populares('?genero=Horror').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'scifi'], queryFn: () => animeApi.populares('?genero=Sci-Fi').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'fantasia'], queryFn: () => animeApi.populares('?genero=Fantasy').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'deportes'], queryFn: () => animeApi.populares('?genero=Sports').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'misterio'], queryFn: () => animeApi.populares('?genero=Mystery').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
+      { queryKey: ['animes', 'mecha'], queryFn: () => animeApi.populares('?genero=Mecha').then(res => Array.isArray(res.data) ? res.data : (res.data.animes ?? [])), enabled: isBuscandoCategorias },
     ]
   })
 
@@ -214,7 +214,7 @@ export const DescubrirPage: React.FC = () => {
       p.set('page', page.toString())
       p.set('perPage', '60')
       
-      const res = await api.get(`/api/animes/populares?${p.toString()}`)
+      const res = await animeApi.populares(`?${p.toString()}`)
       return Array.isArray(res.data) ? res.data : (res.data.animes ?? [])
     },
     enabled: !!hayFiltros

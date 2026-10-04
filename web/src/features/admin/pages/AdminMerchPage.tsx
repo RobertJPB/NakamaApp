@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { api } from '../../../lib/axios'
+import { adminApi } from '../api'
 import { Layout } from '../../../components/shared/Layout'
 import { Plus, Edit2, Trash2, Search, Image as ImageIcon, Link as LinkIcon, Save, X } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -27,9 +27,7 @@ export const AdminMerchPage = () => {
   const { data: items = [], isLoading: loading } = useQuery({
     queryKey: ['admin-merch', filterAnime],
     queryFn: async () => {
-      const res = await api.get('/api/admin/merchandising', {
-        params: { anime: filterAnime || undefined }
-      })
+      const res = await adminApi.getMerch(filterAnime)
       return res.data.data as MerchItem[]
     }
   })
@@ -37,9 +35,9 @@ export const AdminMerchPage = () => {
   const saveMutation = useMutation({
     mutationFn: async (item: Partial<MerchItem>) => {
       if (item.id) {
-        await api.put(`/api/admin/merchandising/${item.id}`, item)
+        await adminApi.actualizarMerch(item.id, item)
       } else {
-        await api.post('/api/admin/merchandising', item)
+        await adminApi.crearMerch(item)
       }
     },
     onSuccess: (_, item) => {
@@ -52,7 +50,7 @@ export const AdminMerchPage = () => {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      await api.delete(`/api/admin/merchandising/${id}`)
+      await adminApi.eliminarMerch(id)
     },
     onSuccess: () => {
       toast.success('Producto eliminado')

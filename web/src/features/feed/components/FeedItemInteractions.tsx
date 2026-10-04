@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { Heart, MessageSquare, Trash2, Flag, MoreHorizontal } from 'lucide-react'
 import styles from './FeedItemInteractions.module.css'
-import { api } from '../../../lib/axios'
+import { feedApi } from '../api'
 import { useAuth } from '../../../hooks/useAuth'
 
 interface Comentario {
@@ -77,8 +77,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   const { data: remoteComments, isFetching: loadingComments } = useQuery({
     queryKey: ['comentarios', tipo, itemId],
     queryFn: async () => {
-      const res = await api.get(`/api/feed/${tipo}/${itemId}/comentarios/todos?page=1&limit=50`)
-      return res.data.comentarios
+      return feedApi.getComentarios(tipo, itemId)
     },
     enabled: showComments && hasMoreComments,
     staleTime: Infinity
@@ -95,8 +94,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
 
   const likeMutation = useMutation({
     mutationFn: async () => {
-      const res = await api.post(`/api/feed/${tipo}/${itemId}/like`)
-      return res.data
+      return feedApi.toggleLike(tipo, itemId)
     },
     onMutate: async () => {
       setHasLiked(!hasLiked)
@@ -115,7 +113,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
-      await api.delete(`/api/feed/${tipo}/${itemId}`)
+      await feedApi.eliminarItemFeed(tipo, itemId)
     },
     onSuccess: () => {
       setShowConfirmDelete(false)
@@ -139,8 +137,8 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
 
   const commentMutation = useMutation({
     mutationFn: async ({ content, padreId }: { content: string, padreId: string | null }) => {
-      const res = await api.post(`/api/feed/${tipo}/${itemId}/comentarios`, padreId ? { contenido: content, padreId } : { contenido: content })
-      return { resData: res.data, padreId }
+      const resData = await feedApi.crearComentario(tipo, itemId, content, padreId ?? undefined)
+      return { resData, padreId }
     },
     onMutate: async ({ content, padreId }) => {
       const tempId = `temp-${Date.now()}`
@@ -189,7 +187,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
 
   const deleteCommentMutation = useMutation({
     mutationFn: async (commentId: string) => {
-      await api.delete(`/api/feed/${tipo}/${itemId}/comentarios/${commentId}`)
+      await feedApi.eliminarComentario(tipo, itemId, commentId)
       return commentId
     },
     onSuccess: (commentId) => {

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { api } from '../lib/axios'
+import { notificacionesApi } from '../features/shared/miscApi'
 import { useAuth } from './useAuth'
 import { useSocket } from './useSocket'
 
@@ -12,7 +12,7 @@ export function useNotificaciones() {
   const { data: notificaciones = [], isLoading, refetch } = useQuery({
     queryKey: ['notificaciones'],
     queryFn: async () => {
-      const res = await api.get('/api/notificaciones')
+      const res = await notificacionesApi.getTodas()
       return res.data
     },
     enabled: !!estaAutenticado,
@@ -56,7 +56,7 @@ export function useNotificaciones() {
   }, [socket, estaAutenticado, queryClient])
 
   const marcarComoLeidaMutation = useMutation({
-    mutationFn: async (id: string) => api.put(`/api/notificaciones/${id}/leer`),
+    mutationFn: async (id: string) => notificacionesApi.leer(id),
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ['notificaciones'] })
       queryClient.setQueryData(['notificaciones'], (old: { id: string, leida?: boolean }[] | undefined) => 
@@ -67,7 +67,7 @@ export function useNotificaciones() {
   })
 
   const marcarTodasComoLeidasMutation = useMutation({
-    mutationFn: async () => api.put('/api/notificaciones/leer-todo'),
+    mutationFn: async () => notificacionesApi.leerTodo(),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: ['notificaciones'] })
       queryClient.setQueryData(['notificaciones'], (old: { id?: string, leida?: boolean }[] | undefined) => 

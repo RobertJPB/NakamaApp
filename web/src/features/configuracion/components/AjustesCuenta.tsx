@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { AlertTriangle, Lock } from 'lucide-react'
-import { api } from '../../../lib/axios'
+import { configuracionApi } from '../api'
 import { supabase } from '../../../lib/supabase'
 import styles from '../pages/AjustesPage.module.css'
 
@@ -28,7 +28,7 @@ export const AjustesCuenta = ({ correo }: { correo: string }) => {
   const handleDeleteAccount = async () => {
     if (window.confirm('¿Estás SEGURO de que deseas eliminar tu cuenta permanentemente? Esta acción no se puede deshacer.')) {
       try {
-        await api.delete('/api/usuarios/me')
+        await configuracionApi.eliminarCuenta()
         await supabase.auth.signOut()
         window.location.href = '/'
       } catch (error) {

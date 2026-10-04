@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { api } from '../../../lib/axios'
+import { animeApi } from '../api'
 import { X } from 'lucide-react'
 import styles from './ReviewModal.module.css'
 
@@ -27,7 +27,7 @@ export const ResenaPersonajeModal: React.FC<ResenaPersonajeModalProps> = ({
 
   const saveMutation = useMutation({
     mutationFn: async (payload: unknown) => {
-      const { data } = await api.post(`/resenas/personaje/${personaje.id}`, payload)
+      const { data } = await animeApi.crearResenaPersonaje(personaje.id, payload)
       return data
     },
     onSuccess: (data) => {

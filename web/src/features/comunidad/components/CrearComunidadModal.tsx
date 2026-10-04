@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Image as ImageIcon, X } from 'lucide-react'
-import { api } from '../../../lib/axios'
+import { Image as ImageIcon, X, Lock } from 'lucide-react'
+import { comunidadApi } from '../api'
 import styles from './CrearComunidadModal.module.css'
 import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
 import { useAuth } from '../../../hooks/useAuth'
@@ -52,9 +52,9 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
   const guardarMutation = useMutation({
     mutationFn: async (payload: unknown) => {
       if (comunidadToEdit) {
-        return await api.put(`/api/comunidades/${comunidadToEdit.id}`, payload)
+        return await comunidadApi.actualizar(comunidadToEdit.id, payload)
       } else {
-        return await api.post('/api/comunidades', payload)
+        return await comunidadApi.crear(payload)
       }
     },
     onSuccess: () => {
@@ -72,7 +72,7 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
   const eliminarMutation = useMutation({
     mutationFn: async () => {
       if (!comunidadToEdit) return
-      return await api.delete(`/api/comunidades/${comunidadToEdit.id}`)
+      return await comunidadApi.eliminar(comunidadToEdit.id)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['comunidades'] })
@@ -188,7 +188,7 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
                 onChange={e => setEsPrivada(e.target.checked)} 
                 style={{ width: 18, height: 18, cursor: 'pointer', accentColor: 'var(--color-acento)' }}
               />
-              🔒 Hacer esta comunidad privada
+              <Lock size={16} /> Hacer esta comunidad privada
             </label>
             <p style={{ fontSize: '0.82rem', color: 'var(--color-texto-suave)', margin: 0, paddingLeft: '26px' }}>
               Si activas esta opción, solo los miembros con enlace de invitación o cuyas solicitudes apruebes podrán unirse y ver las publicaciones.

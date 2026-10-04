@@ -4,7 +4,7 @@ import styles from './CalendarioPage.module.css'
 import { Clock, Star, ChevronRight, ChevronLeft, Bell, Search } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useRecordatorios } from '../../../hooks/useRecordatorios'
-import { api } from '../../../lib/axios'
+import { animeApi } from '../api'
 
 const DIAS_SEMANA = [
   { id: 'monday', label: 'Lun' },
@@ -100,7 +100,7 @@ export const CalendarioPage: React.FC = () => {
     if (!force && calendario[day]?.length > 0) return
     setCargandoDia(true)
     try {
-      const res = await api.get(`/api/animes/jikan/schedules/${day}`)
+      const res = await animeApi.jikanSchedule(day)
       const data = res.data?.data || []
       const uniqueData = Array.from(new Map(data.map((item: { mal_id?: number | string, title?: string }) => [item.mal_id || item.title, item])).values()) as { mal_id?: number | string, title?: string }[];
       setCalendario(prev => ({ ...prev, [day]: uniqueData }))
@@ -211,7 +211,7 @@ export const CalendarioPage: React.FC = () => {
     
     // Fetch initial schedule for Monday
     setCargandoDia(true)
-    api.get(`/api/animes/jikan/schedules/monday`)
+    animeApi.jikanSchedule('monday')
       .then(res => {
         const data = res.data?.data || []
         const uniqueData = Array.from(new Map(data.map((item: { mal_id?: number | string, title?: string }) => [item.mal_id || item.title, item])).values()) as { mal_id?: number | string, title?: string }[];

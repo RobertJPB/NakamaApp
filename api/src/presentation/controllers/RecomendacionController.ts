@@ -1,8 +1,9 @@
 import { logger } from '../../utils/logger'
 import { Request, Response } from 'express'
-
+import { IResenaRepository } from "../../domain/repositories/IResenaRepository";
+import { IAnimeExternalService } from "../../application/interfaces/IAnimeExternalService";
 export class RecomendacionController {
-  constructor(private resenaDataService: any, private animeService: any) {}
+  constructor(private resenaDataService: IResenaRepository, private animeService: IAnimeExternalService) {}
 
   obtenerRecomendaciones = async (req: Request, res: Response) => {
     try {

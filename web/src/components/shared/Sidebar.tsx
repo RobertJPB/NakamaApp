@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { useAuth } from '../../hooks/useAuth'
-import { api } from '../../lib/axios'
+import { sharedApi } from './api'
 import styles from './Sidebar.module.css'
 
 // Prefetch data when user hovers over a nav link
@@ -32,7 +32,7 @@ function prefetch(path: string) {
   const urls = prefetchMap[path]
   if (!urls) return
   urls.forEach(url => {
-    api.get(url).catch(() => {}) // silent prefetch
+    sharedApi.prefetch(url).catch(() => {}) // silent prefetch
   })
 }
 

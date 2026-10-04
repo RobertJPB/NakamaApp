@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Layout }    from '../../../components/shared/Layout'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { api } from '../../../lib/axios'
+import { rankingApi } from '../api'
 import { Star, Eye, Heart, ChevronDown } from 'lucide-react'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
 import styles        from './RankingPage.module.css'
@@ -70,7 +70,7 @@ export const RankingPage: React.FC = () => {
     queryKey: ['ranking', tab],
     queryFn: async () => {
       const cfg = TAB_CONFIG[tab]
-      const { data } = await api.get(cfg.endpoint, { params: { limit: 100 } })
+      const data = await rankingApi.getRanking(cfg.endpoint, 100)
       return normalizar(Array.isArray(data) ? data : [], tab)
     },
     staleTime: 5 * 60 * 1000 // Cache for 5 minutes

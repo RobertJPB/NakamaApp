@@ -86,6 +86,11 @@ import {
   MarcarLeida,
 } from '../application/usecases/notificacion/NotificacionUseCases'
 import {
+  CrearComunidad,
+  EditarComunidad,
+  EliminarComunidad,
+  UnirseComunidad,
+  SalirComunidad,
   BuscarComunidades,
   ListarPublicacionesComunidadDirecto,
   CrearPublicacionComunidad,
@@ -96,7 +101,8 @@ import {
   ExpulsarMiembro,
   CambiarRolMiembro,
   ComentarPublicacionComunidad,
-  UnirseComunidad,
+  ListarSolicitudes,
+  ResponderSolicitud,
 } from '../application/usecases/comunidad/ComunidadUseCases'
 import { LogrosUseCases } from '../application/usecases/logros/LogrosUseCases'
 import { RecordatorioController } from '../presentation/controllers/RecordatorioController'
@@ -219,7 +225,11 @@ export const container = {
   obtenerComentariosPaginados: new ObtenerComentariosPaginados(feedRepo),
 
   // Comunidad
+  crearComunidad: new CrearComunidad(comunidadRepo),
+  editarComunidad: new EditarComunidad(comunidadRepo),
+  eliminarComunidad: new EliminarComunidad(comunidadRepo),
   unirseComunidad: new UnirseComunidad(comunidadRepo),
+  salirComunidad: new SalirComunidad(comunidadRepo),
   buscarComunidades: new BuscarComunidades(comunidadRepo),
   listarPublicacionesComunidadDirecto: new ListarPublicacionesComunidadDirecto(
     comunidadRepo,
@@ -233,6 +243,8 @@ export const container = {
   expulsarMiembro: new ExpulsarMiembro(comunidadRepo),
   cambiarRolMiembro: new CambiarRolMiembro(comunidadRepo),
   comentarPublicacionComunidad: new ComentarPublicacionComunidad(comunidadRepo),
+  listarSolicitudes: new ListarSolicitudes(comunidadRepo),
+  responderSolicitud: new ResponderSolicitud(comunidadRepo),
 
   // Colecciones
   buscarColecciones: new BuscarColecciones(coleccionRepo),

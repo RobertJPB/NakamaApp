@@ -8,7 +8,7 @@ import styles from './HomePage.module.css'
 import { useAnimes } from '../../../hooks/useAnimes'
 import { prefetchAnimeDetalle, usePrefetchAnimeDetalleOnView } from '../../../hooks/useAnime'
 import { useNavigate, Link } from 'react-router-dom'
-import { api } from '../../../lib/axios'
+import { animeApi } from '../api'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
 const recortarResena = (texto: string, max = 85) => {
   const limpio = texto.replace(/\s+/g, ' ').trim()
@@ -50,12 +50,12 @@ export const HomePage: React.FC = () => {
   const [cargandoRanking, setCargandoRanking] = useState(true)
 
   useEffect(() => {
-    api.get('/api/ranking', { params: { limit: 10 } })
+    animeApi.ranking(10)
       .then(res => setTopRanking(res.data))
       .catch(() => {})
       .finally(() => setCargandoRanking(false))
 
-    api.get('/api/resenas/recientes')
+    animeApi.resenasRecientes()
       .then(res => {
         const data = Array.isArray(res.data) ? res.data : []
         const filtradas = data

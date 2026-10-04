@@ -20,7 +20,26 @@ import {
 } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new ComunidadController(container.comunidadDataService, container.buscarComunidades, container.listarPublicacionesComunidadDirecto, container.crearPublicacionComunidad, container.eliminarPublicacionComunidad, container.editarPublicacionComunidad, container.votarEncuestaComunidad, container.listarMiembrosComunidad, container.expulsarMiembro, container.cambiarRolMiembro, container.comentarPublicacionComunidad, container.unirseComunidad)
+const ctrl = new ComunidadController(
+  container.comunidadDataService,
+  container.crearComunidad,
+  container.editarComunidad,
+  container.eliminarComunidad,
+  container.unirseComunidad,
+  container.salirComunidad,
+  container.buscarComunidades,
+  container.listarPublicacionesComunidadDirecto,
+  container.crearPublicacionComunidad,
+  container.eliminarPublicacionComunidad,
+  container.editarPublicacionComunidad,
+  container.votarEncuestaComunidad,
+  container.listarMiembrosComunidad,
+  container.expulsarMiembro,
+  container.cambiarRolMiembro,
+  container.comentarPublicacionComunidad,
+  container.listarSolicitudes,
+  container.responderSolicitud,
+)
 
 router.get('/', ctrl.listar)
 router.get('/buscar', ctrl.buscar)

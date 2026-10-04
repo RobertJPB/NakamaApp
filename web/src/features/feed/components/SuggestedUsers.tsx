@@ -2,7 +2,8 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { useAuth } from '../../../hooks/useAuth'
-import { api } from '../../../lib/axios'
+import { feedApi } from '../api'
+import { perfilApi } from '../../perfil/api'
 import { FollowListModal } from '../../perfil/components/FollowListModal'
 import styles from './SuggestedUsers.module.css'
 
@@ -19,7 +20,7 @@ export const SuggestedUsers: React.FC<SuggestedUsersProps> = ({ forceLoading }) 
   const { data: sugeridos = [], isLoading } = useQuery({
     queryKey: ['usuarios-sugeridos', estaAutenticado],
     queryFn: async () => {
-      const { data } = await api.get('/api/usuarios/sugeridos')
+      const data = await feedApi.getSugeridosLista()
       let users = Array.isArray(data) ? data : []
       // Petición del usuario: ocultar a olasbb de las sugerencias
       users = users.filter((u: { username?: string, nombreDisplay?: string }) => {
@@ -34,7 +35,7 @@ export const SuggestedUsers: React.FC<SuggestedUsersProps> = ({ forceLoading }) 
 
   const followMutation = useMutation({
     mutationFn: async (userId: string) => {
-      await api.post(`/api/usuarios/${userId}/seguir`)
+      await perfilApi.seguirUsuario(userId)
     },
     onError: (_, userId) => {
       // Revert optimistic update

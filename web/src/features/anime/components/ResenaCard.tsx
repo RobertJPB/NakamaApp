@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useQueryClient, useMutation } from '@tanstack/react-query'
-import { api }             from '../../../lib/axios'
+import { animeApi } from '../api'
 import styles              from './ResenaCard.module.css'
 import { Star, StarHalf, Lock, MoreHorizontal, Pencil, Trash2, AlertTriangle } from 'lucide-react'
 import { Link }            from 'react-router-dom'
@@ -78,7 +78,7 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
 
   const eliminarMutation = useMutation({
     mutationFn: async () => {
-      await api.delete(`/api/resenas/${resena.id}`)
+      await animeApi.eliminarResena(resena.id)
     },
     onSuccess: () => {
       queryClient.invalidateQueries()

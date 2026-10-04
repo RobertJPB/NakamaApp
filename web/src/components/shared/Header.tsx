@@ -6,7 +6,7 @@ import { getPixelSvgForLogro, sanitizeLogroSvg } from '../../lib/achievements'
 import DOMPurify from 'dompurify'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotificaciones } from '../../hooks/useNotificaciones'
-import { api } from '../../lib/axios'
+import { sharedApi } from './api'
 import styles from './Header.module.css'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -40,8 +40,8 @@ export const Header: React.FC = () => {
       setBuscando(true)
       try {
         const [animesResp, usuariosResp, estrenosResp] = await Promise.all([
-          api.get(`/api/animes?busqueda=${encodeURIComponent(busqueda)}&limit=4`).catch(() => ({ data: [] })),
-          api.get(`/api/usuarios/buscar?q=${encodeURIComponent(busqueda)}`).catch(() => ({ data: [] })),
+          sharedApi.buscarAnimes(busqueda).catch(() => ({ data: [] })),
+          sharedApi.buscarUsuarios(busqueda).catch(() => ({ data: [] })),
           fetch(`https://api.jikan.moe/v4/anime?status=upcoming&q=${encodeURIComponent(busqueda)}&limit=3`).then(res => res.json()).catch(() => ({ data: [] }))
         ])
         setAnimesRes(Array.isArray(animesResp.data) ? animesResp.data : (animesResp.data.animes ?? []))

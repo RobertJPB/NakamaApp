@@ -1,9 +1,17 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
+import { IUsuarioRepository } from "../../domain/repositories/IUsuarioRepository";
+import { ComprobarBloqueo } from "../../application/usecases/usuario/Bloqueos";
+import { ActualizarPerfil } from "../../application/usecases/usuario/ActualizarPerfil";
+import { EliminarCuenta } from "../../application/usecases/usuario/EliminarCuenta";
+import { ToggleSeguir } from "../../application/usecases/usuario/ToggleSeguir";
+import { BloquearUsuario } from "../../application/usecases/usuario/Bloqueos";
+import { DesbloquearUsuario } from "../../application/usecases/usuario/Bloqueos";
+import { ListarBloqueados } from "../../application/usecases/usuario/Bloqueos";
 
 export class UsuarioController {
-  constructor(private usuarioDataService: any, private comprobarBloqueo: any, private actualizarPerfil: any, private eliminarCuentaUseCase: any, private toggleSeguirUseCase: any, private bloquearUsuario: any, private desbloquearUsuario: any, private listarBloqueados: any) {}
+  constructor(private usuarioDataService: IUsuarioRepository, private comprobarBloqueo: ComprobarBloqueo, private actualizarPerfil: ActualizarPerfil, private eliminarCuentaUseCase: EliminarCuenta, private toggleSeguirUseCase: ToggleSeguir, private bloquearUsuario: BloquearUsuario, private desbloquearUsuario: DesbloquearUsuario, private listarBloqueados: ListarBloqueados) {}
 
   me = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {

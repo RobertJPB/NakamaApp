@@ -1,0 +1,19 @@
+import { api } from '../../lib/axios'
+
+export const animeApi = {
+  getAnime: (id: string | number) => api.get(`/api/animes/${id}`),
+  buscar: (busqueda: string) => api.get(`/api/animes?busqueda=${encodeURIComponent(busqueda)}`),
+  populares: (query = '') => api.get(`/api/animes/populares${query}`),
+  getMangaDetalle: (externalId: string) => api.get(`/api/mangas/detalle/${externalId}`),
+  prefetch: (externalId: string) => api.get(`/api/animes/${externalId}`).catch(() => {}),
+  recomendaciones: (usuarioId: string) => api.get(`/api/recomendaciones/usuario/${usuarioId}`),
+  ranking: (limit = 10) => api.get('/api/ranking', { params: { limit } }),
+  resenasRecientes: () => api.get('/api/resenas/recientes'),
+  jikanSchedule: (day: string) => api.get(`/api/animes/jikan/schedules/${day}`),
+  crearResena: (payload: unknown) => api.post('/api/resenas', payload),
+  actualizarResena: (id: string | undefined, payload: unknown) => api.put(`/api/resenas/${id}`, payload),
+  eliminarResena: (id: string) => api.delete(`/api/resenas/${id}`),
+  crearResenaPersonaje: (personajeId: string | number, payload: unknown) =>
+    api.post(`/resenas/personaje/${personajeId}`, payload),
+  publicarEnFeed: (payload: unknown) => api.post('/api/feed', payload)
+}

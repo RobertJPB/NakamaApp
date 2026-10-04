@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
 import { useAuth } from '../../../hooks/useAuth'
 import { useNavigate } from 'react-router-dom'
-import { api } from '../../../lib/axios'
+import { premiumApi } from '../api'
 import { isNativePlatform } from '../../../lib/capacitor'
 import styles from './NakamaPlusPage.module.css'
 import {
@@ -40,10 +40,7 @@ export const NakamaPlusPage: React.FC = () => {
 
   const suscribirseMutation = useMutation({
     mutationFn: async () => {
-      const res = await api.post('/api/pagos/checkout', {
-        planId: planSeleccionado
-      })
-      return res.data
+      return premiumApi.checkout(planSeleccionado)
     },
     onSuccess: (data) => {
       if (data.url) {
