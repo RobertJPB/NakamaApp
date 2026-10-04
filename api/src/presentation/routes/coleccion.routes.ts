@@ -1,3 +1,4 @@
+import { container } from '../../infrastructure/container'
 import { Router } from 'express'
 import { ColeccionController } from '../controllers/ColeccionController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
@@ -6,7 +7,7 @@ import { validate, validateParams } from '../middlewares/validate.middleware'
 import { coleccionSchema, coleccionAnimeSchema, paramsIdSchema, paramsColeccionAnimeParamsSchema } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new ColeccionController()
+const ctrl = new ColeccionController(container.coleccionDataService, container.buscarColecciones)
 
 router.get('/editoriales', ctrl.editoriales)
 router.get('/usuario/:usuarioId', ctrl.porUsuario)

@@ -1,6 +1,5 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { container } from '../../infrastructure/container'
 import { DomainError } from '../../domain/errors/DomainError'
 
 /**
@@ -8,10 +7,12 @@ import { DomainError } from '../../domain/errors/DomainError'
  * DIP: usa el container, no instancia nada directamente
  */
 export class ResenaController {
+  constructor(private obtenerResenasRecientes: any, private buscarResenas: any, private obtenerResenasPorAnime: any, private obtenerResenasPorUsuario: any, private obtenerDetalleAnime: any, private animeDataService: any, private crearResena: any, private logrosUseCases: any, private crearResenaPersonaje: any, private resenaDataService: any, private eliminarResena: any, private animeCache: any, private editarResena: any, private toggleLikeResena: any) {}
+
   recientes = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const limit = Number(req.query.limit) || 8
-      const resenas = await container.obtenerResenasRecientes.execute(limit)
+      const resenas = await this.obtenerResenasRecientes.execute(limit)
 
       res.json(resenas)
     } catch (error) {
@@ -24,7 +25,7 @@ export class ResenaController {
       const q = String(req.query.q ?? '').trim()
       if (q.length < 2) return res.json([])
 
-      const resenas = await container.buscarResenas.execute(q)
+      const resenas = await this.buscarResenas.execute(q)
 
       res.json(resenas)
     } catch (error) {
@@ -38,7 +39,7 @@ export class ResenaController {
       const page = Number(req.query.page) || 1
       const limit = Number(req.query.limit) || 20
 
-      const result = await container.obtenerResenasPorAnime.execute(animeId, page, limit)
+      const result = await this.obtenerResenasPorAnime.execute(animeId, page, limit)
       res.json(result)
     } catch (err) {
       next(err)
@@ -48,7 +49,7 @@ export class ResenaController {
   porUsuario = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { usuarioId } = req.params
-      const result = await container.obtenerResenasPorUsuario.execute(usuarioId, req.userId)
+      const result = await this.obtenerResenasPorUsuario.execute(usuarioId, req.userId)
       res.json(result)
     } catch (err) {
       next(err)
@@ -64,15 +65,15 @@ export class ResenaController {
       // Si el frontend envía un ID de Kitsu (string), debemos asegurar que el anime exista
       if (animeIdEnDb && !animeIdEnDb.includes('-')) {
         // Si no es un UUID, asume que es externalId
-        const { anime } = await container.obtenerDetalleAnime.execute(String(animeIdEnDb))
+        const { anime } = await this.obtenerDetalleAnime.execute(String(animeIdEnDb))
         animeIdEnDb = anime.id
         externalId = anime.externalId
       } else if (animeIdEnDb) {
-        const anime = await container.animeDataService.findById(animeIdEnDb)
+        const anime = await this.animeDataService.findById(animeIdEnDb)
         if (anime) externalId = anime.externalId
       }
 
-      const resena = await container.crearResena.execute({
+      const resena = await this.crearResena.execute({
         usuarioId: req.userId,
         animeId: animeIdEnDb,
         calificacion: req.body.calificacion,
@@ -85,7 +86,7 @@ export class ResenaController {
       })
 
       import('../../application/services/EvaluadorLogrosService').then(({ evaluadorLogros }) => {
-        evaluadorLogros.evaluarLogros(req.userId!, container.logrosUseCases)
+        evaluadorLogros.evaluarLogros(req.userId!, this.logrosUseCases)
       })
 
       res.status(201).json(resena)
@@ -97,7 +98,7 @@ export class ResenaController {
   crearPersonaje = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resena = await container.crearResenaPersonaje.execute({
+      const resena = await this.crearResenaPersonaje.execute({
         usuarioId: req.userId,
         personajeId: req.params.personajeId,
         animeId: req.body.animeId,
@@ -114,12 +115,12 @@ export class ResenaController {
   eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resena = await container.resenaDataService.findById(req.params.id)
-      await container.eliminarResena.execute({ resenaId: req.params.id, usuarioId: req.userId })
+      const resena = await this.resenaDataService.findById(req.params.id)
+      await this.eliminarResena.execute({ resenaId: req.params.id, usuarioId: req.userId })
 
       if (resena?.animeId) {
-        const anime = await container.animeDataService.findById(resena.animeId)
-        if (anime) container.animeCache.delete(`detalle_exec_${anime.externalId}`)
+        const anime = await this.animeDataService.findById(resena.animeId)
+        if (anime) this.animeCache.delete(`detalle_exec_${anime.externalId}`)
       }
 
       res.json({ mensaje: 'Reseña eliminada correctamente' })
@@ -131,7 +132,7 @@ export class ResenaController {
   editar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resena = await container.editarResena.execute({
+      const resena = await this.editarResena.execute({
         resenaId: req.params.id,
         usuarioId: req.userId,
         calificacion: req.body.calificacion,
@@ -142,8 +143,8 @@ export class ResenaController {
       })
 
       if (resena?.animeId) {
-        const anime = await container.animeDataService.findById(resena.animeId)
-        if (anime) container.animeCache.delete(`detalle_exec_${anime.externalId}`)
+        const anime = await this.animeDataService.findById(resena.animeId)
+        if (anime) this.animeCache.delete(`detalle_exec_${anime.externalId}`)
       }
 
       res.json(resena)
@@ -155,7 +156,7 @@ export class ResenaController {
   toggleLike = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resultado = await container.toggleLikeResena.execute({
+      const resultado = await this.toggleLikeResena.execute({
         usuarioId: req.userId,
         resenaId: req.params.id,
       })

@@ -1,14 +1,15 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { container } from '../../infrastructure/container'
 
 export class ColeccionController {
+  constructor(private coleccionDataService: any, private buscarColecciones: any) {}
+
   editoriales = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const page = Number(req.query.page) || 1
       const limit = Number(req.query.limit) || 20
-      const resultado = await container.coleccionDataService.findEditoriales(page, limit)
+      const resultado = await this.coleccionDataService.findEditoriales(page, limit)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -17,7 +18,7 @@ export class ColeccionController {
 
   porUsuario = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const resultado = await container.coleccionDataService.findByUsuario(req.params.usuarioId)
+      const resultado = await this.coleccionDataService.findByUsuario(req.params.usuarioId)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -27,7 +28,7 @@ export class ColeccionController {
   buscar = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const q = String(req.query.q ?? '').trim()
-      const colecciones = await container.buscarColecciones.execute(q)
+      const colecciones = await this.buscarColecciones.execute(q)
       res.json(colecciones)
     } catch (err) {
       next(err)
@@ -36,7 +37,7 @@ export class ColeccionController {
 
   detalle = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const coleccion = await container.coleccionDataService.findById(req.params.id)
+      const coleccion = await this.coleccionDataService.findById(req.params.id)
       if (!coleccion) throw new DomainError('Colección no encontrada', 404)
       res.json(coleccion)
     } catch (err) {
@@ -47,7 +48,7 @@ export class ColeccionController {
   crear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resultado = await container.coleccionDataService.create({
+      const resultado = await this.coleccionDataService.create({
         usuarioId: req.userId,
         titulo: req.body.titulo,
         descripcion: req.body.descripcion,
@@ -63,7 +64,7 @@ export class ColeccionController {
   editar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resultado = await container.coleccionDataService.update(req.params.id, req.body)
+      const resultado = await this.coleccionDataService.update(req.params.id, req.body)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -73,7 +74,7 @@ export class ColeccionController {
   eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      await container.coleccionDataService.delete(req.params.id, req.userId)
+      await this.coleccionDataService.delete(req.params.id, req.userId)
       res.status(204).send()
     } catch (err) {
       next(err)
@@ -83,7 +84,7 @@ export class ColeccionController {
   agregarAnime = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      await container.coleccionDataService.agregarAnime(
+      await this.coleccionDataService.agregarAnime(
         req.params.id,
         req.body.animeId,
         req.body.posicion ?? 0,
@@ -98,7 +99,7 @@ export class ColeccionController {
   quitarAnime = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      await container.coleccionDataService.quitarAnime(req.params.id, req.params.animeId)
+      await this.coleccionDataService.quitarAnime(req.params.id, req.params.animeId)
       res.status(204).send()
     } catch (err) {
       next(err)

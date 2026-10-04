@@ -1,15 +1,16 @@
 import { logger } from '../../utils/logger'
 import { Response } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { container } from '../../infrastructure/container'
 
 export class RecordatorioController {
+  constructor(private recordatorioDataService: any) {}
+
   obtenerMisRecordatorios = async (req: AuthRequest, res: Response) => {
     try {
       const usuarioId = req.userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
 
-      const recordatorios = await container.recordatorioDataService.findActivosByUsuario(usuarioId)
+      const recordatorios = await this.recordatorioDataService.findActivosByUsuario(usuarioId)
       res.json(recordatorios)
     } catch (err: unknown) {
       logger.error({ err })
@@ -29,7 +30,7 @@ export class RecordatorioController {
         parsedDate = new Date(fechaEstreno)
       }
 
-      const resultado = await container.recordatorioDataService.toggleRecordatorio(usuarioId, {
+      const resultado = await this.recordatorioDataService.toggleRecordatorio(usuarioId, {
         externalId,
         titulo,
         imagenUrl,

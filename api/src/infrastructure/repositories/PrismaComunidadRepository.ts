@@ -5,6 +5,41 @@ import { DomainError } from '../../domain/errors/DomainError'
 import { asegurarSinBloqueo } from './bloqueoUtil'
 
 export class PrismaComunidadRepository implements IComunidadRepository {
+  async isBanned(usuarioId: string, comunidadId: string): Promise<boolean> {
+    const b = await prisma.comunidadBaneo.findUnique({ where: { comunidadId_usuarioId: { comunidadId, usuarioId } } })
+    return !!b
+  }
+  async crearSolicitud(usuarioId: string, comunidadId: string): Promise<void> {
+    await prisma.comunidadSolicitud.upsert({
+      where: { comunidadId_usuarioId: { comunidadId, usuarioId } },
+      update: { estado: 'pendiente' },
+      create: { comunidadId, usuarioId, estado: 'pendiente' }
+    })
+  }
+  async agregarMiembro(usuarioId: string, comunidadId: string): Promise<void> {
+    await prisma.$transaction([
+      prisma.miembro.create({ data: { usuarioId, comunidadId } }),
+      prisma.comunidad.update({ where: { id: comunidadId }, data: { totalMiembros: { increment: 1 } } })
+    ])
+  }
+  async obtenerRolMiembro(usuarioId: string, comunidadId: string): Promise<{ rol: string } | null> {
+    const m = await prisma.miembro.findUnique({ where: { usuarioId_comunidadId: { comunidadId, usuarioId } } })
+    return m ? { rol: m.rol } : null
+  }
+  async eliminarMiembro(usuarioId: string, comunidadId: string): Promise<void> {
+    await prisma.$transaction([
+      prisma.miembro.delete({ where: { usuarioId_comunidadId: { comunidadId, usuarioId } } }),
+      prisma.comunidad.update({ where: { id: comunidadId }, data: { totalMiembros: { decrement: 1 } } })
+    ])
+  }
+  async banearUsuario(usuarioId: string, comunidadId: string): Promise<void> {
+    await prisma.comunidadBaneo.create({ data: { comunidadId, usuarioId } })
+  }
+  async actualizarRol(usuarioId: string, comunidadId: string, rol: string): Promise<void> {
+    const r = rol as any;
+    await prisma.miembro.update({ where: { usuarioId_comunidadId: { comunidadId, usuarioId } }, data: { rol: r } })
+  }
+
   private mapear(raw: any): Comunidad {
     return {
       id: raw.id,
@@ -138,8 +173,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
   }
 
   async listarSolicitudes(comunidadId: string, adminId: string): Promise<Record<string, unknown>[]> {
-    const miMiembro = await prisma.miembro.findUnique({
-      where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
+    const miMiembro = await prisma.miembro.findUnique({ where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
     })
     if (!miMiembro || (miMiembro.rol !== 'admin' && miMiembro.rol !== 'moderador')) {
       throw new DomainError('No tienes permisos para ver solicitudes', 403)
@@ -162,8 +196,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     adminId: string,
     aceptar: boolean
   ): Promise<void> {
-    const miMiembro = await prisma.miembro.findUnique({
-      where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
+    const miMiembro = await prisma.miembro.findUnique({ where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
     })
     if (!miMiembro || (miMiembro.rol !== 'admin' && miMiembro.rol !== 'moderador')) {
       throw new DomainError('No tienes permisos para gestionar solicitudes', 403)
@@ -211,8 +244,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
       return { esMiembro: false, solicitudPendiente: false, miRol: null }
     }
 
-    const miembro = await prisma.miembro.findUnique({
-      where: { usuarioId_comunidadId: { usuarioId, comunidadId } },
+    const miembro = await prisma.miembro.findUnique({ where: { usuarioId_comunidadId: { usuarioId, comunidadId } },
     })
     if (miembro) {
       return { esMiembro: true, solicitudPendiente: false, miRol: miembro.rol }
@@ -233,8 +265,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     const yaEs = await this.esMiembro(usuarioId, comunidadId)
     if (yaEs) {
       await prisma.$transaction([
-        prisma.miembro.delete({
-          where: { usuarioId_comunidadId: { usuarioId, comunidadId } },
+        prisma.miembro.delete({ where: { usuarioId_comunidadId: { usuarioId, comunidadId } },
         }),
         prisma.comunidad.update({
           where: { id: comunidadId },
@@ -245,8 +276,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
   }
 
   async esMiembro(usuarioId: string, comunidadId: string): Promise<boolean> {
-    const m = await prisma.miembro.findUnique({
-      where: { usuarioId_comunidadId: { usuarioId, comunidadId } },
+    const m = await prisma.miembro.findUnique({ where: { usuarioId_comunidadId: { usuarioId, comunidadId } },
     })
     return !!m
   }
@@ -343,8 +373,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
 
     let autorizado = pub.usuarioId === usuarioId
     if (!autorizado && pub.comunidadId) {
-      const miembro = await prisma.miembro.findUnique({
-        where: { usuarioId_comunidadId: { usuarioId, comunidadId: pub.comunidadId } },
+      const miembro = await prisma.miembro.findUnique({ where: { usuarioId_comunidadId: { usuarioId, comunidadId: pub.comunidadId } },
       })
       if (miembro && (miembro.rol === 'admin' || miembro.rol === 'moderador')) {
         autorizado = true
@@ -427,11 +456,9 @@ export class PrismaComunidadRepository implements IComunidadRepository {
   }
 
   async expulsarMiembro(comunidadId: string, objetivoId: string, adminId: string, banear?: boolean): Promise<void> {
-    const yo = await prisma.miembro.findUnique({
-      where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
+    const yo = await prisma.miembro.findUnique({ where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
     })
-    const objetivo = await prisma.miembro.findUnique({
-      where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
+    const objetivo = await prisma.miembro.findUnique({ where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
     })
 
     if (!yo || !objetivo) throw new DomainError('Miembro no encontrado', 404)
@@ -450,8 +477,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     }
 
     const operaciones: any[] = [
-      prisma.miembro.delete({
-        where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
+      prisma.miembro.delete({ where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
       }),
       prisma.comunidad.update({
         where: { id: comunidadId },
@@ -480,8 +506,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
   ): Promise<void> {
     if (!['admin', 'moderador', 'miembro'].includes(rol)) throw new DomainError('Rol inválido', 400)
 
-    const yo = await prisma.miembro.findUnique({
-      where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
+    const yo = await prisma.miembro.findUnique({ where: { usuarioId_comunidadId: { usuarioId: adminId, comunidadId } },
     })
     if (!yo || yo.rol !== 'admin')
       throw new DomainError('Solo los administradores pueden cambiar roles', 403)
@@ -495,13 +520,11 @@ export class PrismaComunidadRepository implements IComunidadRepository {
       throw new DomainError('No se puede cambiar el rol del creador de la comunidad', 403)
     }
 
-    const objetivo = await prisma.miembro.findUnique({
-      where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
+    const objetivo = await prisma.miembro.findUnique({ where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
     })
     if (!objetivo) throw new DomainError('Miembro no encontrado', 404)
 
-    await prisma.miembro.update({
-      where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
+    await prisma.miembro.update({ where: { usuarioId_comunidadId: { usuarioId: objetivoId, comunidadId } },
       data: { rol: rol as any },
     })
   }

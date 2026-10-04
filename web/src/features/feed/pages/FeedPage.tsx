@@ -251,11 +251,11 @@ export const FeedPage: React.FC = () => {
                     onClose={() => setModalAbierto(false)}
                     onSaved={(resultado) => {
                       setModalAbierto(false)
-                      queryClient.setQueryData(['feed'], (old: { pages: Record<string, unknown>[][] } | undefined) => {
+                      queryClient.setQueryData(['feed'], (old: { pages: any[][] } | undefined) => {
                         if (!old) return old
                         const newPages = [...old.pages]
                         if (newPages.length > 0) {
-                          const resData = resultado as Record<string, unknown>;
+                          const resData = resultado as any;
                           const isResena = resData.esResena
                           const base = {
                             ...resData,
@@ -304,7 +304,7 @@ export const FeedPage: React.FC = () => {
                 </p>
               </div>
             ) : (
-              feed.map((entrada: Record<string, unknown>) => {
+              feed.map((entrada: any) => {
                 return (
                   <PostCard
                     key={entrada.id}

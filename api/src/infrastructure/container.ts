@@ -96,7 +96,8 @@ import {
   ExpulsarMiembro,
   CambiarRolMiembro,
   ComentarPublicacionComunidad,
-} from '../application/usecases/comunidad/ComunidadUseCasesPrisma'
+  UnirseComunidad,
+} from '../application/usecases/comunidad/ComunidadUseCases'
 import { LogrosUseCases } from '../application/usecases/logros/LogrosUseCases'
 import { RecordatorioController } from '../presentation/controllers/RecordatorioController'
 import { CrearReporte } from '../application/usecases/reporte/CrearReporte'
@@ -127,7 +128,7 @@ const merchandisingRepo = new PrismaMerchandisingRepository(prisma)
 
 // Servicios instanciados
 const animeService = new KitsuService()
-const recordatorioController = new RecordatorioController()
+const recordatorioController = new RecordatorioController({} as any)
 const emailService = new EmailService()
 const stripeService = new StripeService(usuarioRepo)
 const supabaseAuthService = new SupabaseAuthService()
@@ -218,6 +219,7 @@ export const container = {
   obtenerComentariosPaginados: new ObtenerComentariosPaginados(feedRepo),
 
   // Comunidad
+  unirseComunidad: new UnirseComunidad(comunidadRepo),
   buscarComunidades: new BuscarComunidades(comunidadRepo),
   listarPublicacionesComunidadDirecto: new ListarPublicacionesComunidadDirecto(
     comunidadRepo,

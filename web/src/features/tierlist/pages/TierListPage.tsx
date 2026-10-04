@@ -10,6 +10,7 @@ import { CompartirTierListModal } from '../components/CompartirTierListModal'
 import { GuardarPlantillaModal } from '../components/GuardarPlantillaModal'
 import { PlantillasGrid } from '../components/PlantillasGrid'
 import { TierListSidebar } from '../components/TierListSidebar'
+import { TierBoard } from '../components/TierBoard'
 import { uploadToStorage } from '../../../lib/uploadToStorage'
 
 interface TierItem {

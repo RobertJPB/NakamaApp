@@ -11,7 +11,7 @@ export class SyncJikanJob {
     cron.schedule('0 3 * * *', async () => {
       logger.info('[CRON] Iniciando sincronización nocturna con Jikan API...')
       try {
-        await syncService.syncTemporadaActual(container.animeRepo)
+        await syncService.syncTemporadaActual(container.animeDataService)
       } catch (error) {
         logger.error({ err: error }, '[CRON] Falla en sincronización de Jikan:')
       }

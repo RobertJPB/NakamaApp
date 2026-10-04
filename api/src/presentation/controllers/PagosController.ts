@@ -3,21 +3,24 @@ import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { StripeService } from '../../application/services/pagos/StripeService'
 import { DomainError } from '../../domain/errors/DomainError'
-import { container } from '../../infrastructure/container'
-
-const stripeService = new StripeService(container.usuarioDataService)
 
 export class PagosController {
+  private stripeService: StripeService;
+  
+  constructor(private usuarioDataService: any) {
+    this.stripeService = new StripeService(this.usuarioDataService);
+  }
+
   crearCheckout = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) {
         throw new DomainError('No autenticado', 401)
       }
 
-      const usuario = await container.usuarioDataService.findById(req.userId)
+      const usuario = await this.usuarioDataService.findById(req.userId)
       if (!usuario || !usuario.email) throw new DomainError('Usuario no encontrado', 404)
 
-      const url = await stripeService.crearCheckoutSession(req.userId, usuario.email)
+      const url = await this.stripeService.crearCheckoutSession(req.userId, usuario.email)
       if (!url) throw new DomainError('No se pudo crear la sesión de pago', 500)
 
       res.json({ url })
@@ -30,7 +33,7 @@ export class PagosController {
     try {
       const signature = req.headers['stripe-signature'] as string
       // Necesitamos el body sin procesar (raw) para que stripe verifique la firma
-      await stripeService.procesarWebhook(signature, req.body)
+      await this.stripeService.procesarWebhook(signature, req.body)
       res.json({ received: true })
     } catch (error: any) {
       logger.error({ err: error }, 'Webhook error:')

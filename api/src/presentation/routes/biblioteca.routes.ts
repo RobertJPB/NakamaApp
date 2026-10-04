@@ -1,3 +1,4 @@
+import { container } from '../../infrastructure/container'
 import { Router } from 'express'
 import { BibliotecaController } from '../controllers/BibliotecaController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
@@ -13,7 +14,7 @@ import {
 } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new BibliotecaController()
+const ctrl = new BibliotecaController(container.obtenerListaBiblioteca, container.obtenerColumnasBiblioteca, container.guardarColumnaBiblioteca, container.quitarColumnaGuardada, container.generarInviteColumna, container.aceptarInviteColumna, container.crearColumnaBiblioteca, container.actualizarColumnaBiblioteca, container.eliminarColumnaBiblioteca, container.verificarColaborador, container.obtenerDetalleAnime, container.agregarALista, container.animeDataService, container.animeCache, container.logrosUseCases, container.eliminarDeLista, container.toggleFavoritoBiblioteca)
 
 router.get('/:usuarioId', validateParams(paramsUsuarioIdSchema), ctrl.getLista)
 router.get('/:usuarioId/stats', validateParams(paramsUsuarioIdSchema), ctrl.getStats)

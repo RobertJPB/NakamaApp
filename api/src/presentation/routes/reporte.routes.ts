@@ -1,3 +1,4 @@
+import { container } from '../../infrastructure/container'
 import { Router } from 'express'
 import { ReporteController } from '../controllers/ReporteController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
@@ -7,7 +8,7 @@ import { validate, validateParams } from '../middlewares/validate.middleware'
 import { reporteSchema, paramsIdSchema, emptySchema } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new ReporteController()
+const ctrl = new ReporteController(container.crearReporte, container.usuarioDataService, container.listarReportes, container.resolverReporte)
 
 // Cualquier usuario autenticado puede reportar
 router.post('/', authMiddleware, validate(reporteSchema), ctrl.crear)

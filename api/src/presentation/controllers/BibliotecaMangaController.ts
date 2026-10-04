@@ -1,12 +1,13 @@
 import { Request, Response } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { container } from '../../infrastructure/container'
 
 export class BibliotecaMangaController {
+  constructor(private listaMangaDataService: any) {}
+
   getLista = async (req: Request, res: Response) => {
     try {
       const { usuarioId } = req.params
-      const lista = await container.listaMangaDataService.findByUsuario(usuarioId)
+      const lista = await this.listaMangaDataService.findByUsuario(usuarioId)
       res.json({ lista })
     } catch (e: unknown) {
       const error = e as Error
@@ -17,7 +18,7 @@ export class BibliotecaMangaController {
   getStats = async (req: Request, res: Response) => {
     try {
       const { usuarioId } = req.params
-      const stats = await container.listaMangaDataService.getStats(usuarioId)
+      const stats = await this.listaMangaDataService.getStats(usuarioId)
       res.json({ stats })
     } catch (e: unknown) {
       const error = e as Error
@@ -30,7 +31,7 @@ export class BibliotecaMangaController {
       const { mangaId, estado } = req.body
       const usuarioId = req.userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
-      const upserted = await container.listaMangaDataService.upsert({
+      const upserted = await this.listaMangaDataService.upsert({
         usuarioId,
         mangaId,
         estados: [estado],
@@ -48,10 +49,10 @@ export class BibliotecaMangaController {
       const usuarioId = req.userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
 
-      const entrada = await container.listaMangaDataService.findEntrada(usuarioId, mangaId)
+      const entrada = await this.listaMangaDataService.findEntrada(usuarioId, mangaId)
       if (!entrada) return res.status(404).json({ error: 'No encontrado' })
 
-      const upserted = await container.listaMangaDataService.upsert({
+      const upserted = await this.listaMangaDataService.upsert({
         usuarioId,
         mangaId,
         estados: req.body.estados ?? entrada.estados,
@@ -72,7 +73,7 @@ export class BibliotecaMangaController {
       const usuarioId = req.userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
 
-      await container.listaMangaDataService.delete(usuarioId, mangaId)
+      await this.listaMangaDataService.delete(usuarioId, mangaId)
       res.json({ success: true })
     } catch (e: unknown) {
       const error = e as Error
@@ -86,10 +87,10 @@ export class BibliotecaMangaController {
       const usuarioId = req.userId
       if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
 
-      const entrada = await container.listaMangaDataService.findEntrada(usuarioId, mangaId)
+      const entrada = await this.listaMangaDataService.findEntrada(usuarioId, mangaId)
       const esFavorito = entrada ? !entrada.esFavorito : true
 
-      await container.listaMangaDataService.upsert({ usuarioId, mangaId, esFavorito })
+      await this.listaMangaDataService.upsert({ usuarioId, mangaId, esFavorito })
       res.json({ success: true, esFavorito })
     } catch (e: unknown) {
       const error = e as Error

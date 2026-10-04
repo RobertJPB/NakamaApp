@@ -7,7 +7,7 @@ import { actualizarPerfilSchema, dispositivoSchema, paramsIdSchema, emptySchema 
 import { container } from '../../infrastructure/container'
 
 const router = Router()
-const ctrl = new UsuarioController()
+const ctrl = new UsuarioController(container.usuarioDataService, container.comprobarBloqueo, container.actualizarPerfil, container.eliminarCuenta, container.toggleSeguir, container.bloquearUsuario, container.desbloquearUsuario, container.listarBloqueados)
 const statsCtrl = new EstadisticasController(container.obtenerEstadisticasUsuario)
 
 router.get('/me', authMiddleware, ctrl.me)

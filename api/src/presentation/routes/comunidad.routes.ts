@@ -1,3 +1,4 @@
+import { container } from '../../infrastructure/container'
 import { Router } from 'express'
 import { ComunidadController } from '../controllers/ComunidadController'
 import { authMiddleware, authOpcional } from '../../infrastructure/auth/SupabaseAuthMiddleware'
@@ -19,7 +20,7 @@ import {
 } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new ComunidadController()
+const ctrl = new ComunidadController(container.comunidadDataService, container.buscarComunidades, container.listarPublicacionesComunidadDirecto, container.crearPublicacionComunidad, container.eliminarPublicacionComunidad, container.editarPublicacionComunidad, container.votarEncuestaComunidad, container.listarMiembrosComunidad, container.expulsarMiembro, container.cambiarRolMiembro, container.comentarPublicacionComunidad, container.unirseComunidad)
 
 router.get('/', ctrl.listar)
 router.get('/buscar', ctrl.buscar)

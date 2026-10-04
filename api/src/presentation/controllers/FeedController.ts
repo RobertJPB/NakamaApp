@@ -1,15 +1,16 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { container } from '../../infrastructure/container'
 import { DomainError } from '../../domain/errors/DomainError'
 
 export class FeedController {
+  constructor(private obtenerFeed: any, private crearPublicacionFeed: any, private eliminarResena: any, private eliminarFeedResena: any, private eliminarPublicacionFeed: any, private toggleLikeResena: any, private toggleLikePublicacion: any, private usuarioDataService: any, private obtenerComentarios: any, private obtenerComentariosPaginados: any, private crearComentario: any, private eliminarComentario: any) {}
+
   getFeed = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const limit = Number(req.query.limit) || 20
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
-      let resultado = await container.obtenerFeed.execute({
+      let resultado = await this.obtenerFeed.execute({
         usuarioId: req.userId,
         cursor,
         limit,
@@ -24,7 +25,7 @@ export class FeedController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { contenido, tema, soloAmigos, tipo, opciones, imagenUrl } = req.body
-      const nuevaPub = await container.crearPublicacionFeed.execute({
+      const nuevaPub = await this.crearPublicacionFeed.execute({
         usuarioId: req.userId,
         contenido,
         tema,
@@ -45,10 +46,10 @@ export class FeedController {
       const { tipo, id } = req.params
 
       if (tipo === 'resena') {
-        await container.eliminarResena.execute({ resenaId: id, usuarioId: req.userId })
-        await container.eliminarFeedResena.execute(id, req.userId)
+        await this.eliminarResena.execute({ resenaId: id, usuarioId: req.userId })
+        await this.eliminarFeedResena.execute(id, req.userId)
       } else if (tipo === 'publicacion') {
-        await container.eliminarPublicacionFeed.execute(id, req.userId)
+        await this.eliminarPublicacionFeed.execute(id, req.userId)
       }
       res.status(204).send()
     } catch (err) {
@@ -62,13 +63,13 @@ export class FeedController {
       const { tipo, id } = req.params
 
       if (tipo === 'resena') {
-        const resultado = await container.toggleLikeResena.execute({
+        const resultado = await this.toggleLikeResena.execute({
           usuarioId: req.userId,
           resenaId: id,
         })
         return res.json(resultado)
       } else if (tipo === 'publicacion') {
-        const resultado = await container.toggleLikePublicacion.execute(id, req.userId)
+        const resultado = await this.toggleLikePublicacion.execute(id, req.userId)
         return res.json(resultado)
       }
       res.status(400).json({ error: 'Tipo invalido' })
@@ -80,8 +81,8 @@ export class FeedController {
   getComments = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { tipo, id } = req.params
-      const blockedIds = req.userId ? await container.usuarioDataService.getBloqueados(req.userId) : []
-      const comentarios = await container.obtenerComentarios.execute(tipo, id, blockedIds)
+      const blockedIds = req.userId ? await this.usuarioDataService.getBloqueados(req.userId) : []
+      const comentarios = await this.obtenerComentarios.execute(tipo, id, blockedIds)
       res.json(comentarios)
     } catch (err) {
       next(err)
@@ -93,8 +94,8 @@ export class FeedController {
       const { tipo, id } = req.params
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
       const limit = Number(req.query.limit) || 20
-      const blockedIds = req.userId ? await container.usuarioDataService.getBloqueados(req.userId) : []
-      const resultado = await container.obtenerComentariosPaginados.execute(tipo, id, cursor, limit, blockedIds)
+      const blockedIds = req.userId ? await this.usuarioDataService.getBloqueados(req.userId) : []
+      const resultado = await this.obtenerComentariosPaginados.execute(tipo, id, cursor, limit, blockedIds)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -107,7 +108,7 @@ export class FeedController {
       const { tipo, id } = req.params
       const { contenido, padreId } = req.body
 
-      const nuevo = await container.crearComentario.execute({
+      const nuevo = await this.crearComentario.execute({
         tipo,
         id,
         usuarioId: req.userId,
@@ -124,7 +125,7 @@ export class FeedController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { tipo, id, comentarioId } = req.params
-      await container.eliminarComentario.execute(tipo, id, comentarioId, req.userId)
+      await this.eliminarComentario.execute(tipo, id, comentarioId, req.userId)
       res.status(200).json({ ok: true })
     } catch (err) {
       next(err)

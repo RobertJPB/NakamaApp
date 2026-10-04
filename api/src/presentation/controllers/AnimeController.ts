@@ -1,5 +1,4 @@
 import { Request, Response, NextFunction } from 'express'
-import { container } from '../../infrastructure/container'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
 
 import { RedisJikanCache } from '../../infrastructure/cache/RedisJikanCache'
@@ -7,10 +6,12 @@ import { RedisJikanCache } from '../../infrastructure/cache/RedisJikanCache'
 const jikanCache = new RedisJikanCache()
 
 export class AnimeController {
+  constructor(private buscarAnimes: any, private animeDataService: any, private obtenerDetalleAnime: any, private animeService: any, private animeCache: any) {}
+
   buscar = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { busqueda, genero, demografia, temporada, anio, tipo, page = 1 } = req.query
-      const resultado = await container.buscarAnimes.execute(
+      const resultado = await this.buscarAnimes.execute(
         {
           busqueda: busqueda as string,
           genero: genero as string,
@@ -31,7 +32,7 @@ export class AnimeController {
       }
 
       if (animesList && animesList.length > 0) {
-        await container.animeDataService.enriquecerConCalificaciones(animesList)
+        await this.animeDataService.enriquecerConCalificaciones(animesList)
       }
 
       res.json(resultado)
@@ -43,7 +44,7 @@ export class AnimeController {
   detalle = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { externalId } = req.params // Changed from externalId
-      const resultado = await container.obtenerDetalleAnime.execute(String(externalId))
+      const resultado = await this.obtenerDetalleAnime.execute(String(externalId))
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -53,7 +54,7 @@ export class AnimeController {
   populares = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { page = 1, perPage = 22, genero, anio, tipo, demografia, temporada } = req.query
-      const resultado = await container.animeService.obtenerPopulares(
+      const resultado = await this.animeService.obtenerPopulares(
         Number(page),
         Number(perPage),
         genero ? String(genero) : undefined,
@@ -65,7 +66,7 @@ export class AnimeController {
 
       // Enriquecer con notas MAL de la base de datos local
       if (resultado && resultado.length > 0) {
-        await container.animeDataService.enriquecerConCalificaciones(resultado)
+        await this.animeDataService.enriquecerConCalificaciones(resultado)
       }
 
       res.json(resultado)
@@ -77,11 +78,11 @@ export class AnimeController {
   emision = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { page = 1, perPage = 22 } = req.query
-      const resultado = await container.animeService.obtenerEnEmision(Number(page), Number(perPage))
+      const resultado = await this.animeService.obtenerEnEmision(Number(page), Number(perPage))
 
       // Enriquecer con notas MAL de la base de datos local
       if (resultado && resultado.length > 0) {
-        await container.animeDataService.enriquecerConCalificaciones(resultado)
+        await this.animeDataService.enriquecerConCalificaciones(resultado)
       }
 
       res.json(resultado)
@@ -110,7 +111,7 @@ export class AnimeController {
     try {
       const { busqueda } = req.query
       if (!busqueda) return res.json([])
-      const resultado = await container.animeService.buscarPersonajes(String(busqueda))
+      const resultado = await this.animeService.buscarPersonajes(String(busqueda))
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -120,11 +121,11 @@ export class AnimeController {
   clearSynopsis = async (req: Request, res: Response, next: NextFunction) => {
     try {
       // 1. Limpiar sinopsis en la BD
-      const animesIds = await container.animeDataService.limpiarSinopsisTodas()
+      const animesIds = await this.animeDataService.limpiarSinopsisTodas()
 
       // 2. Invalidar caché en memoria para cada anime (fuerza re-fetch con traducción)
       for (const externalId of animesIds) {
-        if (externalId) container.animeCache.delete(`detalle_exec_${externalId}`)
+        if (externalId) this.animeCache.delete(`detalle_exec_${externalId}`)
       }
 
       res.json({

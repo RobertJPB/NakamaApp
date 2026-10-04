@@ -1,15 +1,16 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { container } from '../../infrastructure/container'
 
 export class ComunidadController {
+  constructor(private comunidadDataService: any, private buscarComunidades: any, private listarPublicacionesComunidadDirecto: any, private crearPublicacionComunidad: any, private eliminarPublicacionComunidad: any, private editarPublicacionComunidad: any, private votarEncuestaComunidad: any, private listarMiembrosComunidad: any, private expulsarMiembroUseCase: any, private cambiarRolMiembro: any, private comentarPublicacionComunidad: any, private unirseComunidad: any) {}
+
   listar = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const tipo = req.query.tipo as string | undefined
       const page = Number(req.query.page) || 1
       const limit = Number(req.query.limit) || 20
-      const resultado = await container.comunidadDataService.findMany(tipo, page, limit)
+      const resultado = await this.comunidadDataService.findMany(tipo, page, limit)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -20,7 +21,7 @@ export class ComunidadController {
     try {
       const q = String(req.query.q ?? '').trim()
       if (q.length < 2) return res.json([])
-      const comunidades = await container.buscarComunidades.execute(q)
+      const comunidades = await this.buscarComunidades.execute(q)
       res.json(comunidades)
     } catch (err) {
       next(err)
@@ -29,7 +30,7 @@ export class ComunidadController {
 
   detalle = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const comunidad = await container.comunidadDataService.findById(req.params.id)
+      const comunidad = await this.comunidadDataService.findById(req.params.id)
       if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
       res.json(comunidad)
     } catch (err) {
@@ -42,7 +43,7 @@ export class ComunidadController {
       const page = Number(req.query.page) || 1
       const limit = Number(req.query.limit) || 20
       const seccion = req.query.seccion as string | undefined
-      const posts = await container.listarPublicacionesComunidadDirecto.execute(
+      const posts = await this.listarPublicacionesComunidadDirecto.execute(
         req.params.id,
         seccion,
         page,
@@ -58,7 +59,7 @@ export class ComunidadController {
   crear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resultado = await container.comunidadDataService.create({
+      const resultado = await this.comunidadDataService.create({
         nombre: req.body.nombre,
         descripcion: req.body.descripcion,
         imagenUrl: req.body.imagenUrl,
@@ -76,7 +77,7 @@ export class ComunidadController {
   editar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const comunidad = await container.comunidadDataService.findById(req.params.id)
+      const comunidad = await this.comunidadDataService.findById(req.params.id)
       if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
 
       // Solo el creador puede editar (por simplicidad, o verificar rol 'admin' en la tabla Miembro)
@@ -84,7 +85,7 @@ export class ComunidadController {
         throw new DomainError('No tienes permisos para editar esta comunidad', 403)
       }
 
-      const resultado = await container.comunidadDataService.update(req.params.id, {
+      const resultado = await this.comunidadDataService.update(req.params.id, {
         nombre: req.body.nombre,
         descripcion: req.body.descripcion,
         imagenUrl: req.body.imagenUrl,
@@ -101,7 +102,7 @@ export class ComunidadController {
   eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const comunidad = await container.comunidadDataService.findById(req.params.id)
+      const comunidad = await this.comunidadDataService.findById(req.params.id)
       if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
 
       // Solo el creador puede eliminar
@@ -109,7 +110,7 @@ export class ComunidadController {
         throw new DomainError('No tienes permisos para eliminar esta comunidad', 403)
       }
 
-      await container.comunidadDataService.delete(req.params.id)
+      await this.comunidadDataService.delete(req.params.id)
       res.json({ mensaje: 'Comunidad eliminada con éxito' })
     } catch (err) {
       next(err)
@@ -120,7 +121,7 @@ export class ComunidadController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const conInvitacion = req.body?.conInvitacion === true || req.query?.invite === 'true'
-      const result = await container.comunidadDataService.unirse(req.userId, req.params.id, conInvitacion)
+      const result = await this.unirseComunidad.execute(req.userId, req.params.id, conInvitacion)
       res.json({
         mensaje: result.estado === 'pendiente' ? 'Solicitud enviada al líder' : 'Te uniste a la comunidad',
         estado: result.estado,
@@ -133,7 +134,7 @@ export class ComunidadController {
   listarSolicitudes = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const solicitudes = await container.comunidadDataService.listarSolicitudes(req.params.id, req.userId)
+      const solicitudes = await this.comunidadDataService.listarSolicitudes(req.params.id, req.userId)
       res.json(solicitudes)
     } catch (err) {
       next(err)
@@ -144,7 +145,7 @@ export class ComunidadController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { solicitudId, aceptar } = req.body
-      await container.comunidadDataService.responderSolicitud(req.params.id, solicitudId, req.userId, aceptar)
+      await this.comunidadDataService.responderSolicitud(req.params.id, solicitudId, req.userId, aceptar)
       res.json({ mensaje: aceptar ? 'Solicitud aceptada' : 'Solicitud rechazada' })
     } catch (err) {
       next(err)
@@ -153,7 +154,7 @@ export class ComunidadController {
 
   obtenerEstadoMembresia = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const estado = await container.comunidadDataService.obtenerEstadoMembresia(req.userId, req.params.id)
+      const estado = await this.comunidadDataService.obtenerEstadoMembresia(req.userId, req.params.id)
       res.json(estado)
     } catch (err) {
       next(err)
@@ -163,7 +164,7 @@ export class ComunidadController {
   salir = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      await container.comunidadDataService.salir(req.userId, req.params.id)
+      await this.comunidadDataService.salir(req.userId, req.params.id)
       res.json({ mensaje: 'Saliste de la comunidad' })
     } catch (err) {
       next(err)
@@ -175,7 +176,7 @@ export class ComunidadController {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { tipo, titulo, contenido, imagenUrl, opciones, resenaId, seccion } = req.body
 
-      const nuevaPub = await container.crearPublicacionComunidad.execute({
+      const nuevaPub = await this.crearPublicacionComunidad.execute({
         comunidadId: req.params.id,
         usuarioId: req.userId,
         tipo,
@@ -195,7 +196,7 @@ export class ComunidadController {
   eliminarPublicacion = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      await container.eliminarPublicacionComunidad.execute(req.params.pubId, req.userId)
+      await this.eliminarPublicacionComunidad.execute(req.params.pubId, req.userId)
       res.json({ mensaje: 'Publicación eliminada correctamente' })
     } catch (err) {
       next(err)
@@ -206,7 +207,7 @@ export class ComunidadController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { contenido } = req.body
-      const actualizada = await container.editarPublicacionComunidad.execute(
+      const actualizada = await this.editarPublicacionComunidad.execute(
         req.params.pubId,
         req.userId,
         contenido
@@ -221,7 +222,7 @@ export class ComunidadController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const opcionId = req.body.opcionId
-      const resultado = await container.votarEncuestaComunidad.execute(opcionId, req.userId)
+      const resultado = await this.votarEncuestaComunidad.execute(opcionId, req.userId)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -229,7 +230,7 @@ export class ComunidadController {
   }
   listarMiembros = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const miembros = await container.listarMiembrosComunidad.execute(req.params.id)
+      const miembros = await this.listarMiembrosComunidad.execute(req.params.id)
       res.json(miembros)
     } catch (err) {
       next(err)
@@ -241,7 +242,7 @@ export class ComunidadController {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { id: comunidadId, usuarioId: objetivoId } = req.params
       const { banear } = req.body
-      await container.expulsarMiembro.execute(comunidadId, objetivoId, req.userId, banear)
+      await this.expulsarMiembroUseCase.execute(comunidadId, objetivoId, req.userId, banear)
 
       res.json({ mensaje: banear ? 'Miembro expulsado y baneado' : 'Miembro expulsado' })
     } catch (err) {
@@ -254,7 +255,7 @@ export class ComunidadController {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { id: comunidadId, usuarioId: objetivoId } = req.params
       const { rol } = req.body
-      await container.cambiarRolMiembro.execute(comunidadId, objetivoId, req.userId, rol)
+      await this.cambiarRolMiembro.execute(comunidadId, objetivoId, req.userId, rol)
 
       res.json({ mensaje: 'Rol actualizado' })
     } catch (err) {
@@ -266,7 +267,7 @@ export class ComunidadController {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { pubId } = req.params
       const { contenido } = req.body
-      const comentario = await container.comentarPublicacionComunidad.execute(
+      const comentario = await this.comentarPublicacionComunidad.execute(
         pubId,
         req.userId,
         contenido

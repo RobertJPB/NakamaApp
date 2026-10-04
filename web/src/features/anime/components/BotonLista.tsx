@@ -16,7 +16,7 @@ const getIconForList = (nombre: string) => {
   return <Folder size={16} color="#a4b0be" />
 }
 
-export const BotonLista: React.FC<{ animeId: string, onListaChange?: (estado?: string, agregado?: boolean) => void }> = ({ animeId, onListaChange }) => {
+export const BotonLista: React.FC<{ animeId: string, isManga?: boolean, onListaChange?: (estado?: string, agregado?: boolean) => void }> = ({ animeId, isManga, onListaChange }) => {
   const usuario                                 = useAuthStore(s => s.usuario)
   const { columnas, agregar, lista }            = useBiblioteca(usuario?.id ?? null)
   const [abierto,   setAbierto]                 = useState(false)

@@ -1,6 +1,7 @@
-import * as admin from 'firebase-admin'
-import { logger } from '../../../config/logger'
-import { env } from '../../../config/env'
+import { initializeApp, cert } from 'firebase-admin/app';
+import { getMessaging } from 'firebase-admin/messaging';
+import { logger } from '../../config/logger'
+import { env } from '../../config/env'
 
 class FirebaseService {
   private initialized = false
@@ -24,8 +25,8 @@ class FirebaseService {
           serviceAccount = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT)
         }
         
-        admin.initializeApp({
-          credential: admin.credential.cert(serviceAccount)
+        initializeApp({
+          credential: cert(serviceAccount)
         })
         
         this.initialized = true
@@ -51,10 +52,10 @@ class FirebaseService {
         tokens: fcmTokens,
       }
       
-      const response = await admin.messaging().sendEachForMulticast(message)
+      const response = await getMessaging().sendEachForMulticast(message)
       if (response.failureCount > 0) {
         logger.warn(`Push: Fallaron ${response.failureCount} notificaciones`)
-        response.responses.forEach((res, idx) => {
+        response.responses.forEach((res: any, idx: number) => {
           if (!res.success) {
             logger.error({ error: res.error, token: fcmTokens[idx] }, 'Error al enviar Push a un token')
             // Podríamos querer eliminar tokens inválidos de la base de datos aquí (NotRegistered, etc)

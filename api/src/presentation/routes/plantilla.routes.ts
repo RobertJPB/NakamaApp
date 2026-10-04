@@ -6,7 +6,7 @@ import { validate, validateParams } from '../middlewares/validate.middleware'
 import { plantillaSchema, paramsIdSchema } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new PlantillaController(container.plantillaRepo)
+const ctrl = new PlantillaController(container.plantillaDataService)
 
 router.get('/', ctrl.listar)
 router.post('/', authMiddleware, validate(plantillaSchema), ctrl.crear)

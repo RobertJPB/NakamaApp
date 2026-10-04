@@ -12,6 +12,7 @@ import {
   LayoutGrid, List, Tag, Store, Pencil, X, Save, Trash2
 } from 'lucide-react'
 import styles from './AnimeTiendaPage.module.css'
+import { EditMerchModal } from '../components/EditMerchModal'
 
 export interface MerchandisingItem {
   id?: string
@@ -47,7 +48,7 @@ const CATEGORIAS_DEF = [
   { id: 'musica', label: 'Música', icon: <Music size={14} /> },
 ]
 
-import { EditMerchModal } from '../components/EditMerchModal'
+// import { EditMerchModal } from '../components/EditMerchModal'
 
 // ── Página principal ───────────────────────────────────────────────────────
 export const AnimeTiendaPage: React.FC = () => {
@@ -393,7 +394,7 @@ export const AnimeTiendaPage: React.FC = () => {
 
       {/* ── MODAL DE EDICIÓN ── */}
       {editingItem && (
-        <EditModal
+        <EditMerchModal
           item={editingItem}
           onClose={() => setEditingItem(null)}
           onSaved={handleSaved}

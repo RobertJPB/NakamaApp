@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client'
-import { MerchandisingScraperService } from '../application/services/merchandising/MerchandisingScraperService'
+import { MerchandisingScraperService } from '../../application/services/merchandising/MerchandisingScraperService'
 
 const prisma = new PrismaClient()
 const scraper = new MerchandisingScraperService()

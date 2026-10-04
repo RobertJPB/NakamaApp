@@ -1,8 +1,9 @@
+import { container } from '../../infrastructure/container'
 import { Router } from 'express'
 import { RankingController } from '../controllers/RankingController'
 
 const router = Router()
-const ctrl = new RankingController()
+const ctrl = new RankingController(container.obtenerRanking)
 
 router.get('/', ctrl.global)
 router.get('/temporada', ctrl.temporada)

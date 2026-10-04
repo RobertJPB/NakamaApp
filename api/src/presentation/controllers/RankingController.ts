@@ -1,10 +1,11 @@
 import { logger } from '../../utils/logger'
 import { Request, Response, NextFunction } from 'express'
-import { container } from '../../infrastructure/container'
 import fs from 'fs'
 import path from 'path'
 
 export class RankingController {
+  constructor(private obtenerRanking: any) {}
+
   global = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const limit = req.query.limit ? Math.min(Number(req.query.limit), 100) : 100
@@ -47,7 +48,7 @@ export class RankingController {
 
   temporada = async (_req: Request, res: Response, next: NextFunction) => {
     try {
-      const resultado = await container.obtenerRanking.execute({ tipo: 'temporada' })
+      const resultado = await this.obtenerRanking.execute({ tipo: 'temporada' })
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -57,7 +58,7 @@ export class RankingController {
   masVistos = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const limit = req.query.limit ? Number(req.query.limit) : 100
-      const resultado = await container.obtenerRanking.execute({ tipo: 'mas-vistos', limit })
+      const resultado = await this.obtenerRanking.execute({ tipo: 'mas-vistos', limit })
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -67,7 +68,7 @@ export class RankingController {
   masGustados = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const limit = req.query.limit ? Number(req.query.limit) : 100
-      const resultado = await container.obtenerRanking.execute({ tipo: 'mas-gustados', limit })
+      const resultado = await this.obtenerRanking.execute({ tipo: 'mas-gustados', limit })
       res.json(resultado)
     } catch (err) {
       next(err)

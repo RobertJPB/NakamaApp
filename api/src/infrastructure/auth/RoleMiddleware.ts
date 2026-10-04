@@ -10,7 +10,7 @@ export const requireRole = (allowedRoles: ('ADMIN' | 'MOD' | 'USER')[]) => {
         throw new DomainError('No autenticado', 401)
       }
 
-      const usuario = await container.usuarioRepo.findByIdRaw(req.userId)
+      const usuario = await container.usuarioDataService.findByIdRaw(req.userId)
       if (!usuario) {
         throw new DomainError('Usuario no encontrado', 404)
       }

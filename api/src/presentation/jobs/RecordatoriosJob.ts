@@ -9,7 +9,7 @@ export class RecordatoriosJob {
       logger.info('[CRON] Ejecutando comprobación de recordatorios de estrenos...')
       try {
         const hoy = new Date()
-        const pendientes = await container.recordatorioRepo.findPendientesDeNotificar(hoy)
+        const pendientes = await container.recordatorioDataService.findPendientesDeNotificar(hoy)
 
         if (pendientes.length === 0) {
           logger.info('[CRON] No hay estrenos pendientes para notificar hoy.')
@@ -20,7 +20,7 @@ export class RecordatoriosJob {
 
         // Crear notificaciones masivamente o una por una
         for (const recordatorio of pendientes) {
-          const noti = await container.notificacionRepo.create({
+          const noti = await container.notificacionDataService.create({
             data: {
               usuarioId: recordatorio.usuarioId,
               tipo: 'estreno_anime',
@@ -43,7 +43,7 @@ export class RecordatoriosJob {
 
           try {
             // Obtener el email del usuario para enviarle el correo
-            const user = await container.usuarioRepo.findById(recordatorio.usuarioId)
+            const user = await container.usuarioDataService.findById(recordatorio.usuarioId)
             if (user && user.email) {
               const linkAnime = `${process.env.FRONTEND_URL || 'https://nakama-app.com'}/anime/${recordatorio.externalId}`
               await container.emailService.notificarEstreno(
@@ -59,7 +59,7 @@ export class RecordatoriosJob {
           idsNotificados.push(recordatorio.id)
         }
 
-        await container.recordatorioRepo.marcarNotificados(idsNotificados)
+        await container.recordatorioDataService.marcarNotificados(idsNotificados)
         logger.info(`[CRON] Se han generado ${idsNotificados.length} notificaciones de estrenos.`)
       } catch (error) {
         logger.error({ err: error }, '[CRON] Error al procesar recordatorios:')

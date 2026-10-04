@@ -1,6 +1,14 @@
 import { Comunidad } from '../entities/Comunidad'
 
 export interface IComunidadRepository {
+  isBanned(usuarioId: string, comunidadId: string): Promise<boolean>
+  crearSolicitud(usuarioId: string, comunidadId: string): Promise<void>
+  agregarMiembro(usuarioId: string, comunidadId: string): Promise<void>
+  obtenerRolMiembro(usuarioId: string, comunidadId: string): Promise<{ rol: string } | null>
+  eliminarMiembro(usuarioId: string, comunidadId: string): Promise<void>
+  banearUsuario(usuarioId: string, comunidadId: string): Promise<void>
+  actualizarRol(usuarioId: string, comunidadId: string, rol: string): Promise<void>
+
   findById(id: string): Promise<Comunidad | null>
   findMany(tipo?: string, page?: number, limit?: number): Promise<Comunidad[]>
   create(data: Partial<Comunidad>): Promise<Comunidad>

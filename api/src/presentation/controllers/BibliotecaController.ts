@@ -1,13 +1,14 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { container } from '../../infrastructure/container'
 import { DomainError } from '../../domain/errors/DomainError'
 
 export class BibliotecaController {
+  constructor(private obtenerListaBiblioteca: any, private obtenerColumnasBiblioteca: any, private guardarColumnaBiblioteca: any, private quitarColumnaGuardadaUseCase: any, private generarInviteColumna: any, private aceptarInviteColumna: any, private crearColumnaBiblioteca: any, private actualizarColumnaBiblioteca: any, private eliminarColumnaBiblioteca: any, private verificarColaborador: any, private obtenerDetalleAnime: any, private agregarALista: any, private animeDataService: any, private animeCache: any, private logrosUseCases: any, private eliminarDeLista: any, private toggleFavoritoBiblioteca: any) {}
+
   getLista = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const targetUserId = req.params.usuarioId
-      const resultado = await container.obtenerListaBiblioteca.execute(targetUserId)
+      const resultado = await this.obtenerListaBiblioteca.execute(targetUserId)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -17,7 +18,7 @@ export class BibliotecaController {
   getColumnas = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const targetUserId = req.params.usuarioId
-      const resultado = await container.obtenerColumnasBiblioteca.execute(targetUserId)
+      const resultado = await this.obtenerColumnasBiblioteca.execute(targetUserId)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -28,7 +29,7 @@ export class BibliotecaController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { columnaId } = req.params
-      await container.guardarColumnaBiblioteca.execute(columnaId, req.userId)
+      await this.guardarColumnaBiblioteca.execute(columnaId, req.userId)
 
       res.json({ message: 'Lista guardada correctamente' })
     } catch (err) {
@@ -40,7 +41,7 @@ export class BibliotecaController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { columnaId } = req.params
-      await container.quitarColumnaGuardada.execute(columnaId, req.userId)
+      await this.quitarColumnaGuardadaUseCase.execute(columnaId, req.userId)
 
       res.json({ message: 'Lista removida de guardados' })
     } catch (err) {
@@ -52,7 +53,7 @@ export class BibliotecaController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { columnaId } = req.params
-      const inviteUrl = await container.generarInviteColumna.execute(columnaId, req.userId)
+      const inviteUrl = await this.generarInviteColumna.execute(columnaId, req.userId)
 
       res.json({ url: inviteUrl })
     } catch (err) {
@@ -64,7 +65,7 @@ export class BibliotecaController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { columnaId } = req.body
-      await container.aceptarInviteColumna.execute(columnaId, req.userId)
+      await this.aceptarInviteColumna.execute(columnaId, req.userId)
       res.json({ mensaje: 'Invitación aceptada correctamente' })
     } catch (err) {
       next(err)
@@ -74,7 +75,7 @@ export class BibliotecaController {
   crearColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const nueva = await container.crearColumnaBiblioteca.execute(req.userId, req.body)
+      const nueva = await this.crearColumnaBiblioteca.execute(req.userId, req.body)
       res.status(201).json(nueva)
     } catch (err) {
       next(err)
@@ -84,7 +85,7 @@ export class BibliotecaController {
   actualizarColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const actualizada = await container.actualizarColumnaBiblioteca.execute(
+      const actualizada = await this.actualizarColumnaBiblioteca.execute(
         req.params.columnaId,
         req.userId,
         req.body
@@ -98,7 +99,7 @@ export class BibliotecaController {
   eliminarColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      await container.eliminarColumnaBiblioteca.execute(req.params.columnaId, req.userId)
+      await this.eliminarColumnaBiblioteca.execute(req.params.columnaId, req.userId)
       res.status(204).send()
     } catch (err) {
       next(err)
@@ -108,7 +109,7 @@ export class BibliotecaController {
   getStats = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const targetUserId = req.params.usuarioId
-      const resultado = await container.obtenerListaBiblioteca.execute(targetUserId)
+      const resultado = await this.obtenerListaBiblioteca.execute(targetUserId)
       const entradas = resultado.lista || []
 
       const conteoPorEstado: Record<string, number> = {}
@@ -144,17 +145,17 @@ export class BibliotecaController {
       let targetUserId = req.userId
 
       if (propietarioId && propietarioId !== req.userId) {
-        await container.verificarColaborador.execute(req.userId, propietarioId, estado)
+        await this.verificarColaborador.execute(req.userId, propietarioId, estado)
         targetUserId = propietarioId
       }
 
       let animeIdEnDb = animeId
       if (animeIdEnDb && !animeIdEnDb.includes('-')) {
-        const { anime } = await container.obtenerDetalleAnime.execute(String(animeIdEnDb))
+        const { anime } = await this.obtenerDetalleAnime.execute(String(animeIdEnDb))
         animeIdEnDb = anime.id
       }
 
-      const entrada = await container.agregarALista.execute({
+      const entrada = await this.agregarALista.execute({
         usuarioId: targetUserId,
         animeId: animeIdEnDb,
         estado: estado,
@@ -163,11 +164,11 @@ export class BibliotecaController {
         notasPrivadas: notasPrivadas,
       })
 
-      const animeDb = await container.animeDataService.findById(animeIdEnDb)
-      if (animeDb?.externalId) container.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
+      const animeDb = await this.animeDataService.findById(animeIdEnDb)
+      if (animeDb?.externalId) this.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
 
       import('../../application/services/EvaluadorLogrosService').then(({ evaluadorLogros }) => {
-        evaluadorLogros.evaluarLogros(targetUserId, container.logrosUseCases)
+        evaluadorLogros.evaluarLogros(targetUserId, this.logrosUseCases)
       })
 
       res.status(201).json(entrada)
@@ -186,11 +187,11 @@ export class BibliotecaController {
       // For now, allow it if it's their own or they specify propietarioId.
       let animeIdEnDb = req.params.animeId
       if (animeIdEnDb && !animeIdEnDb.includes('-')) {
-        const { anime } = await container.obtenerDetalleAnime.execute(String(animeIdEnDb))
+        const { anime } = await this.obtenerDetalleAnime.execute(String(animeIdEnDb))
         animeIdEnDb = anime.id
       }
 
-      const entrada = await container.agregarALista.execute({
+      const entrada = await this.agregarALista.execute({
         usuarioId: targetUserId,
         animeId: animeIdEnDb,
         ...req.body,
@@ -217,23 +218,23 @@ export class BibliotecaController {
       // Since a collaborated list is just an 'estado' in the owner's record, removing it entirely
       // might affect other lists of the owner. But wait, `eliminar` is called when they click the trash icon.
       if (propietarioId && propietarioId !== req.userId) {
-        await container.verificarColaborador.execute(req.userId, propietarioId)
+        await this.verificarColaborador.execute(req.userId, propietarioId)
         targetUserId = propietarioId
       }
 
       let animeIdEnDb = req.params.animeId
       if (animeIdEnDb && !animeIdEnDb.includes('-')) {
-        const { anime } = await container.obtenerDetalleAnime.execute(String(animeIdEnDb))
+        const { anime } = await this.obtenerDetalleAnime.execute(String(animeIdEnDb))
         animeIdEnDb = anime.id
       }
 
-      await container.eliminarDeLista.execute({
+      await this.eliminarDeLista.execute({
         usuarioId: targetUserId,
         animeId: animeIdEnDb,
       })
 
-      const animeDb = await container.animeDataService.findById(animeIdEnDb)
-      if (animeDb?.externalId) container.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
+      const animeDb = await this.animeDataService.findById(animeIdEnDb)
+      if (animeDb?.externalId) this.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
 
       res.status(204).send()
     } catch (err) {
@@ -245,10 +246,10 @@ export class BibliotecaController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { animeId } = req.params
-      const resultado = await container.toggleFavoritoBiblioteca.execute(animeId, req.userId)
+      const resultado = await this.toggleFavoritoBiblioteca.execute(animeId, req.userId)
 
-      const animeDb = await container.animeDataService.findById(animeId)
-      if (animeDb?.externalId) container.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
+      const animeDb = await this.animeDataService.findById(animeId)
+      if (animeDb?.externalId) this.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
 
       res.json(resultado)
     } catch (err) {

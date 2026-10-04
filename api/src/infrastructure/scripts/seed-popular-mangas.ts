@@ -10,7 +10,7 @@
  */
 
 import { PrismaClient } from '@prisma/client'
-import { MangaVolumesProvider } from '../application/services/merchandising/providers/MangaVolumesProvider'
+import { MangaVolumesProvider } from '../../application/services/merchandising/providers/MangaVolumesProvider'
 
 const prisma = new PrismaClient()
 const mangaProvider = new MangaVolumesProvider()
@@ -108,7 +108,7 @@ async function run() {
 
     try {
       const items = await mangaProvider.searchProducts(anime, 30)
-      const mangaItems = items.filter((it) => it.categoria === 'mangas')
+      const mangaItems = items.filter((it: any) => it.categoria === 'mangas')
       console.log(`   → Encontrados: ${mangaItems.length} volúmenes`)
 
       let agregados = 0

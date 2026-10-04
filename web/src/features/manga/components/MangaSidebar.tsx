@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Eye, Heart, Clock, Star, Users, Edit3 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { BotonLista } from './BotonLista'
+import { BotonLista } from '../../anime/components/BotonLista'
 import styles from '../pages/MangaPage.module.css'
 
 interface MangaSidebarProps {
@@ -61,7 +61,7 @@ export const MangaSidebar: React.FC<MangaSidebarProps> = ({
       </div>
 
       <div className={styles.leftActions}>
-        <BotonLista animeId={anime.id} isManga={true} onListaChange={(estado, agregado) => {
+        <BotonLista animeId={anime.id} isManga={true} onListaChange={(estado: any, agregado: any) => {
           if (estado !== undefined && agregado !== undefined) {
             const estadoLower = estado.toLowerCase();
             if (estadoLower.includes('leyendo') || estadoLower.includes('reading')) {

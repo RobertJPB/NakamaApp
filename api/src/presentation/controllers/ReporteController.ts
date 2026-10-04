@@ -1,13 +1,14 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { container } from '../../infrastructure/container'
 import { DomainError } from '../../domain/errors/DomainError'
 
 export class ReporteController {
+  constructor(private crearReporte: any, private usuarioDataService: any, private listarReportes: any, private resolverReporte: any) {}
+
   crear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const reporte = await container.crearDataServicerte.execute({
+      const reporte = await this.crearReporte.execute({
         reportadorId: req.userId,
         reportadoId: req.body.reportadoId,
         tipoContenido: req.body.tipoContenido,
@@ -24,12 +25,12 @@ export class ReporteController {
   listar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const admin = await container.usuarioDataService.findById(req.userId)
+      const admin = await this.usuarioDataService.findById(req.userId)
       if (!admin || (admin.role !== 'ADMIN' && admin.role !== 'MOD')) {
         throw new DomainError('Acceso denegado', 403)
       }
 
-      const reportes = await container.listarDataServicertes.execute({
+      const reportes = await this.listarReportes.execute({
         estado: req.query.estado as string,
       })
       res.json(reportes)
@@ -42,7 +43,7 @@ export class ReporteController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
 
-      const reporte = await container.resolverDataServicerte.execute({
+      const reporte = await this.resolverReporte.execute({
         adminId: req.userId,
         reporteId: req.params.id,
         estado: req.body.estado,

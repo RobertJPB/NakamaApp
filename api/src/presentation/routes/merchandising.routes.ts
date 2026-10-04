@@ -1,3 +1,4 @@
+import { container } from '../../infrastructure/container'
 import { Router } from 'express'
 import { MerchandisingController } from '../controllers/MerchandisingController'
 

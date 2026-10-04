@@ -1,3 +1,4 @@
+import { container } from '../../infrastructure/container'
 import { Router } from 'express'
 import { FeedController } from '../controllers/FeedController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
@@ -5,7 +6,7 @@ import { validate, validateParams } from '../middlewares/validate.middleware'
 import { postFeedSchema, comentarioSchema, paramsFeedTipoIdSchema, paramsFeedComentarioSchema } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new FeedController()
+const ctrl = new FeedController(container.obtenerFeed, container.crearPublicacionFeed, container.eliminarResena, container.eliminarFeedResena, container.eliminarPublicacionFeed, container.toggleLikeResena, container.toggleLikePublicacion, container.usuarioDataService, container.obtenerComentarios, container.obtenerComentariosPaginados, container.crearComentario, container.eliminarComentario)
 
 router.get('/', authMiddleware, ctrl.getFeed)
 router.post('/', authMiddleware, validate(postFeedSchema), ctrl.postFeed)

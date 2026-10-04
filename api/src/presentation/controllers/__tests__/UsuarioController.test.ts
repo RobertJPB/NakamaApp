@@ -7,7 +7,7 @@ describe('UsuarioController', () => {
   let _res: any
 
   beforeEach(() => {
-    controller = new UsuarioController()
+    controller = new UsuarioController({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any)
     req = {
       user: { id: 'user-123' },
       body: {},
