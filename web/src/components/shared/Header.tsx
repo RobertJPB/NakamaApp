@@ -409,18 +409,18 @@ export const Header: React.FC = () => {
                       />
                       : (usuario?.nombreDisplay?.[0] || 'U').toUpperCase()
                     }
-                    {!!(usuario as any)?.marcoUrl && (
-                      <img src={(usuario as any).marcoUrl} alt="" className={styles.marcoOverlayNav} />
+                    {!!(usuario as Record<string, unknown>)?.marcoUrl && (
+                      <img src={(usuario as Record<string, unknown>).marcoUrl as string} alt="" className={styles.marcoOverlayNav} />
                     )}
                   </div>
                   <div className={styles.profileMeta}>
                     <p className={styles.profileName} style={{ display: 'flex', alignItems: 'center' }}>
                       {usuario?.username ? `@${usuario.username}` : 'Mi perfil'}
-                      {!!(usuario as any)?.logroDestacado && (
+                      {!!(usuario as Record<string, unknown>)?.logroDestacado && (
                         <span 
                           style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 16, height: 16 }}
-                          title={((usuario as any).logroDestacado as { nombre: string }).nombre}
-                          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPixelSvgForLogro((usuario as any).logroDestacado as any)) }}
+                          title={((usuario as Record<string, unknown>).logroDestacado as { nombre: string }).nombre}
+                          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPixelSvgForLogro((usuario as Record<string, unknown>).logroDestacado as { id?: string; nombre?: string; icono?: string })) }}
                         />
                       )}
                     </p>

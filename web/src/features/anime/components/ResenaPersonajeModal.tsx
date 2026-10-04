@@ -21,7 +21,6 @@ export const ResenaPersonajeModal: React.FC<ResenaPersonajeModalProps> = ({
   const [hover, setHover] = useState(0)
   const [contenido, setContenido] = useState('')
   const [contieneSpoiler, setContieneSpoiler] = useState(false)
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const displayVal = hover || calificacion

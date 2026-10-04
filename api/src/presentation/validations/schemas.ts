@@ -123,7 +123,7 @@ export const actualizarBibliotecaMangaSchema = z.object({
 
 export const plantillaSchema = z.object({
   nombre: z.string().min(1),
-  configuracion: z.record(z.unknown()).optional(),
+  configuracion: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()])).optional(),
 })
 
 export const adminMerchandisingSchema = z.object({
@@ -164,46 +164,48 @@ export const paramsAnimeIdSchema = z.object({
   animeId: z.string().min(1, 'El ID de anime debe ser válido'),
 })
 
-export const emptySchema = z.object({}).strip();
-export const votarEncuestaSchema = z.object({ opcionId: z.string().min(1) });
-export const editarPubSchema = z.object({ contenido: z.string().min(1).max(2000) });
-export const cambiarRolSchema = z.object({ rol: z.enum(['admin', 'moderador', 'miembro']) });
+export const emptySchema = z.object({}).strict()
+export const votarEncuestaSchema = z.object({ opcionId: z.string().min(1) })
+export const editarPubSchema = z.object({ contenido: z.string().min(1).max(2000) })
+export const cambiarRolSchema = z.object({ rol: z.enum(['admin', 'moderador', 'miembro']) })
 export const expulsarMiembroSchema = z.preprocess(
   (v) => v ?? {},
   z.object({ banear: z.boolean().optional() })
-);
-export const checkoutSchema = z.object({ planId: z.string().optional() });
-export const dispositivoSchema = z.object({ fcmToken: z.string().min(1), plataforma: z.string().optional(), modelo: z.string().optional() });
-export const paramsMangaIdSchema = z.object({ mangaId: z.string().min(1) });
-export const paramsPersonajeIdSchema = z.object({ personajeId: z.string().min(1) });
+)
+export const checkoutSchema = z.object({ planId: z.string().optional() })
+export const dispositivoSchema = z.object({ fcmToken: z.string().min(1), plataforma: z.string().optional(), modelo: z.string().optional() })
+export const paramsMangaIdSchema = z.object({ mangaId: z.string().min(1) })
+export const paramsPersonajeIdSchema = z.object({ personajeId: z.string().min(1) })
 export const crearResenaPersonajeSchema = z.object({
-  nombre: z.string().optional(),
+  nombre: z.string().max(100).optional(),
   animeId: z.string().optional(),
-  calificacion: z.number().optional(),
-  contenido: z.string().optional(),
-}).passthrough();
+  calificacion: z.number().min(1, 'La calificación debe ser al menos 1').max(10, 'La calificación debe ser como máximo 10'),
+  contenido: z.string().min(1, 'El contenido no puede estar vacío').max(3000, 'El contenido excede los 3000 caracteres'),
+  contieneSpoiler: z.boolean().optional(),
+})
 export const paramsColeccionAnimeParamsSchema = z.object({
-  id: z.string().min(1),
-  animeId: z.string().min(1),
-});
+  id: z.string().uuid('El ID de colección debe ser un UUID válido'),
+  animeId: z.string().min(1, 'El ID de anime debe ser válido'),
+})
 export const paramsFeedTipoIdSchema = z.object({
   tipo: z.string().min(1),
-  id: z.string().min(1),
-});
+  id: z.string().uuid('El ID debe ser un UUID válido'),
+})
 export const paramsFeedComentarioSchema = z.object({
   tipo: z.string().min(1),
-  id: z.string().min(1),
-  comentarioId: z.string().min(1),
-});
+  id: z.string().uuid('El ID debe ser un UUID válido'),
+  comentarioId: z.string().uuid('El ID del comentario debe ser un UUID válido'),
+})
 export const crearColumnaSchema = z.object({
   nombre: z.string().min(1).max(100),
-  filtro: z.unknown().optional(),
-});
+  filtro: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()])).optional(),
+})
 export const aceptarInviteSchema = z.object({
-  columnaId: z.string().min(1),
-});
+  columnaId: z.string().uuid('El ID de columna debe ser un UUID válido'),
+})
 export const toggleRecordatorioSchema = z.object({
   animeId: z.string().min(1),
-  episodio: z.number().optional(),
-});
+  episodio: z.number().min(1).optional(),
+})
+
 

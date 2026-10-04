@@ -77,48 +77,53 @@ export const NakamaPlusPage: React.FC = () => {
           </div>
         )}
 
-        {/* ── Planes y Pago (Directo al grano) ── */}
-        {!esPremium && (
+        {/* ── Planes y Pago (Web) o Resumen (Nativo) ── */}
+        {isNativePlatform() ? (
           <section className={styles.planesSection}>
             <div className={styles.planesHeader}>
-              <h1 className={styles.mainTitle}>Desbloquea la experiencia definitiva</h1>
-              <p className={styles.mainSubtitle}>Sin anuncios, personalización total y estadísticas avanzadas.</p>
+              <h1 className={styles.mainTitle}>
+                {esPremium ? 'Tu suscripción Nakama Premium está activa' : 'Beneficios de Nakama Premium'}
+              </h1>
+              <p className={styles.mainSubtitle}>
+                {esPremium
+                  ? 'Disfruta de la experiencia sin anuncios y personalización completa.'
+                  : 'Conoce todas las características exclusivas disponibles para miembros Premium.'}
+              </p>
             </div>
-
-            <div className={styles.planesGrid}>
-              {PLANES.map(plan => (
-                <button
-                  key={plan.id}
-                  className={`${styles.planCard} ${planSeleccionado === plan.id ? styles.planSeleccionado : ''} ${plan.popular ? styles.planPopular : ''}`}
-                  onClick={() => setPlanSeleccionado(plan.id)}
-                >
-                  {plan.popular && (
-                    <span className={styles.popularBadge}>Más popular</span>
-                  )}
-                  <span className={styles.planNombre}>{plan.nombre}</span>
-                  <span className={styles.planPrecio}>
-                    {plan.precio}
-                    <span className={styles.planPeriodo}>{plan.periodo}</span>
-                  </span>
-                  {plan.ahorro && (
-                    <span className={styles.planAhorro}>{plan.ahorro}</span>
-                  )}
-                  {planSeleccionado === plan.id && (
-                    <Check size={18} className={styles.planCheck} />
-                  )}
-                </button>
-              ))}
-            </div>
-
-            {isNativePlatform() ? (
-              <div className={styles.pagoActionWrap} style={{ background: 'var(--color-surface-2)', padding: '24px', borderRadius: '12px', border: '1px solid var(--color-borde)', textAlign: 'center' }}>
-                <Crown size={32} style={{ color: '#ffb347', marginBottom: '12px' }} />
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-texto)', marginBottom: '8px' }}>Suscripción a Nakama Premium</h2>
-                <p style={{ fontSize: '14px', color: 'var(--color-texto-suave)', margin: '0 auto 12px', maxWidth: '400px' }}>
-                  Para suscribirte o gestionar tu plan Premium, visita <strong>nakama.app</strong> desde el navegador de tu computadora o dispositivo.
-                </p>
+          </section>
+        ) : (
+          !esPremium && (
+            <section className={styles.planesSection}>
+              <div className={styles.planesHeader}>
+                <h1 className={styles.mainTitle}>Desbloquea la experiencia definitiva</h1>
+                <p className={styles.mainSubtitle}>Sin anuncios, personalización total y estadísticas avanzadas.</p>
               </div>
-            ) : (
+
+              <div className={styles.planesGrid}>
+                {PLANES.map(plan => (
+                  <button
+                    key={plan.id}
+                    className={`${styles.planCard} ${planSeleccionado === plan.id ? styles.planSeleccionado : ''} ${plan.popular ? styles.planPopular : ''}`}
+                    onClick={() => setPlanSeleccionado(plan.id)}
+                  >
+                    {plan.popular && (
+                      <span className={styles.popularBadge}>Más popular</span>
+                    )}
+                    <span className={styles.planNombre}>{plan.nombre}</span>
+                    <span className={styles.planPrecio}>
+                      {plan.precio}
+                      <span className={styles.planPeriodo}>{plan.periodo}</span>
+                    </span>
+                    {plan.ahorro && (
+                      <span className={styles.planAhorro}>{plan.ahorro}</span>
+                    )}
+                    {planSeleccionado === plan.id && (
+                      <Check size={18} className={styles.planCheck} />
+                    )}
+                  </button>
+                ))}
+              </div>
+
               <div className={styles.pagoActionWrap}>
                 <button
                   className={styles.btnSuscribirse}
@@ -132,8 +137,8 @@ export const NakamaPlusPage: React.FC = () => {
                   <Lock size={12} /> Pago seguro gestionado por Stripe · Cancela cuando quieras
                 </p>
               </div>
-            )}
-          </section>
+            </section>
+          )
         )}
 
         {/* ── Comparación ── */}

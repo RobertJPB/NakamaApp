@@ -39,13 +39,18 @@ export async function initCapacitorDeepLinks(): Promise<void> {
         /* ignorar */
       }
 
-      if (event.url.includes('access_token') || event.url.includes('refresh_token') || event.url.includes('code')) {
-        const urlObj = new URL(event.url)
-        const hash = urlObj.hash
-        if (hash) {
-          const params = new URLSearchParams(hash.replace('#', '?'))
-          const accessToken = params.get('access_token')
-          const refreshToken = params.get('refresh_token')
+      const urlStr = event.url
+      if (urlStr) {
+        const urlObj = new URL(urlStr)
+        const searchParams = new URLSearchParams(urlObj.search)
+        const hashParams = new URLSearchParams(urlObj.hash.startsWith('#') ? urlObj.hash.slice(1) : urlObj.hash)
+
+        const code = searchParams.get('code') || hashParams.get('code')
+        if (code) {
+          await supabase.auth.exchangeCodeForSession(code)
+        } else {
+          const accessToken = searchParams.get('access_token') || hashParams.get('access_token')
+          const refreshToken = searchParams.get('refresh_token') || hashParams.get('refresh_token')
 
           if (accessToken && refreshToken) {
             await supabase.auth.setSession({

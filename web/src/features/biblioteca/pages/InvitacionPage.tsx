@@ -29,7 +29,8 @@ export const InvitacionPage: React.FC = () => {
     if (columnaId && !aceptarMutation.isPending && !aceptarMutation.isSuccess && !error) {
       aceptarMutation.mutate(columnaId)
     }
-  }, [columnaId, navigate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columnaId])
 
   return (
     <Layout>

@@ -44,12 +44,13 @@ describe('Router Validation', () => {
     ).toBe(0)
   })
 
-  it('no debe haber esquemas con z.any() (validacion real)', async () => {
-    // Usamos glob o fs para leer los schemas/routes y fallar si hay z.any()
+  it('no debe haber esquemas con z.any(), z.unknown() o .passthrough() (validacion estricta)', async () => {
     const fs = await import('fs')
     const path = await import('path')
     const baseDir = path.join(__dirname, '../presentation')
-    let found = false
+    let foundAny = false
+    let foundUnknown = false
+    let foundPassthrough = false
     const walk = (dir: string) => {
       const files = fs.readdirSync(dir)
       for (const f of files) {
@@ -57,11 +58,43 @@ describe('Router Validation', () => {
         if (fs.statSync(full).isDirectory()) walk(full)
         else if (f.endsWith('.ts') && f !== 'validate.middleware.ts') {
           const content = fs.readFileSync(full, 'utf8')
-          if (content.includes('z.any()')) found = true
+          if (content.includes('z.any()')) foundAny = true
+          if (content.includes('z.unknown()')) foundUnknown = true
+          if (content.includes('.passthrough()')) foundPassthrough = true
         }
       }
     }
     walk(baseDir)
-    expect(found).toBe(false)
+    expect(foundAny, 'Se encontró z.any() en la capa de presentación').toBe(false)
+    expect(foundUnknown, 'Se encontró z.unknown() en la capa de presentación').toBe(false)
+    expect(foundPassthrough, 'Se encontró .passthrough() en los esquemas').toBe(false)
+  })
+
+  it('crearResenaPersonajeSchema debe requerir campos obligatorios, validar rangos y prohibir passthrough', async () => {
+    const { crearResenaPersonajeSchema } = await import('../presentation/validations/schemas')
+
+    // Debe fallar sin calificacion ni contenido
+    const invalidEmpty = crearResenaPersonajeSchema.safeParse({})
+    expect(invalidEmpty.success).toBe(false)
+
+    // Debe fallar con calificacion fuera de rango (< 1 o > 10)
+    const invalidRatingLow = crearResenaPersonajeSchema.safeParse({ calificacion: 0, contenido: 'Test' })
+    expect(invalidRatingLow.success).toBe(false)
+
+    const invalidRatingHigh = crearResenaPersonajeSchema.safeParse({ calificacion: 11, contenido: 'Test' })
+    expect(invalidRatingHigh.success).toBe(false)
+
+    // Debe fallar con contenido que excede el limite de 3000 caracteres
+    const invalidContentLong = crearResenaPersonajeSchema.safeParse({ calificacion: 5, contenido: 'a'.repeat(3001) })
+    expect(invalidContentLong.success).toBe(false)
+
+    // Debe pasar con payload valido
+    const valid = crearResenaPersonajeSchema.safeParse({ calificacion: 8, contenido: 'Gran personaje' })
+    expect(valid.success).toBe(true)
+
+    // Si se parsea un payload valido, no debe mantener campos extra no declarados (strips unknown keys by default in Zod)
+    const parsed = crearResenaPersonajeSchema.parse({ calificacion: 8, contenido: 'OK', extraField: 'hacker' }) as any
+    expect(parsed.extraField).toBeUndefined()
   })
 })
+
