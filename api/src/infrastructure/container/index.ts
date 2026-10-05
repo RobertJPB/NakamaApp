@@ -30,12 +30,7 @@ import { CrearResena } from '../../application/usecases/resena/CrearResena'
 import { EditarResena } from '../../application/usecases/resena/EditarResena'
 import { EliminarResena } from '../../application/usecases/resena/EliminarResena'
 import { ToggleLikeResena } from '../../application/usecases/resena/ToggleLikeResena'
-import {
-  ObtenerResenasRecientes,
-  BuscarResenas,
-  ObtenerResenasPorAnime,
-  ObtenerResenasPorUsuario,
-} from '../../application/usecases/resena/ResenaUseCases'
+
 import { CrearResenaPersonaje } from '../../application/usecases/contenido/CrearResenaPersonaje'
 
 import { ObtenerFeed } from '../../application/usecases/feed/ObtenerFeed'
@@ -140,10 +135,7 @@ export const container = {
   editarResena:             new EditarResena(repos.resenaRepo),
   eliminarResena:           new EliminarResena(repos.resenaRepo),
   toggleLikeResena:         new ToggleLikeResena(repos.resenaRepo),
-  obtenerResenasRecientes:  new ObtenerResenasRecientes(repos.resenaRepo),
-  buscarResenas:            new BuscarResenas(repos.resenaRepo),
-  obtenerResenasPorAnime:   new ObtenerResenasPorAnime(repos.resenaRepo),
-  obtenerResenasPorUsuario: new ObtenerResenasPorUsuario(repos.resenaRepo),
+
   crearResenaPersonaje:     new CrearResenaPersonaje(repos.resenaPersonajeRepo),
 
   // ── Feed ─────────────────────────────────────────────────────────────────────

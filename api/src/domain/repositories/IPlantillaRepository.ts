@@ -1,7 +1,13 @@
-import { PlantillaTierList } from '@prisma/client'
+export interface PlantillaTierListEntity {
+  id: string
+  nombre: string
+  datos: any
+  usuarioId: string
+  creadoEn: Date
+}
 
 export interface IPlantillaRepository {
-  listar(): Promise<PlantillaTierList[]>
-  crear(dto: { nombre: string; datos: unknown; usuarioId: string }): Promise<PlantillaTierList>
+  listar(): Promise<PlantillaTierListEntity[]>
+  crear(dto: { nombre: string; datos: unknown; usuarioId: string }): Promise<PlantillaTierListEntity>
   eliminar(id: string, usuarioId: string): Promise<void>
 }

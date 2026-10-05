@@ -6,7 +6,7 @@ import { validate, validateParams } from '../middlewares/validate.middleware'
 import { crearResenaSchema, paramsPersonajeIdSchema, crearResenaPersonajeSchema, paramsIdSchema } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new ResenaController(container.obtenerResenasRecientes, container.buscarResenas, container.obtenerResenasPorAnime, container.obtenerResenasPorUsuario, container.obtenerDetalleAnime, container.animeDataService, container.crearResena, container.logrosUseCases, container.crearResenaPersonaje, container.resenaDataService, container.eliminarResena, container.animeCache, container.editarResena, container.toggleLikeResena)
+const ctrl = new ResenaController(container.obtenerDetalleAnime, container.animeDataService, container.crearResena, container.logrosUseCases, container.crearResenaPersonaje, container.resenaDataService, container.eliminarResena, container.animeCache, container.editarResena, container.toggleLikeResena)
 
 router.get('/recientes', ctrl.recientes)
 router.get('/buscar', ctrl.buscar)

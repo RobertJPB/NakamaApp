@@ -32,8 +32,8 @@ export class AdminMerchController {
       const newItem = await this.merchandisingDataService.create({
         animeTitulo: animeTitulo.toLowerCase(), // Normalizamos para que coincida en búsquedas
         titulo,
-        precio,
-        imagenUrl,
+        precio: req.body.precio !== undefined ? String(req.body.precio) : undefined,
+        imagenUrl: req.body.imagenUrl || req.body.imagen,
         url,
         tienda,
         categoria,
@@ -55,8 +55,8 @@ export class AdminMerchController {
       const updatedItem = await this.merchandisingDataService.update(id, {
         animeTitulo: animeTitulo ? animeTitulo.toLowerCase() : undefined,
         titulo,
-        precio,
-        imagenUrl,
+        precio: req.body.precio !== undefined ? String(req.body.precio) : undefined,
+        imagenUrl: req.body.imagenUrl || req.body.imagen,
         url,
         tienda,
         categoria,

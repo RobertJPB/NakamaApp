@@ -2,10 +2,7 @@ import { Response, NextFunction } from 'express'
 import { ICache } from "../../domain/cache/ICache";
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { ObtenerResenasRecientes } from "../../application/usecases/resena/ResenaUseCases";
-import { BuscarResenas } from "../../application/usecases/resena/ResenaUseCases";
-import { ObtenerResenasPorAnime } from "../../application/usecases/resena/ResenaUseCases";
-import { ObtenerResenasPorUsuario } from "../../application/usecases/resena/ResenaUseCases";
+
 import { ObtenerDetalleAnime } from "../../application/usecases/anime/ObtenerDetalleAnime";
 import { IAnimeRepository } from "../../domain/repositories/IAnimeRepository";
 import { CrearResena } from "../../application/usecases/resena/CrearResena";
@@ -21,12 +18,12 @@ import { ToggleLikeResena } from "../../application/usecases/resena/ToggleLikeRe
  * DIP: usa el container, no instancia nada directamente
  */
 export class ResenaController {
-  constructor(private obtenerResenasRecientes: ObtenerResenasRecientes, private buscarResenas: BuscarResenas, private obtenerResenasPorAnime: ObtenerResenasPorAnime, private obtenerResenasPorUsuario: ObtenerResenasPorUsuario, private obtenerDetalleAnime: ObtenerDetalleAnime, private animeDataService: IAnimeRepository, private crearResena: CrearResena, private logrosUseCases: LogrosUseCases, private crearResenaPersonaje: CrearResenaPersonaje, private resenaDataService: IResenaRepository, private eliminarResena: EliminarResena, private animeCache: ICache<any>, private editarResena: EditarResena, private toggleLikeResena: ToggleLikeResena) {}
+  constructor(private obtenerDetalleAnime: ObtenerDetalleAnime, private animeDataService: IAnimeRepository, private crearResena: CrearResena, private logrosUseCases: LogrosUseCases, private crearResenaPersonaje: CrearResenaPersonaje, private resenaDataService: IResenaRepository, private eliminarResena: EliminarResena, private animeCache: ICache<any>, private editarResena: EditarResena, private toggleLikeResena: ToggleLikeResena) {}
 
   recientes = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const limit = Number(req.query.limit) || 8
-      const resenas = await this.obtenerResenasRecientes.execute(limit)
+      const resenas = await this.resenaDataService.findRecientes(limit)
 
       res.json(resenas)
     } catch (error) {
@@ -39,7 +36,7 @@ export class ResenaController {
       const q = String(req.query.q ?? '').trim()
       if (q.length < 2) return res.json([])
 
-      const resenas = await this.buscarResenas.execute(q)
+      const resenas = await this.resenaDataService.buscar(q)
 
       res.json(resenas)
     } catch (error) {
@@ -53,7 +50,7 @@ export class ResenaController {
       const page = Number(req.query.page) || 1
       const limit = Number(req.query.limit) || 20
 
-      const result = await this.obtenerResenasPorAnime.execute(animeId, page, limit)
+      const result = await this.resenaDataService.findByAnimePaginado(animeId, page, limit)
       res.json(result)
     } catch (err) {
       next(err)
@@ -63,7 +60,7 @@ export class ResenaController {
   porUsuario = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { usuarioId } = req.params
-      const result = await this.obtenerResenasPorUsuario.execute(usuarioId, req.userId)
+      const result = await this.resenaDataService.findByUsuarioPublicas(usuarioId, req.userId)
       res.json(result)
     } catch (err) {
       next(err)

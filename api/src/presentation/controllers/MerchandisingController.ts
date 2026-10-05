@@ -78,7 +78,7 @@ export class MerchandisingController {
                 const created = await this.merchandisingDataService.create({
                   animeTitulo: searchTerm.toLowerCase(),
                   titulo: item.titulo,
-                  precio: item.precio || '',
+                  precio: item.precio ? String(item.precio) : undefined,
                   imagenUrl: item.imagen || '',
                   url: item.url,
                   tienda: item.tienda || 'Amazon',
@@ -152,7 +152,7 @@ export class MerchandisingController {
           const created = await this.merchandisingDataService.create({
             animeTitulo: anime.toLowerCase(),
             titulo: item.titulo,
-            precio: item.precio || '',
+            precio: item.precio ? String(item.precio) : undefined,
             imagenUrl: item.imagen || '',
             url: item.url,
             tienda: item.tienda || 'Amazon',

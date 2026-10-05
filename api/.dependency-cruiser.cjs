@@ -12,6 +12,17 @@ module.exports = {
       }
     },
     {
+      name: 'domain-and-app-must-not-depend-on-prisma',
+      severity: 'error',
+      comment: 'Domain y Application no deben importar Prisma. Prisma es un detalle de Infrastructure.',
+      from: {
+        path: '^src/(domain|application)'
+      },
+      to: {
+        path: '@prisma/client'
+      }
+    },
+    {
       name: 'app-must-not-depend-on-infra',
       severity: 'error',
       comment: 'La capa Application solo coordina. No debe importar detalles de Infrastructure ni Presentation.',
