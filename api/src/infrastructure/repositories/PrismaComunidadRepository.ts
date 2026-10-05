@@ -2,13 +2,12 @@ import { prisma } from '../database/prisma/client'
 import { IComunidadRepository } from '../../domain/repositories/IComunidadRepository'
 import { Comunidad } from '../../domain/entities/Comunidad'
 import { RolMiembro, TipoComunidad } from '@prisma/client'
-import { asegurarSinBloqueo } from './bloqueoUtil'
 
 export class PrismaComunidadRepository implements IComunidadRepository {
 
   // ─── Mapeo ─────────────────────────────────────────────────────────────────
 
-  private mapear(raw: Record<string, unknown> & { miembros?: { usuario?: { avatarUrl?: string | null } }[] }): Comunidad {
+  private mapear(raw: Record<string, any> & { miembros?: { usuario?: { avatarUrl?: string | null } }[] }): Comunidad {
     return {
       id: raw.id as string,
       nombre: raw.nombre as string,
@@ -30,7 +29,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
 
   async findById(id: string): Promise<Comunidad | null> {
     const raw = await prisma.comunidad.findUnique({ where: { id } })
-    return raw ? this.mapear(raw as unknown as Record<string, unknown>) : null
+    return raw ? this.mapear(raw as any as Record<string, any>) : null
   }
 
   async findMany(tipo?: string, page = 1, limit = 20): Promise<Comunidad[]> {
@@ -47,7 +46,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         },
       },
     })
-    return rows.map((r) => this.mapear(r as unknown as Record<string, unknown>))
+    return rows.map((r) => this.mapear(r as any as Record<string, any>))
   }
 
   async create(data: Partial<Comunidad>): Promise<Comunidad> {
@@ -70,7 +69,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         data: { usuarioId: data.creadoPor, comunidadId: raw.id, rol: 'admin' },
       })
     }
-    return this.mapear(raw as unknown as Record<string, unknown>)
+    return this.mapear(raw as any as Record<string, any>)
   }
 
   async update(id: string, data: Partial<Comunidad>): Promise<Comunidad> {
@@ -84,14 +83,14 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         esPrivada: data.esPrivada !== undefined ? data.esPrivada : undefined,
       },
     })
-    return this.mapear(raw as unknown as Record<string, unknown>)
+    return this.mapear(raw as any as Record<string, any>)
   }
 
   async delete(id: string): Promise<void> {
     await prisma.comunidad.delete({ where: { id } })
   }
 
-  async buscar(q: string): Promise<Record<string, unknown>[]> {
+  async buscar(q: string): Promise<Record<string, any>[]> {
     return prisma.comunidad.findMany({
       where: {
         OR: [
@@ -105,7 +104,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
         _count: { select: { miembros: true, publicaciones: true } },
       },
       orderBy: { creadoEn: 'desc' },
-    }) as unknown as Record<string, unknown>[]
+    }) as any as Record<string, any>[]
   }
 
   // ─── Membresía ─────────────────────────────────────────────────────────────
@@ -186,14 +185,14 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     await this.eliminarMiembro(usuarioId, comunidadId)
   }
 
-  async listarMiembros(comunidadId: string): Promise<Record<string, unknown>[]> {
+  async listarMiembros(comunidadId: string): Promise<Record<string, any>[]> {
     return prisma.miembro.findMany({
       where: { comunidadId },
       include: {
         usuario: { select: { id: true, username: true, nombreDisplay: true, avatarUrl: true } },
       },
       orderBy: [{ rol: 'asc' }, { unidoEn: 'desc' }],
-    }) as unknown as Record<string, unknown>[]
+    }) as any as Record<string, any>[]
   }
 
   // ─── Solicitudes ──────────────────────────────────────────────────────────
@@ -206,17 +205,17 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     })
   }
 
-  async obtenerSolicitudes(comunidadId: string): Promise<Record<string, unknown>[]> {
+  async obtenerSolicitudes(comunidadId: string): Promise<Record<string, any>[]> {
     return prisma.comunidadSolicitud.findMany({
       where: { comunidadId, estado: 'pendiente' },
       include: { usuario: { select: { id: true, username: true, avatarUrl: true } } },
-    }) as unknown as Record<string, unknown>[]
+    }) as any as Record<string, any>[]
   }
 
-  async obtenerSolicitud(solicitudId: string): Promise<Record<string, unknown> | null> {
+  async obtenerSolicitud(solicitudId: string): Promise<Record<string, any> | null> {
     return prisma.comunidadSolicitud.findUnique({
       where: { id: solicitudId },
-    }) as unknown as Record<string, unknown> | null
+    }) as any as Record<string, any> | null
   }
 
   async actualizarSolicitud(solicitudId: string, estado: string): Promise<void> {
@@ -232,9 +231,9 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     limit = 20,
     usuarioId?: string,
     blockedIds: string[] = []
-  ): Promise<Record<string, unknown>[]> {
+  ): Promise<Record<string, any>[]> {
     const skip = (page - 1) * limit
-    const whereClause: Record<string, unknown> = { comunidadId }
+    const whereClause: Record<string, any> = { comunidadId }
     if (seccion) whereClause.tema = seccion
     if (blockedIds.length > 0) whereClause.usuarioId = { notIn: blockedIds }
 
@@ -260,17 +259,17 @@ export class PrismaComunidadRepository implements IComunidadRepository {
 
     return posts.map((p) => ({
       ...p,
-      hasLiked: usuarioId ? ((p as unknown as { reacciones?: unknown[] }).reacciones?.length ?? 0) > 0 : false,
+      hasLiked: usuarioId ? ((p as any as { reacciones?: any[] }).reacciones?.length ?? 0) > 0 : false,
       reacciones: undefined,
-    })) as unknown as Record<string, unknown>[]
+    })) as any as Record<string, any>[]
   }
 
-  async crearPublicacion(dto: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return prisma.publicacion.create({ data: dto as Parameters<typeof prisma.publicacion.create>[0]['data'] }) as unknown as Record<string, unknown>
+  async crearPublicacion(dto: Record<string, any>): Promise<Record<string, any>> {
+    return prisma.publicacion.create({ data: dto as Parameters<typeof prisma.publicacion.create>[0]['data'] }) as any as Record<string, any>
   }
 
-  async obtenerPublicacion(pubId: string): Promise<Record<string, unknown> | null> {
-    return prisma.publicacion.findUnique({ where: { id: pubId } }) as unknown as Record<string, unknown> | null
+  async obtenerPublicacion(pubId: string): Promise<Record<string, any> | null> {
+    return prisma.publicacion.findUnique({ where: { id: pubId } }) as any as Record<string, any> | null
   }
 
   async eliminarPublicacionById(pubId: string): Promise<void> {
@@ -281,22 +280,22 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     await prisma.publicacion.update({ where: { id: pubId }, data: { contenido, editadoEn: new Date() } })
   }
 
-  async crearComentarioPub(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, unknown>> {
+  async crearComentarioPub(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, any>> {
     const c = await prisma.comentario.create({
       data: { publicacionId: pubId, usuarioId, contenido },
       include: { usuario: { select: { id: true, username: true, avatarUrl: true, rol: true } } },
     })
     await prisma.publicacion.update({ where: { id: pubId }, data: { totalComentarios: { increment: 1 } } })
-    return c as unknown as Record<string, unknown>
+    return c as any as Record<string, any>
   }
 
   // ─── Encuestas ─────────────────────────────────────────────────────────────
 
-  async obtenerOpcionEncuesta(opcionId: string): Promise<Record<string, unknown> | null> {
+  async obtenerOpcionEncuesta(opcionId: string): Promise<Record<string, any> | null> {
     return prisma.opcionEncuesta.findUnique({
       where: { id: opcionId },
       include: { publicacion: true },
-    }) as unknown as Record<string, unknown> | null
+    }) as any as Record<string, any> | null
   }
 
   async haVotadoEncuesta(publicacionId: string, usuarioId: string): Promise<boolean> {

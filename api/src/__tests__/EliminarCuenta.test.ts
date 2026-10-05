@@ -15,15 +15,15 @@ describe('EliminarCuenta', () => {
     usuarioRepoMock = {
       findByIdRaw: vi.fn(),
       delete: vi.fn(),
-    } as unknown as Mocked<IUsuarioRepository>
+    } as any as Mocked<IUsuarioRepository>
 
     stripeServiceMock = {
       cancelarSuscripcion: vi.fn(),
-    } as unknown as Mocked<IStripeService>
+    } as any as Mocked<IStripeService>
 
     authServiceMock = {
       deleteUser: vi.fn(),
-    } as unknown as Mocked<IAuthService>
+    } as any as Mocked<IAuthService>
 
     eliminarCuenta = new EliminarCuenta(usuarioRepoMock, stripeServiceMock, authServiceMock)
   })

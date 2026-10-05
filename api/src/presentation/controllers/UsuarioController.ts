@@ -158,7 +158,7 @@ export class UsuarioController {
         limit
       )
 
-      const mappedResenas = (resenas as { id: string, usuario: { id: string, username: string, nombreDisplay?: string, avatarUrl?: string, marcoUrl?: string }, anime: { titulo: string, externalId: string, imagenUrl?: string }, calificacion: number, contenido: string, etiquetas?: string[], fechaVisto?: Date | null, creadoEn: Date, totalLikes: number, totalComentarios: number, reacciones?: unknown[], usuarioId: string, comentarios?: unknown[] }[]).map((r) => ({
+      const mappedResenas = (resenas as { id: string, usuario: { id: string, username: string, nombreDisplay?: string, avatarUrl?: string, marcoUrl?: string }, anime: { titulo: string, externalId: string, imagenUrl?: string }, calificacion: number, contenido: string, etiquetas?: string[], fechaVisto?: Date | null, creadoEn: Date, totalLikes: number, totalComentarios: number, reacciones?: any[], usuarioId: string, comentarios?: any[] }[]).map((r) => ({
         id: r.id,
         tipo: 'resena',
         actorId: r.usuario.id,
@@ -182,7 +182,7 @@ export class UsuarioController {
         comentarios: r.comentarios,
       }))
 
-      const mappedPublicaciones = (publicaciones as { id: string, tipo: string, usuario: { id: string, username: string, nombreDisplay?: string, avatarUrl?: string, marcoUrl?: string }, comunidadId?: string, comunidad?: { nombre: string, imagenUrl?: string }, titulo?: string, contenido: string, imagenUrl?: string, resena?: { id: string, anime: { titulo: string, externalId: string, imagenUrl?: string }, calificacion: number }, resenaPersonaje?: { id: string, personaje: { nombre: string, imagenUrl?: string }, anime: { titulo: string, externalId: string }, calificacion: number, contenido: string, contieneSpoiler: boolean }, opciones?: { id: string, texto: string, votos: number, votosUsuarios: { usuarioId: string }[] }[], creadoEn: Date, totalLikes: number, totalComentarios: number, reacciones?: unknown[], usuarioId: string, comentarios?: unknown[] }[]).map((p) => ({
+      const mappedPublicaciones = (publicaciones as { id: string, tipo: string, usuario: { id: string, username: string, nombreDisplay?: string, avatarUrl?: string, marcoUrl?: string }, comunidadId?: string, comunidad?: { nombre: string, imagenUrl?: string }, titulo?: string, contenido: string, imagenUrl?: string, resena?: { id: string, anime: { titulo: string, externalId: string, imagenUrl?: string }, calificacion: number }, resenaPersonaje?: { id: string, personaje: { nombre: string, imagenUrl?: string }, anime: { titulo: string, externalId: string }, calificacion: number, contenido: string, contieneSpoiler: boolean }, opciones?: { id: string, texto: string, votos: number, votosUsuarios: { usuarioId: string }[] }[], creadoEn: Date, totalLikes: number, totalComentarios: number, reacciones?: any[], usuarioId: string, comentarios?: any[] }[]).map((p) => ({
         id: p.id,
         tipo: p.tipo,
         actorId: p.usuario.id,

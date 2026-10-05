@@ -8,6 +8,6 @@ export interface PlantillaTierListEntity {
 
 export interface IPlantillaRepository {
   listar(): Promise<PlantillaTierListEntity[]>
-  crear(dto: { nombre: string; datos: unknown; usuarioId: string }): Promise<PlantillaTierListEntity>
+  crear(dto: { nombre: string; datos: any; usuarioId: string }): Promise<PlantillaTierListEntity>
   eliminar(id: string, usuarioId: string): Promise<void>
 }

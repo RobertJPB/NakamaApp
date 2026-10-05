@@ -1,9 +1,10 @@
 import { prisma } from '../database/prisma/client'
 import { IColeccionRepository } from '../../domain/repositories/IColeccionRepository'
 import { Coleccion } from '../../domain/entities/Coleccion'
+import { Coleccion as PrismaColeccion } from '@prisma/client'
 
 export class PrismaColeccionRepository implements IColeccionRepository {
-  private mapear(raw: any): Coleccion {
+  private mapear(raw: PrismaColeccion): Coleccion {
     return {
       id: raw.id,
       usuarioId: raw.usuarioId ?? undefined,
@@ -114,10 +115,10 @@ export class PrismaColeccionRepository implements IColeccionRepository {
     })
   }
 
-  async buscar(query: string): Promise<any[]> {
+  async buscar(query: string): Promise<Coleccion[]> {
     if (query.length < 2) return []
 
-    return prisma.coleccion.findMany({
+    const rows = await prisma.coleccion.findMany({
       where: {
         esPublica: true,
         OR: [
@@ -132,5 +133,7 @@ export class PrismaColeccionRepository implements IColeccionRepository {
       },
       orderBy: { creadoEn: 'desc' },
     })
+
+    return rows.map((r: PrismaColeccion) => this.mapear(r))
   }
 }

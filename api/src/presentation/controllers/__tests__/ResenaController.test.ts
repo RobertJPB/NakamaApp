@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { Request, Response } from 'express'
+import { Response } from 'express'
 import { ResenaController } from '../ResenaController'
-import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { AuthRequest } from '../../../infrastructure/auth/SupabaseAuthMiddleware'
 
 describe('ResenaController', () => {

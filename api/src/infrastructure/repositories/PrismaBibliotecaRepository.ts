@@ -1,10 +1,10 @@
 import { prisma } from '../database/prisma/client'
-import { IBibliotecaRepository } from '../../domain/repositories/IBibliotecaRepository'
+import { IBibliotecaRepository, BibliotecaListaItemDTO, ColumnaDTO } from '../../domain/repositories/IBibliotecaRepository'
 import { DomainError } from '../../domain/errors/DomainError'
 import { env } from '../../config/env'
 
 export class PrismaBibliotecaRepository implements IBibliotecaRepository {
-  async obtenerLista(targetUserId: string): Promise<{ usuarioId: string; lista: any[] }> {
+  async obtenerLista(targetUserId: string): Promise<{ usuarioId: string; lista: BibliotecaListaItemDTO[] }> {
     const listaPropia = await prisma.listaUsuario.findMany({
       where: { usuarioId: targetUserId },
       include: { anime: true },
@@ -15,7 +15,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     })
 
     // Una sola consulta para todas las colaboraciones (evita N+1).
-    let listasAjenas: any[] = []
+    let listasAjenas: BibliotecaListaItemDTO[] = []
     if (colaboraciones.length > 0) {
       const condiciones = colaboraciones.map(
         (colab: { columna: { usuarioId: string; nombre: string } }) => ({
@@ -31,7 +31,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     return { usuarioId: targetUserId, lista: [...listaPropia, ...listasAjenas] }
   }
 
-  async obtenerColumnas(targetUserId: string): Promise<{ usuarioId: string; columnas: any[] }> {
+  async obtenerColumnas(targetUserId: string): Promise<{ usuarioId: string; columnas: ColumnaDTO[] }> {
     let columnas = await prisma.columnaKanban.findMany({
       where: { usuarioId: targetUserId },
       orderBy: { orden: 'asc' },
@@ -53,7 +53,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
       where: { usuarioId: targetUserId },
       include: { columna: { include: { usuario: true } } },
     })
-    const columnasColaboradas = colaboraciones.map((c: any) => ({
+    const columnasColaboradas = colaboraciones.map((c) => ({
       ...c.columna,
       esColaborativa: true,
       propietario: c.columna.usuario,
@@ -63,7 +63,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
       where: { usuarioId: targetUserId },
       include: { columna: { include: { usuario: true } } },
     })
-    const columnasGuardadas = guardadas.map((g: any) => ({
+    const columnasGuardadas = guardadas.map((g) => ({
       ...g.columna,
       esGuardada: true,
       propietario: g.columna.usuario,
@@ -71,7 +71,11 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
 
     return {
       usuarioId: targetUserId,
-      columnas: [...columnas, ...columnasColaboradas, ...columnasGuardadas],
+      columnas: [
+        ...columnas.map((c) => ({ ...c, propietarioId: c.usuarioId, descripcion: c.descripcion ?? undefined, imagenUrl: c.imagenUrl ?? undefined })),
+        ...columnasColaboradas.map((c) => ({ ...c, propietarioId: c.usuarioId, descripcion: c.descripcion ?? undefined, imagenUrl: c.imagenUrl ?? undefined })),
+        ...columnasGuardadas.map((c) => ({ ...c, propietarioId: c.usuarioId, descripcion: c.descripcion ?? undefined, imagenUrl: c.imagenUrl ?? undefined })),
+      ],
     }
   }
 
@@ -117,7 +121,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
   async crearColumna(
     usuarioId: string,
     dto: { nombre: string; descripcion?: string; imagenUrl?: string }
-  ): Promise<Record<string, unknown>> {
+  ): Promise<import('../../domain/repositories/IBibliotecaRepository').ColumnaDTO> {
     const user = await prisma.usuario.findUnique({
       where: { id: usuarioId },
       select: { esPremium: true },
@@ -132,7 +136,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
       )
     }
 
-    return prisma.columnaKanban.create({
+    const nuevaCol = await prisma.columnaKanban.create({
       data: {
         usuarioId,
         nombre: dto.nombre,
@@ -141,24 +145,40 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
         orden: count,
       },
     })
+    return {
+      id: nuevaCol.id,
+      nombre: nuevaCol.nombre,
+      descripcion: nuevaCol.descripcion || undefined,
+      imagenUrl: nuevaCol.imagenUrl || undefined,
+      propietarioId: nuevaCol.usuarioId,
+      creadoEn: nuevaCol.creadoEn,
+    }
   }
 
   async actualizarColumna(
     columnaId: string,
     usuarioId: string,
     dto: Record<string, any>
-  ): Promise<Record<string, unknown>> {
+  ): Promise<import('../../domain/repositories/IBibliotecaRepository').ColumnaDTO> {
     const columna = await prisma.columnaKanban.findFirst({ where: { id: columnaId, usuarioId } })
     if (!columna) throw new DomainError('Lista no encontrada o no tienes permisos', 404)
-    return prisma.columnaKanban.update({
+    const col = await prisma.columnaKanban.update({
       where: { id: columnaId },
       data: {
-        nombre: dto.nombre !== undefined ? dto.nombre : columna.nombre,
-        descripcion: dto.descripcion !== undefined ? dto.descripcion : columna.descripcion,
-        imagenUrl: dto.imagenUrl !== undefined ? dto.imagenUrl : columna.imagenUrl,
-        esPrivada: dto.esPrivada !== undefined ? dto.esPrivada : columna.esPrivada,
+        nombre: typeof dto.nombre === 'string' ? dto.nombre : columna.nombre,
+        descripcion: typeof dto.descripcion === 'string' ? dto.descripcion : (dto.descripcion === null ? null : columna.descripcion),
+        imagenUrl: typeof dto.imagenUrl === 'string' ? dto.imagenUrl : (dto.imagenUrl === null ? null : columna.imagenUrl),
+        esPrivada: typeof dto.esPrivada === 'boolean' ? dto.esPrivada : columna.esPrivada,
       },
     })
+    return {
+      id: col.id,
+      nombre: col.nombre,
+      descripcion: col.descripcion || undefined,
+      imagenUrl: col.imagenUrl || undefined,
+      propietarioId: col.usuarioId,
+      creadoEn: col.creadoEn,
+    }
   }
 
   async verificarColaborador(

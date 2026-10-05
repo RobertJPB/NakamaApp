@@ -209,7 +209,7 @@ export class PrismaResenaRepository implements IResenaRepository {
     cursor: string | null,
     limit: number,
     blockedIds: string[] = []
-  ): Promise<Record<string, unknown>[]> {
+  ): Promise<Record<string, any>[]> {
     const { ids: uniqueIds, comunidadIds } = await this.getFeedNetwork(usuarioId)
 
     const cursorWhere: any = {}
@@ -474,7 +474,7 @@ export class PrismaResenaRepository implements IResenaRepository {
         ({
           ...r,
           hasLiked: r.reacciones.length > 0,
-        }) as unknown as ResenaFeedDTO
+        }) as any as ResenaFeedDTO
     )
     return { animeId, page, limit, resenas: enriquecidas }
   }
@@ -524,7 +524,7 @@ export class PrismaResenaRepository implements IResenaRepository {
         ({
           ...r,
           hasLiked: r.reacciones.length > 0,
-        }) as unknown as ResenaFeedDTO
+        }) as any as ResenaFeedDTO
     )
     return { usuarioId, resenas: enriquecidas }
   }

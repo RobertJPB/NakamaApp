@@ -13,7 +13,7 @@ export interface EditarResenaInput {
   etiquetas?: string[]
 }
 
-export class EditarResena implements IUseCase<EditarResenaInput, any> {
+export class EditarResena implements IUseCase<EditarResenaInput, import('../../../domain/entities/ResenaEntity').ResenaEntityProps> {
   constructor(private readonly resenaRepo: IResenaRepository) {}
 
   async execute(input: EditarResenaInput) {
@@ -28,10 +28,10 @@ export class EditarResena implements IUseCase<EditarResenaInput, any> {
       contenido: resenaData.contenido,
       contieneSpoiler: resenaData.contieneSpoiler,
       esPublica: resenaData.esPublica,
-      fechaVisto: resenaData.fechaVisto,
+      fechaVisto: typeof resenaData.fechaVisto === 'string' ? new Date(resenaData.fechaVisto) : resenaData.fechaVisto,
       etiquetas: resenaData.etiquetas,
-      creadoEn: resenaData.creadoEn,
-      editadoEn: resenaData.editadoEn,
+      creadoEn: typeof resenaData.creadoEn === 'string' ? new Date(resenaData.creadoEn) : resenaData.creadoEn,
+      editadoEn: typeof resenaData.editadoEn === 'string' ? new Date(resenaData.editadoEn) : resenaData.editadoEn,
     })
 
     resenaEntity.editar(input.usuarioId, {
@@ -42,6 +42,12 @@ export class EditarResena implements IUseCase<EditarResenaInput, any> {
       etiquetas: input.etiquetas,
     })
 
-    return this.resenaRepo.upsert(resenaEntity.toData())
+    const data = resenaEntity.toData()
+    return this.resenaRepo.upsert({ 
+      ...data, 
+      contenido: data.contenido || undefined, 
+      fechaVisto: data.fechaVisto || undefined,
+      editadoEn: data.editadoEn || undefined
+    }) as any
   }
 }

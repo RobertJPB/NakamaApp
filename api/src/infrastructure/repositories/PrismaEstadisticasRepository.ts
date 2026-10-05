@@ -142,16 +142,24 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
       include: { anime: { select: { id: true, titulo: true, imagenUrl: true, externalId: true } } },
     })
 
+    const mapToDTO = (item: any): import('../../domain/repositories/IEstadisticasRepository').AnimeEstadisticaDTO => ({
+      id: item.anime?.id || item.animeId,
+      titulo: item.anime?.titulo || 'Desconocido',
+      imagenUrl: item.anime?.imagenUrl,
+      calificacion: item.calificacion,
+      vecesVisto: item.episodiosVistos,
+    })
+
     return {
       animesVistos,
-      animesVistosList,
+      animesVistosList: animesVistosList.map(mapToDTO),
       totalEnLista,
-      guardadosList,
+      guardadosList: guardadosList.map(mapToDTO),
       generosTop,
       notaMedia: Number(notaMedia.toFixed(1)),
-      mejoresPuntuados,
-      peoresPuntuados,
-      ultimoAnime: ultimoAnimeObj?.anime || null,
+      mejoresPuntuados: mejoresPuntuados.map(mapToDTO),
+      peoresPuntuados: peoresPuntuados.map(mapToDTO),
+      ultimoAnime: ultimoAnimeObj ? mapToDTO(ultimoAnimeObj) : null,
     }
   }
 }

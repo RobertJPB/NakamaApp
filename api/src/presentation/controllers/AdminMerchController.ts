@@ -22,7 +22,7 @@ export class AdminMerchController {
   // Crear un nuevo item
   create = async (req: Request, res: Response): Promise<void> => {
     try {
-      const { animeTitulo, titulo, precio, imagenUrl, url, tienda, categoria } = req.body
+      const { animeTitulo, titulo, url, tienda, categoria } = req.body
 
       if (!animeTitulo || !titulo || !url) {
         res.status(400).json({ error: 'Faltan campos requeridos (animeTitulo, titulo, url)' })
@@ -50,7 +50,7 @@ export class AdminMerchController {
   update = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params
-      const { animeTitulo, titulo, precio, imagenUrl, url, tienda, categoria } = req.body
+      const { animeTitulo, titulo, url, tienda, categoria } = req.body
 
       const updatedItem = await this.merchandisingDataService.update(id, {
         animeTitulo: animeTitulo ? animeTitulo.toLowerCase() : undefined,

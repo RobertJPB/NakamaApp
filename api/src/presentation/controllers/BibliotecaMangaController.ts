@@ -10,7 +10,7 @@ export class BibliotecaMangaController {
       const { usuarioId } = req.params
       const lista = await this.listaMangaDataService.findByUsuario(usuarioId)
       res.json({ lista })
-    } catch (e: unknown) {
+    } catch (e: any) {
       const error = e as Error
       res.status(500).json({ error: error.message })
     }
@@ -21,7 +21,7 @@ export class BibliotecaMangaController {
       const { usuarioId } = req.params
       const stats = await this.listaMangaDataService.getStats(usuarioId)
       res.json({ stats })
-    } catch (e: unknown) {
+    } catch (e: any) {
       const error = e as Error
       res.status(500).json({ error: error.message })
     }
@@ -38,7 +38,7 @@ export class BibliotecaMangaController {
         estados: [estado],
       })
       res.json(upserted)
-    } catch (e: unknown) {
+    } catch (e: any) {
       const error = e as Error
       res.status(500).json({ error: error.message })
     }
@@ -62,7 +62,7 @@ export class BibliotecaMangaController {
         notasPrivadas: req.body.notasPrivadas ?? entrada.notasPrivadas,
       })
       res.json(upserted)
-    } catch (e: unknown) {
+    } catch (e: any) {
       const error = e as Error
       res.status(500).json({ error: error.message })
     }
@@ -76,7 +76,7 @@ export class BibliotecaMangaController {
 
       await this.listaMangaDataService.delete(usuarioId, mangaId)
       res.json({ success: true })
-    } catch (e: unknown) {
+    } catch (e: any) {
       const error = e as Error
       res.status(500).json({ error: error.message })
     }
@@ -93,7 +93,7 @@ export class BibliotecaMangaController {
 
       await this.listaMangaDataService.upsert({ usuarioId, mangaId, esFavorito })
       res.json({ success: true, esFavorito })
-    } catch (e: unknown) {
+    } catch (e: any) {
       const error = e as Error
       res.status(500).json({ error: error.message })
     }

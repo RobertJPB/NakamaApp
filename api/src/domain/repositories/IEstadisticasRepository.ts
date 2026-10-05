@@ -1,13 +1,22 @@
+export interface AnimeEstadisticaDTO {
+  id: string
+  titulo: string
+  imagenUrl?: string | null
+  calificacion?: number
+  vecesVisto?: number
+  progreso?: number
+}
+
 export interface EstadisticasUsuario {
   animesVistos: number
-  animesVistosList?: any[]
+  animesVistosList?: AnimeEstadisticaDTO[]
   totalEnLista: number
-  guardadosList?: any[]
+  guardadosList?: AnimeEstadisticaDTO[]
   generosTop: Array<{ genero: string; cantidad: number }>
   notaMedia: number
-  mejoresPuntuados: any[]
-  peoresPuntuados: any[]
-  ultimoAnime?: any
+  mejoresPuntuados: AnimeEstadisticaDTO[]
+  peoresPuntuados: AnimeEstadisticaDTO[]
+  ultimoAnime?: AnimeEstadisticaDTO | null
 }
 
 export interface IEstadisticasRepository {

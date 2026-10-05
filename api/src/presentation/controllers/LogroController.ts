@@ -10,7 +10,7 @@ export class LogroController {
       const { id } = req.params // ID del usuario
       const logros = await this.logrosUseCases.obtenerLogrosUsuario(id)
       res.json(logros)
-    } catch (error: unknown) {
+    } catch (error: any) {
       logger.error({ err: error }, '[LogroController] Error al obtener logros:')
       res.status(500).json({ error: 'Error al obtener logros del usuario' })
     }
@@ -20,7 +20,7 @@ export class LogroController {
     try {
       const logros = await this.logrosUseCases.obtenerTodosLosLogros()
       res.json(logros)
-    } catch (error: unknown) {
+    } catch (error: any) {
       logger.error({ err: error }, '[LogroController] Error al obtener todos los logros:')
       res.status(500).json({ error: 'Error interno del servidor' })
     }

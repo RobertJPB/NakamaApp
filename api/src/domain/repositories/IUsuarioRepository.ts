@@ -1,7 +1,7 @@
 import { Usuario } from '../entities/Usuario'
 
 export type UsuarioPerfilRaw = Usuario & {
-  logroDestacado?: unknown
+  logroDestacado?: any
   _count?: { seguidores: number; siguiendo: number; lista: number; resenas: number }
 }
 
@@ -47,13 +47,13 @@ export interface IUsuarioRepository {
     viewerId: string | undefined,
     cursor: string | null,
     limit: number
-  ): Promise<{ publicaciones: unknown[]; resenas: unknown[] }>
+  ): Promise<{ publicaciones: any[]; resenas: any[] }>
   upsertDispositivo(
     usuarioId: string,
     fcmToken: string,
     plataforma?: string,
     modelo?: string
-  ): Promise<unknown>
+  ): Promise<any>
   bloquearUsuario(bloqueadorId: string, bloqueadoId: string): Promise<void>
   desbloquearUsuario(bloqueadorId: string, bloqueadoId: string): Promise<void>
   getBloqueados(usuarioId: string): Promise<string[]>

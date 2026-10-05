@@ -36,7 +36,7 @@ export class PagosController {
       // Necesitamos el body sin procesar (raw) para que stripe verifique la firma
       await this.stripeService.procesarWebhook(signature, req.body as Buffer)
       res.json({ received: true })
-    } catch (error: unknown) {
+    } catch (error: any) {
       logger.error({ err: error }, 'Webhook error:')
       res.status(400).send(`Webhook Error: ${error instanceof Error ? error.message : String(error)}`)
     }

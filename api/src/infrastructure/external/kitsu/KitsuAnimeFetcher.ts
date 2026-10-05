@@ -35,12 +35,14 @@ const EXCLUIDOS_POR_GENERO: Record<string, string[]> = {
   Comedy: ['attack on titan'],
 }
 
+import type { KitsuMangaFetcher } from './KitsuMangaFetcher'
+
 export class KitsuAnimeFetcher {
   private apiClient: KitsuApiClient
   // Dependencia a KitsuMangaFetcher inyectada o instanciada para buscarMangas/detalles
-  private mangaFetcher: any
+  private mangaFetcher: KitsuMangaFetcher
 
-  constructor(apiClient: KitsuApiClient, mangaFetcher: any) {
+  constructor(apiClient: KitsuApiClient, mangaFetcher: KitsuMangaFetcher) {
     this.apiClient = apiClient
     this.mangaFetcher = mangaFetcher
   }

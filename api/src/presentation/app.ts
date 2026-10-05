@@ -74,7 +74,7 @@ const pagosCtrl = new PagosController(container.usuarioDataService)
 
 // Endpoint de webhook de Stripe DEBE ir antes del middleware express.json()
 // para que el body llegue en formato raw (Buffer) y la firma se valide correctamente.
-app.post('/api/pagos/webhook', express.raw({ type: 'application/json' }), function validateStripeWebhook(req: express.Request, res: express.Response, next: express.NextFunction) { next() }, pagosCtrl.webhook as unknown as express.RequestHandler)
+app.post('/api/pagos/webhook', express.raw({ type: 'application/json' }), function validateStripeWebhook(req: express.Request, res: express.Response, next: express.NextFunction) { next() }, pagosCtrl.webhook as any as express.RequestHandler)
 
 app.use(express.json({ limit: '1mb' }))
 app.use(express.urlencoded({ limit: '1mb', extended: true }))

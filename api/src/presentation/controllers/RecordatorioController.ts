@@ -13,7 +13,7 @@ export class RecordatorioController {
 
       const recordatorios = await this.recordatorioDataService.findActivosByUsuario(usuarioId)
       res.json(recordatorios)
-    } catch (err: unknown) {
+    } catch (err: any) {
       logger.error({ err })
       res.status(500).json({ error: 'Error al obtener recordatorios' })
     }
@@ -39,7 +39,7 @@ export class RecordatorioController {
       })
 
       res.json(resultado)
-    } catch (err: unknown) {
+    } catch (err: any) {
       logger.error({ err })
       res.status(500).json({ error: 'Error al alternar recordatorio' })
     }

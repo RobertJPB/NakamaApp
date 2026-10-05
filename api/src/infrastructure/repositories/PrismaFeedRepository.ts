@@ -13,7 +13,7 @@ export class PrismaFeedRepository implements IFeedRepository {
     tipo?: string
     opciones?: string[]
     imagenUrl?: string
-  }): Promise<Record<string, unknown>> {
+  }): Promise<Record<string, any>> {
     const nuevaPub = await prisma.publicacion.create({
       data: {
         usuarioId: dto.usuarioId,
@@ -104,7 +104,7 @@ export class PrismaFeedRepository implements IFeedRepository {
     }
   }
 
-  async obtenerComentarios(tipo: string, id: string, blockedIds: string[] = []): Promise<Record<string, unknown>[]> {
+  async obtenerComentarios(tipo: string, id: string, blockedIds: string[] = []): Promise<Record<string, any>[]> {
     const filter = tipo === 'resena' 
       ? { resenaId: id, usuarioId: { notIn: blockedIds } } 
       : { publicacionId: id, usuarioId: { notIn: blockedIds } }
@@ -123,7 +123,7 @@ export class PrismaFeedRepository implements IFeedRepository {
     usuarioId: string
     contenido: string
     padreId?: string
-  }): Promise<Record<string, unknown>> {
+  }): Promise<Record<string, any>> {
     const objetivo =
       dto.tipo === 'resena'
         ? await prisma.resena.findUnique({ where: { id: dto.id }, select: { usuarioId: true } })
