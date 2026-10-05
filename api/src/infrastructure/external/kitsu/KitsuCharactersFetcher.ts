@@ -1,5 +1,6 @@
 import { responseCache } from './KitsuUtils'
 import { logger } from '../../../config/logger'
+import { KitsuResource, KitsuPaginatedResponse } from './KitsuTypes'
 
 export class KitsuCharactersFetcher {
   async buscarPersonajes(busqueda: string) {
@@ -36,7 +37,7 @@ export class KitsuCharactersFetcher {
         fetch(
           `https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(q)}&page[limit]=1&fields[anime]=id,titles`
         )
-          .then((r) => r.json())
+          .then((r) => r.json() as Promise<KitsuPaginatedResponse>)
           .catch(() => null)
       )
 
@@ -47,7 +48,7 @@ export class KitsuCharactersFetcher {
         fetch(
           `https://kitsu.io/api/edge/characters?filter[name]=${encodeURIComponent(q)}&page[limit]=20&fields[character]=canonicalName,image`
         )
-          .then((r) => r.json())
+          .then((r) => r.json() as Promise<KitsuPaginatedResponse>)
           .catch(() => null)
       )
 
@@ -62,7 +63,7 @@ export class KitsuCharactersFetcher {
       let topAnimeId: string | null = null
       let topAnimeTitles: string = ''
       for (let i = 0; i < subqueries.length; i++) {
-        const animeData = (animeResults[i] as any)?.data?.[0]
+        const animeData = animeResults[i]?.data?.[0]
         if (!animeData) continue
         const sq = subqueries[i].toLowerCase()
         // Si la subconsulta no es toda la busqueda original y tiene al menos 3 letras, úsala
@@ -97,21 +98,21 @@ export class KitsuCharactersFetcher {
       logger.info({ busquedaEsAnime }, 'DEBUG: busquedaEsAnime =')
 
       // Obtener personajes del anime detectado (principales primero)
-      let animeChars: any[] = []
+      let animeChars: Record<string, unknown>[] = []
       if (topAnimeId) {
         try {
-          const fetchPageAnimeChars = (offset: number): Promise<any> =>
+          const fetchPageAnimeChars = (offset: number): Promise<KitsuPaginatedResponse | null> =>
             fetch(
               `https://kitsu.io/api/edge/anime/${topAnimeId}/anime-characters?include=character&page[limit]=20&page[offset]=${offset}&fields[character]=canonicalName,image&sort=role`
             )
-              .then((r) => r.json())
+              .then((r) => r.json() as Promise<KitsuPaginatedResponse>)
               .catch(() => null)
 
-          const fetchPageCastings = (offset: number): Promise<any> =>
+          const fetchPageCastings = (offset: number): Promise<KitsuPaginatedResponse | null> =>
             fetch(
               `https://kitsu.io/api/edge/castings?filter[media_id]=${topAnimeId}&filter[media_type]=Anime&filter[is_character]=true&include=character&page[limit]=20&page[offset]=${offset}`
             )
-              .then((r) => r.json())
+              .then((r) => r.json() as Promise<KitsuPaginatedResponse>)
               .catch(() => null)
 
           // Kitsu a veces usa 'anime-characters' y a veces 'castings' para los personajes. Pedimos ambos.
@@ -130,15 +131,15 @@ export class KitsuCharactersFetcher {
           const includedChars = pages.flatMap((p) => p?.included || [])
 
           const roles = new Map<string, string>()
-          mediaChars.forEach((mc: any) => {
+          mediaChars.forEach((mc: KitsuResource) => {
             if (mc.relationships?.character?.data?.id) {
               roles.set(mc.relationships.character.data.id, mc.attributes?.role || 'supporting')
             }
           })
 
           // Filtrar duplicados de 'includedChars' porque podríamos haber pedido los mismos personajes dos veces
-          const uniqueCharsMap = new Map<string, any>()
-          includedChars.forEach((inc: any) => {
+          const uniqueCharsMap = new Map<string, KitsuResource>()
+          includedChars.forEach((inc: KitsuResource) => {
             if (inc.type === 'characters' && inc.attributes?.image && !uniqueCharsMap.has(inc.id)) {
               uniqueCharsMap.set(inc.id, inc)
             }
@@ -156,7 +157,7 @@ export class KitsuCharactersFetcher {
             : palabras
 
           animeChars = chars
-            .filter((c: any) => {
+            .filter((c: KitsuResource) => {
               // Si la búsqueda es el nombre del anime (sin palabras extra de personaje),
               // mostrar TODOS los personajes del anime sin filtrar por nombre
               if (busquedaEsAnime) return true
@@ -171,7 +172,7 @@ export class KitsuCharactersFetcher {
                 return fuzzNombre.includes(fuzzP)
               })
             })
-            .map((c: any) => {
+            .map((c: KitsuResource) => {
               let name = c.attributes?.canonicalName || c.attributes?.name || 'Desconocido'
               if (name.includes(',')) {
                 name = name
@@ -203,9 +204,9 @@ export class KitsuCharactersFetcher {
                 `https://kitsu.io/api/edge/anime/${topAnimeId}/mappings`
               )
               if (mappingRes.ok) {
-                const mappingData = (await mappingRes.json()) as any
+                const mappingData = (await mappingRes.json()) as KitsuPaginatedResponse
                 const malMapping = (mappingData.data || []).find(
-                  (m: any) => m.attributes?.externalSite === 'myanimelist/anime'
+                  (m: KitsuResource) => m.attributes?.externalSite === 'myanimelist/anime'
                 )
                 const malId = malMapping?.attributes?.externalId
                 if (malId) {
@@ -216,14 +217,15 @@ export class KitsuCharactersFetcher {
                     if (Array.isArray(shikiData)) {
                       const shikiChars = shikiData
                         .filter(
-                          (r: any) =>
-                            (r.roles?.includes('Main') || r.roles?.includes('Supporting')) &&
-                            r.character?.image?.original
+                          (r: Record<string, unknown>) =>
+                            ((r.roles as string[])?.includes('Main') || (r.roles as string[])?.includes('Supporting')) &&
+                            (r.character as Record<string, any>)?.image?.original
                         )
                         .slice(0, 300)
 
-                      shikiChars.forEach((r: any) => {
-                        const rawName: string = r.character.name || 'Desconocido'
+                      shikiChars.forEach((r: Record<string, unknown>) => {
+                        const charData = r.character as Record<string, any>
+                        const rawName: string = charData.name || 'Desconocido'
                         const nombre = rawName.includes(',')
                           ? rawName
                               .split(',')
@@ -232,11 +234,11 @@ export class KitsuCharactersFetcher {
                               .join(' ')
                           : rawName
                         animeChars.push({
-                          id: `char_shiki_${r.character.id}`,
+                          id: `char_shiki_${charData.id}`,
                           attributes: {
                             canonicalName: nombre,
                             image: {
-                              original: `https://shikimori.one${r.character.image.original}`,
+                              original: `https://shikimori.one${charData.image.original}`,
                             },
                           },
                         })
@@ -255,10 +257,10 @@ export class KitsuCharactersFetcher {
       }
 
       // Consolidar todos los resultados de búsqueda de personajes por nombre
-      const map = new Map<string, any>()
+      const map = new Map<string, Record<string, unknown>>()
       const nombresVistos = new Set<string>()
 
-      const addChar = (c: any) => {
+      const addChar = (c: KitsuResource | Record<string, any>) => {
         if (!c?.attributes?.image) return
         let name = c.attributes?.canonicalName || c.attributes?.name || 'Desconocido'
         if (name.includes(',')) {
@@ -288,7 +290,7 @@ export class KitsuCharactersFetcher {
       animeChars.forEach(addChar)
 
       // Completar con todos los resultados de búsquedas de personajes por nombre
-      charResults.forEach((r: any) => {
+      charResults.forEach((r: KitsuPaginatedResponse | null) => {
         ;(r?.data || []).forEach(addChar)
       })
 
@@ -300,8 +302,8 @@ export class KitsuCharactersFetcher {
             `https://api.jikan.moe/v4/characters?q=${encodeURIComponent(busqueda)}&order_by=favorites&sort=desc&limit=20`
           )
           if (jikanSearchRes.ok) {
-            const jikanData = (await jikanSearchRes.json()) as any
-            ;(jikanData.data || []).forEach((entry: any) => {
+            const jikanData = (await jikanSearchRes.json()) as Record<string, unknown>
+            ;(jikanData.data as Record<string, any>[] || []).forEach((entry: Record<string, any>) => {
               if (entry.images?.webp?.image_url || entry.images?.jpg?.image_url) {
                 const rawName: string = entry.name || 'Desconocido'
                 const nombre = rawName.includes(',')
