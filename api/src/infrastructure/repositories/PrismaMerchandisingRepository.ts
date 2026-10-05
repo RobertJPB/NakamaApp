@@ -1,5 +1,5 @@
 import { IMerchandisingRepository } from '../../domain/repositories/IMerchandisingRepository'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, MerchandisingItem, Prisma } from '@prisma/client'
 
 export class PrismaMerchandisingRepository implements IMerchandisingRepository {
   constructor(private prisma: PrismaClient) {}
@@ -10,7 +10,7 @@ export class PrismaMerchandisingRepository implements IMerchandisingRepository {
     anime: string,
     skip: number,
     take: number
-  ): Promise<any[]> {
+  ): Promise<MerchandisingItem[]> {
     const where = this.buildWhere(q, categoria, anime)
     return this.prisma.merchandisingItem.findMany({
       where,
@@ -26,7 +26,7 @@ export class PrismaMerchandisingRepository implements IMerchandisingRepository {
   }
 
   private buildWhere(q: string, categoria: string, anime: string) {
-    const where: any = {}
+    const where: Prisma.MerchandisingItemWhereInput = {}
     if (q) {
       where.OR = [
         { titulo: { contains: q, mode: 'insensitive' } },
@@ -42,15 +42,15 @@ export class PrismaMerchandisingRepository implements IMerchandisingRepository {
     return where
   }
 
-  async findByUrl(url: string): Promise<any | null> {
+  async findByUrl(url: string): Promise<MerchandisingItem | null> {
     return this.prisma.merchandisingItem.findFirst({ where: { url } })
   }
 
-  async create(data: any): Promise<any> {
+  async create(data: Prisma.MerchandisingItemCreateInput): Promise<MerchandisingItem> {
     return this.prisma.merchandisingItem.create({ data })
   }
 
-  async update(id: string, data: any): Promise<any> {
+  async update(id: string, data: Prisma.MerchandisingItemUpdateInput): Promise<MerchandisingItem> {
     return this.prisma.merchandisingItem.update({ where: { id }, data })
   }
 
@@ -58,8 +58,8 @@ export class PrismaMerchandisingRepository implements IMerchandisingRepository {
     await this.prisma.merchandisingItem.delete({ where: { id } })
   }
 
-  async findPorAnime(animeTitulo: string, categoria?: string, limit?: number): Promise<any[]> {
-    const where: any = {}
+  async findPorAnime(animeTitulo: string, categoria?: string, limit?: number): Promise<MerchandisingItem[]> {
+    const where: Prisma.MerchandisingItemWhereInput = {}
     if (animeTitulo) {
       where.animeTitulo = { contains: animeTitulo, mode: 'insensitive' }
     }
@@ -74,7 +74,7 @@ export class PrismaMerchandisingRepository implements IMerchandisingRepository {
     })
   }
 
-  async findTendencias(): Promise<{ figuras: any[]; mangas: any[]; ropa: any[] }> {
+  async findTendencias(): Promise<{ figuras: MerchandisingItem[]; mangas: MerchandisingItem[]; ropa: MerchandisingItem[] }> {
     const [figuras, mangas, ropa] = await Promise.all([
       this.prisma.merchandisingItem.findMany({
         where: { categoria: 'figuras', imagenUrl: { not: null } },

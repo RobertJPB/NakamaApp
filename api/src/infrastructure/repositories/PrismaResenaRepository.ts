@@ -1,10 +1,10 @@
 import { prisma } from '../database/prisma/client'
 import { IResenaRepository } from '../../domain/repositories/IResenaRepository'
-import { Resena, ResenaFeedDTO } from '../../domain/entities/Resena'
+import { Resena, ResenaFeedDTO, ResenaCardDTO } from '../../domain/entities/Resena'
 import { SocketServer } from '../websocket/SocketServer'
 
 export class PrismaResenaRepository implements IResenaRepository {
-  private mapear(raw: Record<string, any>): Resena {
+  private mapear(raw: Record<string, any>): ResenaCardDTO {
     return {
       id: raw.id,
       usuarioId: raw.usuarioId,
@@ -20,6 +20,8 @@ export class PrismaResenaRepository implements IResenaRepository {
       editadoEn: raw.editadoEn ?? undefined,
       usuario: raw.usuario,
       anime: raw.anime,
+      hasLiked: raw.hasLiked ?? false,
+      totalComentarios: raw.totalComentarios ?? 0,
     }
   }
 

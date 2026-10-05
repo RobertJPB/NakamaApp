@@ -18,7 +18,7 @@ interface Props {
   queryValida: boolean
   hasResults: boolean
   debouncedBusqueda: string
-  personajesRes: any[]
+  personajesRes: TierItem[]
   animesRes: TierItem[]
   handleAddItem: (item: TierItem) => void
   pool: TierItem[]
@@ -93,7 +93,7 @@ export const TierListSidebar: React.FC<Props> = ({
               <div className={styles.resultSection}>
                 <User size={12} /> Personajes
               </div>
-              {personajesRes.map((res: any) => (
+              {personajesRes.map((res) => (
                 <div role="button" tabIndex={0} key={`char_${res.externalId}`} className={styles.resultItem} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => handleAddItem(res)}>
                   <img src={res.imagenUrl} alt={res.titulo} className={`${styles.resultImg} ${styles.resultImgChar}`} />
                   <div>

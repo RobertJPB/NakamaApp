@@ -25,7 +25,7 @@ const ListaComunidades: React.FC = () => {
   const [modalAbierto, setModalAbierto] = useState(false)
   const [busqueda, setBusqueda] = useState('')
 
-  const comunidadesFiltradas = comunidades.filter((c: { nombre: string, descripcion?: string }) => 
+  const comunidadesFiltradas = comunidades.filter((c: import('@nakama/shared').Comunidad) => 
     c.nombre.toLowerCase().includes(busqueda.toLowerCase()) || 
     (c.descripcion && c.descripcion.toLowerCase().includes(busqueda.toLowerCase()))
   )
@@ -358,7 +358,7 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
                     )}
                   </div>
                 ) : (
-                  publicaciones.map((p: { id: string, tipo?: string, contenido?: string, titulo?: string, opciones?: { id: string, texto?: string, votos?: number, imagenUrl?: string, votosUsuarios?: { usuarioId: string }[] }[], resena?: { contieneSpoiler?: boolean, anime?: { titulo?: string, imagenUrl?: string }, calificacion?: number }, resenaPersonaje?: { contieneSpoiler?: boolean, contenido?: string, personajeImagen?: string, personajeNombre?: string, calificacion?: number }, imagenUrl?: string, totalLikes?: number, totalComentarios?: number, comentarios?: unknown[], hasLiked?: boolean, usuario?: { id: string, username?: string, avatarUrl?: string, nombreDisplay?: string, logroDestacado?: unknown }, creadoEn: string, comunidad?: { nombre?: string }, comunidadId?: string }) => (
+                  publicaciones.map((p: import('@nakama/shared').FeedItemDTO) => (
                     <PublicacionCard 
                       key={p.id} 
                       publicacion={p} 

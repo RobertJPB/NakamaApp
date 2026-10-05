@@ -10,39 +10,15 @@ import { useAuth } from '../../../hooks/useAuth'
 import { ReviewModal } from './ReviewModal'
 import { ReportarModal } from '../../../components/shared/ReportarModal'
 import DOMPurify from 'dompurify'
+import type { ResenaCardDTO } from '@nakama/shared'
 
-export interface Resena {
-  id: string
-  usuarioId: string
-  usuario?: {
-    username: string
-    avatarUrl?: string
-    marcoUrl?: string
-    logroDestacado?: { nombre: string; descripcion?: string; imagenUrl?: string; icono?: string }
-  }
-  anime?: {
-    externalId: string
-    titulo: string
-    imagenUrl?: string
-  }
-  esPublica?: boolean
-  contenido?: string
-  contieneSpoiler?: boolean
-  etiquetas?: string[]
-  creadoEn: string
-  editadoEn?: string
-  fechaVisto?: string
-  calificacion?: number
-  totalLikes?: number
-  hasLiked?: boolean
-  totalComentarios?: number
-  comentarios?: { id: string, contenido: string, creadoEn: string, usuario?: { id: string, username: string } }[]
-}
+// Re-export for consumers that were importing Resena from this file
+export type { ResenaCardDTO as Resena }
 
 interface ResenaCardProps { 
-  resena: Resena; 
+  resena: ResenaCardDTO; 
   onDeleted?: (id: string) => void; 
-  onUpdated?: (resena: Resena) => void;
+  onUpdated?: (resena: ResenaCardDTO) => void;
   hideAnimeContext?: boolean;
 }
 
@@ -263,7 +239,10 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
       {/* Modal de edición */}
       {modalEditAbierto && (
         <ReviewModal
-          resenaToEdit={resena}
+          resenaToEdit={{ 
+            ...resena,
+            fechaVisto: resena.fechaVisto ? String(resena.fechaVisto) : undefined
+          }}
           onClose={() => setModalEditAbierto(false)}
           onSaved={(res) => {
             setModalEditAbierto(false)

@@ -5,13 +5,15 @@ import { BotonLista } from './BotonLista'
 import { DondeVerPanel } from './DondeVerPanel'
 import styles from '../pages/AnimePage.module.css'
 
+import type { AnimeDetalle, EntradaBiblioteca } from '@nakama/shared'
+
 interface AnimeSidebarProps {
-  anime: any
+  anime: AnimeDetalle
   statsLocales: { viendo: number, porVer: number, favoritos: number }
   setStatsLocales: React.Dispatch<React.SetStateAction<{ viendo: number, porVer: number, favoritos: number }>>
   isFavoritoLocal: boolean
   setIsFavoritoLocal: React.Dispatch<React.SetStateAction<boolean>>
-  lista: any[]
+  lista: EntradaBiblioteca[]
   toggleFavorito: (id: string) => Promise<boolean>
   estaAutenticado: boolean
   promedioVisual: string
@@ -62,7 +64,7 @@ export const AnimeSidebar: React.FC<AnimeSidebarProps> = ({
       </div>
 
       <div className={styles.leftActions}>
-        <BotonLista animeId={anime.id} onListaChange={(estado, agregado) => {
+        <BotonLista animeId={anime.externalId} onListaChange={(estado, agregado) => {
           if (estado !== undefined && agregado !== undefined) {
             const estadoLower = estado.toLowerCase();
             if (estadoLower.includes('viendo') || estadoLower.includes('watching')) {
@@ -102,7 +104,7 @@ export const AnimeSidebar: React.FC<AnimeSidebarProps> = ({
               }))
 
               try {
-                const nuevoEstado = await toggleFavorito(anime.id)
+                const nuevoEstado = await toggleFavorito(anime.externalId)
                 setIsFavoritoLocal(nuevoEstado)
               } catch (err: unknown) {
                 setIsFavoritoLocal(isFavoritoLocal) // rollback
@@ -128,7 +130,7 @@ export const AnimeSidebar: React.FC<AnimeSidebarProps> = ({
         {/* ── Dónde Ver ── */}
         <DondeVerPanel
           tituloAnime={anime.titulo}
-          streamingLinks={anime.streamingLinks ?? null}
+          streamingLinks={(anime as unknown as { streamingLinks: { url: string; platform: string; nombre: string; tipo: 'sub' | 'dub' | 'gratis' | 'premium'; iconUrl?: string }[] }).streamingLinks ?? null}
         />
         
         <button 

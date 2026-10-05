@@ -54,7 +54,7 @@ export const useSeguirToggle = (usernameParam: string | undefined, usuarioIdPara
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: perfilKeys.detalle(username) })
       const prev = queryClient.getQueryData(perfilKeys.detalle(username))
-      queryClient.setQueryData(perfilKeys.detalle(username), (old: any) => {
+      queryClient.setQueryData(perfilKeys.detalle(username), (old: { esSeguido: boolean, totalSeguidores: number } | undefined) => {
         if (!old) return old
         return {
           ...old,
@@ -113,7 +113,7 @@ export const useColumnasBiblioteca = (usuarioId?: string) => {
 export const useActualizarColumnas = (usuarioId: string) => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (columnas: any[]) => bibliotecaPerfilApi.actualizarColumnas(columnas),
+    mutationFn: (columnas: { id: string; nombre: string }[]) => bibliotecaPerfilApi.actualizarColumnas(columnas),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['columnas-biblioteca', usuarioId] })
     }

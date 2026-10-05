@@ -1,0 +1,41 @@
+// Infrastructure layer — repository singletons
+// All repos are created once (singleton pattern) and exported for reuse in services.ts and index.ts
+
+import { PrismaAnimeRepository } from '../repositories/PrismaAnimeRepository'
+import { PrismaUsuarioRepository } from '../repositories/PrismaUsuarioRepository'
+import { PrismaResenaRepository } from '../repositories/PrismaResenaRepository'
+import { PrismaListaRepository } from '../repositories/PrismaListaRepository'
+import { PrismaListaMangaRepository } from '../repositories/PrismaListaMangaRepository'
+import { PrismaComunidadRepository } from '../repositories/PrismaComunidadRepository'
+import { PrismaColeccionRepository } from '../repositories/PrismaColeccionRepository'
+import { PrismaFeedRepository } from '../repositories/PrismaFeedRepository'
+import { PrismaNotificacionRepository } from '../repositories/PrismaNotificacionRepository'
+import { PrismaBibliotecaRepository } from '../repositories/PrismaBibliotecaRepository'
+import { PrismaNoticiaRepository } from '../repositories/PrismaNoticiaRepository'
+import { PrismaPlantillaRepository } from '../repositories/PrismaPlantillaRepository'
+import { PrismaResenaPersonajeRepository } from '../repositories/PrismaResenaPersonajeRepository'
+import { PrismaEstadisticasRepository } from '../repositories/PrismaEstadisticasRepository'
+import { PrismaLogroRepository } from '../repositories/PrismaLogroRepository'
+import { PrismaRecordatorioRepository } from '../repositories/PrismaRecordatorioRepository'
+import { ReporteRepository } from '../repositories/ReporteRepository'
+import { PrismaMerchandisingRepository } from '../repositories/PrismaMerchandisingRepository'
+import { prisma } from '../database/prisma/client'
+
+export const animeRepo = new PrismaAnimeRepository()
+export const usuarioRepo = new PrismaUsuarioRepository()
+export const resenaRepo = new PrismaResenaRepository()
+export const listaRepo = new PrismaListaRepository()
+export const listaMangaRepo = new PrismaListaMangaRepository()
+export const comunidadRepo = new PrismaComunidadRepository()
+export const coleccionRepo = new PrismaColeccionRepository()
+export const feedRepo = new PrismaFeedRepository()
+export const notificacionRepo = new PrismaNotificacionRepository()
+export const bibliotecaRepo = new PrismaBibliotecaRepository()
+export const noticiaRepo = new PrismaNoticiaRepository()
+export const plantillaRepo = new PrismaPlantillaRepository()
+export const resenaPersonajeRepo = new PrismaResenaPersonajeRepository()
+export const estadisticasRepo = new PrismaEstadisticasRepository(prisma)
+export const logroRepo = new PrismaLogroRepository(prisma)
+export const recordatorioRepo = new PrismaRecordatorioRepository(prisma)
+export const reporteRepo = new ReporteRepository(prisma)
+export const merchandisingRepo = new PrismaMerchandisingRepository(prisma)

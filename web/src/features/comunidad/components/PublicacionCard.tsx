@@ -9,8 +9,10 @@ import { getPixelSvgForLogro, sanitizeLogroSvg } from '../../../lib/achievements
 import DOMPurify from 'dompurify'
 import styles from './PublicacionCard.module.css'
 
+import { FeedItemDTO } from '@nakama/shared'
+
 interface Props { 
-  publicacion: { id: string, tipo?: string, contenido?: string, titulo?: string, opciones?: { id: string, texto?: string, votos?: number, imagenUrl?: string, votosUsuarios?: { usuarioId: string }[] }[], resena?: { contieneSpoiler?: boolean, anime?: { titulo?: string, imagenUrl?: string }, calificacion?: number }, resenaPersonaje?: { contieneSpoiler?: boolean, contenido?: string, personajeImagen?: string, personajeNombre?: string, calificacion?: number }, imagenUrl?: string, totalLikes?: number, totalComentarios?: number, comentarios?: unknown[], hasLiked?: boolean, usuario?: { id: string, username?: string, avatarUrl?: string, nombreDisplay?: string, logroDestacado?: unknown }, creadoEn: string, comunidad?: { nombre?: string }, comunidadId?: string }; 
+  publicacion: FeedItemDTO;
   onVotar?: (opcionId: string) => void;
   miRol?: 'admin' | 'moderador' | 'miembro' | null;
   onEliminar?: (pubId: string) => void;
@@ -144,11 +146,11 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
           <div>
             <p className={styles.nombre} style={{ display: 'flex', alignItems: 'center' }}>
               {publicacion.usuario?.nombreDisplay}
-              {!!(publicacion.usuario?.logroDestacado as { nombre?: string }) && (
+              {!!publicacion.usuario?.logroDestacado?.nombre && (
                 <span 
                   style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 14, height: 14 }}
-                  title={(publicacion.usuario?.logroDestacado as { nombre: string })?.nombre}
-                  dangerouslySetInnerHTML={{ __html: sanitizeLogroSvg(getPixelSvgForLogro(publicacion.usuario?.logroDestacado as any)) }}
+                  title={publicacion.usuario.logroDestacado.nombre}
+                  dangerouslySetInnerHTML={{ __html: sanitizeLogroSvg(getPixelSvgForLogro(publicacion.usuario.logroDestacado as {id?: string, nombre?: string, icono?: string})) }}
                 />
               )}
             </p>
@@ -273,7 +275,7 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
         itemId={publicacion.id}
         initialLikes={publicacion.totalLikes ?? 0}
         initialCommentsCount={publicacion.totalComentarios ?? 0}
-        initialComments={publicacion.comentarios as any}
+        initialComments={publicacion.comentarios}
         initialHasLiked={publicacion.hasLiked ?? false}
         isOwner={publicacion.usuario?.id === usuario?.id || miRol === 'admin' || miRol === 'moderador'}
         onDeleted={onEliminar || (() => {})}

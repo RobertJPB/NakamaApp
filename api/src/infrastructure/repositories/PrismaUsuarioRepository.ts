@@ -11,31 +11,32 @@ import { SocketServer } from '../websocket/SocketServer'
 import { DomainError } from '../../domain/errors/DomainError'
 
 export class PrismaUsuarioRepository implements IUsuarioRepository {
-  private mapear(raw: any): Usuario {
+  private mapear(raw: Record<string, unknown>): Usuario {
+    const r = raw as Record<string, any>;
     return {
-      id: raw.id,
-      email: raw.email,
-      username: raw.username,
-      nombreDisplay: raw.nombreDisplay,
-      avatarUrl: raw.avatarUrl ?? undefined,
-      bannerUrl: raw.bannerUrl ?? undefined,
-      marcoUrl: raw.marcoUrl ?? undefined,
-      bio: raw.bio ?? undefined,
-      sitioWeb: raw.sitioWeb ?? undefined,
-      perfilPrivado: raw.perfilPrivado,
-      resenasPublicas: raw.resenasPublicas,
-      listasPublicas: raw.listasPublicas,
-      creadoEn: raw.creadoEn,
-      actualizadoEn: raw.actualizadoEn,
-      ultimoAcceso: raw.ultimoAcceso ?? undefined,
-      logroDestacadoId: raw.logroDestacadoId ?? undefined,
-      logroDestacado: raw.logroDestacado ?? undefined,
-      role: (raw.rol ?? raw.role ?? 'USER') as 'USER' | 'MOD' | 'ADMIN',
-      isPlus: raw.esPremium ?? raw.isPlus ?? false,
-      plusExpiresAt: raw.premiumHasta ?? raw.plusExpiresAt ?? undefined,
-      nameStyleConfig: raw.configuracionNombre ?? raw.nameStyleConfig ?? undefined,
-      stripeCustomerId: raw.stripeCustomerId ?? undefined,
-      stripeSubscriptionId: raw.stripeSubscriptionId ?? undefined,
+      id: r.id,
+      email: r.email,
+      username: r.username,
+      nombreDisplay: r.nombreDisplay,
+      avatarUrl: r.avatarUrl ?? undefined,
+      bannerUrl: r.bannerUrl ?? undefined,
+      marcoUrl: r.marcoUrl ?? undefined,
+      bio: r.bio ?? undefined,
+      sitioWeb: r.sitioWeb ?? undefined,
+      perfilPrivado: r.perfilPrivado,
+      resenasPublicas: r.resenasPublicas,
+      listasPublicas: r.listasPublicas,
+      creadoEn: r.creadoEn,
+      actualizadoEn: r.actualizadoEn,
+      ultimoAcceso: r.ultimoAcceso ?? undefined,
+      logroDestacadoId: r.logroDestacadoId ?? undefined,
+      logroDestacado: r.logroDestacado ?? undefined,
+      role: (r.rol ?? r.role ?? 'USER') as 'USER' | 'MOD' | 'ADMIN',
+      isPlus: r.esPremium ?? r.isPlus ?? false,
+      plusExpiresAt: r.premiumHasta ?? r.plusExpiresAt ?? undefined,
+      nameStyleConfig: r.configuracionNombre ?? r.nameStyleConfig ?? undefined,
+      stripeCustomerId: r.stripeCustomerId ?? undefined,
+      stripeSubscriptionId: r.stripeSubscriptionId ?? undefined,
     }
   }
 
@@ -80,7 +81,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
         perfilPrivado: data.perfilPrivado,
         resenasPublicas: data.resenasPublicas,
         listasPublicas: data.listasPublicas,
-        logroDestacadoId: (data as any).logroDestacadoId,
+        logroDestacadoId: (data as Record<string, unknown>).logroDestacadoId as string | undefined,
         esPremium: data.isPlus,
         premiumHasta: data.plusExpiresAt,
         stripeCustomerId: data.stripeCustomerId,
@@ -99,7 +100,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       where: { seguidoId: usuarioId, estado: 'aceptado' },
       include: { seguidor: true },
     })
-    return rows.map((r: any) => this.mapear(r.seguidor))
+    return rows.map((r: { seguidor: unknown }) => this.mapear(r.seguidor as Record<string, unknown>))
   }
 
   async getSiguiendo(usuarioId: string): Promise<Usuario[]> {
@@ -107,7 +108,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       where: { seguidorId: usuarioId, estado: 'aceptado' },
       include: { seguido: true },
     })
-    return rows.map((r: any) => this.mapear(r.seguido))
+    return rows.map((r: { seguido: unknown }) => this.mapear(r.seguido as Record<string, unknown>))
   }
 
   async toggleSeguir(seguidorId: string, seguidoId: string) {

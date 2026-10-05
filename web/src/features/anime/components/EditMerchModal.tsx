@@ -24,7 +24,7 @@ export const EditMerchModal: React.FC<EditModalProps> = ({ item, onClose, onSave
   })
 
   const saveMutation = useMutation({
-    mutationFn: async (payload: any) => {
+    mutationFn: async (payload: typeof form) => {
       await adminApi.actualizarMerch(item.id, payload)
     },
     onSuccess: (_, payload) => {

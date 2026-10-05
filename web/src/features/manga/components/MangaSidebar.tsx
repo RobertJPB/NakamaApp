@@ -4,13 +4,15 @@ import { useNavigate } from 'react-router-dom'
 import { BotonLista } from '../../anime/components/BotonLista'
 import styles from '../pages/MangaPage.module.css'
 
+import type { AnimeDetalle, EntradaBiblioteca } from '@nakama/shared'
+
 interface MangaSidebarProps {
-  anime: any
+  anime: AnimeDetalle
   statsLocales: { viendo: number, porVer: number, favoritos: number }
   setStatsLocales: React.Dispatch<React.SetStateAction<{ viendo: number, porVer: number, favoritos: number }>>
   isFavoritoLocal: boolean
   setIsFavoritoLocal: React.Dispatch<React.SetStateAction<boolean>>
-  lista: any[]
+  lista: EntradaBiblioteca[]
   toggleFavorito: (id: string) => Promise<boolean>
   estaAutenticado: boolean
   promedioVisual: string
@@ -61,7 +63,7 @@ export const MangaSidebar: React.FC<MangaSidebarProps> = ({
       </div>
 
       <div className={styles.leftActions}>
-        <BotonLista animeId={anime.id} isManga={true} onListaChange={(estado: any, agregado: any) => {
+        <BotonLista animeId={anime.externalId} isManga={true} onListaChange={(estado?: string, agregado?: boolean) => {
           if (estado !== undefined && agregado !== undefined) {
             const estadoLower = estado.toLowerCase();
             if (estadoLower.includes('leyendo') || estadoLower.includes('reading')) {
@@ -101,7 +103,7 @@ export const MangaSidebar: React.FC<MangaSidebarProps> = ({
               }))
 
               try {
-                const nuevoEstado = await toggleFavorito(anime.id)
+                const nuevoEstado = await toggleFavorito(anime.externalId)
                 setIsFavoritoLocal(nuevoEstado)
               } catch (err: unknown) {
                 setIsFavoritoLocal(isFavoritoLocal) // rollback

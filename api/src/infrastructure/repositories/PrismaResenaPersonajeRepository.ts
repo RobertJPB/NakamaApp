@@ -1,9 +1,9 @@
 import { prisma } from '../database/prisma/client'
 import { IResenaPersonajeRepository } from '../../domain/repositories/IResenaPersonajeRepository'
-import { Prisma } from '@prisma/client'
+import { Prisma, ResenaPersonaje } from '@prisma/client'
 
 export class PrismaResenaPersonajeRepository implements IResenaPersonajeRepository {
-  async findByUsuarioYPersonaje(usuarioId: string, personajeId: string): Promise<any | null> {
+  async findByUsuarioYPersonaje(usuarioId: string, personajeId: string): Promise<ResenaPersonaje | null> {
     return prisma.resenaPersonaje.findUnique({
       where: { usuarioId_personajeId: { usuarioId, personajeId } },
     })
@@ -16,7 +16,7 @@ export class PrismaResenaPersonajeRepository implements IResenaPersonajeReposito
     calificacion: number
     contenido?: string
     contieneSpoiler?: boolean
-  }): Promise<any> {
+  }): Promise<ResenaPersonaje> {
     const { usuarioId, personajeId, animeId, calificacion, contenido, contieneSpoiler } = data
 
     return prisma.$transaction(async (tx: Prisma.TransactionClient) => {

@@ -303,7 +303,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
 
                       <span>
                         <span style={{ color: '#f1c40f' }}>★</span>{' '}
-                        {Number((entrada.anime as any)?.calificacionPromedio) > 0 ? Number((entrada.anime as any).calificacionPromedio).toFixed(1) : '—'}
+                        {Number((entrada.anime as unknown as { calificacionPromedio?: number })?.calificacionPromedio) > 0 ? Number((entrada.anime as unknown as { calificacionPromedio?: number })?.calificacionPromedio).toFixed(1) : '—'}
                         {entrada.anime?.estadoEmision && (
                           <span style={{ marginLeft: '6px', opacity: 0.7 }}>
                             · {entrada.anime.estadoEmision === 'RELEASING' ? 'En emisión' : entrada.anime.estadoEmision === 'FINISHED' ? 'Finalizado' : entrada.anime.estadoEmision === 'NOT_YET_RELEASED' ? 'Próx.' : ''}

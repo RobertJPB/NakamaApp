@@ -2,10 +2,10 @@ import { Response, NextFunction } from 'express'
 import { ICache } from "../../domain/cache/ICache";
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { ObtenerResenasRecientes } from "../../application/usecases/resena/ResenaUseCasesPrisma";
-import { BuscarResenas } from "../../application/usecases/resena/ResenaUseCasesPrisma";
-import { ObtenerResenasPorAnime } from "../../application/usecases/resena/ResenaUseCasesPrisma";
-import { ObtenerResenasPorUsuario } from "../../application/usecases/resena/ResenaUseCasesPrisma";
+import { ObtenerResenasRecientes } from "../../application/usecases/resena/ResenaUseCases";
+import { BuscarResenas } from "../../application/usecases/resena/ResenaUseCases";
+import { ObtenerResenasPorAnime } from "../../application/usecases/resena/ResenaUseCases";
+import { ObtenerResenasPorUsuario } from "../../application/usecases/resena/ResenaUseCases";
 import { ObtenerDetalleAnime } from "../../application/usecases/anime/ObtenerDetalleAnime";
 import { IAnimeRepository } from "../../domain/repositories/IAnimeRepository";
 import { CrearResena } from "../../application/usecases/resena/CrearResena";

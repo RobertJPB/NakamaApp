@@ -1,4 +1,5 @@
 import React from 'react'
+import type { SearchAnimeResult, ColumnaLista, EntradaBiblioteca } from '@nakama/shared'
 
 interface Props {
   isOpen: boolean
@@ -6,10 +7,10 @@ interface Props {
   searchQuery: string
   setSearchQuery: (val: string) => void
   isSearching: boolean
-  searchResults: any[]
-  listaSeleccionada: any
-  lista: any[]
-  handleAgregarAnime: (anime: any) => void
+  searchResults: SearchAnimeResult[]
+  listaSeleccionada: ColumnaLista | null
+  lista: EntradaBiblioteca[]
+  handleAgregarAnime: (anime: SearchAnimeResult) => void
   addingStates: Record<string, 'adding' | 'added' | 'error'>
 }
 

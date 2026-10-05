@@ -2,16 +2,14 @@ import { logger } from '../../utils/logger'
 import { Request, Response } from 'express'
 import { MerchandisingScraperService } from '../../application/services/merchandising/MerchandisingScraperService'
 import { MangaVolumesProvider } from '../../application/services/merchandising/providers/MangaVolumesProvider'
-import { container } from '../../infrastructure/container'
-
-const mangaProvider = new MangaVolumesProvider()
+import { IMerchandisingRepository } from '../../domain/repositories/IMerchandisingRepository'
 
 export class MerchandisingController {
-  private merchandisingService: MerchandisingScraperService
-
-  constructor() {
-    this.merchandisingService = new MerchandisingScraperService()
-  }
+  constructor(
+    private readonly merchandisingService: MerchandisingScraperService,
+    private readonly mangaProvider: MangaVolumesProvider,
+    private readonly merchandisingDataService: IMerchandisingRepository
+  ) {}
 
   /** Búsqueda dinámica por anime (per-anime tienda) */
   search = async (req: Request, res: Response): Promise<void> => {
@@ -53,8 +51,8 @@ export class MerchandisingController {
       const skip = (page - 1) * limit
 
       let [items, total] = await Promise.all([
-        container.merchandisingDataService.buscar(q, categoria, anime, skip, limit),
-        container.merchandisingDataService.contar(q, categoria, anime),
+        this.merchandisingDataService.buscar(q, categoria, anime, skip, limit),
+        this.merchandisingDataService.contar(q, categoria, anime),
       ])
 
       // ── Fallback dinámico para mangas ────────────────────────────────────
@@ -68,16 +66,16 @@ export class MerchandisingController {
         )
 
         try {
-          const dynamicItems = await mangaProvider.searchProducts(searchTerm, limit)
+          const dynamicItems = await this.mangaProvider.searchProducts(searchTerm, limit)
           const mangaItems = dynamicItems.filter((it) => it.categoria === 'mangas')
 
           if (mangaItems.length > 0) {
             // Persistir en BD para acelerar futuras consultas
             const inserted: typeof items = []
             for (const item of mangaItems) {
-              const exists = await container.merchandisingDataService.findByUrl(item.url)
+              const exists = await this.merchandisingDataService.findByUrl(item.url)
               if (!exists) {
-                const created = await container.merchandisingDataService.create({
+                const created = await this.merchandisingDataService.create({
                   animeTitulo: searchTerm.toLowerCase(),
                   titulo: item.titulo,
                   precio: item.precio || '',
@@ -132,7 +130,7 @@ export class MerchandisingController {
       }
 
       // 1. Buscar en BD primero
-      const dbItems = await container.merchandisingDataService.findPorAnime(anime, 'mangas', limit)
+      const dbItems = await this.merchandisingDataService.findPorAnime(anime, 'mangas', limit)
 
       // 2. Si la BD tiene suficientes, los devolvemos
       if (dbItems.length >= 5) {
@@ -141,7 +139,7 @@ export class MerchandisingController {
       }
 
       // 3. Fallback: Open Library en tiempo real
-      const dynamicItems = await mangaProvider.searchProducts(anime, limit)
+      const dynamicItems = await this.mangaProvider.searchProducts(anime, limit)
       const mangaItems = dynamicItems.filter((it) => it.categoria === 'mangas')
 
       // 4. Persistir nuevos en BD
@@ -151,7 +149,7 @@ export class MerchandisingController {
       for (const item of mangaItems) {
         if (existingUrls.has(item.url)) continue
         try {
-          const created = await container.merchandisingDataService.create({
+          const created = await this.merchandisingDataService.create({
             animeTitulo: anime.toLowerCase(),
             titulo: item.titulo,
             precio: item.precio || '',
@@ -180,7 +178,7 @@ export class MerchandisingController {
    */
   tendencias = async (req: Request, res: Response): Promise<void> => {
     try {
-      const { figuras, mangas, ropa } = await container.merchandisingDataService.findTendencias()
+      const { figuras, mangas, ropa } = await this.merchandisingDataService.findTendencias()
 
       // Interleave items (mix them up a bit)
       const tendencias = [...figuras]

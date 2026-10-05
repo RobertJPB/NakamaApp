@@ -58,7 +58,7 @@ export const bibliotecaPerfilApi = {
     const res = await api.get(`/api/biblioteca/${usuarioId}/columnas`)
     return res.data.columnas ?? []
   },
-  actualizarColumnas: async (columnas: any[]) => {
+  actualizarColumnas: async (columnas: { id: string; nombre: string }[]) => {
     const res = await api.post('/api/biblioteca/columnas/bulk', { columnas })
     return res.data
   },
@@ -66,7 +66,7 @@ export const bibliotecaPerfilApi = {
     const res = await api.post('/api/biblioteca/columnas', datos)
     return res.data
   },
-  agregarLista: async (payload: { animeId: string, estado: string, propietarioId: string, animeInfo: any }) => {
+  agregarLista: async (payload: { animeId: string, estado: string, propietarioId: string, animeInfo: unknown }) => {
     const res = await api.post('/api/biblioteca', payload)
     return res.data
   },

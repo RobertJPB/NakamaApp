@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { resenasPerfilApi } from '../api'
 import { ResenaCard } from '../../anime/components/ResenaCard'
 import styles from '../pages/PerfilPage.module.css'
+import type { ResenaCardDTO } from '@nakama/shared'
 
 interface Props {
   perfilId: string
@@ -66,10 +67,10 @@ export const PerfilTabResenas: React.FC<Props> = ({ perfilId, esMiPerfil }) => {
           )}
         </div>
       ) : (
-        resenas.map((r: { id: string }) => (
+        resenas.map((r: ResenaCardDTO) => (
           <ResenaCard
             key={r.id}
-            resena={r as any}
+            resena={r}
             onDeleted={(id: string) => deleteMutation.mutate(id)}
           />
         ))

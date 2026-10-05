@@ -1,10 +1,11 @@
 import { PrismaClient } from '@prisma/client'
 import { ILogroRepository } from '../../domain/repositories/ILogroRepository'
+import { Logro } from '@prisma/client'
 
 export class PrismaLogroRepository implements ILogroRepository {
   constructor(private prisma: PrismaClient) {}
 
-  async obtenerLogrosUsuario(usuarioId: string): Promise<any[]> {
+  async obtenerLogrosUsuario(usuarioId: string): Promise<Logro[]> {
     const todosLosLogros = await this.prisma.logro.findMany({
       orderBy: { creadoEn: 'asc' },
     })
@@ -22,7 +23,7 @@ export class PrismaLogroRepository implements ILogroRepository {
     }))
   }
 
-  async obtenerTodosLosLogros(): Promise<any[]> {
+  async obtenerTodosLosLogros(): Promise<Logro[]> {
     return this.prisma.logro.findMany()
   }
 
@@ -167,7 +168,7 @@ export class PrismaLogroRepository implements ILogroRepository {
     }
   }
 
-  async obtenerLogroPorCondicion(condicion: string): Promise<any | null> {
+  async obtenerLogroPorCondicion(condicion: string): Promise<Logro | null> {
     return this.prisma.logro.findFirst({ where: { condicion } })
   }
 }

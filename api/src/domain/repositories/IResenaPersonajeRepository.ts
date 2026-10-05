@@ -1,5 +1,7 @@
+import { ResenaPersonaje } from '@prisma/client'
+
 export interface IResenaPersonajeRepository {
-  findByUsuarioYPersonaje(usuarioId: string, personajeId: string): Promise<any | null>
+  findByUsuarioYPersonaje(usuarioId: string, personajeId: string): Promise<ResenaPersonaje | null>
   crear(data: {
     usuarioId: string
     personajeId: string
@@ -7,5 +9,5 @@ export interface IResenaPersonajeRepository {
     calificacion: number
     contenido?: string
     contieneSpoiler?: boolean
-  }): Promise<any>
+  }): Promise<ResenaPersonaje>
 }

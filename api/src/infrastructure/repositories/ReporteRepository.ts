@@ -33,7 +33,7 @@ export class ReporteRepository implements IReporteRepository {
   }
 
   async findAll(filtros?: { estado?: string }): Promise<Reporte[]> {
-    const where: any = {}
+    const where: import("@prisma/client").Prisma.ReporteWhereInput = {}
     if (filtros?.estado) where.estado = filtros.estado
 
     const res = await this.prisma.reporte.findMany({

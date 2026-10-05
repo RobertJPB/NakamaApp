@@ -3,13 +3,14 @@ import { Trash2 } from 'lucide-react'
 import { AnimeCard } from '../../../components/ui/AnimeCard'
 import { useNavigate } from 'react-router-dom'
 import styles from '../pages/BibliotecaPage.module.css'
+import type { ColumnaLista, EntradaBiblioteca, ResenaPersonalResumen } from '@nakama/shared'
 
 interface Props {
-  animesEnColumna: any[]
-  resenas: any[]
+  animesEnColumna: EntradaBiblioteca[]
+  resenas: ResenaPersonalResumen[]
   tipoBiblioteca: string
-  listaSeleccionada: any
-  setConfirmBiblModal: (val: any) => void
+  listaSeleccionada: ColumnaLista | null
+  setConfirmBiblModal: (val: { animeId: string; propietarioId: string; listaNombre: string } | null) => void
 }
 
 export const ListaGrid: React.FC<Props> = ({
@@ -47,7 +48,7 @@ export const ListaGrid: React.FC<Props> = ({
                 titulo={item.titulo || ''}
                 imagenUrl={item.imagenUrl || ''}
                 tipo={item.tipo}
-                onClick={() => item.externalId && navigate(`/${(tipoBiblioteca as any) === 'manga' ? 'manga' : 'anime'}/${item.externalId}`, { state: { initialData: item } })}
+                onClick={() => item.externalId && navigate(`/${tipoBiblioteca === 'manga' ? 'manga' : 'anime'}/${item.externalId}`, { state: { initialData: item } })}
               />
               <button
                 onClick={(e: React.MouseEvent) => {

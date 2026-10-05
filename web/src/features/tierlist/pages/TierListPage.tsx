@@ -456,7 +456,7 @@ export const TierListPage: React.FC = () => {
             queryValida={queryValida}
             hasResults={hasResults}
             debouncedBusqueda={debouncedBusqueda}
-            personajesRes={personajesRes}
+            personajesRes={personajesRes as unknown as TierItem[]}
             animesRes={animesRes}
             handleAddItem={handleAddItem}
             pool={pool}

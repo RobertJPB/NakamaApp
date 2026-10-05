@@ -48,6 +48,8 @@ const SpoilerText: React.FC<{ contenido?: string, contieneSpoiler?: boolean }> =
   );
 }
 
+import type { FeedItemDTO } from '@nakama/shared'
+
 export const FeedPage: React.FC = () => {
 
   const usuario              = useAuthStore(s => s.usuario)
@@ -250,7 +252,7 @@ export const FeedPage: React.FC = () => {
                     onClose={() => setModalAbierto(false)}
                     onSaved={(resultado) => {
                       setModalAbierto(false)
-                      queryClient.setQueryData(['feed'], (old: { pages: any[][] } | undefined) => {
+                      queryClient.setQueryData(['feed'], (old: { pages: FeedItemDTO[][] } | undefined) => {
                         if (!old) return old
                         const newPages = [...old.pages]
                         if (newPages.length > 0) {
@@ -303,7 +305,7 @@ export const FeedPage: React.FC = () => {
                 </p>
               </div>
             ) : (
-              feed.map((entrada: any) => {
+              feed.map((entrada) => {
                 return (
                   <PostCard
                     key={entrada.id}

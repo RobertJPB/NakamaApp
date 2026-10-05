@@ -144,8 +144,7 @@ export const BibliotecaPage: React.FC = () => {
         return;
       }
 
-      const animeCompleto = { ...anime, id: localAnimeId };
-      (agregar as any)(localAnimeId, listaSeleccionada?.nombre, propietarioId, animeCompleto)
+      agregar(localAnimeId, listaSeleccionada?.nombre ?? '', propietarioId)
       setAddingStates(prev => ({ ...prev, [key]: 'added' }))
     }
 
@@ -435,10 +434,10 @@ export const BibliotecaPage: React.FC = () => {
       {reviewingAnime && (
         <ReviewModal
           animeIdInicial={reviewingAnime.externalId?.toString()}
-          animeInicial={reviewingAnime as any}
+          animeInicial={{ ...reviewingAnime } as unknown as { externalId?: string; }}
           onClose={() => setReviewingAnime(null)}
           onSaved={(res: unknown) => {
-            setResenas((prev: any) => [...prev, res])
+            setResenas((prev) => [...prev, res as { calificacion?: number | undefined; anime?: { externalId: string; } | undefined; manga?: { externalId: string; } | undefined; }])
             setReviewingAnime(null)
           }}
         />

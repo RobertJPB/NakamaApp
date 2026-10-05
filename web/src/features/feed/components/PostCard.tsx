@@ -201,7 +201,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             initialLikes={entrada.totalLikes || 0}
             initialHasLiked={entrada.hasLiked || false}
             initialCommentsCount={entrada.totalComentarios || 0}
-            initialComments={entrada.comentarios as any}
+            initialComments={(entrada.comentarios as unknown as { id: string, contenido: string, creadoEn: string }[]) || []}
             hasMoreComments={entrada.hasMoreComments || false}
             onDeleted={(id) => {
               queryClient.setQueryData(['feed'], (old: { pages: { id: string }[][] } | undefined) => {
@@ -256,7 +256,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                   <button className={styles.dropdownItem} onClick={() => { 
                     setMenuAbiertoId(null); 
                     if (entrada.tipo === 'resena') {
-                      setEditingResena((entrada.referencia || entrada) as any)
+                      setEditingResena((entrada.referencia || entrada) as unknown as { id: string })
                     } else {
                       setEditandoId(entrada.id)
                       setEditContenido(entrada.referencia?.contenido || entrada.contenido || '')

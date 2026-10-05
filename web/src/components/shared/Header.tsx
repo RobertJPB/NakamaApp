@@ -6,7 +6,7 @@ import { getPixelSvgForLogro, sanitizeLogroSvg } from '../../lib/achievements'
 import DOMPurify from 'dompurify'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotificaciones } from '../../hooks/useNotificaciones'
-import { sharedApi } from './api'
+import { useGlobalSearch } from '../../hooks/useGlobalSearch'
 import styles from './Header.module.css'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -16,10 +16,7 @@ export const Header: React.FC = () => {
   const { notificaciones, noLeidas, marcarComoLeida, marcarTodasComoLeidas } = useNotificaciones()
   const navigate = useNavigate()
   const [busqueda, setBusqueda] = useState('')
-  const [animesRes, setAnimesRes] = useState<{ id?: string, externalId?: string, imagenUrl?: string, titulo?: string, temporadaAnio?: string, estadoEmision?: string }[]>([])
-  const [estrenosRes, setEstrenosRes] = useState<{ mal_id?: string, title?: string, images?: { webp?: { image_url?: string } }, aired?: { string?: string } }[]>([])
-  const [usuariosRes, setUsuariosRes] = useState<{ id: string, username: string, avatarUrl?: string, nombreDisplay?: string, _count?: { seguidores?: number } }[]>([])
-  const [buscando, setBuscando] = useState(false)
+  const { animes: animesRes, usuarios: usuariosRes, estrenos: estrenosRes, buscando } = useGlobalSearch(busqueda)
   const [mostrarNotif, setMostrarNotif] = useState(false)
   const [searchExpanded, setSearchExpanded] = useState(false)
   const [isSearchFocused, setIsSearchFocused] = useState(false)
@@ -31,35 +28,8 @@ export const Header: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (busqueda.trim().length < 2) {
-      setAnimesRes([])
-      setUsuariosRes([])
-      return
-    }
-    const timer = setTimeout(async () => {
-      setBuscando(true)
-      try {
-        const [animesResp, usuariosResp, estrenosResp] = await Promise.all([
-          sharedApi.buscarAnimes(busqueda).catch(() => ({ data: [] })),
-          sharedApi.buscarUsuarios(busqueda).catch(() => ({ data: [] })),
-          fetch(`https://api.jikan.moe/v4/anime?status=upcoming&q=${encodeURIComponent(busqueda)}&limit=3`).then(res => res.json()).catch(() => ({ data: [] }))
-        ])
-        setAnimesRes(Array.isArray(animesResp.data) ? animesResp.data : (animesResp.data.animes ?? []))
-        setUsuariosRes(Array.isArray(usuariosResp.data) ? usuariosResp.data : [])
-        setEstrenosRes(Array.isArray(estrenosResp.data) ? estrenosResp.data : [])
-      } finally {
-        setBuscando(false)
-      }
-    }, 400)
-    return () => clearTimeout(timer)
-  }, [busqueda])
-
-  useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setAnimesRes([])
-        setUsuariosRes([])
-        setEstrenosRes([])
         setIsSearchFocused(false)
       }
       if (!(e.target as Element).closest(`.${styles.notifWrapper}`)) {
@@ -71,9 +41,6 @@ export const Header: React.FC = () => {
   }, [])
 
   const closeDropdown = () => {
-    setAnimesRes([])
-    setUsuariosRes([])
-    setEstrenosRes([])
     setBusqueda('')
     setSearchExpanded(false)
     setIsSearchFocused(false)
@@ -409,18 +376,18 @@ export const Header: React.FC = () => {
                       />
                       : (usuario?.nombreDisplay?.[0] || 'U').toUpperCase()
                     }
-                    {!!(usuario as Record<string, unknown>)?.marcoUrl && (
-                      <img src={(usuario as Record<string, unknown>).marcoUrl as string} alt="" className={styles.marcoOverlayNav} />
+                    {!!usuario?.marcoUrl && (
+                      <img src={usuario.marcoUrl} alt="" className={styles.marcoOverlayNav} />
                     )}
                   </div>
                   <div className={styles.profileMeta}>
                     <p className={styles.profileName} style={{ display: 'flex', alignItems: 'center' }}>
                       {usuario?.username ? `@${usuario.username}` : 'Mi perfil'}
-                      {!!(usuario as Record<string, unknown>)?.logroDestacado && (
+                      {!!usuario?.logroDestacado && (
                         <span 
                           style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '6px', verticalAlign: 'middle', width: 16, height: 16 }}
-                          title={((usuario as Record<string, unknown>).logroDestacado as { nombre: string }).nombre}
-                          dangerouslySetInnerHTML={{ __html: sanitizeLogroSvg(getPixelSvgForLogro((usuario as Record<string, unknown>).logroDestacado as { id?: string; nombre?: string; icono?: string })) }}
+                          title={usuario.logroDestacado.nombre}
+                          dangerouslySetInnerHTML={{ __html: sanitizeLogroSvg(getPixelSvgForLogro(usuario.logroDestacado)) }}
                         />
                       )}
                     </p>

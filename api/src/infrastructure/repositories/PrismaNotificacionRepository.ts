@@ -1,8 +1,9 @@
 import { prisma } from '../database/prisma/client'
 import { INotificacionRepository } from '../../domain/repositories/INotificacionRepository'
+import { Notificacion, Prisma } from '@prisma/client'
 
 export class PrismaNotificacionRepository implements INotificacionRepository {
-  async listar(usuarioId: string, blockedIds: string[] = []): Promise<any[]> {
+  async listar(usuarioId: string, blockedIds: string[] = []): Promise<Notificacion[]> {
     return prisma.notificacion.findMany({
       where: { 
         usuarioId,
@@ -30,7 +31,7 @@ export class PrismaNotificacionRepository implements INotificacionRepository {
     })
   }
 
-  async create(data: any): Promise<any> {
-    return prisma.notificacion.create(data)
+  async create(args: Prisma.NotificacionCreateArgs): Promise<Notificacion> {
+    return prisma.notificacion.create(args)
   }
 }

@@ -47,8 +47,8 @@ export const ConfiguracionPage: React.FC = () => {
   const [error, setError]         = useState('')
 
   const [form, setForm] = useState({
-    nombreDisplay: usuarioAuth?.nombreDisplay || (usuarioAuth?.user_metadata as any)?.nombre || '',
-    username:      usuarioAuth?.username || (usuarioAuth?.user_metadata as any)?.username || '',
+    nombreDisplay: usuarioAuth?.nombreDisplay || '',
+    username:      usuarioAuth?.username || '',
     bio:           usuarioAuth?.bio || '',
     sitioWeb:      usuarioAuth?.sitioWeb || '',
     avatarUrl:     usuarioAuth?.avatarUrl || '',
@@ -110,17 +110,7 @@ export const ConfiguracionPage: React.FC = () => {
     onSuccess: (data: any) => {
       setExito(true)
       if (usuarioAuth) {
-        const merged = {
-          ...usuarioAuth,
-          ...data,
-          user_metadata: {
-            ...((usuarioAuth.user_metadata || {}) as any),
-            username:   data.username,
-            nombre:     data.nombreDisplay,
-            avatar:     data.avatarUrl,
-          }
-        }
-        setUsuario(merged)
+        setUsuario({ ...usuarioAuth, ...data })
       }
       navigate(`/perfil/${data.username}`)
     },

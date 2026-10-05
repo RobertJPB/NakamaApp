@@ -28,7 +28,7 @@ export const AuthPage: React.FC = () => {
     
     if (estaAutenticado && usuario) {
       // Check if user was created in the last 15 seconds (new Google sign up)
-      const isNewUser = new Date().getTime() - new Date(usuario.created_at as string).getTime() < 15000;
+      const isNewUser = new Date().getTime() - new Date(usuario.creadoEn).getTime() < 15000;
       
       if (isNewUser) {
         navigate('/perfil/editar')

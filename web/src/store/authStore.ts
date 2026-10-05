@@ -5,9 +5,8 @@ import { queryClient } from '../lib/queryClient'
 
 export interface UsuarioAutenticado extends UsuarioPerfil {
   email?: string
-  rol?: string
+  rol?: 'USER' | 'MOD' | 'ADMIN'
   plan?: string
-  [key: string]: unknown // Permite campos extras dinámicos mientras se formalizan
 }
 
 interface AuthState {

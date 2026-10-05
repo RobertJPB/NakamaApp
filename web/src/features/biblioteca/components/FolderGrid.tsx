@@ -14,11 +14,13 @@ const getIconForList = (nombre: string) => {
   return null
 }
 
+import type { ColumnaLista, EntradaBiblioteca } from '@nakama/shared'
+
 interface Props {
   cargando: boolean
-  columnas: any[]
-  lista: any[]
-  setListaSeleccionada: (col: any) => void
+  columnas: ColumnaLista[]
+  lista: EntradaBiblioteca[]
+  setListaSeleccionada: (col: ColumnaLista | null) => void
 }
 
 export const FolderGrid: React.FC<Props> = ({
@@ -32,7 +34,7 @@ export const FolderGrid: React.FC<Props> = ({
       {cargando && columnas.length === 0 ? (
         <div className={styles.folderCard}>Cargando...</div>
       ) : (
-        columnas.map((col: { id: string, nombre: string, descripcion?: string, imagenUrl?: string }) => {
+        columnas.map((col) => {
           const animesEnColumna = lista.filter((e: { estados?: string[] }) => e.estados?.includes(col.nombre))
 
           return (

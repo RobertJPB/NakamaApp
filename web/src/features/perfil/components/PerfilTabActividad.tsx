@@ -4,6 +4,7 @@ import { PublicacionCard } from '../../comunidad/components/PublicacionCard'
 import { useActividadPerfil } from '../queries'
 import { perfilApi } from '../api'
 import styles from '../pages/PerfilPage.module.css'
+import type { FeedItemDTO } from '@nakama/shared'
 
 interface Props {
   usernameLimpio: string
@@ -49,28 +50,21 @@ export const PerfilTabActividad: React.FC<Props> = ({ usernameLimpio }) => {
           <p className={styles.vacio}>Aún no hay actividad reciente.</p>
         </div>
       ) : (
-        actividadFeed.map((entrada: { id: string, tipo: 'resena' | 'publicacion', actorId: string, actorUsername: string, actorNombre?: string, actorAvatar?: string, actorMarco?: string, animeTitulo?: string, externalId?: string, animeImagen?: string, calificacion?: number }) => (
+        actividadFeed.map((entrada: FeedItemDTO) => (
           <PublicacionCard 
             key={`${entrada.tipo}-${entrada.id}`} 
-            publicacion={({
-              ...entrada,
-              usuario: {
-                id: entrada.actorId,
-                username: entrada.actorUsername,
-                nombreDisplay: entrada.actorNombre,
-                avatarUrl: entrada.actorAvatar,
-                marcoUrl: entrada.actorMarco,
-              } as any,
-              resena: (entrada.tipo === 'resena' ? {
-                anime: {
-                  titulo: entrada.animeTitulo,
-                  externalId: entrada.externalId,
-                  imagenUrl: entrada.animeImagen,
-                },
-                calificacion: entrada.calificacion,
-              } : undefined) as any
-            } as any)}
-            onVotar={(id) => handleToggleLike(id, entrada.tipo)}
+            publicacion={{
+              id: entrada.id,
+              tipo: entrada.tipo,
+              contenido: entrada.contenido,
+              creadoEn: entrada.creadoEn,
+              totalLikes: entrada.totalLikes || 0,
+              totalComentarios: entrada.totalComentarios || 0,
+              hasLiked: entrada.hasLiked || false,
+              usuario: entrada.usuario,
+              resena: entrada.resena
+            }}
+            onVotar={(id) => handleToggleLike(id, entrada.tipo as 'resena' | 'publicacion')}
           />
         ))
       )}

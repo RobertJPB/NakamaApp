@@ -2,14 +2,11 @@ import { Request, Response, NextFunction } from 'express'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
 import { Anime } from '../../domain/entities/Anime'
 
-import { RedisJikanCache } from '../../infrastructure/cache/RedisJikanCache'
 import { BuscarAnimes } from "../../application/usecases/anime/BuscarAnimes";
 import { IAnimeRepository } from "../../domain/repositories/IAnimeRepository";
 import { ObtenerDetalleAnime } from "../../application/usecases/anime/ObtenerDetalleAnime";
 import { IAnimeExternalService } from "../../application/interfaces/IAnimeExternalService";
 import { ICache } from "../../domain/cache/ICache";
-const jikanCache = new RedisJikanCache()
-
 export class AnimeController {
   constructor(private buscarAnimes: BuscarAnimes, private animeDataService: IAnimeRepository, private obtenerDetalleAnime: ObtenerDetalleAnime, private animeService: IAnimeExternalService, private animeCache: ICache<any>) {}
 
@@ -147,7 +144,7 @@ export class AnimeController {
 
   jikanUpcoming = async (req: Request, res: Response, _next: NextFunction) => {
     try {
-      const cached = await jikanCache.get('upcoming')
+      const cached = await this.animeCache.get('upcoming')
       if (cached) {
         return res.json(cached)
       }
@@ -159,7 +156,7 @@ export class AnimeController {
 
       const json = (await resp.json()) as { data?: unknown[] }
       if (json && json.data) {
-        await jikanCache.set('upcoming', json)
+        await this.animeCache.set('upcoming', json)
       }
       res.json(json)
     } catch {
@@ -169,7 +166,7 @@ export class AnimeController {
 
   jikanSchedules = async (req: Request, res: Response, _next: NextFunction) => {
     try {
-      const cached = await jikanCache.get('schedules')
+      const cached = await this.animeCache.get('schedules')
       if (cached) {
         return res.json(cached)
       }
@@ -180,7 +177,7 @@ export class AnimeController {
 
       const json = (await resp.json()) as { data?: unknown[] }
       if (json && json.data) {
-        await jikanCache.set('schedules', json)
+        await this.animeCache.set('schedules', json)
       }
       res.json(json)
     } catch {
@@ -414,7 +411,7 @@ export class AnimeController {
 
     try {
       const cacheKey = `schedules:${day}`
-      const cached = await jikanCache.get(cacheKey)
+      const cached = await this.animeCache.get(cacheKey)
       if (cached) return res.json({ data: cached, source: 'cache' })
 
       const resp = await fetch(`https://api.jikan.moe/v4/schedules?filter=${day}&limit=25`, {
@@ -425,7 +422,7 @@ export class AnimeController {
       if (json?.data && json.data.length > 0) {
         // Sort by score descending for most relevant first
         const sorted = [...json.data].sort((a, b) => (b.score || 0) - (a.score || 0))
-        await jikanCache.set(cacheKey, sorted)
+        await this.animeCache.set(cacheKey, sorted)
         return res.json({ data: sorted, source: 'jikan' })
       }
 

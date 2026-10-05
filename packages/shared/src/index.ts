@@ -1,3 +1,7 @@
 export * from './types/anime.types'
 export * from './types/usuario.types'
 export * from './types/api.types'
+export * from './types/resena.types'
+export * from './types/comunidad.types'
+export * from './types/feed.types'
+export * from './types/biblioteca.types'
