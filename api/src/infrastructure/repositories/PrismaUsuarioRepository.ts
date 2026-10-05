@@ -10,9 +10,11 @@ import { Usuario } from '../../domain/entities/Usuario'
 import { SocketServer } from '../websocket/SocketServer'
 import { DomainError } from '../../domain/errors/DomainError'
 
+import { Usuario as PrismaUsuario } from '@prisma/client'
+
 export class PrismaUsuarioRepository implements IUsuarioRepository {
-  private mapear(raw: Record<string, any>): Usuario {
-    const r = raw as Record<string, any>;
+  private mapear(raw: PrismaUsuario & Record<string, unknown>): Usuario {
+    const r = raw;
     return {
       id: r.id,
       email: r.email,
@@ -30,11 +32,11 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       actualizadoEn: r.actualizadoEn,
       ultimoAcceso: r.ultimoAcceso ?? undefined,
       logroDestacadoId: r.logroDestacadoId ?? undefined,
-      logroDestacado: r.logroDestacado ?? undefined,
-      role: (r.rol ?? r.role ?? 'USER') as 'USER' | 'MOD' | 'ADMIN',
-      isPlus: r.esPremium ?? r.isPlus ?? false,
-      plusExpiresAt: r.premiumHasta ?? r.plusExpiresAt ?? undefined,
-      nameStyleConfig: r.configuracionNombre ?? r.nameStyleConfig ?? undefined,
+      logroDestacado: (r.logroDestacado as Usuario['logroDestacado']) ?? undefined,
+      role: (r.rol ?? 'USER') as 'USER' | 'MOD' | 'ADMIN',
+      isPlus: r.esPremium ?? false,
+      plusExpiresAt: r.premiumHasta ?? undefined,
+      nameStyleConfig: (r.configuracionNombre as Usuario['nameStyleConfig']) ?? undefined,
       stripeCustomerId: r.stripeCustomerId ?? undefined,
       stripeSubscriptionId: r.stripeSubscriptionId ?? undefined,
     }
@@ -81,7 +83,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
         perfilPrivado: data.perfilPrivado,
         resenasPublicas: data.resenasPublicas,
         listasPublicas: data.listasPublicas,
-        logroDestacadoId: (data as Record<string, any>).logroDestacadoId as string | undefined,
+        logroDestacadoId: (data as Record<string, unknown>).logroDestacadoId as string | undefined,
         esPremium: data.isPlus,
         premiumHasta: data.plusExpiresAt,
         stripeCustomerId: data.stripeCustomerId,
@@ -100,7 +102,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       where: { seguidoId: usuarioId, estado: 'aceptado' },
       include: { seguidor: true },
     })
-    return rows.map((r: { seguidor: any }) => this.mapear(r.seguidor as Record<string, any>))
+    return rows.map((r) => this.mapear(r.seguidor))
   }
 
   async getSiguiendo(usuarioId: string): Promise<Usuario[]> {
@@ -108,7 +110,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       where: { seguidorId: usuarioId, estado: 'aceptado' },
       include: { seguido: true },
     })
-    return rows.map((r: { seguido: any }) => this.mapear(r.seguido as Record<string, any>))
+    return rows.map((r) => this.mapear(r.seguido))
   }
 
   async toggleSeguir(seguidorId: string, seguidoId: string) {
@@ -154,7 +156,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     return prisma.usuario.findUnique({
       where: { id },
       include: { logroDestacado: true },
-    }) as any as Promise<UsuarioPerfilRaw | null>
+    }) as unknown as Promise<UsuarioPerfilRaw | null>
   }
 
   async findPerfilPorUsername(username: string): Promise<UsuarioPerfilRaw | null> {
@@ -171,7 +173,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
           },
         },
       },
-    }) as any as Promise<UsuarioPerfilRaw | null>
+    }) as unknown as Promise<UsuarioPerfilRaw | null>
   }
 
   async obtenerEstadoSeguimiento(
@@ -197,7 +199,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
           select: { id: true, username: true, nombreDisplay: true, avatarUrl: true, bio: true },
         },
       },
-    }) as any as Promise<SeguidorRaw[]>
+    }) as unknown as Promise<SeguidorRaw[]>
   }
 
   async findSiguiendo(id: string): Promise<SeguidorRaw[]> {
@@ -208,7 +210,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
           select: { id: true, username: true, nombreDisplay: true, avatarUrl: true, bio: true },
         },
       },
-    }) as any as Promise<SeguidorRaw[]>
+    }) as unknown as Promise<SeguidorRaw[]>
   }
 
   async buscarUsuarios(q: string): Promise<Partial<Usuario>[]> {
@@ -229,7 +231,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
         _count: { select: { seguidores: true } },
       },
       orderBy: { creadoEn: 'desc' },
-    }) as any as Promise<Partial<Usuario>[]>
+    }) as unknown as Promise<Partial<Usuario>[]>
   }
 
   async findSeguidoIds(seguidorId: string): Promise<string[]> {
@@ -255,7 +257,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       orderBy: {
         creadoEn: 'desc',
       },
-    }) as any as Promise<UsuarioSugerido[]>
+    }) as unknown as Promise<UsuarioSugerido[]>
   }
 
   async findActividad(
@@ -263,8 +265,8 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     viewerId: string | undefined,
     cursor: string | null,
     limit: number
-  ): Promise<{ publicaciones: any[]; resenas: any[] }> {
-    const cursorWhere: Record<string, any> = {}
+  ): Promise<{ publicaciones: Record<string, unknown>[]; resenas: Record<string, unknown>[] }> {
+    const cursorWhere: Record<string, unknown> = {}
     if (cursor) {
       const fecha = new Date(cursor)
       if (!isNaN(fecha.getTime())) cursorWhere.creadoEn = { lt: fecha }
@@ -368,7 +370,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     fcmToken: string,
     plataforma?: string,
     modelo?: string
-  ): Promise<any> {
+  ): Promise<unknown> {
     return prisma.dispositivo.upsert({
       where: { fcmToken },
       update: {
