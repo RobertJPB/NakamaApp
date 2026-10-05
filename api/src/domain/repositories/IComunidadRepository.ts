@@ -1,5 +1,63 @@
 import { Comunidad } from '../entities/Comunidad'
 
+export interface MiembroDTO {
+  usuarioId: string
+  comunidadId: string
+  rol: string
+  unidoEn: Date
+  usuario: {
+    id: string
+    username: string
+    nombreDisplay: string | null
+    avatarUrl: string | null
+  }
+}
+
+export interface SolicitudDTO {
+  id: string
+  usuarioId: string
+  comunidadId: string
+  estado: string
+  creadoEn: Date
+  usuario?: {
+    id: string
+    username: string
+    nombreDisplay: string | null
+    avatarUrl: string | null
+  }
+}
+
+export interface PublicacionDTO {
+  id: string
+  tipo: string
+  titulo?: string | null
+  contenido: string
+  imagenUrl?: string | null
+  creadoEn: Date
+  usuarioId: string
+  comunidadId?: string | null
+  seccion?: string | null
+  usuario: {
+    id: string
+    username: string
+    nombreDisplay: string | null
+    avatarUrl: string | null
+  }
+  _count?: {
+    reacciones?: number
+    comentarios?: number
+  }
+  reacciones?: unknown[]
+  opciones?: unknown[]
+}
+
+export interface OpcionEncuestaDTO {
+  id: string
+  publicacionId: string
+  texto: string
+  votos: number
+}
+
 export interface IComunidadRepository {
   // ─── CRUD ──────────────────────────────────────────────────────────────────
   findById(id: string): Promise<Comunidad | null>
@@ -7,7 +65,7 @@ export interface IComunidadRepository {
   create(data: Partial<Comunidad>): Promise<Comunidad>
   update(id: string, data: Partial<Comunidad>): Promise<Comunidad>
   delete(id: string): Promise<void>
-  buscar(q: string): Promise<Record<string, any>[]>
+  buscar(q: string): Promise<Comunidad[]>
 
   // ─── Membresía ─────────────────────────────────────────────────────────────
   esMiembro(usuarioId: string, comunidadId: string): Promise<boolean>
@@ -23,12 +81,12 @@ export interface IComunidadRepository {
   ): Promise<{ esMiembro: boolean; solicitudPendiente: boolean; miRol: string | null }>
   /** @deprecated Use SalirComunidad use case instead */
   salir(usuarioId: string, comunidadId: string): Promise<void>
-  listarMiembros(comunidadId: string): Promise<Record<string, any>[]>
+  listarMiembros(comunidadId: string): Promise<MiembroDTO[]>
 
   // ─── Solicitudes ───────────────────────────────────────────────────────────
   crearSolicitud(usuarioId: string, comunidadId: string): Promise<void>
-  obtenerSolicitudes(comunidadId: string): Promise<Record<string, any>[]>
-  obtenerSolicitud(solicitudId: string): Promise<Record<string, any> | null>
+  obtenerSolicitudes(comunidadId: string): Promise<SolicitudDTO[]>
+  obtenerSolicitud(solicitudId: string): Promise<SolicitudDTO | null>
   actualizarSolicitud(solicitudId: string, estado: string): Promise<void>
 
   // ─── Publicaciones ─────────────────────────────────────────────────────────
@@ -39,15 +97,15 @@ export interface IComunidadRepository {
     limit?: number,
     usuarioId?: string,
     blockedIds?: string[]
-  ): Promise<Record<string, any>[]>
-  crearPublicacion(dto: Record<string, any>): Promise<Record<string, any>>
-  obtenerPublicacion(pubId: string): Promise<Record<string, any> | null>
+  ): Promise<PublicacionDTO[]>
+  crearPublicacion(dto: Record<string, unknown>): Promise<PublicacionDTO>
+  obtenerPublicacion(pubId: string): Promise<PublicacionDTO | null>
   eliminarPublicacionById(pubId: string): Promise<void>
   editarPublicacionById(pubId: string, contenido: string): Promise<void>
-  crearComentarioPub(pubId: string, usuarioId: string, contenido: string): Promise<Record<string, any>>
+  crearComentarioPub(pubId: string, usuarioId: string, contenido: string): Promise<unknown>
 
   // ─── Encuestas ─────────────────────────────────────────────────────────────
-  obtenerOpcionEncuesta(opcionId: string): Promise<Record<string, any> | null>
+  obtenerOpcionEncuesta(opcionId: string): Promise<OpcionEncuestaDTO | null>
   haVotadoEncuesta(publicacionId: string, usuarioId: string): Promise<boolean>
   registrarVotoEncuesta(opcionId: string, usuarioId: string): Promise<void>
 }

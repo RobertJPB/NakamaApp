@@ -12,7 +12,9 @@ export function limpiarSinopsis(raw?: string): string | undefined {
   )
 }
 
-export function mapKitsuToAnime(kitsuData: any): Partial<Anime> {
+import { KitsuResource } from './KitsuTypes'
+
+export function mapKitsuToAnime(kitsuData: KitsuResource): Partial<Anime> {
   const attrs = kitsuData.attributes || {}
 
   return {
@@ -49,7 +51,7 @@ export function mapKitsuToAnime(kitsuData: any): Partial<Anime> {
   }
 }
 
-export function mapKitsuToManga(kitsuData: any): any {
+export function mapKitsuToManga(kitsuData: KitsuResource): Record<string, unknown> {
   const attrs = kitsuData.attributes || {}
 
   return {

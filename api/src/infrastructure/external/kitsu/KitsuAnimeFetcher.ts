@@ -9,6 +9,7 @@ import {
 import { mapKitsuToAnime, mapKitsuToManga, limpiarSinopsis } from './KitsuMapper'
 import { Anime } from '../../../domain/entities/Anime'
 import { logger } from '../../../config/logger'
+import { KitsuResource, KitsuPaginatedResponse } from './KitsuTypes'
 
 const GENRE_MAP: Record<string, string> = {
   Action: 'Acción',
@@ -47,7 +48,7 @@ export class KitsuAnimeFetcher {
     this.mangaFetcher = mangaFetcher
   }
 
-  async fetchKitsuPaginated(baseEndpoint: string, limitRequerido: number, offsetInicial: number) {
+  async fetchKitsuPaginated(baseEndpoint: string, limitRequerido: number, offsetInicial: number): Promise<KitsuPaginatedResponse> {
     const promises = []
     let fetched = 0
     let currentOffset = offsetInicial
@@ -63,11 +64,11 @@ export class KitsuAnimeFetcher {
 
     const results = await Promise.all(promises)
     const combinedData = results.reduce(
-      (acc: any[], curr: Record<string, any>) => acc.concat(curr.data || []),
+      (acc: KitsuResource[], curr: KitsuPaginatedResponse) => acc.concat(curr.data || []),
       []
     )
     const combinedIncluded = results.reduce(
-      (acc: any[], curr: Record<string, any>) => acc.concat(curr.included || []),
+      (acc: KitsuResource[], curr: KitsuPaginatedResponse) => acc.concat(curr.included || []),
       []
     )
     const count = results[0]?.meta?.count || 0
@@ -102,10 +103,10 @@ export class KitsuAnimeFetcher {
       .map((manga: Record<string, any>) => ({
         ...manga,
         externalId: `manga-${manga.externalId}`,
-        estadoEmision: manga.estadoPublicacion,
-        episodios: manga.capitulos,
-        tipo: manga.tipo ? manga.tipo.toUpperCase() : 'MANGA',
-      }))
+        estadoEmision: manga.estadoPublicacion as string,
+        episodios: manga.capitulos as number,
+        tipo: manga.tipo ? (manga.tipo as string).toUpperCase() : 'MANGA',
+      } as Partial<Anime>))
 
     const combined = [...animes, ...mangas]
     const q = busqueda.toLowerCase().trim()
@@ -482,7 +483,7 @@ export class KitsuAnimeFetcher {
 
     const target = genre?.toLowerCase()
     const rankeado = (data.data || [])
-      .map((anime: Record<string, any>, index: number) => {
+      .map((anime: KitsuResource, index: number) => {
         const cats = (anime.relationships?.categories?.data || [])
           .map((rel: Record<string, any>) => titleById.get(rel.id) || '')
           .filter(Boolean)
@@ -491,18 +492,18 @@ export class KitsuAnimeFetcher {
         return { anime: mapKitsuToAnime(anime), score: coincide ? 1 / total : 0, rank: index }
       })
       .sort(
-        (a: Record<string, any>, b: Record<string, any>) => b.score - a.score || a.rank - b.rank
+        (a: { score: number, rank: number }, b: { score: number, rank: number }) => b.score - a.score || a.rank - b.rank
       )
 
     const vistos = new Set<string>()
-    const sinDuplicados = rankeado.filter((entry: Record<string, any>) => {
+    const sinDuplicados = rankeado.filter((entry: { anime: Partial<Anime> }) => {
       const key = (entry.anime.titulo || '').toLowerCase().trim()
       if (!key || vistos.has(key)) return false
       vistos.add(key)
       return true
     })
 
-    const basesDe = (e: Record<string, any>) => {
+    const basesDe = (e: { anime: Partial<Anime> }) => {
       const arr: string[] = []
       if (e.anime.titulo) arr.push(franquiciaBase(e.anime.titulo))
       if (e.anime.tituloRomaji) arr.push(franquiciaBase(e.anime.tituloRomaji))

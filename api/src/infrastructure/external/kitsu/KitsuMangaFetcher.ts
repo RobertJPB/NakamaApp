@@ -90,7 +90,7 @@ export class KitsuMangaFetcher {
         .filter((c: any) => c.nombre && c.imagenUrl)
 
       if (manga.sinopsis) {
-        translateText(manga.sinopsis).then((t) => {
+        translateText(manga.sinopsis as string).then((t) => {
           if (t) {
             manga.sinopsis = t
             manga.sinopsisTraducida = true
