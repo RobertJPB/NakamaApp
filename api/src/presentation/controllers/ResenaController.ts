@@ -18,7 +18,7 @@ import { ToggleLikeResena } from "../../application/usecases/resena/ToggleLikeRe
  * DIP: usa el container, no instancia nada directamente
  */
 export class ResenaController {
-  constructor(private obtenerDetalleAnime: ObtenerDetalleAnime, private animeDataService: IAnimeRepository, private crearResena: CrearResena, private logrosUseCases: LogrosUseCases, private crearResenaPersonaje: CrearResenaPersonaje, private resenaDataService: IResenaRepository, private eliminarResena: EliminarResena, private animeCache: ICache<any>, private editarResena: EditarResena, private toggleLikeResena: ToggleLikeResena) {}
+  constructor(private obtenerDetalleAnime: ObtenerDetalleAnime, private animeDataService: IAnimeRepository, private crearResena: CrearResena, private logrosUseCases: LogrosUseCases, private crearResenaPersonaje: CrearResenaPersonaje, private resenaDataService: IResenaRepository, private eliminarResena: EliminarResena, private animeCache: ICache<unknown>, private editarResena: EditarResena, private toggleLikeResena: ToggleLikeResena) {}
 
   recientes = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {

@@ -256,7 +256,19 @@ export const FeedPage: React.FC = () => {
                         if (!old) return old
                         const newPages = [...old.pages]
                         if (newPages.length > 0) {
-                          const resData = resultado as any;
+                          const resData = resultado as {
+                            esResena?: boolean
+                            tipo?: string
+                            tema?: string
+                            contenido?: string
+                            opciones?: unknown
+                            imagenUrl?: string
+                            animeId?: string
+                            anime?: {
+                              titulo?: string
+                              imagenUrl?: string
+                            }
+                          };
                           const isResena = resData.esResena
                           const base = {
                             ...resData,
@@ -265,7 +277,7 @@ export const FeedPage: React.FC = () => {
                             actorAvatar: usuario?.avatarUrl || (usuario as { user_metadata?: { avatar_url?: string } })?.user_metadata?.avatar_url,
                             actorMarco: usuario?.marcoUrl || (usuario as { user_metadata?: { marcoUrl?: string } })?.user_metadata?.marcoUrl,
                           }
-                          const newEntry = isResena 
+                          const newEntry = (isResena 
                             ? {
                                 ...base,
                                 tipo: 'resena',
@@ -282,7 +294,7 @@ export const FeedPage: React.FC = () => {
                                   opciones: resData.opciones,
                                   imagenUrl: resData.imagenUrl
                                 }
-                              }
+                              }) as unknown as FeedItemDTO;
                           newPages[0] = [newEntry, ...newPages[0]]
                         }
                         return { ...old, pages: newPages }

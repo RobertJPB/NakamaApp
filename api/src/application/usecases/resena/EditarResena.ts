@@ -1,6 +1,6 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
-import { Calificacion } from '../../../domain/value-objects/Calificacion'
+import { ResenaEntity } from '../../../domain/entities/ResenaEntity'
 import { DomainError } from '../../../domain/errors/DomainError'
 
 export interface EditarResenaInput {
@@ -17,23 +17,31 @@ export class EditarResena implements IUseCase<EditarResenaInput, any> {
   constructor(private readonly resenaRepo: IResenaRepository) {}
 
   async execute(input: EditarResenaInput) {
-    const resena = await this.resenaRepo.findById(input.resenaId)
-    if (!resena) throw new DomainError('Reseña no encontrada', 404)
-    if (resena.usuarioId !== input.usuarioId) throw new DomainError('No autorizado', 403)
+    const resenaData = await this.resenaRepo.findById(input.resenaId)
+    if (!resenaData) throw new DomainError('Reseña no encontrada', 404)
 
-    const calificacion =
-      input.calificacion !== undefined
-        ? new Calificacion(input.calificacion).value
-        : resena.calificacion
-
-    return this.resenaRepo.upsert({
-      ...resena,
-      calificacion,
-      contenido: input.contenido ?? resena.contenido,
-      contieneSpoiler: input.contieneSpoiler ?? resena.contieneSpoiler,
-      esPublica: input.esPublica ?? resena.esPublica,
-      etiquetas: input.etiquetas ?? resena.etiquetas,
-      editadoEn: new Date(),
+    const resenaEntity = new ResenaEntity({
+      id: resenaData.id,
+      usuarioId: resenaData.usuarioId,
+      animeId: resenaData.animeId,
+      calificacion: resenaData.calificacion,
+      contenido: resenaData.contenido,
+      contieneSpoiler: resenaData.contieneSpoiler,
+      esPublica: resenaData.esPublica,
+      fechaVisto: resenaData.fechaVisto,
+      etiquetas: resenaData.etiquetas,
+      creadoEn: resenaData.creadoEn,
+      editadoEn: resenaData.editadoEn,
     })
+
+    resenaEntity.editar(input.usuarioId, {
+      calificacion: input.calificacion,
+      contenido: input.contenido,
+      contieneSpoiler: input.contieneSpoiler,
+      esPublica: input.esPublica,
+      etiquetas: input.etiquetas,
+    })
+
+    return this.resenaRepo.upsert(resenaEntity.toData())
   }
 }

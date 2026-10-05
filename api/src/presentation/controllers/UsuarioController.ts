@@ -93,7 +93,7 @@ export class UsuarioController {
     try {
       const { id } = req.params
       const seguidores = await this.usuarioDataService.findSeguidores(id)
-      res.json({ usuarioId: id, usuarios: seguidores.map((s: any) => s.seguidor) })
+      res.json({ usuarioId: id, usuarios: seguidores.map((s) => s.seguidor) })
     } catch (err) {
       next(err)
     }
@@ -103,7 +103,7 @@ export class UsuarioController {
     try {
       const { id } = req.params
       const siguiendo = await this.usuarioDataService.findSiguiendo(id)
-      res.json({ usuarioId: id, usuarios: siguiendo.map((s: any) => s.seguido) })
+      res.json({ usuarioId: id, usuarios: siguiendo.map((s) => s.seguido) })
     } catch (err) {
       next(err)
     }
@@ -158,7 +158,7 @@ export class UsuarioController {
         limit
       )
 
-      const mappedResenas = resenas.map((r: any) => ({
+      const mappedResenas = (resenas as { id: string, usuario: { id: string, username: string, nombreDisplay?: string, avatarUrl?: string, marcoUrl?: string }, anime: { titulo: string, externalId: string, imagenUrl?: string }, calificacion: number, contenido: string, etiquetas?: string[], fechaVisto?: Date | null, creadoEn: Date, totalLikes: number, totalComentarios: number, reacciones?: unknown[], usuarioId: string, comentarios?: unknown[] }[]).map((r) => ({
         id: r.id,
         tipo: 'resena',
         actorId: r.usuario.id,
@@ -177,12 +177,12 @@ export class UsuarioController {
         timestamp: r.creadoEn.getTime(),
         totalLikes: r.totalLikes,
         totalComentarios: r.totalComentarios,
-        hasLiked: r.reacciones?.length > 0,
+        hasLiked: (r.reacciones?.length ?? 0) > 0,
         likedByTarget: r.usuarioId !== usuario.id,
         comentarios: r.comentarios,
       }))
 
-      const mappedPublicaciones = publicaciones.map((p: any) => ({
+      const mappedPublicaciones = (publicaciones as { id: string, tipo: string, usuario: { id: string, username: string, nombreDisplay?: string, avatarUrl?: string, marcoUrl?: string }, comunidadId?: string, comunidad?: { nombre: string, imagenUrl?: string }, titulo?: string, contenido: string, imagenUrl?: string, resena?: { id: string, anime: { titulo: string, externalId: string, imagenUrl?: string }, calificacion: number }, resenaPersonaje?: { id: string, personaje: { nombre: string, imagenUrl?: string }, anime: { titulo: string, externalId: string }, calificacion: number, contenido: string, contieneSpoiler: boolean }, opciones?: { id: string, texto: string, votos: number, votosUsuarios: { usuarioId: string }[] }[], creadoEn: Date, totalLikes: number, totalComentarios: number, reacciones?: unknown[], usuarioId: string, comentarios?: unknown[] }[]).map((p) => ({
         id: p.id,
         tipo: p.tipo,
         actorId: p.usuario.id,
@@ -218,17 +218,17 @@ export class UsuarioController {
             }
           : null,
         opciones:
-          p.opciones?.map((opt: any) => ({
+          p.opciones?.map((opt: { id: string, texto: string, votos: number, votosUsuarios: { usuarioId: string }[] }) => ({
             id: opt.id,
             texto: opt.texto,
             votos: opt.votos,
-            hasVoted: opt.votosUsuarios.some((v: any) => v.usuarioId === req.userId),
+            hasVoted: opt.votosUsuarios.some((v: { usuarioId: string }) => v.usuarioId === req.userId),
           })) || [],
         creadoEn: p.creadoEn.toISOString(),
         timestamp: p.creadoEn.getTime(),
         totalLikes: p.totalLikes,
         totalComentarios: p.totalComentarios,
-        hasLiked: p.reacciones?.length > 0,
+        hasLiked: (p.reacciones?.length ?? 0) > 0,
         likedByTarget: p.usuarioId !== usuario.id,
         comentarios: p.comentarios,
       }))

@@ -13,7 +13,7 @@ export class RecomendacionController {
       const resenas = await this.resenaDataService.findByUsuario(usuarioId, 1, 100)
 
       // Filtrar los que tienen buena nota (>= 7)
-      const animesTop = resenas.filter((r: any) => r.calificacion >= 7).map((r: any) => r.anime)
+      const animesTop = resenas.filter((r) => r.calificacion >= 7).map((r) => (r as unknown as { anime: unknown }).anime)
 
       if (animesTop.length === 0) {
         // Si no tiene reseñas, enviar populares genéricos
@@ -27,11 +27,11 @@ export class RecomendacionController {
       const populares = await this.animeService.obtenerPopulares(1, 40)
 
       // Filtrar los que ya ha visto o reseñado
-      const vistosIds = new Set(resenas.map((r: any) => r.animeId))
+      const vistosIds = new Set(resenas.map((r: { animeId: string }) => r.animeId))
       // También podríamos filtrar de sus listas (viendo, terminado)
       // Asumiendo un filtro rápido
       const recomendados = populares.filter(
-        (p: any) => !vistosIds.has(p.id) && !vistosIds.has(p.externalId)
+        (p: { id?: string; externalId?: string }) => !vistosIds.has(p.id ?? '') && !vistosIds.has(p.externalId ?? '')
       )
 
       res.json(recomendados.slice(0, 10)) // Top 10 recomendaciones

@@ -1,5 +1,5 @@
 import { logger } from '../../utils/logger'
-import { Response, NextFunction } from 'express'
+import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { StripeService } from '../../application/services/pagos/StripeService'
 import { DomainError } from '../../domain/errors/DomainError'
@@ -30,15 +30,15 @@ export class PagosController {
     }
   }
 
-  webhook = async (req: any, res: Response, _next: NextFunction) => {
+  webhook = async (req: Request, res: Response, _next: NextFunction) => {
     try {
       const signature = req.headers['stripe-signature'] as string
       // Necesitamos el body sin procesar (raw) para que stripe verifique la firma
-      await this.stripeService.procesarWebhook(signature, req.body)
+      await this.stripeService.procesarWebhook(signature, req.body as Buffer)
       res.json({ received: true })
-    } catch (error: any) {
+    } catch (error: unknown) {
       logger.error({ err: error }, 'Webhook error:')
-      res.status(400).send(`Webhook Error: ${error.message}`)
+      res.status(400).send(`Webhook Error: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
 }

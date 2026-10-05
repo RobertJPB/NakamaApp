@@ -103,11 +103,11 @@ export const ConfiguracionPage: React.FC = () => {
   }
 
   const guardarMutation = useMutation({
-    mutationFn: async (formPayload: any) => {
+    mutationFn: async (formPayload: unknown) => {
       const { data } = await configuracionApi.actualizarMe(formPayload)
       return data
     },
-    onSuccess: (data: any) => {
+    onSuccess: (data: Partial<typeof form>) => {
       setExito(true)
       if (usuarioAuth) {
         setUsuario({ ...usuarioAuth, ...data })

@@ -8,7 +8,7 @@ import { ObtenerDetalleAnime } from "../../application/usecases/anime/ObtenerDet
 import { IAnimeExternalService } from "../../application/interfaces/IAnimeExternalService";
 import { ICache } from "../../domain/cache/ICache";
 export class AnimeController {
-  constructor(private buscarAnimes: BuscarAnimes, private animeDataService: IAnimeRepository, private obtenerDetalleAnime: ObtenerDetalleAnime, private animeService: IAnimeExternalService, private animeCache: ICache<any>) {}
+  constructor(private buscarAnimes: BuscarAnimes, private animeDataService: IAnimeRepository, private obtenerDetalleAnime: ObtenerDetalleAnime, private animeService: IAnimeExternalService, private animeCache: ICache<unknown>) {}
 
   buscar = async (req: Request, res: Response, next: NextFunction) => {
     try {
