@@ -5,34 +5,6 @@ import { ResenaMapper } from '../mappers/ResenaMapper'
 import { SocketServer } from '../websocket/SocketServer'
 
 export class PrismaResenaRepository implements IResenaRepository {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private mapear(raw: any): ResenaCardDTO {
-    return {
-      id: raw.id,
-      usuarioId: raw.usuarioId,
-      animeId: raw.animeId,
-      calificacion: raw.calificacion,
-      contenido: raw.contenido ?? undefined,
-      contieneSpoiler: raw.contieneSpoiler,
-      esPublica: raw.esPublica,
-      totalLikes: raw.totalLikes,
-      fechaVisto: raw.fechaVisto ?? undefined,
-      etiquetas: raw.etiquetas ?? [],
-      creadoEn: raw.creadoEn,
-      editadoEn: raw.editadoEn ?? undefined,
-      usuario: raw.usuario ? {
-        ...raw.usuario,
-        avatarUrl: raw.usuario.avatarUrl ?? undefined,
-        marcoUrl: raw.usuario.marcoUrl ?? undefined,
-      } : undefined,
-      anime: raw.anime ? {
-        ...raw.anime,
-        imagenUrl: raw.anime.imagenUrl ?? undefined,
-      } : undefined,
-      hasLiked: raw.hasLiked ?? false,
-      totalComentarios: raw.totalComentarios ?? 0,
-    }
-  }
 
   async findById(id: string): Promise<Resena | null> {
     const raw = await prisma.resena.findUnique({ where: { id } })

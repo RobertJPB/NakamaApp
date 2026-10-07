@@ -12,10 +12,10 @@ export class EstadisticasController {
 
       const estadisticas = await this.obtenerEstadisticasUsuario.ejecutar(username, periodo)
       res.json(estadisticas)
-    } catch (error: any) {
+    } catch (error: unknown) {
       logger.error({ err: error }, 'Estadisticas Error:')
       res.status(500).json({
-        error: error instanceof Error ? error.message : 'Error desconocido',
+        error: error instanceof Error ? (error instanceof Error ? error.message : String(error)) : 'Error desconocido',
         stack: error instanceof Error ? error.stack : undefined,
       })
     }

@@ -1,8 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export interface KitsuResource {
   id: string
   type: string
-  attributes: Record<string, unknown>
-  relationships?: Record<string, unknown>
+  attributes: any
+  relationships?: any
 }
 
 export interface KitsuResponse {

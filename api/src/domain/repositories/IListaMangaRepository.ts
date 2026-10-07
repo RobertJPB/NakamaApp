@@ -8,7 +8,7 @@ export interface EntradaListaManga {
   esPrivada: boolean
   notasPrivadas?: string
   actualizadoEn: Date
-  manga?: any // Relación con el catálogo de manga
+  manga?: unknown
 }
 
 export interface IListaMangaRepository {

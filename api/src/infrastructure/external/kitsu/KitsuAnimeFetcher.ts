@@ -440,7 +440,7 @@ export class KitsuAnimeFetcher {
       )
     }
 
-    const result = { anime: animeMapping, generos, personajes }
+    const result = { anime: animeMapping as any, generos, personajes }
     if (
       (
         animeMapping as Partial<import('../../../domain/entities/Anime').Anime> & {
@@ -552,7 +552,7 @@ export class KitsuAnimeFetcher {
           .filter(Boolean)
         const total = cats.length || 1
         const coincide = cats.some((c: string) => c.toLowerCase() === target)
-        return { anime: mapKitsuToAnime(anime), score: coincide ? 1 / total : 0, rank: index }
+        return { anime: mapKitsuToAnime(anime as any), score: coincide ? 1 / total : 0, rank: index }
       })
       .sort(
         (a: { score: number; rank: number }, b: { score: number; rank: number }) =>

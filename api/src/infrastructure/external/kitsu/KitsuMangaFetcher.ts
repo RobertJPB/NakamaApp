@@ -103,7 +103,7 @@ export class KitsuMangaFetcher {
         translateText(manga.sinopsis as string).then((t) => {
           if (t) {
             manga.sinopsis = t
-            manga.sinopsisTraducida = true
+            (manga as any).sinopsisTraducida = true
             const cachedNow = responseCache.get(cacheKey) as { anime: Partial<import('../../../domain/entities/Anime').Anime>; generos?: string[]; personajes: import('./KitsuTypes').PersonajeAnimeType[] } | undefined;
             if (cachedNow) {
               cachedNow.anime.sinopsis = t

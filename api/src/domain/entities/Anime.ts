@@ -1,3 +1,5 @@
+export type Json = string | number | boolean | null | Json[] | { [k: string]: Json }
+
 export interface Anime {
   id: string
   externalId: string
@@ -19,7 +21,7 @@ export interface Anime {
   totalEnListas: number
   autor?: string
   demografia?: string
-  streamingLinks?: import('@prisma/client/runtime/library').JsonValue | unknown
+  streamingLinks?: Json | unknown
   merchandisingTags?: string[]
   creadoEn: Date
   actualizadoEn: Date

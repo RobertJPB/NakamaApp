@@ -10,9 +10,9 @@ export class BibliotecaMangaController {
       const { usuarioId } = req.params
       const lista = await this.listaMangaDataService.findByUsuario(usuarioId)
       res.json({ lista })
-    } catch (e: any) {
+    } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: error.message })
+      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
     }
   }
 
@@ -21,9 +21,9 @@ export class BibliotecaMangaController {
       const { usuarioId } = req.params
       const stats = await this.listaMangaDataService.getStats(usuarioId)
       res.json({ stats })
-    } catch (e: any) {
+    } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: error.message })
+      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
     }
   }
 
@@ -38,9 +38,9 @@ export class BibliotecaMangaController {
         estados: [estado],
       })
       res.json(upserted)
-    } catch (e: any) {
+    } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: error.message })
+      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
     }
   }
 
@@ -62,9 +62,9 @@ export class BibliotecaMangaController {
         notasPrivadas: req.body.notasPrivadas ?? entrada.notasPrivadas,
       })
       res.json(upserted)
-    } catch (e: any) {
+    } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: error.message })
+      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
     }
   }
 
@@ -76,9 +76,9 @@ export class BibliotecaMangaController {
 
       await this.listaMangaDataService.delete(usuarioId, mangaId)
       res.json({ success: true })
-    } catch (e: any) {
+    } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: error.message })
+      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
     }
   }
 
@@ -93,9 +93,9 @@ export class BibliotecaMangaController {
 
       await this.listaMangaDataService.upsert({ usuarioId, mangaId, esFavorito })
       res.json({ success: true, esFavorito })
-    } catch (e: any) {
+    } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: error.message })
+      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
     }
   }
 }

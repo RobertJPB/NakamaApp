@@ -15,7 +15,7 @@ export interface AnimeDetalleDTO {
   fechaEstreno?: Date | null
   externalId: string
   generos: string[]
-  resenas: unknown[] // or import { Resena } from '@prisma/client'
+  resenas: unknown[]
   stats: {
     viendo: number
     porVer: number

@@ -10,7 +10,7 @@ export class KitsuCharactersFetcher {
       const cacheKey = `personajes_${busqueda.toLowerCase()}`
       const cached = responseCache.get(cacheKey)
       if (cached !== undefined) {
-        return cached
+        return cached as import('./KitsuTypes').PersonajeAnimeType[]
       }
 
       const palabras = busqueda.split(/\s+/).filter(Boolean)
