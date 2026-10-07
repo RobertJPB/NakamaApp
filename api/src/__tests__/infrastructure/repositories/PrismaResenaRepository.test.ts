@@ -51,7 +51,7 @@ describe('PrismaResenaRepository', () => {
 
   describe('findById', () => {
     it('debe retornar null si no existe', async () => {
-      ;(prisma.resena.findUnique as any).mockResolvedValue(null)
+      ;vi.mocked(prisma.resena.findUnique).mockResolvedValue(null)
 
       const result = await repository.findById('id-no-existe')
 
@@ -74,7 +74,7 @@ describe('PrismaResenaRepository', () => {
         usuario: { id: 'u1', username: 'testuser', nombreDisplay: 'Test User' },
         anime: { id: 'a1', titulo: 'Test Anime' },
       }
-      ;(prisma.resena.findUnique as any).mockResolvedValue(mockRaw)
+      ;vi.mocked(prisma.resena.findUnique).mockResolvedValue(mockRaw)
 
       const result = await repository.findById('123')
 
@@ -100,7 +100,7 @@ describe('PrismaResenaRepository', () => {
         totalLikes: 0,
         totalComentarios: 0,
       }
-      ;(prisma.resena.upsert as any).mockResolvedValue(mockRaw)
+      ;vi.mocked(prisma.resena.upsert).mockResolvedValue(mockRaw)
 
       const result = await repository.upsert({
         usuarioId: 'u1',
@@ -120,7 +120,7 @@ describe('PrismaResenaRepository', () => {
 
   describe('delete', () => {
     it('debe llamar a deleteMany con id y usuarioId', async () => {
-      ;(prisma.resena.deleteMany as any).mockResolvedValue({ count: 1 })
+      ;vi.mocked(prisma.resena.deleteMany).mockResolvedValue({ count: 1 })
 
       await repository.delete('123', 'u1')
 
@@ -132,7 +132,7 @@ describe('PrismaResenaRepository', () => {
 
   describe('findByUsuarioPublicas', () => {
     it('debe filtrar solo las públicas si el viewer no es el dueño', async () => {
-      ;(prisma.resena.findMany as any).mockResolvedValue([])
+      ;vi.mocked(prisma.resena.findMany).mockResolvedValue([])
 
       await repository.findByUsuarioPublicas('u1', 'u2') // viewer 'u2' != 'u1'
 
@@ -142,7 +142,7 @@ describe('PrismaResenaRepository', () => {
     })
 
     it('no debe filtrar por esPublica si el viewer es el dueño', async () => {
-      ;(prisma.resena.findMany as any).mockResolvedValue([])
+      ;vi.mocked(prisma.resena.findMany).mockResolvedValue([])
 
       await repository.findByUsuarioPublicas('u1', 'u1') // viewer 'u1' == 'u1'
 

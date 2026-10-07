@@ -54,7 +54,7 @@ export class CrearColumnaBiblioteca {
 
 export class ActualizarColumnaBiblioteca {
   constructor(private readonly bibliotecaRepo: IBibliotecaRepository) {}
-  async execute(columnaId: string, usuarioId: string, dto: any) {
+  async execute(columnaId: string, usuarioId: string, dto: import('../../dto/biblioteca/ListaItemDTO').ListaItemDTO) {
     return this.bibliotecaRepo.actualizarColumna(columnaId, usuarioId, dto)
   }
 }

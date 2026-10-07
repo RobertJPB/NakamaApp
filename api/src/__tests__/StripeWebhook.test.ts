@@ -31,7 +31,7 @@ describe('StripeService Webhook', () => {
     stripeService = new StripeService(usuarioRepoMock)
 
     // Acceder a la instancia mockeada de stripe
-    const stripeInstance = (stripeService as any).stripe
+    const stripeInstance = (stripeService as unknown).stripe
     constructEventMock = stripeInstance.webhooks.constructEvent
   })
 

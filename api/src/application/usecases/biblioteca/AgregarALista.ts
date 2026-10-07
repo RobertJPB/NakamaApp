@@ -36,7 +36,7 @@ export class AgregarALista {
       notasPrivadas: dto.notasPrivadas ?? actual?.notasPrivadas,
     })
 
-    let logrosDesbloqueados: any[] = []
+    let logrosDesbloqueados: import('../../dto/logro/LogroDTO').LogroDTO[] = []
     if (this.logrosUseCases) {
       const resultadosLogros = await Promise.all([
         this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'PRIMERA_LISTA').catch((e) => {

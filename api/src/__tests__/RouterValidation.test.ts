@@ -109,7 +109,7 @@ describe('Router Validation', () => {
       calificacion: 8,
       contenido: 'OK',
       extraField: 'hacker',
-    }) as any
+    }) as unknown
     expect(parsed.extraField).toBeUndefined()
   })
 })

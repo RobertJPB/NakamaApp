@@ -15,7 +15,7 @@ const makeRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioReposito
     getBloqueados: vi.fn().mockResolvedValue([]),
     listarBloqueados: vi.fn().mockResolvedValue([]),
     ...overrides,
-  }) as any as IUsuarioRepository
+  }) as unknown as IUsuarioRepository
 
 describe('BloquearUsuario', () => {
   it('rechaza bloquearse a uno mismo con 400', async () => {

@@ -26,7 +26,7 @@ export class ResenaController {
     private crearResenaPersonaje: CrearResenaPersonaje,
     private resenaDataService: IResenaRepository,
     private eliminarResena: EliminarResena,
-    private animeCache: ICache<any>,
+    private animeCache: ICache<string, any>,
     private editarResena: EditarResena,
     private toggleLikeResena: ToggleLikeResena
   ) {}

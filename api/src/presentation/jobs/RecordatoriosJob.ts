@@ -2,9 +2,9 @@ import { logger } from '../../utils/logger'
 import cron from 'node-cron'
 import { container } from '../../infrastructure/container'
 import { SocketServer } from '../../infrastructure/websocket/SocketServer'
+
 export class RecordatoriosJob {
   static init() {
-    // Ejecutar todos los días a las 00:00
     cron.schedule('0 0 * * *', async () => {
       logger.info('[CRON] Ejecutando comprobación de recordatorios de estrenos...')
       try {
@@ -18,18 +18,15 @@ export class RecordatoriosJob {
 
         const idsNotificados: string[] = []
 
-        // Crear notificaciones masivamente o una por una
         for (const recordatorio of pendientes) {
           const noti = await container.notificacionDataService.create({
             data: {
               usuarioId: recordatorio.usuarioId,
               tipo: 'estreno_anime',
               referenciaId: recordatorio.externalId,
-              mensaje: `¡El estreno de "${recordatorio.titulo}" ya está disponible!`,
-            },
-            include: {
-              actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } },
-            },
+              contenido: `¡El estreno de "${recordatorio.titulo}" ya está disponible!`,
+              leida: false
+            } as any
           })
           try {
             SocketServer.getInstance().emitToUser(
@@ -42,7 +39,6 @@ export class RecordatoriosJob {
           }
 
           try {
-            // Obtener el email del usuario para enviarle el correo
             const user = await container.usuarioDataService.findById(recordatorio.usuarioId)
             if (user && user.email) {
               const linkAnime = `${process.env.FRONTEND_URL || 'https://nakama-app.com'}/anime/${recordatorio.externalId}`

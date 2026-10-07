@@ -278,7 +278,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     return posts.map((p) => ({
       ...p,
       hasLiked: usuarioId
-        ? ((p as any as { reacciones?: any[] }).reacciones?.length ?? 0) > 0
+        ? ((p as unknown as { reacciones?: any[] }).reacciones?.length ?? 0) > 0
         : false,
       reacciones: undefined,
     })) as PublicacionDTO[]

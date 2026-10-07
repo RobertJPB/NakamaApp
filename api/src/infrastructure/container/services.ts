@@ -22,4 +22,4 @@ export const supabaseAuthService = new SupabaseAuthService()
 
 // Note: RecordatorioController has a circular dep pattern; constructed with empty object
 // until a proper factory is set up.
-export const recordatorioController = new RecordatorioController({} as any)
+export const recordatorioController = new RecordatorioController(recordatorioRepo)
