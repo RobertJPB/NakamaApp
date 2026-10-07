@@ -1,11 +1,14 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { IColeccionRepository } from "../../domain/repositories/IColeccionRepository";
-import { BuscarColecciones } from "../../application/usecases/coleccion/BuscarColecciones";
+import { IColeccionRepository } from '../../domain/repositories/IColeccionRepository'
+import { BuscarColecciones } from '../../application/usecases/coleccion/BuscarColecciones'
 
 export class ColeccionController {
-  constructor(private coleccionDataService: IColeccionRepository, private buscarColecciones: BuscarColecciones) {}
+  constructor(
+    private coleccionDataService: IColeccionRepository,
+    private buscarColecciones: BuscarColecciones
+  ) {}
 
   editoriales = async (req: Request, res: Response, next: NextFunction) => {
     try {

@@ -19,6 +19,7 @@
     "prisma"
   ],
   "devDependencies": {
-    "@playwright/test": "^1.63.0"
+    "@playwright/test": "^1.63.0",
+    "ts-morph": "^28.0.0"
   }
 }

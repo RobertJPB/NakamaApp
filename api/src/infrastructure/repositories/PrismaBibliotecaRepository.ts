@@ -1,10 +1,16 @@
 import { prisma } from '../database/prisma/client'
-import { IBibliotecaRepository, BibliotecaListaItemDTO, ColumnaDTO } from '../../domain/repositories/IBibliotecaRepository'
+import {
+  IBibliotecaRepository,
+  BibliotecaListaItemDTO,
+  ColumnaDTO,
+} from '../../domain/repositories/IBibliotecaRepository'
 import { DomainError } from '../../domain/errors/DomainError'
 import { env } from '../../config/env'
 
 export class PrismaBibliotecaRepository implements IBibliotecaRepository {
-  async obtenerLista(targetUserId: string): Promise<{ usuarioId: string; lista: BibliotecaListaItemDTO[] }> {
+  async obtenerLista(
+    targetUserId: string
+  ): Promise<{ usuarioId: string; lista: BibliotecaListaItemDTO[] }> {
     const listaPropia = await prisma.listaUsuario.findMany({
       where: { usuarioId: targetUserId },
       include: { anime: true },
@@ -31,7 +37,9 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     return { usuarioId: targetUserId, lista: [...listaPropia, ...listasAjenas] }
   }
 
-  async obtenerColumnas(targetUserId: string): Promise<{ usuarioId: string; columnas: ColumnaDTO[] }> {
+  async obtenerColumnas(
+    targetUserId: string
+  ): Promise<{ usuarioId: string; columnas: ColumnaDTO[] }> {
     let columnas = await prisma.columnaKanban.findMany({
       where: { usuarioId: targetUserId },
       orderBy: { orden: 'asc' },
@@ -72,9 +80,24 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     return {
       usuarioId: targetUserId,
       columnas: [
-        ...columnas.map((c) => ({ ...c, propietarioId: c.usuarioId, descripcion: c.descripcion ?? undefined, imagenUrl: c.imagenUrl ?? undefined })),
-        ...columnasColaboradas.map((c) => ({ ...c, propietarioId: c.usuarioId, descripcion: c.descripcion ?? undefined, imagenUrl: c.imagenUrl ?? undefined })),
-        ...columnasGuardadas.map((c) => ({ ...c, propietarioId: c.usuarioId, descripcion: c.descripcion ?? undefined, imagenUrl: c.imagenUrl ?? undefined })),
+        ...columnas.map((c) => ({
+          ...c,
+          propietarioId: c.usuarioId,
+          descripcion: c.descripcion ?? undefined,
+          imagenUrl: c.imagenUrl ?? undefined,
+        })),
+        ...columnasColaboradas.map((c) => ({
+          ...c,
+          propietarioId: c.usuarioId,
+          descripcion: c.descripcion ?? undefined,
+          imagenUrl: c.imagenUrl ?? undefined,
+        })),
+        ...columnasGuardadas.map((c) => ({
+          ...c,
+          propietarioId: c.usuarioId,
+          descripcion: c.descripcion ?? undefined,
+          imagenUrl: c.imagenUrl ?? undefined,
+        })),
       ],
     }
   }
@@ -166,8 +189,18 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
       where: { id: columnaId },
       data: {
         nombre: typeof dto.nombre === 'string' ? dto.nombre : columna.nombre,
-        descripcion: typeof dto.descripcion === 'string' ? dto.descripcion : (dto.descripcion === null ? null : columna.descripcion),
-        imagenUrl: typeof dto.imagenUrl === 'string' ? dto.imagenUrl : (dto.imagenUrl === null ? null : columna.imagenUrl),
+        descripcion:
+          typeof dto.descripcion === 'string'
+            ? dto.descripcion
+            : dto.descripcion === null
+              ? null
+              : columna.descripcion,
+        imagenUrl:
+          typeof dto.imagenUrl === 'string'
+            ? dto.imagenUrl
+            : dto.imagenUrl === null
+              ? null
+              : columna.imagenUrl,
         esPrivada: typeof dto.esPrivada === 'boolean' ? dto.esPrivada : columna.esPrivada,
       },
     })

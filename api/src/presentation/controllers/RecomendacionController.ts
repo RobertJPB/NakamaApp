@@ -1,9 +1,12 @@
 import { logger } from '../../utils/logger'
 import { Request, Response } from 'express'
-import { IResenaRepository } from "../../domain/repositories/IResenaRepository";
-import { IAnimeExternalService } from "../../application/interfaces/IAnimeExternalService";
+import { IResenaRepository } from '../../domain/repositories/IResenaRepository'
+import { IAnimeExternalService } from '../../application/interfaces/IAnimeExternalService'
 export class RecomendacionController {
-  constructor(private resenaDataService: IResenaRepository, private animeService: IAnimeExternalService) {}
+  constructor(
+    private resenaDataService: IResenaRepository,
+    private animeService: IAnimeExternalService
+  ) {}
 
   obtenerRecomendaciones = async (req: Request, res: Response) => {
     try {
@@ -13,7 +16,9 @@ export class RecomendacionController {
       const resenas = await this.resenaDataService.findByUsuario(usuarioId, 1, 100)
 
       // Filtrar los que tienen buena nota (>= 7)
-      const animesTop = resenas.filter((r) => r.calificacion >= 7).map((r) => (r as any as { anime: any }).anime)
+      const animesTop = resenas
+        .filter((r) => r.calificacion >= 7)
+        .map((r) => (r as any as { anime: any }).anime)
 
       if (animesTop.length === 0) {
         // Si no tiene reseñas, enviar populares genéricos
@@ -31,7 +36,8 @@ export class RecomendacionController {
       // También podríamos filtrar de sus listas (viendo, terminado)
       // Asumiendo un filtro rápido
       const recomendados = populares.filter(
-        (p: { id?: string; externalId?: string }) => !vistosIds.has(p.id ?? '') && !vistosIds.has(p.externalId ?? '')
+        (p: { id?: string; externalId?: string }) =>
+          !vistosIds.has(p.id ?? '') && !vistosIds.has(p.externalId ?? '')
       )
 
       res.json(recomendados.slice(0, 10)) // Top 10 recomendaciones

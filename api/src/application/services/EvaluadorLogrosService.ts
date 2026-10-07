@@ -3,7 +3,10 @@ import { LogrosUseCases } from '../usecases/logros/LogrosUseCases'
 import { Server } from 'socket.io'
 
 export class EvaluadorLogrosService {
-  constructor(private logrosUseCases?: LogrosUseCases, private io?: Server) {}
+  constructor(
+    private logrosUseCases?: LogrosUseCases,
+    private io?: Server
+  ) {}
 
   public setSocketServer(io: Server) {
     this.io = io

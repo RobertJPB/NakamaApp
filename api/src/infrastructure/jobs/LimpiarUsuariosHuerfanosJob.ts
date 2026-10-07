@@ -19,7 +19,9 @@ export class LimpiarUsuariosHuerfanosJob {
   static async runCleanup(maxDeletions = 50): Promise<number> {
     const admin = this.getAdminClient()
     if (!admin) {
-      logger.warn('[LimpiarUsuariosHuerfanosJob] SUPABASE_SERVICE_ROLE_KEY no está configurado, omitiendo limpieza.')
+      logger.warn(
+        '[LimpiarUsuariosHuerfanosJob] SUPABASE_SERVICE_ROLE_KEY no está configurado, omitiendo limpieza.'
+      )
       return 0
     }
 
@@ -35,7 +37,9 @@ export class LimpiarUsuariosHuerfanosJob {
       let eliminados = 0
       for (const u of usuariosBD) {
         if (eliminados >= maxDeletions) {
-          logger.info(`[LimpiarUsuariosHuerfanosJob] Se alcanzó el límite máximo de borrados (${maxDeletions}) en este ciclo.`)
+          logger.info(
+            `[LimpiarUsuariosHuerfanosJob] Se alcanzó el límite máximo de borrados (${maxDeletions}) en este ciclo.`
+          )
           break
         }
 
@@ -44,28 +48,43 @@ export class LimpiarUsuariosHuerfanosJob {
 
           // ÚNICAMENTE eliminar si Supabase Auth indica explícitamente que el usuario no existe (404 o user_not_found)
           // O si no hubo error pero data.user es null.
-          const isNotFoundErr = error && (error.status === 404 || /not_found|not found/i.test(error.message || ''))
+          const isNotFoundErr =
+            error && (error.status === 404 || /not_found|not found/i.test(error.message || ''))
           const isUserMissing = !error && !data?.user
 
           if (isNotFoundErr || isUserMissing) {
-            logger.info({ usuarioId: u.id, email: u.email }, '[LimpiarUsuariosHuerfanosJob] Usuario huérfano confirmado (no existe en Auth). Eliminando de BD...')
+            logger.info(
+              { usuarioId: u.id, email: u.email },
+              '[LimpiarUsuariosHuerfanosJob] Usuario huérfano confirmado (no existe en Auth). Eliminando de BD...'
+            )
             await prisma.usuario.delete({ where: { id: u.id } })
             eliminados++
           } else if (error) {
             // Si hay un error de Auth (5xx, 429, fallo de red, clave inválida), ABORTAR borrado para este usuario por seguridad.
-            logger.warn({ error, usuarioId: u.id, status: error.status }, '[LimpiarUsuariosHuerfanosJob] Error de comunicación con Auth. NO se eliminará el usuario para evitar borrar datos reales.')
+            logger.warn(
+              { error, usuarioId: u.id, status: error.status },
+              '[LimpiarUsuariosHuerfanosJob] Error de comunicación con Auth. NO se eliminará el usuario para evitar borrar datos reales.'
+            )
           }
         } catch (err) {
-          logger.error({ err, usuarioId: u.id }, '[LimpiarUsuariosHuerfanosJob] Error de red o excepción inesperada. Omitiendo usuario:')
+          logger.error(
+            { err, usuarioId: u.id },
+            '[LimpiarUsuariosHuerfanosJob] Error de red o excepción inesperada. Omitiendo usuario:'
+          )
         }
       }
 
       if (eliminados > 0) {
-        logger.info(`[LimpiarUsuariosHuerfanosJob] Limpieza completada: ${eliminados} usuario(s) huérfano(s) eliminado(s).`)
+        logger.info(
+          `[LimpiarUsuariosHuerfanosJob] Limpieza completada: ${eliminados} usuario(s) huérfano(s) eliminado(s).`
+        )
       }
       return eliminados
     } catch (error) {
-      logger.error({ err: error }, '[LimpiarUsuariosHuerfanosJob] Error durante la ejecución del job:')
+      logger.error(
+        { err: error },
+        '[LimpiarUsuariosHuerfanosJob] Error durante la ejecución del job:'
+      )
       return 0
     }
   }

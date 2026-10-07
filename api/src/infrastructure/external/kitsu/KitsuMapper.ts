@@ -14,8 +14,28 @@ export function limpiarSinopsis(raw?: string): string | undefined {
 
 import { KitsuResource } from './KitsuTypes'
 
+interface KitsuAttributes {
+  titles?: { en?: string; en_jp?: string; en_us?: string; ja_jp?: string }
+  canonicalTitle?: string
+  posterImage?: { original?: string; large?: string }
+  coverImage?: { original?: string; large?: string }
+  synopsis?: string
+  description?: string
+  status?: string
+  episodeCount?: number
+  episodeLength?: number
+  startDate?: string
+  showType?: string
+  averageRating?: string
+  youtubeVideoId?: string
+  nsfw?: boolean
+  mangaType?: string
+  chapterCount?: number
+  volumeCount?: number
+}
+
 export function mapKitsuToAnime(kitsuData: KitsuResource): Partial<Anime> {
-  const attrs = kitsuData.attributes || {}
+  const attrs = (kitsuData.attributes || {}) as KitsuAttributes
 
   return {
     // Utilizaremos externalId ya que kitsu devuelve strings como IDs
@@ -51,8 +71,10 @@ export function mapKitsuToAnime(kitsuData: KitsuResource): Partial<Anime> {
   }
 }
 
-export function mapKitsuToManga(kitsuData: KitsuResource): Record<string, unknown> {
-  const attrs = kitsuData.attributes || {}
+export function mapKitsuToManga(
+  kitsuData: KitsuResource
+): Partial<import('../../../domain/entities/Anime').Anime> & Record<string, unknown> {
+  const attrs = (kitsuData.attributes || {}) as KitsuAttributes
 
   return {
     externalId: kitsuData.id,

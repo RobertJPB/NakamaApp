@@ -1,13 +1,18 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { CrearReporte } from "../../application/usecases/reporte/CrearReporte";
-import { IUsuarioRepository } from "../../domain/repositories/IUsuarioRepository";
-import { ListarReportes } from "../../application/usecases/reporte/ListarReportes";
-import { ResolverReporte } from "../../application/usecases/reporte/ResolverReporte";
+import { CrearReporte } from '../../application/usecases/reporte/CrearReporte'
+import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
+import { ListarReportes } from '../../application/usecases/reporte/ListarReportes'
+import { ResolverReporte } from '../../application/usecases/reporte/ResolverReporte'
 
 export class ReporteController {
-  constructor(private crearReporte: CrearReporte, private usuarioDataService: IUsuarioRepository, private listarReportes: ListarReportes, private resolverReporte: ResolverReporte) {}
+  constructor(
+    private crearReporte: CrearReporte,
+    private usuarioDataService: IUsuarioRepository,
+    private listarReportes: ListarReportes,
+    private resolverReporte: ResolverReporte
+  ) {}
 
   crear = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {

@@ -1,24 +1,35 @@
 import { Response, NextFunction } from 'express'
-import { ICache } from "../../domain/cache/ICache";
+import { ICache } from '../../domain/cache/ICache'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
 
-import { ObtenerDetalleAnime } from "../../application/usecases/anime/ObtenerDetalleAnime";
-import { IAnimeRepository } from "../../domain/repositories/IAnimeRepository";
-import { CrearResena } from "../../application/usecases/resena/CrearResena";
-import { LogrosUseCases } from "../../application/usecases/logros/LogrosUseCases";
-import { CrearResenaPersonaje } from "../../application/usecases/contenido/CrearResenaPersonaje";
-import { IResenaRepository } from "../../domain/repositories/IResenaRepository";
-import { EliminarResena } from "../../application/usecases/resena/EliminarResena";
-import { EditarResena } from "../../application/usecases/resena/EditarResena";
-import { ToggleLikeResena } from "../../application/usecases/resena/ToggleLikeResena";
+import { ObtenerDetalleAnime } from '../../application/usecases/anime/ObtenerDetalleAnime'
+import { IAnimeRepository } from '../../domain/repositories/IAnimeRepository'
+import { CrearResena } from '../../application/usecases/resena/CrearResena'
+import { LogrosUseCases } from '../../application/usecases/logros/LogrosUseCases'
+import { CrearResenaPersonaje } from '../../application/usecases/contenido/CrearResenaPersonaje'
+import { IResenaRepository } from '../../domain/repositories/IResenaRepository'
+import { EliminarResena } from '../../application/usecases/resena/EliminarResena'
+import { EditarResena } from '../../application/usecases/resena/EditarResena'
+import { ToggleLikeResena } from '../../application/usecases/resena/ToggleLikeResena'
 
 /**
  * SRP: solo maneja HTTP (parsear request, llamar caso de uso, devolver response)
  * DIP: usa el container, no instancia nada directamente
  */
 export class ResenaController {
-  constructor(private obtenerDetalleAnime: ObtenerDetalleAnime, private animeDataService: IAnimeRepository, private crearResena: CrearResena, private logrosUseCases: LogrosUseCases, private crearResenaPersonaje: CrearResenaPersonaje, private resenaDataService: IResenaRepository, private eliminarResena: EliminarResena, private animeCache: ICache<any>, private editarResena: EditarResena, private toggleLikeResena: ToggleLikeResena) {}
+  constructor(
+    private obtenerDetalleAnime: ObtenerDetalleAnime,
+    private animeDataService: IAnimeRepository,
+    private crearResena: CrearResena,
+    private logrosUseCases: LogrosUseCases,
+    private crearResenaPersonaje: CrearResenaPersonaje,
+    private resenaDataService: IResenaRepository,
+    private eliminarResena: EliminarResena,
+    private animeCache: ICache<any>,
+    private editarResena: EditarResena,
+    private toggleLikeResena: ToggleLikeResena
+  ) {}
 
   recientes = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {

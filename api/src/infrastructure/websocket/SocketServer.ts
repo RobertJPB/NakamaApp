@@ -19,8 +19,10 @@ export class SocketServer {
   private constructor(server: HttpServer) {
     this.io = new Server(server, {
       cors: {
-        origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) =>
-          checkCorsOrigin(origin, callback),
+        origin: (
+          origin: string | undefined,
+          callback: (err: Error | null, allow?: boolean) => void
+        ) => checkCorsOrigin(origin, callback),
         credentials: true,
       },
     })
@@ -104,12 +106,12 @@ export class SocketServer {
       // Importamos dinámicamente para evitar dependencias circulares tempranas
       const { prisma } = await import('../database/prisma/client')
       const { firebaseService } = await import('../services/FirebaseService')
-      
+
       const dispositivos = await prisma.dispositivo.findMany({
-        where: { usuarioId: userId }
+        where: { usuarioId: userId },
       })
-      
-      const tokens = dispositivos.map(d => d.fcmToken)
+
+      const tokens = dispositivos.map((d) => d.fcmToken)
       if (tokens.length > 0) {
         await firebaseService.sendPushNotificationToUser(
           tokens,
@@ -122,4 +124,3 @@ export class SocketServer {
     }
   }
 }
-

@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express'
-import { IAnimeExternalService } from "../../application/interfaces/IAnimeExternalService";
+import { IAnimeExternalService } from '../../application/interfaces/IAnimeExternalService'
 export class MangaController {
   constructor(private animeService: IAnimeExternalService) {}
 
@@ -7,10 +7,7 @@ export class MangaController {
     try {
       const { busqueda, page = 1 } = req.query
       if (busqueda) {
-        const resultado = await this.animeService.buscarMangas(
-          busqueda as string,
-          Number(page)
-        )
+        const resultado = await this.animeService.buscarMangas(busqueda as string, Number(page))
         return res.json(resultado)
       }
       return res.json({ mangas: [] })

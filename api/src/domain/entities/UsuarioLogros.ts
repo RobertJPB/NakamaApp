@@ -37,10 +37,13 @@ export class UsuarioLogros {
   ) {}
 
   tieneLogro(logroId: string): boolean {
-    return this.logrosAdquiridos.some(l => l.logroId === logroId)
+    return this.logrosAdquiridos.some((l) => l.logroId === logroId)
   }
 
-  async puedeDesbloquear(logro: LogroDefinicionProps, metricas: IMetricasUsuario): Promise<boolean> {
+  async puedeDesbloquear(
+    logro: LogroDefinicionProps,
+    metricas: IMetricasUsuario
+  ): Promise<boolean> {
     if (this.tieneLogro(logro.id)) {
       return false
     }

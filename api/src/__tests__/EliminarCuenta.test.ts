@@ -36,22 +36,22 @@ describe('EliminarCuenta', () => {
 
   it('debería eliminar el usuario sin suscripción de Stripe', async () => {
     usuarioRepoMock.findByIdRaw.mockResolvedValue({ id: 'user123' } as any)
-    
+
     await eliminarCuenta.execute('user123')
-    
+
     expect(stripeServiceMock.cancelarSuscripcion).not.toHaveBeenCalled()
     expect(authServiceMock.deleteUser).toHaveBeenCalledWith('user123')
     expect(usuarioRepoMock.delete).toHaveBeenCalledWith('user123')
   })
 
   it('debería cancelar suscripción de Stripe y luego eliminar el usuario', async () => {
-    usuarioRepoMock.findByIdRaw.mockResolvedValue({ 
-      id: 'user123', 
-      stripeSubscriptionId: 'sub_123' 
+    usuarioRepoMock.findByIdRaw.mockResolvedValue({
+      id: 'user123',
+      stripeSubscriptionId: 'sub_123',
     } as any)
-    
+
     await eliminarCuenta.execute('user123')
-    
+
     expect(stripeServiceMock.cancelarSuscripcion).toHaveBeenCalledWith('sub_123')
     expect(authServiceMock.deleteUser).toHaveBeenCalledWith('user123')
     expect(usuarioRepoMock.delete).toHaveBeenCalledWith('user123')

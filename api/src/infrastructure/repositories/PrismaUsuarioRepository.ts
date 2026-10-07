@@ -14,7 +14,7 @@ import { Usuario as PrismaUsuario } from '@prisma/client'
 
 export class PrismaUsuarioRepository implements IUsuarioRepository {
   private mapear(raw: PrismaUsuario & Record<string, unknown>): Usuario {
-    const r = raw;
+    const r = raw
     return {
       id: r.id,
       email: r.email,
@@ -391,7 +391,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
   async bloquearUsuario(bloqueadorId: string, bloqueadoId: string): Promise<void> {
     const bloqueador = await prisma.usuario.findUnique({ where: { id: bloqueadorId } })
     const bloqueado = await prisma.usuario.findUnique({ where: { id: bloqueadoId } })
-    
+
     if (!bloqueador || !bloqueado) {
       throw new DomainError('Usuario no encontrado', 404)
     }
@@ -400,23 +400,23 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       where: {
         OR: [
           { seguidorId: bloqueadorId, seguidoId: bloqueadoId },
-          { seguidorId: bloqueadoId, seguidoId: bloqueadorId }
-        ]
-      }
+          { seguidorId: bloqueadoId, seguidoId: bloqueadorId },
+        ],
+      },
     })
 
     await prisma.usuarioBloqueo.upsert({
       where: {
         bloqueadorId_bloqueadoId: {
           bloqueadorId,
-          bloqueadoId
-        }
+          bloqueadoId,
+        },
       },
       update: {},
       create: {
         bloqueadorId,
-        bloqueadoId
-      }
+        bloqueadoId,
+      },
     })
   }
 
@@ -424,23 +424,20 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     await prisma.usuarioBloqueo.deleteMany({
       where: {
         bloqueadorId,
-        bloqueadoId
-      }
+        bloqueadoId,
+      },
     })
   }
 
   async getBloqueados(usuarioId: string): Promise<string[]> {
     const bloqueos = await prisma.usuarioBloqueo.findMany({
       where: {
-        OR: [
-          { bloqueadorId: usuarioId },
-          { bloqueadoId: usuarioId }
-        ]
+        OR: [{ bloqueadorId: usuarioId }, { bloqueadoId: usuarioId }],
       },
       select: {
         bloqueadorId: true,
-        bloqueadoId: true
-      }
+        bloqueadoId: true,
+      },
     })
 
     const blockedIds = new Set<string>()

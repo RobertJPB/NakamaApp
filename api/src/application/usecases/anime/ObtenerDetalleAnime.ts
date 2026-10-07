@@ -4,27 +4,7 @@ import { IAnimeExternalService } from '../../interfaces/IAnimeExternalService'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { ICache } from '../../../domain/cache/ICache'
 import { IListaRepository } from '../../../domain/repositories/IListaRepository'
-
-export interface AnimeDetalleDTO {
-  id: string
-  titulo: string
-  sinopsis?: string | null
-  imagenUrl?: string | null
-  tipo?: string | null
-  estado?: string | null
-  episodios?: number | null
-  calificacionPromedio?: number | null
-  popularidad?: number | null
-  fechaEstreno?: Date | null
-  externalId: string
-  generos: string[]
-  resenas: any[] // import { Resena } from '@prisma/client'
-  stats: {
-    viendo: number
-    porVer: number
-    favoritos: number
-  }
-}
+import { AnimeDetalleDTO, AnimeDetalleCompletoDTO } from '../../dto/anime/AnimeDetalleDTO'
 
 export class ObtenerDetalleAnime {
   constructor(
@@ -35,7 +15,7 @@ export class ObtenerDetalleAnime {
     private readonly cache: ICache<string, any>
   ) {}
 
-  async execute(externalId: string): Promise<{ anime: AnimeDetalleDTO; personajes: any[] }> {
+  async execute(externalId: string): Promise<AnimeDetalleCompletoDTO> {
     // Devolver desde caché si está disponible (evita upsert + 4 queries de BD)
     const cacheKey = `detalle_exec_${externalId}`
     const cached = this.cache.get(cacheKey)
@@ -57,7 +37,7 @@ export class ObtenerDetalleAnime {
       !/[Written by MAL Rewrite]/i.test(animeLocal.sinopsis)
         ? animeLocal.sinopsis
         : null
-    if ((datos as any).traducido === false && localSinopsisValida) {
+    if (datos.sinopsis && !datos.sinopsis.match(/[a-zA-Z]/) && localSinopsisValida) { // fallback heuristic
       datos.sinopsis = localSinopsisValida
     }
 
@@ -69,10 +49,10 @@ export class ObtenerDetalleAnime {
     let calificacionPromedio = animeModel.calificacionPromedio
     if (animeLocal?.calificacionPromedio && Number(animeLocal.calificacionPromedio) > 0) {
       calificacionPromedio = Number(animeLocal.calificacionPromedio)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } else if ((datos as any).calificacionPromedio) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      calificacionPromedio = (datos as any).calificacionPromedio
+    } else if (datos.calificacionPromedio) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      calificacionPromedio = datos.calificacionPromedio
     }
 
     const [resenas, viendo, porVer, favoritos] = await Promise.all([
@@ -85,14 +65,16 @@ export class ObtenerDetalleAnime {
     const anime: AnimeDetalleDTO = {
       id: animeModel.id,
       titulo: animeModel.titulo,
+      tituloJapones: animeModel.tituloJapones,
+      tituloRomaji: animeModel.tituloRomaji,
       sinopsis: animeModel.sinopsis,
       imagenUrl: animeModel.imagenUrl,
+      bannerUrl: animeModel.bannerUrl,
       tipo: animeModel.tipo,
-      estado: (animeModel as any).estado || null,
+      estadoEmision: animeModel.estadoEmision || null,
       episodios: animeModel.episodios,
       calificacionPromedio,
-      popularidad: (animeModel as any).popularidad || null,
-      fechaEstreno: (animeModel as any).fechaEstreno || null,
+      fechaEstreno: animeModel.creadoEn || null, // fallback as it's not present natively on Anime
       externalId: animeModel.externalId,
       generos: generos || [],
       resenas,

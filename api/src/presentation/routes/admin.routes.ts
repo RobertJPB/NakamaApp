@@ -17,7 +17,12 @@ import { adminMerchandisingSchema, paramsIdSchema } from '../validations/schemas
 // --- Merchandising ---
 router.get('/merchandising', merchCtrl.list)
 router.post('/merchandising', validate(adminMerchandisingSchema), merchCtrl.create)
-router.put('/merchandising/:id', validateParams(paramsIdSchema), validate(adminMerchandisingSchema), merchCtrl.update)
+router.put(
+  '/merchandising/:id',
+  validateParams(paramsIdSchema),
+  validate(adminMerchandisingSchema),
+  merchCtrl.update
+)
 router.delete('/merchandising/:id', validateParams(paramsIdSchema), merchCtrl.delete)
 
 export default router

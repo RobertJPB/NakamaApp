@@ -1,4 +1,8 @@
-import { LogroAsignadoProps, LogroDefinicionProps, IMetricasUsuario } from '../entities/UsuarioLogros'
+import {
+  LogroAsignadoProps,
+  LogroDefinicionProps,
+  IMetricasUsuario,
+} from '../entities/UsuarioLogros'
 
 export interface LogroDTO extends LogroDefinicionProps {
   desbloqueado: boolean

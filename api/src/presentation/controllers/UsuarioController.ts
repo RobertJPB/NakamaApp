@@ -1,17 +1,26 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { IUsuarioRepository } from "../../domain/repositories/IUsuarioRepository";
-import { ComprobarBloqueo } from "../../application/usecases/usuario/Bloqueos";
-import { ActualizarPerfil } from "../../application/usecases/usuario/ActualizarPerfil";
-import { EliminarCuenta } from "../../application/usecases/usuario/EliminarCuenta";
-import { ToggleSeguir } from "../../application/usecases/usuario/ToggleSeguir";
-import { BloquearUsuario } from "../../application/usecases/usuario/Bloqueos";
-import { DesbloquearUsuario } from "../../application/usecases/usuario/Bloqueos";
-import { ListarBloqueados } from "../../application/usecases/usuario/Bloqueos";
+import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
+import { ComprobarBloqueo } from '../../application/usecases/usuario/Bloqueos'
+import { ActualizarPerfil } from '../../application/usecases/usuario/ActualizarPerfil'
+import { EliminarCuenta } from '../../application/usecases/usuario/EliminarCuenta'
+import { ToggleSeguir } from '../../application/usecases/usuario/ToggleSeguir'
+import { BloquearUsuario } from '../../application/usecases/usuario/Bloqueos'
+import { DesbloquearUsuario } from '../../application/usecases/usuario/Bloqueos'
+import { ListarBloqueados } from '../../application/usecases/usuario/Bloqueos'
 
 export class UsuarioController {
-  constructor(private usuarioDataService: IUsuarioRepository, private comprobarBloqueo: ComprobarBloqueo, private actualizarPerfil: ActualizarPerfil, private eliminarCuentaUseCase: EliminarCuenta, private toggleSeguirUseCase: ToggleSeguir, private bloquearUsuario: BloquearUsuario, private desbloquearUsuario: DesbloquearUsuario, private listarBloqueados: ListarBloqueados) {}
+  constructor(
+    private usuarioDataService: IUsuarioRepository,
+    private comprobarBloqueo: ComprobarBloqueo,
+    private actualizarPerfil: ActualizarPerfil,
+    private eliminarCuentaUseCase: EliminarCuenta,
+    private toggleSeguirUseCase: ToggleSeguir,
+    private bloquearUsuario: BloquearUsuario,
+    private desbloquearUsuario: DesbloquearUsuario,
+    private listarBloqueados: ListarBloqueados
+  ) {}
 
   me = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
@@ -36,7 +45,10 @@ export class UsuarioController {
 
       let esSeguido = false
       if (req.userId) {
-        const estado = await this.usuarioDataService.obtenerEstadoSeguimiento(req.userId, usuario.id)
+        const estado = await this.usuarioDataService.obtenerEstadoSeguimiento(
+          req.userId,
+          usuario.id
+        )
         esSeguido = estado === 'aceptado'
       }
 
@@ -158,7 +170,29 @@ export class UsuarioController {
         limit
       )
 
-      const mappedResenas = (resenas as { id: string, usuario: { id: string, username: string, nombreDisplay?: string, avatarUrl?: string, marcoUrl?: string }, anime: { titulo: string, externalId: string, imagenUrl?: string }, calificacion: number, contenido: string, etiquetas?: string[], fechaVisto?: Date | null, creadoEn: Date, totalLikes: number, totalComentarios: number, reacciones?: any[], usuarioId: string, comentarios?: any[] }[]).map((r) => ({
+      const mappedResenas = (
+        resenas as {
+          id: string
+          usuario: {
+            id: string
+            username: string
+            nombreDisplay?: string
+            avatarUrl?: string
+            marcoUrl?: string
+          }
+          anime: { titulo: string; externalId: string; imagenUrl?: string }
+          calificacion: number
+          contenido: string
+          etiquetas?: string[]
+          fechaVisto?: Date | null
+          creadoEn: Date
+          totalLikes: number
+          totalComentarios: number
+          reacciones?: any[]
+          usuarioId: string
+          comentarios?: any[]
+        }[]
+      ).map((r) => ({
         id: r.id,
         tipo: 'resena',
         actorId: r.usuario.id,
@@ -182,7 +216,49 @@ export class UsuarioController {
         comentarios: r.comentarios,
       }))
 
-      const mappedPublicaciones = (publicaciones as { id: string, tipo: string, usuario: { id: string, username: string, nombreDisplay?: string, avatarUrl?: string, marcoUrl?: string }, comunidadId?: string, comunidad?: { nombre: string, imagenUrl?: string }, titulo?: string, contenido: string, imagenUrl?: string, resena?: { id: string, anime: { titulo: string, externalId: string, imagenUrl?: string }, calificacion: number }, resenaPersonaje?: { id: string, personaje: { nombre: string, imagenUrl?: string }, anime: { titulo: string, externalId: string }, calificacion: number, contenido: string, contieneSpoiler: boolean }, opciones?: { id: string, texto: string, votos: number, votosUsuarios: { usuarioId: string }[] }[], creadoEn: Date, totalLikes: number, totalComentarios: number, reacciones?: any[], usuarioId: string, comentarios?: any[] }[]).map((p) => ({
+      const mappedPublicaciones = (
+        publicaciones as {
+          id: string
+          tipo: string
+          usuario: {
+            id: string
+            username: string
+            nombreDisplay?: string
+            avatarUrl?: string
+            marcoUrl?: string
+          }
+          comunidadId?: string
+          comunidad?: { nombre: string; imagenUrl?: string }
+          titulo?: string
+          contenido: string
+          imagenUrl?: string
+          resena?: {
+            id: string
+            anime: { titulo: string; externalId: string; imagenUrl?: string }
+            calificacion: number
+          }
+          resenaPersonaje?: {
+            id: string
+            personaje: { nombre: string; imagenUrl?: string }
+            anime: { titulo: string; externalId: string }
+            calificacion: number
+            contenido: string
+            contieneSpoiler: boolean
+          }
+          opciones?: {
+            id: string
+            texto: string
+            votos: number
+            votosUsuarios: { usuarioId: string }[]
+          }[]
+          creadoEn: Date
+          totalLikes: number
+          totalComentarios: number
+          reacciones?: any[]
+          usuarioId: string
+          comentarios?: any[]
+        }[]
+      ).map((p) => ({
         id: p.id,
         tipo: p.tipo,
         actorId: p.usuario.id,
@@ -218,12 +294,21 @@ export class UsuarioController {
             }
           : null,
         opciones:
-          p.opciones?.map((opt: { id: string, texto: string, votos: number, votosUsuarios: { usuarioId: string }[] }) => ({
-            id: opt.id,
-            texto: opt.texto,
-            votos: opt.votos,
-            hasVoted: opt.votosUsuarios.some((v: { usuarioId: string }) => v.usuarioId === req.userId),
-          })) || [],
+          p.opciones?.map(
+            (opt: {
+              id: string
+              texto: string
+              votos: number
+              votosUsuarios: { usuarioId: string }[]
+            }) => ({
+              id: opt.id,
+              texto: opt.texto,
+              votos: opt.votos,
+              hasVoted: opt.votosUsuarios.some(
+                (v: { usuarioId: string }) => v.usuarioId === req.userId
+              ),
+            })
+          ) || [],
         creadoEn: p.creadoEn.toISOString(),
         timestamp: p.creadoEn.getTime(),
         totalLikes: p.totalLikes,

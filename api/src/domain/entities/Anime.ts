@@ -19,7 +19,7 @@ export interface Anime {
   totalEnListas: number
   autor?: string
   demografia?: string
-  streamingLinks?: any
+  streamingLinks?: import('@prisma/client/runtime/library').JsonValue | unknown
   merchandisingTags?: string[]
   creadoEn: Date
   actualizadoEn: Date

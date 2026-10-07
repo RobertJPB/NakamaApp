@@ -1,6 +1,6 @@
 import { logger } from '../../utils/logger'
 import { Request, Response } from 'express'
-import { IMerchandisingRepository } from "../../domain/repositories/IMerchandisingRepository";
+import { IMerchandisingRepository } from '../../domain/repositories/IMerchandisingRepository'
 
 export class AdminMerchController {
   constructor(private merchandisingDataService: IMerchandisingRepository) {}

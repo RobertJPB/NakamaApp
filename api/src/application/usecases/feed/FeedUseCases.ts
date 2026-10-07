@@ -77,7 +77,13 @@ export class EliminarComentario {
 
 export class ObtenerComentariosPaginados {
   constructor(private readonly feedRepo: IFeedRepository) {}
-  async execute(tipo: string, id: string, cursor: string | null, limit: number, blockedIds?: string[]) {
+  async execute(
+    tipo: string,
+    id: string,
+    cursor: string | null,
+    limit: number,
+    blockedIds?: string[]
+  ) {
     return this.feedRepo.obtenerComentariosPaginados(tipo, id, cursor, limit, blockedIds)
   }
 }

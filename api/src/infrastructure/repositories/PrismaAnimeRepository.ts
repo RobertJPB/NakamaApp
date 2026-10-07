@@ -5,50 +5,23 @@ import {
   RankingItem,
 } from '../../domain/repositories/IAnimeRepository'
 import { Anime } from '../../domain/entities/Anime'
+import { Prisma, Anime as PrismaAnime } from '@prisma/client'
+import { AnimeMapper } from '../mappers/AnimeMapper'
 
 export class PrismaAnimeRepository implements IAnimeRepository {
-  private mapear(raw: any): Anime {
-    return {
-      id: raw.id,
-      externalId: raw.externalId,
-      titulo: raw.titulo,
-      tituloJapones: raw.tituloJapones ?? undefined,
-      tituloRomaji: raw.tituloRomaji ?? undefined,
-      imagenUrl: raw.imagenUrl ?? undefined,
-      bannerUrl: raw.bannerUrl ?? undefined,
-      sinopsis: raw.sinopsis ?? undefined,
-      estadoEmision: raw.estadoEmision ?? undefined,
-      episodios: raw.episodios ?? undefined,
-      duracionMin: raw.duracionMin ?? undefined,
-      temporada: raw.temporada ?? undefined,
-      anio: raw.anio ?? undefined,
-      tipo: raw.tipo ?? undefined,
-      estudio: raw.estudio ?? undefined,
-      calificacionPromedio: Number(raw.calificacionPromedio),
-      totalResenas: raw.totalResenas,
-      totalEnListas: raw.totalEnListas,
-      autor: raw.autor ?? undefined,
-      demografia: raw.demografia ?? undefined,
-      streamingLinks: raw.streamingLinks ?? undefined,
-      merchandisingTags: raw.merchandisingTags ?? [],
-      creadoEn: raw.creadoEn,
-      actualizadoEn: raw.actualizadoEn,
-    }
-  }
-
   async findById(id: string): Promise<Anime | null> {
     const raw = await prisma.anime.findUnique({ where: { id } })
-    return raw ? this.mapear(raw) : null
+    return raw ? AnimeMapper.toDomain(raw) : null
   }
 
   async findByExternalId(externalId: string): Promise<Anime | null> {
     const raw = await prisma.anime.findUnique({ where: { externalId } })
-    return raw ? this.mapear(raw) : null
+    return raw ? AnimeMapper.toDomain(raw) : null
   }
 
   async findMany(filters: AnimeFilters, page: number, limit: number): Promise<Anime[]> {
     const skip = (page - 1) * limit
-    const where: any = {}
+    const where: Prisma.AnimeWhereInput = {}
 
     if (filters.busqueda) {
       where.OR = [
@@ -76,7 +49,7 @@ export class PrismaAnimeRepository implements IAnimeRepository {
       take: limit,
       orderBy: { calificacionPromedio: 'desc' },
     })
-    return rows.map(this.mapear)
+    return rows.map(AnimeMapper.toDomain)
   }
 
   async upsert(data: Partial<Anime>): Promise<Anime> {
@@ -115,7 +88,7 @@ export class PrismaAnimeRepository implements IAnimeRepository {
       },
       update: payload,
     })
-    return this.mapear(raw)
+    return AnimeMapper.toDomain(raw)
   }
 
   async getRanking(limit: number): Promise<Anime[]> {
@@ -123,7 +96,7 @@ export class PrismaAnimeRepository implements IAnimeRepository {
       orderBy: [{ calificacionPromedio: 'desc' }, { totalResenas: 'desc' }],
       take: limit,
     })
-    return rows.map(this.mapear)
+    return rows.map(AnimeMapper.toDomain)
   }
 
   async getRankingTemporada(): Promise<Anime[]> {
@@ -132,7 +105,7 @@ export class PrismaAnimeRepository implements IAnimeRepository {
       orderBy: { calificacionPromedio: 'desc' },
       take: 50,
     })
-    return rows.map(this.mapear)
+    return rows.map(AnimeMapper.toDomain)
   }
   async getRankingMasVistos(limit: number): Promise<RankingItem[]> {
     type ListaGroupRow = { animeId: string; _count: { animeId: number } }
@@ -145,13 +118,13 @@ export class PrismaAnimeRepository implements IAnimeRepository {
     })
     const animeIds = rows.map((r: ListaGroupRow) => r.animeId)
     const animes = await prisma.anime.findMany({ where: { id: { in: animeIds } } })
-    const animeMap = new Map<string, any>(animes.map((a: any) => [a.id, a]))
+    const animeMap = new Map<string, PrismaAnime>(animes.map((a) => [a.id, a]))
     return rows
       .map((r: ListaGroupRow) => ({
-        anime: this.mapear(animeMap.get(r.animeId)!),
+        anime: AnimeMapper.toDomain(animeMap.get(r.animeId)!),
         count: r._count.animeId,
       }))
-      .filter((r: any) => r.anime)
+      .filter((r) => r.anime)
   }
 
   async getRankingMasGustados(limit: number): Promise<RankingItem[]> {
@@ -165,23 +138,23 @@ export class PrismaAnimeRepository implements IAnimeRepository {
     })
     const animeIds = rows.map((r: ListaGroupRow) => r.animeId)
     const animes = await prisma.anime.findMany({ where: { id: { in: animeIds } } })
-    const animeMap = new Map<string, any>(animes.map((a: any) => [a.id, a]))
+    const animeMap = new Map<string, PrismaAnime>(animes.map((a) => [a.id, a]))
     return rows
       .map((r: ListaGroupRow) => ({
-        anime: this.mapear(animeMap.get(r.animeId)!),
+        anime: AnimeMapper.toDomain(animeMap.get(r.animeId)!),
         count: r._count.animeId,
       }))
-      .filter((r: any) => r.anime)
+      .filter((r) => r.anime)
   }
 
   async enriquecerConCalificaciones(items: Array<{ externalId: string }>): Promise<void> {
     if (!items || items.length === 0) return
     const ids = items.map((a) => a.externalId)
     const dbAnimes = await prisma.anime.findMany({ where: { externalId: { in: ids as string[] } } })
-    const dbMap = new Map(dbAnimes.map((a: any) => [a.externalId, a.calificacionPromedio]))
+    const dbMap = new Map(dbAnimes.map((a) => [a.externalId, a.calificacionPromedio]))
     items.forEach((a) => {
       if (dbMap.has(a.externalId)) {
-        ;(a as any).calificacionPromedio = Number(dbMap.get(a.externalId))
+        Object.assign(a, { calificacionPromedio: Number(dbMap.get(a.externalId)) })
       }
     })
   }
@@ -189,7 +162,7 @@ export class PrismaAnimeRepository implements IAnimeRepository {
   async limpiarSinopsisTodas(): Promise<string[]> {
     const animes = await prisma.anime.findMany({ select: { externalId: true } })
     await prisma.anime.updateMany({ data: { sinopsis: null } })
-    return animes.map((a: any) => a.externalId).filter(Boolean) as string[]
+    return animes.map((a) => a.externalId).filter((id): id is string => Boolean(id))
   }
 
   async upsertFromJikan(

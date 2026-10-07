@@ -21,7 +21,7 @@ const ctrl = new BibliotecaController(
   container.animeDataService,
   container.animeCache,
   container.logrosUseCases,
-  container.eliminarDeLista,
+  container.eliminarDeLista
 )
 
 router.get('/:usuarioId', validateParams(paramsUsuarioIdSchema), ctrl.getLista)

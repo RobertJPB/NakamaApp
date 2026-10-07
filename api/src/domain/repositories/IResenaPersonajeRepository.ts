@@ -10,7 +10,10 @@ export interface ResenaPersonajeEntity {
 }
 
 export interface IResenaPersonajeRepository {
-  findByUsuarioYPersonaje(usuarioId: string, personajeId: string): Promise<ResenaPersonajeEntity | null>
+  findByUsuarioYPersonaje(
+    usuarioId: string,
+    personajeId: string
+  ): Promise<ResenaPersonajeEntity | null>
   crear(data: {
     usuarioId: string
     personajeId: string

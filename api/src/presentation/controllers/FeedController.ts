@@ -1,21 +1,34 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { ObtenerFeed } from "../../application/usecases/feed/ObtenerFeed";
-import { CrearPublicacionFeed } from "../../application/usecases/feed/FeedUseCases";
-import { EliminarResena } from "../../application/usecases/resena/EliminarResena";
-import { EliminarFeedResena } from "../../application/usecases/feed/FeedUseCases";
-import { EliminarPublicacionFeed } from "../../application/usecases/feed/FeedUseCases";
-import { ToggleLikeResena } from "../../application/usecases/resena/ToggleLikeResena";
-import { ToggleLikePublicacion } from "../../application/usecases/feed/FeedUseCases";
-import { IUsuarioRepository } from "../../domain/repositories/IUsuarioRepository";
-import { ObtenerComentarios } from "../../application/usecases/feed/FeedUseCases";
-import { ObtenerComentariosPaginados } from "../../application/usecases/feed/FeedUseCases";
-import { CrearComentario } from "../../application/usecases/feed/FeedUseCases";
-import { EliminarComentario } from "../../application/usecases/feed/FeedUseCases";
+import { ObtenerFeed } from '../../application/usecases/feed/ObtenerFeed'
+import { CrearPublicacionFeed } from '../../application/usecases/feed/FeedUseCases'
+import { EliminarResena } from '../../application/usecases/resena/EliminarResena'
+import { EliminarFeedResena } from '../../application/usecases/feed/FeedUseCases'
+import { EliminarPublicacionFeed } from '../../application/usecases/feed/FeedUseCases'
+import { ToggleLikeResena } from '../../application/usecases/resena/ToggleLikeResena'
+import { ToggleLikePublicacion } from '../../application/usecases/feed/FeedUseCases'
+import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
+import { ObtenerComentarios } from '../../application/usecases/feed/FeedUseCases'
+import { ObtenerComentariosPaginados } from '../../application/usecases/feed/FeedUseCases'
+import { CrearComentario } from '../../application/usecases/feed/FeedUseCases'
+import { EliminarComentario } from '../../application/usecases/feed/FeedUseCases'
 
 export class FeedController {
-  constructor(private obtenerFeed: ObtenerFeed, private crearPublicacionFeed: CrearPublicacionFeed, private eliminarResena: EliminarResena, private eliminarFeedResena: EliminarFeedResena, private eliminarPublicacionFeed: EliminarPublicacionFeed, private toggleLikeResena: ToggleLikeResena, private toggleLikePublicacion: ToggleLikePublicacion, private usuarioDataService: IUsuarioRepository, private obtenerComentarios: ObtenerComentarios, private obtenerComentariosPaginados: ObtenerComentariosPaginados, private crearComentario: CrearComentario, private eliminarComentario: EliminarComentario) {}
+  constructor(
+    private obtenerFeed: ObtenerFeed,
+    private crearPublicacionFeed: CrearPublicacionFeed,
+    private eliminarResena: EliminarResena,
+    private eliminarFeedResena: EliminarFeedResena,
+    private eliminarPublicacionFeed: EliminarPublicacionFeed,
+    private toggleLikeResena: ToggleLikeResena,
+    private toggleLikePublicacion: ToggleLikePublicacion,
+    private usuarioDataService: IUsuarioRepository,
+    private obtenerComentarios: ObtenerComentarios,
+    private obtenerComentariosPaginados: ObtenerComentariosPaginados,
+    private crearComentario: CrearComentario,
+    private eliminarComentario: EliminarComentario
+  ) {}
 
   getFeed = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
@@ -107,7 +120,13 @@ export class FeedController {
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
       const limit = Number(req.query.limit) || 20
       const blockedIds = req.userId ? await this.usuarioDataService.getBloqueados(req.userId) : []
-      const resultado = await this.obtenerComentariosPaginados.execute(tipo, id, cursor, limit, blockedIds)
+      const resultado = await this.obtenerComentariosPaginados.execute(
+        tipo,
+        id,
+        cursor,
+        limit,
+        blockedIds
+      )
       res.json(resultado)
     } catch (err) {
       next(err)

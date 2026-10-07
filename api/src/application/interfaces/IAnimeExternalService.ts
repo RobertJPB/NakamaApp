@@ -21,18 +21,18 @@ export interface IAnimeExternalService {
     perPage?: number
   ): Promise<{
     pageInfo?: { total: number; currentPage: number; lastPage: number }
-    mangas: any[]
+    mangas: Partial<Anime>[]
   }>
 
   obtenerDetalle(externalId: string): Promise<{
     anime: Partial<Anime>
     generos?: string[]
-    personajes: any[]
+    personajes: import('../../infrastructure/external/kitsu/KitsuTypes').PersonajeAnimeType[]
   }>
   obtenerDetalleManga(externalId: string): Promise<{
-    manga: any
+    anime: Partial<Anime>
     generos?: string[]
-    personajes: any[]
+    personajes: import('../../infrastructure/external/kitsu/KitsuTypes').PersonajeAnimeType[]
   }>
   obtenerPopulares(
     pagina?: number,
@@ -45,6 +45,6 @@ export interface IAnimeExternalService {
   ): Promise<Partial<Anime>[]>
 
   obtenerEnEmision(pagina?: number, perPage?: number): Promise<Partial<Anime>[]>
-  
-  buscarPersonajes(busqueda: string): Promise<any[]>
+
+  buscarPersonajes(busqueda: string): Promise<import('../../infrastructure/external/kitsu/KitsuTypes').PersonajeAnimeType[]>
 }

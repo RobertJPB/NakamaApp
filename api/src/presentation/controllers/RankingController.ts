@@ -2,7 +2,7 @@ import { logger } from '../../utils/logger'
 import { Request, Response, NextFunction } from 'express'
 import fs from 'fs'
 import path from 'path'
-import { ObtenerRanking } from "../../application/usecases/ranking/ObtenerRanking";
+import { ObtenerRanking } from '../../application/usecases/ranking/ObtenerRanking'
 
 export class RankingController {
   constructor(private obtenerRanking: ObtenerRanking) {}

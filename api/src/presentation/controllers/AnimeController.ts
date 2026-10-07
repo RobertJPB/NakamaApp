@@ -2,13 +2,19 @@ import { Request, Response, NextFunction } from 'express'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
 import { Anime } from '../../domain/entities/Anime'
 
-import { BuscarAnimes } from "../../application/usecases/anime/BuscarAnimes";
-import { IAnimeRepository } from "../../domain/repositories/IAnimeRepository";
-import { ObtenerDetalleAnime } from "../../application/usecases/anime/ObtenerDetalleAnime";
-import { IAnimeExternalService } from "../../application/interfaces/IAnimeExternalService";
-import { ICache } from "../../domain/cache/ICache";
+import { BuscarAnimes } from '../../application/usecases/anime/BuscarAnimes'
+import { IAnimeRepository } from '../../domain/repositories/IAnimeRepository'
+import { ObtenerDetalleAnime } from '../../application/usecases/anime/ObtenerDetalleAnime'
+import { IAnimeExternalService } from '../../application/interfaces/IAnimeExternalService'
+import { ICache } from '../../domain/cache/ICache'
 export class AnimeController {
-  constructor(private buscarAnimes: BuscarAnimes, private animeDataService: IAnimeRepository, private obtenerDetalleAnime: ObtenerDetalleAnime, private animeService: IAnimeExternalService, private animeCache: ICache<any>) {}
+  constructor(
+    private buscarAnimes: BuscarAnimes,
+    private animeDataService: IAnimeRepository,
+    private obtenerDetalleAnime: ObtenerDetalleAnime,
+    private animeService: IAnimeExternalService,
+    private animeCache: ICache<any>
+  ) {}
 
   buscar = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -185,7 +191,18 @@ export class AnimeController {
     }
   }
   jikanScheduleByDay = async (req: Request, res: Response, _next: NextFunction) => {
-    const FALLBACK: Record<string, Array<{ mal_id: number; title: string; images: { jpg: { image_url: string } }; score: number; broadcast: { time: string }; genres: Array<{ name: string }>; synopsis: string }>> = {
+    const FALLBACK: Record<
+      string,
+      Array<{
+        mal_id: number
+        title: string
+        images: { jpg: { image_url: string } }
+        score: number
+        broadcast: { time: string }
+        genres: Array<{ name: string }>
+        synopsis: string
+      }>
+    > = {
       monday: [
         {
           mal_id: 21,

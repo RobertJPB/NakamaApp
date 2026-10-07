@@ -133,7 +133,12 @@ export const actualizarBibliotecaMangaSchema = z.object({
 
 export const plantillaSchema = z.object({
   nombre: z.string().min(1),
-  configuracion: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()])).optional(),
+  configuracion: z
+    .record(
+      z.string(),
+      z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()])
+    )
+    .optional(),
 })
 
 export const adminMerchandisingSchema = z.object({
@@ -183,14 +188,24 @@ export const expulsarMiembroSchema = z.preprocess(
   z.object({ banear: z.boolean().optional() })
 )
 export const checkoutSchema = z.object({ planId: z.string().optional() })
-export const dispositivoSchema = z.object({ fcmToken: z.string().min(1), plataforma: z.string().optional(), modelo: z.string().optional() })
+export const dispositivoSchema = z.object({
+  fcmToken: z.string().min(1),
+  plataforma: z.string().optional(),
+  modelo: z.string().optional(),
+})
 export const paramsMangaIdSchema = z.object({ mangaId: z.string().min(1) })
 export const paramsPersonajeIdSchema = z.object({ personajeId: z.string().min(1) })
 export const crearResenaPersonajeSchema = z.object({
   nombre: z.string().max(100).optional(),
   animeId: z.string().optional(),
-  calificacion: z.number().min(1, 'La calificación debe ser al menos 1').max(10, 'La calificación debe ser como máximo 10'),
-  contenido: z.string().min(1, 'El contenido no puede estar vacío').max(3000, 'El contenido excede los 3000 caracteres'),
+  calificacion: z
+    .number()
+    .min(1, 'La calificación debe ser al menos 1')
+    .max(10, 'La calificación debe ser como máximo 10'),
+  contenido: z
+    .string()
+    .min(1, 'El contenido no puede estar vacío')
+    .max(3000, 'El contenido excede los 3000 caracteres'),
   contieneSpoiler: z.boolean().optional(),
 })
 export const paramsColeccionAnimeParamsSchema = z.object({
@@ -208,7 +223,12 @@ export const paramsFeedComentarioSchema = z.object({
 })
 export const crearColumnaSchema = z.object({
   nombre: z.string().min(1).max(100),
-  filtro: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()])).optional(),
+  filtro: z
+    .record(
+      z.string(),
+      z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()])
+    )
+    .optional(),
 })
 export const aceptarInviteSchema = z.object({
   columnaId: z.string().uuid('El ID de columna debe ser un UUID válido'),
@@ -217,5 +237,3 @@ export const toggleRecordatorioSchema = z.object({
   animeId: z.string().min(1),
   episodio: z.number().min(1).optional(),
 })
-
-

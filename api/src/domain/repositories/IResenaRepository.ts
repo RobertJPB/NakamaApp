@@ -13,7 +13,7 @@ export interface IResenaRepository {
     cursor: string | null,
     limit: number,
     blockedIds?: string[]
-  ): Promise<Record<string, any>[]>
+  ): Promise<Record<string, unknown>[]>
 
   findRecientes(limit: number): Promise<ResenaFeedDTO[]>
   buscar(q: string): Promise<ResenaFeedDTO[]>

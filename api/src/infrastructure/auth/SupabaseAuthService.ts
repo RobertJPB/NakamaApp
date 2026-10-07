@@ -19,8 +19,12 @@ export class SupabaseAuthService implements IAuthService {
 
   async deleteUser(userId: string): Promise<void> {
     if (!this.supabaseAdmin) {
-      logger.error('SUPABASE_SERVICE_ROLE_KEY no está configurado: no se puede eliminar el usuario de Auth.')
-      throw new Error('SUPABASE_SERVICE_ROLE_KEY no configurado: no se puede eliminar la cuenta de Auth')
+      logger.error(
+        'SUPABASE_SERVICE_ROLE_KEY no está configurado: no se puede eliminar el usuario de Auth.'
+      )
+      throw new Error(
+        'SUPABASE_SERVICE_ROLE_KEY no configurado: no se puede eliminar la cuenta de Auth'
+      )
     }
 
     const { error } = await this.supabaseAdmin.auth.admin.deleteUser(userId)

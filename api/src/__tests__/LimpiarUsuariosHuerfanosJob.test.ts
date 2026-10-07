@@ -91,4 +91,3 @@ describe('LimpiarUsuariosHuerfanosJob', () => {
     expect(prisma.usuario.delete).toHaveBeenCalledTimes(2)
   })
 })
-

@@ -14,7 +14,7 @@ export class KitsuService implements IAnimeExternalService {
     return this.animeFetcher.buscarAnimes(busqueda, pagina, perPage)
   }
 
-  async obtenerDetalle(externalId: string) {
+  async obtenerDetalle(externalId: string): Promise<{ anime: Partial<import('../../../domain/entities/Anime').Anime>; generos?: string[]; personajes: import('./KitsuTypes').PersonajeAnimeType[] }> {
     return this.animeFetcher.obtenerDetalle(externalId)
   }
 
@@ -22,7 +22,7 @@ export class KitsuService implements IAnimeExternalService {
     return this.mangaFetcher.buscarMangas(busqueda, pagina, perPage)
   }
 
-  async obtenerDetalleManga(externalId: string) {
+  async obtenerDetalleManga(externalId: string): Promise<{ anime: Partial<import('../../../domain/entities/Anime').Anime>; generos?: string[]; personajes: import('./KitsuTypes').PersonajeAnimeType[] }> {
     return this.mangaFetcher.obtenerDetalleManga(externalId)
   }
 

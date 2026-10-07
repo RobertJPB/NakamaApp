@@ -142,7 +142,9 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
       include: { anime: { select: { id: true, titulo: true, imagenUrl: true, externalId: true } } },
     })
 
-    const mapToDTO = (item: any): import('../../domain/repositories/IEstadisticasRepository').AnimeEstadisticaDTO => ({
+    const mapToDTO = (
+      item: any
+    ): import('../../domain/repositories/IEstadisticasRepository').AnimeEstadisticaDTO => ({
       id: item.anime?.id || item.animeId,
       titulo: item.anime?.titulo || 'Desconocido',
       imagenUrl: item.anime?.imagenUrl,

@@ -3,7 +3,7 @@ import { logger } from '../../../config/logger'
 import { KitsuResource, KitsuPaginatedResponse } from './KitsuTypes'
 
 export class KitsuCharactersFetcher {
-  async buscarPersonajes(busqueda: string) {
+  async buscarPersonajes(busqueda: string): Promise<import('./KitsuTypes').PersonajeAnimeType[]> {
     try {
       // Acotar la búsqueda para evitar URLs gigantes y errores 414/400 de Kitsu en móvil
       busqueda = busqueda.slice(0, 80).trim()
@@ -174,7 +174,7 @@ export class KitsuCharactersFetcher {
             })
             .map((c: KitsuResource) => {
               let name = c.attributes?.canonicalName || c.attributes?.name || 'Desconocido'
-              if (name.includes(',')) {
+              if (name && name.includes(',')) {
                 name = name
                   .split(',')
                   .map((s: string) => s.trim())
@@ -218,13 +218,24 @@ export class KitsuCharactersFetcher {
                       const shikiChars = shikiData
                         .filter(
                           (r: Record<string, unknown>) =>
-                            ((r.roles as string[])?.includes('Main') || (r.roles as string[])?.includes('Supporting')) &&
-                            (r.character as Record<string, any>)?.image?.original
+                            ((r.roles as string[])?.includes('Main') ||
+                              (r.roles as string[])?.includes('Supporting')) &&
+                            (
+                              r.character as {
+                                id: number
+                                name?: string
+                                image?: { original?: string }
+                              }
+                            )?.image?.original
                         )
                         .slice(0, 300)
 
                       shikiChars.forEach((r: Record<string, unknown>) => {
-                        const charData = r.character as Record<string, any>
+                        const charData = r.character as {
+                          id: number
+                          name?: string
+                          image?: { original?: string }
+                        }
                         const rawName: string = charData.name || 'Desconocido'
                         const nombre = rawName.includes(',')
                           ? rawName
@@ -238,10 +249,13 @@ export class KitsuCharactersFetcher {
                           attributes: {
                             canonicalName: nombre,
                             image: {
-                              original: `https://shikimori.one${charData.image.original}`,
+                              original:
+                                charData.image && charData.image.original
+                                  ? `https://shikimori.one${charData.image.original}`
+                                  : undefined,
                             },
                           },
-                        })
+                        } as import('./KitsuTypes').KitsuResource)
                       })
                     }
                   }
@@ -257,13 +271,13 @@ export class KitsuCharactersFetcher {
       }
 
       // Consolidar todos los resultados de búsqueda de personajes por nombre
-      const map = new Map<string, Record<string, unknown>>()
+      const map = new Map<string, import('./KitsuTypes').PersonajeAnimeType>()
       const nombresVistos = new Set<string>()
 
-      const addChar = (c: KitsuResource | Record<string, any>) => {
+      const addChar = (c: Partial<import('./KitsuTypes').KitsuResource>) => {
         if (!c?.attributes?.image) return
         let name = c.attributes?.canonicalName || c.attributes?.name || 'Desconocido'
-        if (name.includes(',')) {
+        if (name && name.includes(',')) {
           name = name
             .split(',')
             .map((s: string) => s.trim())
@@ -271,7 +285,7 @@ export class KitsuCharactersFetcher {
             .join(' ')
         }
 
-        const lowerName = name.toLowerCase()
+        const lowerName = (name || '').toLowerCase()
         if (nombresVistos.has(lowerName)) return
         nombresVistos.add(lowerName)
 
@@ -280,8 +294,9 @@ export class KitsuCharactersFetcher {
           map.set(id, {
             id,
             nombre: name,
-            imagenUrl: c.attributes.image.original || c.attributes.image.large || null,
-            animeTitulo: null,
+            imagenUrl:
+              (c.attributes?.image as { original?: string; large?: string })?.original || (c.attributes?.image as { original?: string; large?: string })?.large || null,
+            
           })
         }
       }
@@ -302,26 +317,34 @@ export class KitsuCharactersFetcher {
             `https://api.jikan.moe/v4/characters?q=${encodeURIComponent(busqueda)}&order_by=favorites&sort=desc&limit=20`
           )
           if (jikanSearchRes.ok) {
-            const jikanData = (await jikanSearchRes.json()) as Record<string, unknown>
-            ;(jikanData.data as Record<string, any>[] || []).forEach((entry: Record<string, any>) => {
-              if (entry.images?.webp?.image_url || entry.images?.jpg?.image_url) {
-                const rawName: string = entry.name || 'Desconocido'
-                const nombre = rawName.includes(',')
-                  ? rawName
-                      .split(',')
-                      .map((s: string) => s.trim())
-                      .reverse()
-                      .join(' ')
-                  : rawName
-                const id = entry.mal_id.toString()
-                map.set(id, {
-                  id,
-                  nombre,
-                  imagenUrl: entry.images?.webp?.image_url || entry.images?.jpg?.image_url,
-                  animeTitulo: null,
-                })
+            const jikanData = (await jikanSearchRes.json()) as {
+              data?: Array<{
+                mal_id: number
+                name?: string
+                images?: { webp?: { image_url: string }; jpg?: { image_url: string } }
+              }>
+            }
+            ;(jikanData.data || []).forEach(
+              (entry: NonNullable<NonNullable<(typeof jikanData)['data']>[0]>) => {
+                if (entry.images?.webp?.image_url || entry.images?.jpg?.image_url) {
+                  const rawName: string = entry.name || 'Desconocido'
+                  const nombre = rawName.includes(',')
+                    ? rawName
+                        .split(',')
+                        .map((s: string) => s.trim())
+                        .reverse()
+                        .join(' ')
+                    : rawName
+                  const id = entry.mal_id.toString()
+                  map.set(id, {
+                    id,
+                    nombre,
+                    imagenUrl: entry.images?.webp?.image_url || entry.images?.jpg?.image_url,
+                    
+                  })
+                }
               }
-            })
+            )
           }
         } catch (err) {
           logger.error({ err }, 'General Jikan character search fallback error:')

@@ -19,21 +19,26 @@ export class LogrosUseCases {
 
     // 2. Comprobar si el usuario ya lo tiene
     const logrosAdquiridosRaw = await this.logroRepository.obtenerLogrosAsignados(usuarioId)
-    const logrosAdquiridos = logrosAdquiridosRaw.map(lu => ({
+    const logrosAdquiridos = logrosAdquiridosRaw.map((lu) => ({
       id: lu.id,
       logroId: lu.logroId,
       usuarioId: lu.usuarioId,
-      desbloqueadoEn: lu.desbloqueadoEn
+      desbloqueadoEn: lu.desbloqueadoEn,
     }))
 
     const usuarioLogros = new UsuarioLogros(usuarioId, logrosAdquiridos)
     const metricas = this.logroRepository.obtenerMetricasUsuario(usuarioId)
 
-    if (await usuarioLogros.puedeDesbloquear({ id: logro.id, nombre: logro.nombre, condicion: logro.condicion }, metricas)) {
+    if (
+      await usuarioLogros.puedeDesbloquear(
+        { id: logro.id, nombre: logro.nombre, condicion: logro.condicion },
+        metricas
+      )
+    ) {
       await this.logroRepository.otorgarLogro(usuarioId, logro.id)
       return logro
     }
-    
+
     return null
   }
 }

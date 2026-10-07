@@ -1,1 +1,1 @@
-global.WebSocket = class WebSocket {} as any;
+global.WebSocket = class WebSocket {} as any

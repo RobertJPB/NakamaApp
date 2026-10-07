@@ -27,12 +27,26 @@ export interface MerchandisingUpdateDTO extends Partial<MerchandisingCreateDTO> 
 }
 
 export interface IMerchandisingRepository {
-  buscar(q: string, categoria: string, anime: string, skip: number, take: number): Promise<MerchandisingItemEntity[]>
+  buscar(
+    q: string,
+    categoria: string,
+    anime: string,
+    skip: number,
+    take: number
+  ): Promise<MerchandisingItemEntity[]>
   contar(q: string, categoria: string, anime: string): Promise<number>
   findByUrl(url: string): Promise<MerchandisingItemEntity | null>
   create(data: MerchandisingCreateDTO): Promise<MerchandisingItemEntity>
   update(id: string, data: MerchandisingUpdateDTO): Promise<MerchandisingItemEntity>
   delete(id: string): Promise<void>
-  findPorAnime(animeTitulo: string, categoria?: string, limit?: number): Promise<MerchandisingItemEntity[]>
-  findTendencias(): Promise<{ figuras: MerchandisingItemEntity[]; mangas: MerchandisingItemEntity[]; ropa: MerchandisingItemEntity[] }>
+  findPorAnime(
+    animeTitulo: string,
+    categoria?: string,
+    limit?: number
+  ): Promise<MerchandisingItemEntity[]>
+  findTendencias(): Promise<{
+    figuras: MerchandisingItemEntity[]
+    mangas: MerchandisingItemEntity[]
+    ropa: MerchandisingItemEntity[]
+  }>
 }

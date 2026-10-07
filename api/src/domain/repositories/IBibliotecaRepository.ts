@@ -18,7 +18,9 @@ export interface ColumnaDTO {
 }
 
 export interface IBibliotecaRepository {
-  obtenerLista(targetUserId: string): Promise<{ usuarioId: string; lista: BibliotecaListaItemDTO[] }>
+  obtenerLista(
+    targetUserId: string
+  ): Promise<{ usuarioId: string; lista: BibliotecaListaItemDTO[] }>
   obtenerColumnas(targetUserId: string): Promise<{ usuarioId: string; columnas: ColumnaDTO[] }>
   guardarColumna(columnaId: string, usuarioId: string): Promise<void>
   quitarColumnaGuardada(columnaId: string, usuarioId: string): Promise<void>

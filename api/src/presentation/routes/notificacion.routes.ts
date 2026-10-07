@@ -6,7 +6,12 @@ import { validate, validateParams } from '../middlewares/validate.middleware'
 import { emptySchema, paramsIdSchema } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new NotificacionController(container.usuarioDataService, container.listarNotificaciones, container.marcarTodasLeidas, container.marcarLeida)
+const ctrl = new NotificacionController(
+  container.usuarioDataService,
+  container.listarNotificaciones,
+  container.marcarTodasLeidas,
+  container.marcarLeida
+)
 
 router.get('/', authMiddleware, ctrl.listar)
 router.put('/leer-todo', authMiddleware, validate(emptySchema), ctrl.marcarTodasLeidas)

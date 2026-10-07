@@ -3,20 +3,29 @@ import { UsuarioController } from '../UsuarioController'
 
 describe('UsuarioController', () => {
   let controller: UsuarioController
-  let req: any
-  let _res: any
+  let req: import('express').Request
+  let _res: import('express').Response
 
   beforeEach(() => {
-    controller = new UsuarioController({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any)
+    controller = new UsuarioController(
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never
+    )
     req = {
       user: { id: 'user-123' },
       body: {},
       params: {},
-    }
+    } as unknown as import('express').Request
     _res = {
       status: vi.fn().mockReturnThis(),
       json: vi.fn(),
-    }
+    } as unknown as import('express').Response
   })
 
   it('debería rechazar actualización sin cuerpo válido', async () => {

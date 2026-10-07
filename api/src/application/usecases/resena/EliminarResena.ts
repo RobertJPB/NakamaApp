@@ -23,10 +23,19 @@ export class EliminarResena implements IUseCase<EliminarResenaInput, void> {
       contenido: resenaData.contenido || undefined,
       contieneSpoiler: resenaData.contieneSpoiler,
       esPublica: resenaData.esPublica,
-      fechaVisto: typeof resenaData.fechaVisto === 'string' ? new Date(resenaData.fechaVisto) : resenaData.fechaVisto,
+      fechaVisto:
+        typeof resenaData.fechaVisto === 'string'
+          ? new Date(resenaData.fechaVisto)
+          : resenaData.fechaVisto,
       etiquetas: resenaData.etiquetas,
-      creadoEn: typeof resenaData.creadoEn === 'string' ? new Date(resenaData.creadoEn) : resenaData.creadoEn,
-      editadoEn: typeof resenaData.editadoEn === 'string' ? new Date(resenaData.editadoEn) : resenaData.editadoEn,
+      creadoEn:
+        typeof resenaData.creadoEn === 'string'
+          ? new Date(resenaData.creadoEn)
+          : resenaData.creadoEn,
+      editadoEn:
+        typeof resenaData.editadoEn === 'string'
+          ? new Date(resenaData.editadoEn)
+          : resenaData.editadoEn,
     })
 
     if (!resenaEntity.puedeSerEliminadaPor(input.usuarioId)) {

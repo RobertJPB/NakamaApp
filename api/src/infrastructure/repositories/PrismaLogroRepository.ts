@@ -1,10 +1,11 @@
 import { PrismaClient } from '@prisma/client'
-import { ILogroRepository } from '../../domain/repositories/ILogroRepository'
+import { ILogroRepository, LogroDTO } from '../../domain/repositories/ILogroRepository'
+import { LogroAsignadoProps, LogroDefinicionProps, IMetricasUsuario } from '../../domain/entities/UsuarioLogros'
+import { LogroMapper } from '../mappers/LogroMapper'
 
 export class PrismaLogroRepository implements ILogroRepository {
   constructor(private prisma: PrismaClient) {}
-
-  async obtenerLogrosUsuario(usuarioId: string): Promise<import('../../domain/repositories/ILogroRepository').LogroDTO[]> {
+  async obtenerLogrosUsuario(usuarioId: string): Promise<LogroDTO[]> {
     const todosLosLogros = await this.prisma.logro.findMany({
       orderBy: { creadoEn: 'asc' },
     })
@@ -15,38 +16,25 @@ export class PrismaLogroRepository implements ILogroRepository {
 
     const obtenidosIds = new Set(logrosUsuario.map((ul) => ul.logroId))
 
-    return todosLosLogros.map((logro) => ({
-      id: logro.id,
-      nombre: logro.nombre,
-      condicion: logro.condicion || '',
-      descripcion: logro.descripcion,
-      imagenUrl: logro.imagenUrl,
-      creadoEn: logro.creadoEn,
-      desbloqueado: obtenidosIds.has(logro.id),
-      obtenidoEn: logrosUsuario.find((ul) => ul.logroId === logro.id)?.obtenidoEn || null,
-    }))
+    return todosLosLogros.map((logro) => {
+      const usuarioLogro = logrosUsuario.find((ul) => ul.logroId === logro.id)
+      return LogroMapper.toDTO(logro, usuarioLogro, obtenidosIds.has(logro.id))
+    })
   }
 
-  async obtenerLogrosAsignados(usuarioId: string): Promise<import('../../domain/entities/UsuarioLogros').LogroAsignadoProps[]> {
+  async obtenerLogrosAsignados(
+    usuarioId: string
+  ): Promise<LogroAsignadoProps[]> {
     const logrosUsuario = await this.prisma.usuarioLogro.findMany({
       where: { usuarioId },
     })
 
-    return logrosUsuario.map(ul => ({
-      id: ul.logroId, 
-      logroId: ul.logroId,
-      usuarioId: ul.usuarioId,
-      desbloqueadoEn: ul.obtenidoEn,
-    }))
+    return logrosUsuario.map(LogroMapper.toAsignadoProps)
   }
 
-  async obtenerTodosLosLogros(): Promise<import('../../domain/entities/UsuarioLogros').LogroDefinicionProps[]> {
+  async obtenerTodosLosLogros(): Promise<LogroDefinicionProps[]> {
     const todos = await this.prisma.logro.findMany()
-    return todos.map(l => ({
-      id: l.id,
-      nombre: l.nombre,
-      condicion: l.condicion || '',
-    }))
+    return todos.map(LogroMapper.toDefinicionProps)
   }
 
   async otorgarLogro(usuarioId: string, logroId: string): Promise<void> {
@@ -58,21 +46,32 @@ export class PrismaLogroRepository implements ILogroRepository {
     }
   }
 
-  obtenerMetricasUsuario(usuarioId: string): import('../../domain/entities/UsuarioLogros').IMetricasUsuario {
+  obtenerMetricasUsuario(
+    usuarioId: string
+  ): IMetricasUsuario {
     return {
       totalAnimes: async () => this.prisma.listaUsuario.count({ where: { usuarioId } }),
-      totalCompletados: async () => this.prisma.listaUsuario.count({ where: { usuarioId, estados: { has: 'Completado' } } }),
-      totalAbandonados: async () => this.prisma.listaUsuario.count({ where: { usuarioId, estados: { has: 'Abandonado' } } }),
-      totalViendo: async () => this.prisma.listaUsuario.count({ where: { usuarioId, estados: { has: 'Viendo' } } }),
-      totalPeliculas: async () => this.prisma.listaUsuario.count({ where: { usuarioId, anime: { tipo: 'Movie' } } }),
+      totalCompletados: async () =>
+        this.prisma.listaUsuario.count({ where: { usuarioId, estados: { has: 'Completado' } } }),
+      totalAbandonados: async () =>
+        this.prisma.listaUsuario.count({ where: { usuarioId, estados: { has: 'Abandonado' } } }),
+      totalViendo: async () =>
+        this.prisma.listaUsuario.count({ where: { usuarioId, estados: { has: 'Viendo' } } }),
+      totalPeliculas: async () =>
+        this.prisma.listaUsuario.count({ where: { usuarioId, anime: { tipo: 'Movie' } } }),
       totalMangas: async () => this.prisma.listaUsuarioManga.count({ where: { usuarioId } }),
       totalResenas: async () => this.prisma.resena.count({ where: { usuarioId } }),
-      totalResenasBajas: async () => this.prisma.resena.count({ where: { usuarioId, calificacion: { lt: 4 } } }),
-      totalResenasAltas: async () => this.prisma.resena.count({ where: { usuarioId, calificacion: 10 } }),
+      totalResenasBajas: async () =>
+        this.prisma.resena.count({ where: { usuarioId, calificacion: { lt: 4 } } }),
+      totalResenasAltas: async () =>
+        this.prisma.resena.count({ where: { usuarioId, calificacion: 10 } }),
       totalSeguidores: async () => this.prisma.seguidor.count({ where: { seguidoId: usuarioId } }),
       totalComunidades: async () => this.prisma.miembro.count({ where: { usuarioId } }),
       totalGenerosDistintos: async () => {
-        const animeIds = await this.prisma.listaUsuario.findMany({ where: { usuarioId }, select: { animeId: true } })
+        const animeIds = await this.prisma.listaUsuario.findMany({
+          where: { usuarioId },
+          select: { animeId: true },
+        })
         if (animeIds.length === 0) return 0
         const generos = await this.prisma.animeGenero.findMany({
           where: { animeId: { in: animeIds.map((a) => a.animeId) } },
@@ -85,19 +84,21 @@ export class PrismaLogroRepository implements ILogroRepository {
         const sieteDiasAtras = new Date()
         sieteDiasAtras.setDate(sieteDiasAtras.getDate() - 7)
         return this.prisma.listaUsuario.count({
-          where: { usuarioId, estados: { has: 'Completado' }, actualizadoEn: { gte: sieteDiasAtras } },
+          where: {
+            usuarioId,
+            estados: { has: 'Completado' },
+            actualizadoEn: { gte: sieteDiasAtras },
+          },
         })
-      }
+      },
     }
   }
 
-  async obtenerLogroPorCondicion(condicion: string): Promise<import('../../domain/entities/UsuarioLogros').LogroDefinicionProps | null> {
+  async obtenerLogroPorCondicion(
+    condicion: string
+  ): Promise<LogroDefinicionProps | null> {
     const l = await this.prisma.logro.findFirst({ where: { condicion } })
     if (!l) return null
-    return {
-      id: l.id,
-      nombre: l.nombre,
-      condicion: l.condicion || '',
-    }
+    return LogroMapper.toDefinicionProps(l)
   }
 }

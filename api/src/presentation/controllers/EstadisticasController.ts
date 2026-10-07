@@ -14,7 +14,10 @@ export class EstadisticasController {
       res.json(estadisticas)
     } catch (error: any) {
       logger.error({ err: error }, 'Estadisticas Error:')
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Error desconocido', stack: error instanceof Error ? error.stack : undefined })
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Error desconocido',
+        stack: error instanceof Error ? error.stack : undefined,
+      })
     }
   }
 }

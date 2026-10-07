@@ -80,27 +80,29 @@ import { ResolverReporte } from '../../application/usecases/reporte/ResolverRepo
 
 export const container = {
   animeCache: services.animeCache,
-  checkHealth: async () => { await prisma.$queryRaw`SELECT 1` },
+  checkHealth: async () => {
+    await prisma.$queryRaw`SELECT 1`
+  },
 
   // ── Repositorios expuestos directamente ─────────────────────────────────────
-  listaMangaDataService:    repos.listaMangaRepo,
-  comunidadDataService:     repos.comunidadRepo,
-  coleccionDataService:     repos.coleccionRepo,
-  animeDataService:         repos.animeRepo,
-  noticiaDataService:       repos.noticiaRepo,
-  plantillaDataService:     repos.plantillaRepo,
-  usuarioDataService:       repos.usuarioRepo,
-  estadisticasDataService:  repos.estadisticasRepo,
-  resenaDataService:        repos.resenaRepo,
-  recordatorioDataService:  repos.recordatorioRepo,
-  reporteDataService:       repos.reporteRepo,
+  listaMangaDataService: repos.listaMangaRepo,
+  comunidadDataService: repos.comunidadRepo,
+  coleccionDataService: repos.coleccionRepo,
+  animeDataService: repos.animeRepo,
+  noticiaDataService: repos.noticiaRepo,
+  plantillaDataService: repos.plantillaRepo,
+  usuarioDataService: repos.usuarioRepo,
+  estadisticasDataService: repos.estadisticasRepo,
+  resenaDataService: repos.resenaRepo,
+  recordatorioDataService: repos.recordatorioRepo,
+  reporteDataService: repos.reporteRepo,
   merchandisingDataService: repos.merchandisingRepo,
-  notificacionDataService:  repos.notificacionRepo,
-  bibliotecaRepo:           repos.bibliotecaRepo,
+  notificacionDataService: repos.notificacionRepo,
+  bibliotecaRepo: repos.bibliotecaRepo,
 
   // ── Servicios ────────────────────────────────────────────────────────────────
-  animeService:          services.animeService,
-  emailService:          services.emailService,
+  animeService: services.animeService,
+  emailService: services.emailService,
   recordatorioController: services.recordatorioController,
 
   // ── Anime ────────────────────────────────────────────────────────────────────
@@ -115,72 +117,87 @@ export const container = {
   obtenerRanking: new ObtenerRanking(repos.animeRepo),
 
   // ── Usuario ──────────────────────────────────────────────────────────────────
-  registrarUsuario:            new RegistrarUsuario(repos.usuarioRepo),
-  actualizarPerfil:            new ActualizarPerfil(repos.usuarioRepo),
-  eliminarCuenta:              new EliminarCuenta(repos.usuarioRepo, services.stripeService, services.supabaseAuthService),
-  toggleSeguir:                new ToggleSeguir(repos.usuarioRepo),
-  bloquearUsuario:             new BloquearUsuario(repos.usuarioRepo),
-  desbloquearUsuario:          new DesbloquearUsuario(repos.usuarioRepo),
-  listarBloqueados:            new ListarBloqueados(repos.usuarioRepo),
-  comprobarBloqueo:            new ComprobarBloqueo(repos.usuarioRepo),
-  obtenerEstadisticasUsuario:  new ObtenerEstadisticasUsuario(repos.estadisticasRepo, repos.usuarioRepo),
+  registrarUsuario: new RegistrarUsuario(repos.usuarioRepo),
+  actualizarPerfil: new ActualizarPerfil(repos.usuarioRepo),
+  eliminarCuenta: new EliminarCuenta(
+    repos.usuarioRepo,
+    services.stripeService,
+    services.supabaseAuthService
+  ),
+  toggleSeguir: new ToggleSeguir(repos.usuarioRepo),
+  bloquearUsuario: new BloquearUsuario(repos.usuarioRepo),
+  desbloquearUsuario: new DesbloquearUsuario(repos.usuarioRepo),
+  listarBloqueados: new ListarBloqueados(repos.usuarioRepo),
+  comprobarBloqueo: new ComprobarBloqueo(repos.usuarioRepo),
+  obtenerEstadisticasUsuario: new ObtenerEstadisticasUsuario(
+    repos.estadisticasRepo,
+    repos.usuarioRepo
+  ),
 
   // ── Biblioteca ───────────────────────────────────────────────────────────────
   // Pass-through use-cases replaced by direct repo access in controller
-  agregarALista:   new AgregarALista(repos.listaRepo, new LogrosUseCases(repos.logroRepo)),
+  agregarALista: new AgregarALista(repos.listaRepo, new LogrosUseCases(repos.logroRepo)),
   eliminarDeLista: new EliminarDeLista(repos.listaRepo),
 
   // ── Reseñas ──────────────────────────────────────────────────────────────────
-  crearResena:              new CrearResena(repos.resenaRepo, services.feedCache, services.animeCache, new LogrosUseCases(repos.logroRepo)),
-  editarResena:             new EditarResena(repos.resenaRepo),
-  eliminarResena:           new EliminarResena(repos.resenaRepo),
-  toggleLikeResena:         new ToggleLikeResena(repos.resenaRepo),
+  crearResena: new CrearResena(
+    repos.resenaRepo,
+    services.feedCache,
+    services.animeCache,
+    new LogrosUseCases(repos.logroRepo)
+  ),
+  editarResena: new EditarResena(repos.resenaRepo),
+  eliminarResena: new EliminarResena(repos.resenaRepo),
+  toggleLikeResena: new ToggleLikeResena(repos.resenaRepo),
 
-  crearResenaPersonaje:     new CrearResenaPersonaje(repos.resenaPersonajeRepo),
+  crearResenaPersonaje: new CrearResenaPersonaje(repos.resenaPersonajeRepo),
 
   // ── Feed ─────────────────────────────────────────────────────────────────────
-  obtenerFeed:                 new ObtenerFeed(repos.usuarioRepo, repos.resenaRepo, services.feedCache),
-  crearPublicacionFeed:        new CrearPublicacionFeed(repos.feedRepo, services.feedCache),
-  eliminarPublicacionFeed:     new EliminarPublicacionFeed(repos.feedRepo),
-  eliminarFeedResena:          new EliminarFeedResena(repos.feedRepo),
-  toggleLikePublicacion:       new ToggleLikePublicacion(repos.feedRepo),
-  obtenerComentarios:          new ObtenerComentarios(repos.feedRepo),
-  crearComentario:             new CrearComentario(repos.feedRepo),
-  eliminarComentario:          new EliminarComentario(repos.feedRepo),
+  obtenerFeed: new ObtenerFeed(repos.usuarioRepo, repos.resenaRepo, services.feedCache),
+  crearPublicacionFeed: new CrearPublicacionFeed(repos.feedRepo, services.feedCache),
+  eliminarPublicacionFeed: new EliminarPublicacionFeed(repos.feedRepo),
+  eliminarFeedResena: new EliminarFeedResena(repos.feedRepo),
+  toggleLikePublicacion: new ToggleLikePublicacion(repos.feedRepo),
+  obtenerComentarios: new ObtenerComentarios(repos.feedRepo),
+  crearComentario: new CrearComentario(repos.feedRepo),
+  eliminarComentario: new EliminarComentario(repos.feedRepo),
   obtenerComentariosPaginados: new ObtenerComentariosPaginados(repos.feedRepo),
 
   // ── Comunidad ────────────────────────────────────────────────────────────────
-  crearComunidad:                     new CrearComunidad(repos.comunidadRepo),
-  editarComunidad:                    new EditarComunidad(repos.comunidadRepo),
-  eliminarComunidad:                  new EliminarComunidad(repos.comunidadRepo),
-  unirseComunidad:                    new UnirseComunidad(repos.comunidadRepo),
-  salirComunidad:                     new SalirComunidad(repos.comunidadRepo),
-  buscarComunidades:                  new BuscarComunidades(repos.comunidadRepo),
-  listarPublicacionesComunidadDirecto: new ListarPublicacionesComunidadDirecto(repos.comunidadRepo, repos.usuarioRepo),
-  crearPublicacionComunidad:          new CrearPublicacionComunidad(repos.comunidadRepo),
-  eliminarPublicacionComunidad:       new EliminarPublicacionComunidad(repos.comunidadRepo),
-  editarPublicacionComunidad:         new EditarPublicacionComunidad(repos.comunidadRepo),
-  votarEncuestaComunidad:             new VotarEncuestaComunidad(repos.comunidadRepo),
-  listarMiembrosComunidad:            new ListarMiembrosComunidad(repos.comunidadRepo),
-  expulsarMiembro:                    new ExpulsarMiembro(repos.comunidadRepo),
-  cambiarRolMiembro:                  new CambiarRolMiembro(repos.comunidadRepo),
-  comentarPublicacionComunidad:       new ComentarPublicacionComunidad(repos.comunidadRepo),
-  listarSolicitudes:                  new ListarSolicitudes(repos.comunidadRepo),
-  responderSolicitud:                 new ResponderSolicitud(repos.comunidadRepo),
+  crearComunidad: new CrearComunidad(repos.comunidadRepo),
+  editarComunidad: new EditarComunidad(repos.comunidadRepo),
+  eliminarComunidad: new EliminarComunidad(repos.comunidadRepo),
+  unirseComunidad: new UnirseComunidad(repos.comunidadRepo),
+  salirComunidad: new SalirComunidad(repos.comunidadRepo),
+  buscarComunidades: new BuscarComunidades(repos.comunidadRepo),
+  listarPublicacionesComunidadDirecto: new ListarPublicacionesComunidadDirecto(
+    repos.comunidadRepo,
+    repos.usuarioRepo
+  ),
+  crearPublicacionComunidad: new CrearPublicacionComunidad(repos.comunidadRepo),
+  eliminarPublicacionComunidad: new EliminarPublicacionComunidad(repos.comunidadRepo),
+  editarPublicacionComunidad: new EditarPublicacionComunidad(repos.comunidadRepo),
+  votarEncuestaComunidad: new VotarEncuestaComunidad(repos.comunidadRepo),
+  listarMiembrosComunidad: new ListarMiembrosComunidad(repos.comunidadRepo),
+  expulsarMiembro: new ExpulsarMiembro(repos.comunidadRepo),
+  cambiarRolMiembro: new CambiarRolMiembro(repos.comunidadRepo),
+  comentarPublicacionComunidad: new ComentarPublicacionComunidad(repos.comunidadRepo),
+  listarSolicitudes: new ListarSolicitudes(repos.comunidadRepo),
+  responderSolicitud: new ResponderSolicitud(repos.comunidadRepo),
 
   // ── Colecciones ──────────────────────────────────────────────────────────────
   buscarColecciones: new BuscarColecciones(repos.coleccionRepo),
 
   // ── Notificaciones ───────────────────────────────────────────────────────────
   listarNotificaciones: new ListarNotificaciones(repos.notificacionRepo),
-  marcarTodasLeidas:    new MarcarTodasLeidas(repos.notificacionRepo),
-  marcarLeida:          new MarcarLeida(repos.notificacionRepo),
+  marcarTodasLeidas: new MarcarTodasLeidas(repos.notificacionRepo),
+  marcarLeida: new MarcarLeida(repos.notificacionRepo),
 
   // ── Logros ───────────────────────────────────────────────────────────────────
   logrosUseCases: new LogrosUseCases(repos.logroRepo),
 
   // ── Reportes ─────────────────────────────────────────────────────────────────
-  crearReporte:    new CrearReporte(repos.reporteRepo),
-  listarReportes:  new ListarReportes(repos.reporteRepo),
+  crearReporte: new CrearReporte(repos.reporteRepo),
+  listarReportes: new ListarReportes(repos.reporteRepo),
   resolverReporte: new ResolverReporte(repos.reporteRepo, repos.usuarioRepo),
 }

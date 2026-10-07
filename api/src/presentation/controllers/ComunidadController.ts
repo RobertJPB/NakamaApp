@@ -41,7 +41,7 @@ export class ComunidadController {
     private readonly cambiarRolMiembro: CambiarRolMiembro,
     private readonly comentarPublicacionComunidad: ComentarPublicacionComunidad,
     private readonly listarSolicitudesUseCase: ListarSolicitudes,
-    private readonly responderSolicitudUseCase: ResponderSolicitud,
+    private readonly responderSolicitudUseCase: ResponderSolicitud
   ) {}
 
   listar = async (req: Request, res: Response, next: NextFunction) => {
@@ -116,18 +116,14 @@ export class ComunidadController {
   editar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resultado = await this.editarComunidadUseCase.execute(
-        req.params.id,
-        req.userId,
-        {
-          nombre: req.body.nombre,
-          descripcion: req.body.descripcion,
-          imagenUrl: req.body.imagenUrl,
-          bannerUrl: req.body.bannerUrl,
-          tipo: req.body.tipo,
-          esPrivada: req.body.esPrivada,
-        }
-      )
+      const resultado = await this.editarComunidadUseCase.execute(req.params.id, req.userId, {
+        nombre: req.body.nombre,
+        descripcion: req.body.descripcion,
+        imagenUrl: req.body.imagenUrl,
+        bannerUrl: req.body.bannerUrl,
+        tipo: req.body.tipo,
+        esPrivada: req.body.esPrivada,
+      })
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -150,7 +146,8 @@ export class ComunidadController {
       const conInvitacion = req.body?.conInvitacion === true || req.query?.invite === 'true'
       const result = await this.unirseComunidad.execute(req.userId, req.params.id, conInvitacion)
       res.json({
-        mensaje: result.estado === 'pendiente' ? 'Solicitud enviada al líder' : 'Te uniste a la comunidad',
+        mensaje:
+          result.estado === 'pendiente' ? 'Solicitud enviada al líder' : 'Te uniste a la comunidad',
         estado: result.estado,
       })
     } catch (err) {
@@ -170,7 +167,10 @@ export class ComunidadController {
 
   obtenerEstadoMembresia = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const estado = await this.comunidadDataService.obtenerEstadoMembresia(req.userId, req.params.id)
+      const estado = await this.comunidadDataService.obtenerEstadoMembresia(
+        req.userId,
+        req.params.id
+      )
       res.json(estado)
     } catch (err) {
       next(err)
@@ -290,7 +290,11 @@ export class ComunidadController {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const { pubId } = req.params
       const { contenido } = req.body
-      const comentario = await this.comentarPublicacionComunidad.execute(pubId, req.userId, contenido)
+      const comentario = await this.comentarPublicacionComunidad.execute(
+        pubId,
+        req.userId,
+        contenido
+      )
       res.status(201).json(comentario)
     } catch (err) {
       next(err)

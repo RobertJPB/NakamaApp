@@ -7,7 +7,9 @@ export class JikanSyncService {
   /**
    * Sincroniza los animes actualmente en emisión (Temporada Actual) desde Jikan API.
    */
-  async syncTemporadaActual(repo?: IAnimeRepository): Promise<{ agregados: number; actualizados: number }> {
+  async syncTemporadaActual(
+    repo?: IAnimeRepository
+  ): Promise<{ agregados: number; actualizados: number }> {
     const activeRepo = repo || this.animeRepo
     if (!activeRepo) {
       throw new Error('[JikanSyncService] IAnimeRepository de datos no provisto')

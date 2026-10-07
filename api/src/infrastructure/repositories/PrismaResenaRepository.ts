@@ -1,10 +1,12 @@
 import { prisma } from '../database/prisma/client'
 import { IResenaRepository } from '../../domain/repositories/IResenaRepository'
 import { Resena, ResenaFeedDTO, ResenaCardDTO } from '../../domain/entities/Resena'
+import { ResenaMapper } from '../mappers/ResenaMapper'
 import { SocketServer } from '../websocket/SocketServer'
 
 export class PrismaResenaRepository implements IResenaRepository {
-  private mapear(raw: Record<string, any>): ResenaCardDTO {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private mapear(raw: any): ResenaCardDTO {
     return {
       id: raw.id,
       usuarioId: raw.usuarioId,
@@ -18,8 +20,15 @@ export class PrismaResenaRepository implements IResenaRepository {
       etiquetas: raw.etiquetas ?? [],
       creadoEn: raw.creadoEn,
       editadoEn: raw.editadoEn ?? undefined,
-      usuario: raw.usuario,
-      anime: raw.anime,
+      usuario: raw.usuario ? {
+        ...raw.usuario,
+        avatarUrl: raw.usuario.avatarUrl ?? undefined,
+        marcoUrl: raw.usuario.marcoUrl ?? undefined,
+      } : undefined,
+      anime: raw.anime ? {
+        ...raw.anime,
+        imagenUrl: raw.anime.imagenUrl ?? undefined,
+      } : undefined,
       hasLiked: raw.hasLiked ?? false,
       totalComentarios: raw.totalComentarios ?? 0,
     }
@@ -27,14 +36,14 @@ export class PrismaResenaRepository implements IResenaRepository {
 
   async findById(id: string): Promise<Resena | null> {
     const raw = await prisma.resena.findUnique({ where: { id } })
-    return raw ? this.mapear(raw) : null
+    return raw ? ResenaMapper.toDTO(raw) : null
   }
 
   async findByUsuarioYAnime(usuarioId: string, animeId: string): Promise<Resena | null> {
     const raw = await prisma.resena.findUnique({
       where: { usuarioId_animeId: { usuarioId, animeId } },
     })
-    return raw ? this.mapear(raw) : null
+    return raw ? ResenaMapper.toDTO(raw) : null
   }
 
   async findByAnime(animeId: string, page: number, limit: number): Promise<ResenaFeedDTO[]> {
@@ -71,11 +80,11 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    return rows.map((r: Record<string, any>) => ({
-      ...this.mapear(r),
+    return rows.map((r) => ({
+      ...ResenaMapper.toDTO(r),
       hasLiked: false,
       totalComentarios: r.totalComentarios,
-      comentarios: r.comentarios,
+      comentarios: r.comentarios?.map((c) => ({ ...c, creadoEn: c.creadoEn.toISOString(), usuario: { ...c.usuario, avatarUrl: c.usuario.avatarUrl ?? undefined } })),
     }))
   }
 
@@ -86,7 +95,7 @@ export class PrismaResenaRepository implements IResenaRepository {
       take: limit,
       orderBy: { creadoEn: 'desc' },
     })
-    return rows.map(this.mapear)
+    return rows.map(ResenaMapper.toDTO)
   }
 
   async upsert(data: Partial<Resena>): Promise<Resena> {
@@ -104,7 +113,7 @@ export class PrismaResenaRepository implements IResenaRepository {
       create: { usuarioId: data.usuarioId!, animeId: data.animeId!, ...payload },
       update: payload,
     })
-    return this.mapear(raw)
+    return ResenaMapper.toDTO(raw)
   }
 
   async delete(id: string, usuarioId: string): Promise<void> {
@@ -139,8 +148,8 @@ export class PrismaResenaRepository implements IResenaRepository {
         }
       }
       return { accion: 'liked' as const }
-    } catch (e: any) {
-      if (e.code === 'P2002') {
+    } catch (e: unknown) {
+      if ((e as Record<string, unknown>)?.code === 'P2002') {
         try {
           await prisma.$transaction([
             prisma.reaccionResena.delete({
@@ -152,8 +161,8 @@ export class PrismaResenaRepository implements IResenaRepository {
             }),
           ])
           return { accion: 'unliked' as const }
-        } catch (err: any) {
-          if (err.code === 'P2025') return { accion: 'unliked' as const }
+        } catch (err: unknown) {
+          if ((err as Record<string, unknown>)?.code === 'P2025') return { accion: 'unliked' as const }
           throw err
         }
       }
@@ -209,10 +218,10 @@ export class PrismaResenaRepository implements IResenaRepository {
     cursor: string | null,
     limit: number,
     blockedIds: string[] = []
-  ): Promise<Record<string, any>[]> {
+  ): Promise<Record<string, unknown>[]> {
     const { ids: uniqueIds, comunidadIds } = await this.getFeedNetwork(usuarioId)
 
-    const cursorWhere: any = {}
+    const cursorWhere: Record<string, unknown> = {}
     if (cursor) {
       const fecha = new Date(cursor)
       if (!isNaN(fecha.getTime())) cursorWhere.creadoEn = { lt: fecha }
@@ -291,7 +300,7 @@ export class PrismaResenaRepository implements IResenaRepository {
       },
     })
 
-    const mappedResenas = resenas.map((r: Record<string, any>) => ({
+    const mappedResenas = resenas.map((r) => ({
       id: r.id,
       tipo: 'resena',
       actorUsername: r.usuario.username,
@@ -311,10 +320,10 @@ export class PrismaResenaRepository implements IResenaRepository {
       totalComentarios: r.totalComentarios,
       hasLiked: r.reacciones.length > 0,
       hasMoreComments: r.totalComentarios > 3,
-      comentarios: r.comentarios,
+      comentarios: r.comentarios?.map((c) => ({ ...c, creadoEn: c.creadoEn.toISOString(), usuario: { ...c.usuario, avatarUrl: c.usuario.avatarUrl ?? undefined } })),
     }))
 
-    const mappedPublicaciones = publicaciones.map((p: Record<string, any>) => ({
+    const mappedPublicaciones = publicaciones.map((p) => ({
       id: p.id,
       tipo: p.tipo, // 'texto' | 'encuesta' | 'resena'
       actorUsername: p.usuario.username,
@@ -349,7 +358,7 @@ export class PrismaResenaRepository implements IResenaRepository {
           }
         : null,
       opciones:
-        p.opciones?.map((opt: Record<string, any>) => ({
+        p.opciones?.map((opt: { id: string, texto: string, votos: number, votosUsuarios: unknown[] }) => ({
           id: opt.id,
           texto: opt.texto,
           votos: opt.votos,
@@ -393,12 +402,10 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    return rows.map((r: Record<string, any>) => ({
-      ...this.mapear(r),
+    return rows.map((r) => ({
+      ...ResenaMapper.toDTO(r),
       hasLiked: false,
       totalComentarios: r.totalComentarios || 0,
-      usuario: r.usuario,
-      anime: r.anime,
     }))
   }
 
@@ -427,12 +434,10 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    return rows.map((r: Record<string, any>) => ({
-      ...this.mapear(r),
+    return rows.map((r) => ({
+      ...ResenaMapper.toDTO(r),
       hasLiked: false,
       totalComentarios: r.totalComentarios || 0,
-      usuario: r.usuario,
-      anime: r.anime,
     }))
   }
 
@@ -470,11 +475,11 @@ export class PrismaResenaRepository implements IResenaRepository {
       },
     })
     const enriquecidas = resenas.map(
-      (r: any) =>
+      (r) =>
         ({
           ...r,
           hasLiked: r.reacciones.length > 0,
-        }) as any as ResenaFeedDTO
+        }) as unknown as ResenaFeedDTO
     )
     return { animeId, page, limit, resenas: enriquecidas }
   }
@@ -520,11 +525,11 @@ export class PrismaResenaRepository implements IResenaRepository {
       },
     })
     const enriquecidas = resenas.map(
-      (r: any) =>
+      (r) =>
         ({
           ...r,
           hasLiked: r.reacciones.length > 0,
-        }) as any as ResenaFeedDTO
+        }) as unknown as ResenaFeedDTO
     )
     return { usuarioId, resenas: enriquecidas }
   }

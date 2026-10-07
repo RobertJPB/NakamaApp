@@ -1,22 +1,9 @@
 import { prisma } from '../database/prisma/client'
-import { IListaRepository, EntradaLista } from '../../domain/repositories/IListaRepository'
+import { IListaRepository } from '../../domain/repositories/IListaRepository'
+import { ListaItemDTO } from '../../application/dto/biblioteca/ListaItemDTO'
+import { ListaMapper } from '../mappers/ListaMapper'
 export class PrismaListaRepository implements IListaRepository {
-  private mapear(raw: any): EntradaLista {
-    return {
-      id: raw.id,
-      usuarioId: raw.usuarioId,
-      animeId: raw.animeId,
-      estados: raw.estados,
-      episodiosVistos: raw.episodiosVistos,
-      esFavorito: raw.esFavorito,
-      esPrivada: raw.esPrivada,
-      notasPrivadas: raw.notasPrivadas ?? undefined,
-      actualizadoEn: raw.actualizadoEn,
-      anime: raw.anime,
-    }
-  }
-
-  async findByUsuario(usuarioId: string, estado?: string): Promise<EntradaLista[]> {
+  async findByUsuario(usuarioId: string, estado?: string): Promise<ListaItemDTO[]> {
     const rows = await prisma.listaUsuario.findMany({
       where: { usuarioId, ...(estado ? { estados: { has: estado } } : {}) },
       orderBy: { actualizadoEn: 'desc' },
@@ -35,17 +22,17 @@ export class PrismaListaRepository implements IListaRepository {
         },
       },
     })
-    return rows.map(this.mapear)
+    return rows.map(ListaMapper.toDTO)
   }
 
-  async findEntrada(usuarioId: string, animeId: string): Promise<EntradaLista | null> {
+  async findEntrada(usuarioId: string, animeId: string): Promise<ListaItemDTO | null> {
     const raw = await prisma.listaUsuario.findUnique({
       where: { usuarioId_animeId: { usuarioId, animeId } },
     })
-    return raw ? this.mapear(raw) : null
+    return raw ? ListaMapper.toDTO(raw) : null
   }
 
-  async upsert(data: Partial<EntradaLista>): Promise<EntradaLista> {
+  async upsert(data: Partial<ListaItemDTO>): Promise<ListaItemDTO> {
     const payload = {
       episodiosVistos: data.episodiosVistos ?? 0,
       esFavorito: data.esFavorito ?? false,
@@ -65,7 +52,7 @@ export class PrismaListaRepository implements IListaRepository {
         ...payload,
       },
     })
-    return this.mapear(raw)
+    return ListaMapper.toDTO(raw)
   }
 
   async delete(usuarioId: string, animeId: string): Promise<void> {
@@ -86,12 +73,12 @@ export class PrismaListaRepository implements IListaRepository {
     return stats
   }
 
-  async getParaRuleta(usuarioId: string): Promise<EntradaLista[]> {
+  async getParaRuleta(usuarioId: string): Promise<ListaItemDTO[]> {
     const rows = await prisma.listaUsuario.findMany({
       where: { usuarioId, estados: { has: 'pendiente' }, esPrivada: false },
       include: { anime: { select: { titulo: true, imagenUrl: true, externalId: true } } },
     })
-    return rows.map(this.mapear)
+    return rows.map(ListaMapper.toDTO)
   }
 
   async countByAnimeAndState(animeId: string, state: string): Promise<number> {

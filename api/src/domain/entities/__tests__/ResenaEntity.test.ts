@@ -16,14 +16,14 @@ describe('ResenaEntity', () => {
   it('debe permitir a su autor editarla', () => {
     const resena = new ResenaEntity(baseProps)
     resena.editar('user-1', { contenido: 'Nuevo contenido', calificacion: 9 })
-    
+
     expect(resena.contenido).toBe('Nuevo contenido')
     expect(resena.calificacion).toBe(9)
   })
 
   it('debe lanzar DomainError si otro usuario intenta editarla', () => {
     const resena = new ResenaEntity(baseProps)
-    
+
     expect(() => {
       resena.editar('user-2', { contenido: 'Hacked' })
     }).toThrow(DomainError)
@@ -31,7 +31,7 @@ describe('ResenaEntity', () => {
 
   it('debe lanzar DomainError si la calificación es inválida', () => {
     const resena = new ResenaEntity(baseProps)
-    
+
     expect(() => {
       resena.editar('user-1', { calificacion: 15 }) // Max 10
     }).toThrow(DomainError)

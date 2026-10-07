@@ -1,7 +1,7 @@
 import { logger } from '../../utils/logger'
 import { Response } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { IRecordatorioRepository } from "../../domain/repositories/IRecordatorioRepository";
+import { IRecordatorioRepository } from '../../domain/repositories/IRecordatorioRepository'
 
 export class RecordatorioController {
   constructor(private recordatorioDataService: IRecordatorioRepository) {}
@@ -45,4 +45,3 @@ export class RecordatorioController {
     }
   }
 }
-

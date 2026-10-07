@@ -78,23 +78,38 @@ describe('Router Validation', () => {
     expect(invalidEmpty.success).toBe(false)
 
     // Debe fallar con calificacion fuera de rango (< 1 o > 10)
-    const invalidRatingLow = crearResenaPersonajeSchema.safeParse({ calificacion: 0, contenido: 'Test' })
+    const invalidRatingLow = crearResenaPersonajeSchema.safeParse({
+      calificacion: 0,
+      contenido: 'Test',
+    })
     expect(invalidRatingLow.success).toBe(false)
 
-    const invalidRatingHigh = crearResenaPersonajeSchema.safeParse({ calificacion: 11, contenido: 'Test' })
+    const invalidRatingHigh = crearResenaPersonajeSchema.safeParse({
+      calificacion: 11,
+      contenido: 'Test',
+    })
     expect(invalidRatingHigh.success).toBe(false)
 
     // Debe fallar con contenido que excede el limite de 3000 caracteres
-    const invalidContentLong = crearResenaPersonajeSchema.safeParse({ calificacion: 5, contenido: 'a'.repeat(3001) })
+    const invalidContentLong = crearResenaPersonajeSchema.safeParse({
+      calificacion: 5,
+      contenido: 'a'.repeat(3001),
+    })
     expect(invalidContentLong.success).toBe(false)
 
     // Debe pasar con payload valido
-    const valid = crearResenaPersonajeSchema.safeParse({ calificacion: 8, contenido: 'Gran personaje' })
+    const valid = crearResenaPersonajeSchema.safeParse({
+      calificacion: 8,
+      contenido: 'Gran personaje',
+    })
     expect(valid.success).toBe(true)
 
     // Si se parsea un payload valido, no debe mantener campos extra no declarados (strips unknown keys by default in Zod)
-    const parsed = crearResenaPersonajeSchema.parse({ calificacion: 8, contenido: 'OK', extraField: 'hacker' }) as any
+    const parsed = crearResenaPersonajeSchema.parse({
+      calificacion: 8,
+      contenido: 'OK',
+      extraField: 'hacker',
+    }) as any
     expect(parsed.extraField).toBeUndefined()
   })
 })
-

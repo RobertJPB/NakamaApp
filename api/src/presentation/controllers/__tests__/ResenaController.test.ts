@@ -5,10 +5,10 @@ import { AuthRequest } from '../../../infrastructure/auth/SupabaseAuthMiddleware
 
 describe('ResenaController', () => {
   let controller: ResenaController
-  let mockResenaRepo: any
+  let mockResenaRepo: import('vitest').Mocked<import('../../../domain/repositories/IResenaRepository').IResenaRepository>
   let req: Partial<AuthRequest>
   let res: Partial<Response>
-  let next: any
+  let next: import('express').NextFunction
 
   beforeEach(() => {
     mockResenaRepo = {
@@ -16,32 +16,32 @@ describe('ResenaController', () => {
       buscar: vi.fn(),
       findByAnimePaginado: vi.fn(),
       findByUsuarioPublicas: vi.fn(),
-    }
+    } as unknown as import('vitest').Mocked<import('../../../domain/repositories/IResenaRepository').IResenaRepository>
 
     controller = new ResenaController(
-      {} as any, // obtenerDetalleAnime
-      {} as any, // animeDataService
-      {} as any, // crearResena
-      {} as any, // logrosUseCases
-      {} as any, // crearResenaPersonaje
+      {} as never, // obtenerDetalleAnime
+      {} as never, // animeDataService
+      {} as never, // crearResena
+      {} as never, // logrosUseCases
+      {} as never, // crearResenaPersonaje
       mockResenaRepo,
-      {} as any, // eliminarResena
-      {} as any, // animeCache
-      {} as any, // editarResena
-      {} as any  // toggleLikeResena
+      {} as never, // eliminarResena
+      {} as never, // animeCache
+      {} as never, // editarResena
+      {} as never // toggleLikeResena
     )
 
     req = {}
     res = {
       json: vi.fn(),
-      status: vi.fn().mockReturnThis()
+      status: vi.fn().mockReturnThis(),
     }
     next = vi.fn()
   })
 
   it('recientes - debe llamar a resenaRepo.findRecientes', async () => {
     req.query = { limit: '5' }
-    const resenasFake = [{ id: '1' }]
+    const resenasFake = [{ id: '1' }] as never
     mockResenaRepo.findRecientes.mockResolvedValue(resenasFake)
 
     await controller.recientes(req as AuthRequest, res as Response, next)
@@ -53,7 +53,7 @@ describe('ResenaController', () => {
 
   it('buscar - debe llamar a resenaRepo.buscar si query >= 2 chars', async () => {
     req.query = { q: 'naruto' }
-    const resenasFake = [{ id: '1' }]
+    const resenasFake = [{ id: '1' }] as never
     mockResenaRepo.buscar.mockResolvedValue(resenasFake)
 
     await controller.buscar(req as AuthRequest, res as Response, next)

@@ -31,7 +31,14 @@ export class EditarComunidad {
   async execute(
     comunidadId: string,
     usuarioId: string,
-    data: { nombre?: string; descripcion?: string; imagenUrl?: string; bannerUrl?: string; tipo?: string; esPrivada?: boolean }
+    data: {
+      nombre?: string
+      descripcion?: string
+      imagenUrl?: string
+      bannerUrl?: string
+      tipo?: string
+      esPrivada?: boolean
+    }
   ) {
     const comunidad = await this.comunidadRepo.findById(comunidadId)
     if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
@@ -197,7 +204,9 @@ export class ResponderSolicitud {
 
 export class BuscarComunidades {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
-  async execute(q: string) { return this.comunidadRepo.buscar(q) }
+  async execute(q: string) {
+    return this.comunidadRepo.buscar(q)
+  }
 }
 
 export class ListarPublicacionesComunidadDirecto {
@@ -208,7 +217,14 @@ export class ListarPublicacionesComunidadDirecto {
 
   async execute(comunidadId: string, seccion?: string, page = 1, limit = 20, usuarioId?: string) {
     const blockedIds = usuarioId ? await this.usuarioRepo.getBloqueados(usuarioId) : []
-    return this.comunidadRepo.listarPublicaciones(comunidadId, seccion, page, limit, usuarioId, blockedIds)
+    return this.comunidadRepo.listarPublicaciones(
+      comunidadId,
+      seccion,
+      page,
+      limit,
+      usuarioId,
+      blockedIds
+    )
   }
 }
 
@@ -279,7 +295,9 @@ export class VotarEncuestaComunidad {
 
 export class ListarMiembrosComunidad {
   constructor(private readonly comunidadRepo: IComunidadRepository) {}
-  async execute(comunidadId: string) { return this.comunidadRepo.listarMiembros(comunidadId) }
+  async execute(comunidadId: string) {
+    return this.comunidadRepo.listarMiembros(comunidadId)
+  }
 }
 
 export class ComentarPublicacionComunidad {

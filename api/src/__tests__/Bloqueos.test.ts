@@ -49,7 +49,9 @@ describe('DesbloquearUsuario', () => {
 describe('ListarBloqueados', () => {
   it('devuelve la lista del repositorio', async () => {
     const lista = [{ id: 'u2', username: 'x', nombreDisplay: 'X' }]
-    const uc = new ListarBloqueados(makeRepo({ listarBloqueados: vi.fn().mockResolvedValue(lista) }))
+    const uc = new ListarBloqueados(
+      makeRepo({ listarBloqueados: vi.fn().mockResolvedValue(lista) })
+    )
     await expect(uc.execute('u1')).resolves.toEqual(lista)
   })
 })

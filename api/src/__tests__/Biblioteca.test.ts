@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
 import { AgregarALista } from '../application/usecases/biblioteca/AgregarALista'
 import { EliminarDeLista } from '../application/usecases/biblioteca/EliminarDeLista'
-import { IListaRepository, EntradaLista } from '../domain/repositories/IListaRepository'
+import { IListaRepository } from '../domain/repositories/IListaRepository'
+import { ListaItemDTO } from '../application/dto/biblioteca/ListaItemDTO'
 
-const ENTRADA_MOCK: EntradaLista = {
+const ENTRADA_MOCK: ListaItemDTO = {
   id: 'e1',
   usuarioId: 'u1',
   animeId: 'a1',

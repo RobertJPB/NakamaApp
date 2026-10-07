@@ -3,7 +3,10 @@ import { IResenaPersonajeRepository } from '../../domain/repositories/IResenaPer
 import { Prisma, ResenaPersonaje } from '@prisma/client'
 
 export class PrismaResenaPersonajeRepository implements IResenaPersonajeRepository {
-  async findByUsuarioYPersonaje(usuarioId: string, personajeId: string): Promise<ResenaPersonaje | null> {
+  async findByUsuarioYPersonaje(
+    usuarioId: string,
+    personajeId: string
+  ): Promise<ResenaPersonaje | null> {
     return prisma.resenaPersonaje.findUnique({
       where: { usuarioId_personajeId: { usuarioId, personajeId } },
     })

@@ -3,13 +3,13 @@ import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { StripeService } from '../../application/services/pagos/StripeService'
 import { DomainError } from '../../domain/errors/DomainError'
-import { IUsuarioRepository } from "../../domain/repositories/IUsuarioRepository";
+import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
 
 export class PagosController {
-  private stripeService: StripeService;
-  
+  private stripeService: StripeService
+
   constructor(private usuarioDataService: IUsuarioRepository) {
-    this.stripeService = new StripeService(this.usuarioDataService);
+    this.stripeService = new StripeService(this.usuarioDataService)
   }
 
   crearCheckout = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -38,7 +38,9 @@ export class PagosController {
       res.json({ received: true })
     } catch (error: any) {
       logger.error({ err: error }, 'Webhook error:')
-      res.status(400).send(`Webhook Error: ${error instanceof Error ? error.message : String(error)}`)
+      res
+        .status(400)
+        .send(`Webhook Error: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
 }

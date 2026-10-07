@@ -1,5 +1,5 @@
-import { initializeApp, cert } from 'firebase-admin/app';
-import { getMessaging } from 'firebase-admin/messaging';
+import { initializeApp, cert } from 'firebase-admin/app'
+import { getMessaging } from 'firebase-admin/messaging'
 import { logger } from '../../config/logger'
 import { env } from '../../config/env'
 
@@ -24,22 +24,29 @@ class FirebaseService {
           // Si está en JSON plano
           serviceAccount = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT)
         }
-        
+
         initializeApp({
-          credential: cert(serviceAccount)
+          credential: cert(serviceAccount),
         })
-        
+
         this.initialized = true
         logger.info('Firebase Admin inicializado correctamente')
       } else {
-        logger.warn('FIREBASE_SERVICE_ACCOUNT no está configurado en .env. Las notificaciones Push no se enviarán.')
+        logger.warn(
+          'FIREBASE_SERVICE_ACCOUNT no está configurado en .env. Las notificaciones Push no se enviarán.'
+        )
       }
     } catch (err) {
       logger.error({ err }, 'Error al inicializar Firebase Admin')
     }
   }
 
-  async sendPushNotificationToUser(fcmTokens: string[], titulo: string, mensaje: string, data?: Record<string, string>) {
+  async sendPushNotificationToUser(
+    fcmTokens: string[],
+    titulo: string,
+    mensaje: string,
+    data?: Record<string, string>
+  ) {
     if (!this.initialized || fcmTokens.length === 0) return
 
     try {
@@ -51,13 +58,16 @@ class FirebaseService {
         data: data,
         tokens: fcmTokens,
       }
-      
+
       const response = await getMessaging().sendEachForMulticast(message)
       if (response.failureCount > 0) {
         logger.warn(`Push: Fallaron ${response.failureCount} notificaciones`)
         response.responses.forEach((res: any, idx: number) => {
           if (!res.success) {
-            logger.error({ error: res.error, token: fcmTokens[idx] }, 'Error al enviar Push a un token')
+            logger.error(
+              { error: res.error, token: fcmTokens[idx] },
+              'Error al enviar Push a un token'
+            )
             // Podríamos querer eliminar tokens inválidos de la base de datos aquí (NotRegistered, etc)
           }
         })

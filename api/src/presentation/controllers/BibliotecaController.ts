@@ -1,13 +1,13 @@
 import { Request, Response, NextFunction } from 'express'
-import { ICache } from "../../domain/cache/ICache";
+import { ICache } from '../../domain/cache/ICache'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
 import { IBibliotecaRepository } from '../../domain/repositories/IBibliotecaRepository'
-import { ObtenerDetalleAnime } from "../../application/usecases/anime/ObtenerDetalleAnime";
-import { AgregarALista } from "../../application/usecases/biblioteca/AgregarALista";
-import { IAnimeRepository } from "../../domain/repositories/IAnimeRepository";
-import { LogrosUseCases } from "../../application/usecases/logros/LogrosUseCases";
-import { EliminarDeLista } from "../../application/usecases/biblioteca/EliminarDeLista";
+import { ObtenerDetalleAnime } from '../../application/usecases/anime/ObtenerDetalleAnime'
+import { AgregarALista } from '../../application/usecases/biblioteca/AgregarALista'
+import { IAnimeRepository } from '../../domain/repositories/IAnimeRepository'
+import { LogrosUseCases } from '../../application/usecases/logros/LogrosUseCases'
+import { EliminarDeLista } from '../../application/usecases/biblioteca/EliminarDeLista'
 
 export class BibliotecaController {
   constructor(
@@ -17,7 +17,7 @@ export class BibliotecaController {
     private animeDataService: IAnimeRepository,
     private animeCache: ICache<string, string>,
     private logrosUseCases: LogrosUseCases,
-    private eliminarDeLista: EliminarDeLista,
+    private eliminarDeLista: EliminarDeLista
   ) {}
 
   getLista = async (req: Request, res: Response, next: NextFunction) => {

@@ -1,13 +1,18 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { IUsuarioRepository } from "../../domain/repositories/IUsuarioRepository";
-import { ListarNotificaciones } from "../../application/usecases/notificacion/NotificacionUseCases";
-import { MarcarTodasLeidas } from "../../application/usecases/notificacion/NotificacionUseCases";
-import { MarcarLeida } from "../../application/usecases/notificacion/NotificacionUseCases";
+import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
+import { ListarNotificaciones } from '../../application/usecases/notificacion/NotificacionUseCases'
+import { MarcarTodasLeidas } from '../../application/usecases/notificacion/NotificacionUseCases'
+import { MarcarLeida } from '../../application/usecases/notificacion/NotificacionUseCases'
 
 export class NotificacionController {
-  constructor(private usuarioDataService: IUsuarioRepository, private listarNotificaciones: ListarNotificaciones, private marcarTodasLeidasUseCase: MarcarTodasLeidas, private marcarLeidaUseCase: MarcarLeida) {}
+  constructor(
+    private usuarioDataService: IUsuarioRepository,
+    private listarNotificaciones: ListarNotificaciones,
+    private marcarTodasLeidasUseCase: MarcarTodasLeidas,
+    private marcarLeidaUseCase: MarcarLeida
+  ) {}
 
   listar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {

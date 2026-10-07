@@ -58,7 +58,11 @@ export class PrismaMerchandisingRepository implements IMerchandisingRepository {
     await this.prisma.merchandisingItem.delete({ where: { id } })
   }
 
-  async findPorAnime(animeTitulo: string, categoria?: string, limit?: number): Promise<MerchandisingItem[]> {
+  async findPorAnime(
+    animeTitulo: string,
+    categoria?: string,
+    limit?: number
+  ): Promise<MerchandisingItem[]> {
     const where: Prisma.MerchandisingItemWhereInput = {}
     if (animeTitulo) {
       where.animeTitulo = { contains: animeTitulo, mode: 'insensitive' }
@@ -74,7 +78,11 @@ export class PrismaMerchandisingRepository implements IMerchandisingRepository {
     })
   }
 
-  async findTendencias(): Promise<{ figuras: MerchandisingItem[]; mangas: MerchandisingItem[]; ropa: MerchandisingItem[] }> {
+  async findTendencias(): Promise<{
+    figuras: MerchandisingItem[]
+    mangas: MerchandisingItem[]
+    ropa: MerchandisingItem[]
+  }> {
     const [figuras, mangas, ropa] = await Promise.all([
       this.prisma.merchandisingItem.findMany({
         where: { categoria: 'figuras', imagenUrl: { not: null } },

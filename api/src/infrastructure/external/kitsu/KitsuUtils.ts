@@ -7,7 +7,7 @@ const malScoreCache = crearCacheConRespaldoRedis<string, { score: number }>(1000
 
 // Cache general para respuestas de API (búsquedas y populares)
 const RESPONSE_CACHE_TTL = 60 * 60 * 1000 // 1 hora
-export const responseCache = crearCacheConRespaldoRedis<string, any>(500, RESPONSE_CACHE_TTL)
+export const responseCache = crearCacheConRespaldoRedis<string, unknown>(500, RESPONSE_CACHE_TTL)
 
 export async function getMalScoreForKitsuId(kitsuId: string): Promise<number | null> {
   // Check cache first
@@ -23,14 +23,16 @@ export async function getMalScoreForKitsuId(kitsuId: string): Promise<number | n
       { headers: { Accept: 'application/vnd.api+json' } }
     )
     if (!mappingRes.ok) return null
-    const mappingData = (await mappingRes.json()) as any
+    const mappingData = (await mappingRes.json()) as {
+      data?: Array<{ attributes?: { externalId?: string } }>
+    }
     const malId = mappingData.data?.[0]?.attributes?.externalId
     if (!malId) return null
 
     // Consultar Jikan (API pública de MAL) para obtener la nota
     const jikanRes = await fetch(`https://api.jikan.moe/v4/anime/${malId}`)
     if (!jikanRes.ok) return null
-    const jikanData = (await jikanRes.json()) as any
+    const jikanData = (await jikanRes.json()) as { data?: { score?: number } }
     const score = jikanData.data?.score
     if (!score) return null
 
@@ -69,8 +71,8 @@ export async function translateText(text: string): Promise<string | null> {
     )
 
     if (res.ok) {
-      const data = (await res.json()) as any
-      const raw: string = data[0].map((item: any) => item[0]).join('')
+      const data = (await res.json()) as Array<Array<[string, ...unknown[]]>>
+      const raw: string = data[0].map((item: [string, ...unknown[]]) => item[0]).join('')
       const clean = raw
         .replace(/\r\n/g, '\n')
         .replace(/([^\n])\n([^\n])/g, '$1 $2')
@@ -88,7 +90,7 @@ export async function translateText(text: string): Promise<string | null> {
       { headers: { 'User-Agent': headers['User-Agent'] } }
     )
     if (res.ok) {
-      const data = (await res.json()) as any
+      const data = (await res.json()) as Array<Array<string>>
       const clean = data[0][0]
         .replace(/\r\n/g, '\n')
         .replace(/([^\n])\n([^\n])/g, '$1 $2')
@@ -113,7 +115,7 @@ export async function translateText(text: string): Promise<string | null> {
         success = false
         break
       }
-      const data = (await res.json()) as any
+      const data = (await res.json()) as { responseData?: { translatedText?: string } }
       const t = data.responseData?.translatedText
       if (validar(t)) {
         translated += t + ' '
@@ -149,7 +151,7 @@ export async function translateText(text: string): Promise<string | null> {
         signal: AbortSignal.timeout(5000),
       })
       if (res.ok) {
-        const data = (await res.json()) as any
+        const data = (await res.json()) as { translatedText?: string }
         const translated = data.translatedText
         if (validar(translated)) {
           logger.info(`[translateText] Success via LibreTranslate: ${instance}`)

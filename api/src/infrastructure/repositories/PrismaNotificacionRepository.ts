@@ -4,9 +4,9 @@ import { INotificacionRepository } from '../../domain/repositories/INotificacion
 export class PrismaNotificacionRepository implements INotificacionRepository {
   async listar(usuarioId: string, blockedIds: string[] = []): Promise<any[]> {
     return prisma.notificacion.findMany({
-      where: { 
+      where: {
         usuarioId,
-        actorId: { notIn: blockedIds }
+        actorId: { notIn: blockedIds },
       },
       orderBy: { creadoEn: 'desc' },
       take: 30,

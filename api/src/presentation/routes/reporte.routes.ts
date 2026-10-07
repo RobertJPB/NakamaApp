@@ -8,13 +8,25 @@ import { validate, validateParams } from '../middlewares/validate.middleware'
 import { reporteSchema, paramsIdSchema, emptySchema } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new ReporteController(container.crearReporte, container.usuarioDataService, container.listarReportes, container.resolverReporte)
+const ctrl = new ReporteController(
+  container.crearReporte,
+  container.usuarioDataService,
+  container.listarReportes,
+  container.resolverReporte
+)
 
 // Cualquier usuario autenticado puede reportar
 router.post('/', authMiddleware, validate(reporteSchema), ctrl.crear)
 
 // Solo ADMIN / MOD pueden listar y resolver
 router.get('/', authMiddleware, isModOrAdmin, ctrl.listar)
-router.put('/:id', authMiddleware, isModOrAdmin, validateParams(paramsIdSchema), validate(emptySchema), ctrl.resolver)
+router.put(
+  '/:id',
+  authMiddleware,
+  isModOrAdmin,
+  validateParams(paramsIdSchema),
+  validate(emptySchema),
+  ctrl.resolver
+)
 
 export default router

@@ -23,14 +23,30 @@ export class ResenaEntity {
     this.props = { ...props }
   }
 
-  get id() { return this.props.id }
-  get usuarioId() { return this.props.usuarioId }
-  get animeId() { return this.props.animeId }
-  get calificacion() { return this.props.calificacion }
-  get contenido() { return this.props.contenido }
-  get contieneSpoiler() { return this.props.contieneSpoiler }
-  get esPublica() { return this.props.esPublica }
-  get etiquetas() { return this.props.etiquetas ?? [] }
+  get id() {
+    return this.props.id
+  }
+  get usuarioId() {
+    return this.props.usuarioId
+  }
+  get animeId() {
+    return this.props.animeId
+  }
+  get calificacion() {
+    return this.props.calificacion
+  }
+  get contenido() {
+    return this.props.contenido
+  }
+  get contieneSpoiler() {
+    return this.props.contieneSpoiler
+  }
+  get esPublica() {
+    return this.props.esPublica
+  }
+  get etiquetas() {
+    return this.props.etiquetas ?? []
+  }
 
   puedeSerEditadaPor(usuarioId: string): boolean {
     return this.props.usuarioId === usuarioId
@@ -48,7 +64,7 @@ export class ResenaEntity {
     if (payload.calificacion !== undefined) {
       this.props.calificacion = new Calificacion(payload.calificacion).value
     }
-    
+
     if (payload.contenido !== undefined) this.props.contenido = payload.contenido
     if (payload.contieneSpoiler !== undefined) this.props.contieneSpoiler = payload.contieneSpoiler
     if (payload.esPublica !== undefined) this.props.esPublica = payload.esPublica
