@@ -3,18 +3,20 @@ import { KitsuApiClient } from './KitsuApiClient'
 import { KitsuMangaFetcher } from './KitsuMangaFetcher'
 import { KitsuCharactersFetcher } from './KitsuCharactersFetcher'
 import { KitsuAnimeFetcher } from './KitsuAnimeFetcher'
+import { KitsuAnimeDiscoverFetcher } from './KitsuAnimeDiscoverFetcher'
 
 export class KitsuService implements IAnimeExternalService {
   private apiClient = new KitsuApiClient()
   private mangaFetcher = new KitsuMangaFetcher()
   private charactersFetcher = new KitsuCharactersFetcher()
   private animeFetcher = new KitsuAnimeFetcher(this.apiClient, this.mangaFetcher)
+  private animeDiscoverFetcher = new KitsuAnimeDiscoverFetcher(this.animeFetcher)
 
   async buscarAnimes(busqueda: string, pagina = 1, perPage = 20) {
     return this.animeFetcher.buscarAnimes(busqueda, pagina, perPage)
   }
 
-  async obtenerDetalle(externalId: string): Promise<{ anime: Partial<import('../../../domain/entities/Anime').Anime>; generos?: string[]; personajes: import('./KitsuTypes').PersonajeAnimeType[] }> {
+  async obtenerDetalle(externalId: string): Promise<{ anime: Partial<import('../../../domain/entities/Anime').Anime>; generos?: string[]; personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[] }> {
     return this.animeFetcher.obtenerDetalle(externalId)
   }
 
@@ -22,7 +24,7 @@ export class KitsuService implements IAnimeExternalService {
     return this.mangaFetcher.buscarMangas(busqueda, pagina, perPage)
   }
 
-  async obtenerDetalleManga(externalId: string): Promise<{ anime: Partial<import('../../../domain/entities/Anime').Anime>; generos?: string[]; personajes: import('./KitsuTypes').PersonajeAnimeType[] }> {
+  async obtenerDetalleManga(externalId: string): Promise<{ anime: Partial<import('../../../domain/entities/Anime').Anime>; generos?: string[]; personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[] }> {
     return this.mangaFetcher.obtenerDetalleManga(externalId)
   }
 
@@ -35,7 +37,7 @@ export class KitsuService implements IAnimeExternalService {
     demografia?: string,
     temporada?: string
   ) {
-    return this.animeFetcher.obtenerPopulares(
+    return this.animeDiscoverFetcher.obtenerPopulares(
       pagina,
       perPage,
       genre,
@@ -47,7 +49,7 @@ export class KitsuService implements IAnimeExternalService {
   }
 
   async obtenerEnEmision(pagina = 1, perPage = 20) {
-    return this.animeFetcher.obtenerEnEmision(pagina, perPage)
+    return this.animeDiscoverFetcher.obtenerEnEmision(pagina, perPage)
   }
 
   async buscarPersonajes(busqueda: string) {

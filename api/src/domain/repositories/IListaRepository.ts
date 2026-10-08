@@ -1,4 +1,4 @@
-import { ListaItemDTO } from '../../application/dto/biblioteca/ListaItemDTO'
+import { ListaItemDTO } from '../types/ListaItemDTO'
 
 export interface IListaRepository {
   findByUsuario(usuarioId: string, estado?: string): Promise<ListaItemDTO[]>

@@ -1,4 +1,4 @@
-import { PersonajeAnimeType } from '../../../infrastructure/external/kitsu/KitsuTypes'
+import { PersonajeAnimeType } from '../../types/KitsuTypes'
 
 export interface AnimeDetalleDTO {
   id: string

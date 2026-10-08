@@ -36,7 +36,7 @@ export class AgregarALista {
       notasPrivadas: dto.notasPrivadas ?? actual?.notasPrivadas,
     })
 
-    let logrosDesbloqueados: import('../../dto/logro/LogroDTO').LogroDTO[] = []
+    let logrosDesbloqueados: import('../../../domain/repositories/ILogroRepository').LogroDTO[] = []
     if (this.logrosUseCases) {
       const resultadosLogros = await Promise.all([
         this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'PRIMERA_LISTA').catch((e) => {
@@ -54,7 +54,7 @@ export class AgregarALista {
             return null
           }),
       ])
-      logrosDesbloqueados = resultadosLogros.filter(Boolean)
+      logrosDesbloqueados = resultadosLogros.filter(Boolean) as any
     }
 
     return { ...res, logrosDesbloqueados }

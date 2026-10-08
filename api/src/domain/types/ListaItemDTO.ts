@@ -1,4 +1,4 @@
-import { Anime } from '../../../domain/entities/Anime'
+import { Anime } from '../entities/Anime'
 
 export interface ListaItemDTO {
   id: string

@@ -1,5 +1,5 @@
 import { ListaUsuario, Anime } from '@prisma/client'
-import { ListaItemDTO } from '../../application/dto/biblioteca/ListaItemDTO'
+import { ListaItemDTO } from '../../domain/types/ListaItemDTO'
 
 export class ListaMapper {
   static toDTO(raw: ListaUsuario & { anime?: Partial<Anime> | null }): ListaItemDTO {

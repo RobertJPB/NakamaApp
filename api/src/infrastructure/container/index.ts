@@ -103,8 +103,6 @@ export const container = {
   // ── Servicios ────────────────────────────────────────────────────────────────
   animeService: services.animeService,
   emailService: services.emailService,
-  recordatorioController: services.recordatorioController,
-
   // ── Anime ────────────────────────────────────────────────────────────────────
   buscarAnimes: new BuscarAnimes(repos.animeRepo, services.animeService),
   obtenerDetalleAnime: new ObtenerDetalleAnime(

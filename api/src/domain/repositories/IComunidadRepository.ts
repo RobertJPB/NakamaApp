@@ -31,7 +31,7 @@ export interface PublicacionDTO {
   id: string
   tipo: string
   titulo?: string | null
-  contenido: string
+  contenido?: string | null
   imagenUrl?: string | null
   creadoEn: Date
   usuarioId: string
@@ -101,8 +101,8 @@ export interface IComunidadRepository {
   crearPublicacion(dto: Record<string, unknown>): Promise<PublicacionDTO>
   obtenerPublicacion(pubId: string): Promise<PublicacionDTO | null>
   eliminarPublicacionById(pubId: string): Promise<void>
-  editarPublicacionById(pubId: string, contenido: string): Promise<void>
-  crearComentarioPub(pubId: string, usuarioId: string, contenido: string): Promise<unknown>
+  editarPublicacionById(pubId: string, contenido?: string | null): Promise<void>
+  crearComentarioPub(pubId: string, usuarioId: string, contenido?: string | null): Promise<unknown>
 
   // ─── Encuestas ─────────────────────────────────────────────────────────────
   obtenerOpcionEncuesta(opcionId: string): Promise<OpcionEncuestaDTO | null>

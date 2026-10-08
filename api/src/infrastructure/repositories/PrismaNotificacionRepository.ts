@@ -31,6 +31,6 @@ export class PrismaNotificacionRepository implements INotificacionRepository {
   }
 
   async create(args: NotificacionCreateDTO): Promise<NotificacionEntity> {
-    return prisma.notificacion.create(args as any) as unknown as NotificacionEntity
+    return prisma.notificacion.create(args) as unknown as NotificacionEntity
   }
 }

@@ -11,7 +11,7 @@ export class KitsuApiClient {
     })
     if (!res.ok) throw new Error(`Kitsu API error: ${res.status} - ${res.statusText}`)
     return (await res.json()) as
-      import('./KitsuTypes').KitsuPaginatedResponse | import('./KitsuTypes').KitsuResponse
+      import('../../../application/types/KitsuTypes').KitsuPaginatedResponse | import('../../../application/types/KitsuTypes').KitsuResponse
   }
 
   async fetchKitsuPaginated(
@@ -19,9 +19,9 @@ export class KitsuApiClient {
     limitRequerido: number,
     offsetInicial: number
   ): Promise<{
-    data: import('./KitsuTypes').KitsuResource[]
+    data: import('../../../application/types/KitsuTypes').KitsuResource[]
     meta: { count: number }
-    included?: import('./KitsuTypes').KitsuResource[]
+    included?: import('../../../application/types/KitsuTypes').KitsuResource[]
   }> {
     const promises = []
     let fetched = 0

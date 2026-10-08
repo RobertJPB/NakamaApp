@@ -1,6 +1,6 @@
 import { prisma } from '../database/prisma/client'
 import { IListaRepository } from '../../domain/repositories/IListaRepository'
-import { ListaItemDTO } from '../../application/dto/biblioteca/ListaItemDTO'
+import { ListaItemDTO } from '../../domain/types/ListaItemDTO'
 import { ListaMapper } from '../mappers/ListaMapper'
 export class PrismaListaRepository implements IListaRepository {
   async findByUsuario(usuarioId: string, estado?: string): Promise<ListaItemDTO[]> {

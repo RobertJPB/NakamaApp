@@ -278,22 +278,22 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     return posts.map((p) => ({
       ...p,
       hasLiked: usuarioId
-        ? ((p as unknown as { reacciones?: any[] }).reacciones?.length ?? 0) > 0
+        ? ((p as any).reacciones?.length ?? 0) > 0
         : false,
       reacciones: undefined,
     })) as PublicacionDTO[]
   }
 
   async crearPublicacion(dto: Record<string, unknown>): Promise<PublicacionDTO> {
-    return prisma.publicacion.create({
+    return prisma.publicacion.create({ include: { usuario: true },
       data: dto as Parameters<typeof prisma.publicacion.create>[0]['data'],
-    }) as unknown as PublicacionDTO
+    })
   }
 
   async obtenerPublicacion(pubId: string): Promise<PublicacionDTO | null> {
-    return prisma.publicacion.findUnique({
+    return prisma.publicacion.findUnique({ include: { usuario: true },
       where: { id: pubId },
-    }) as unknown as PublicacionDTO | null
+    })
   }
 
   async eliminarPublicacionById(pubId: string): Promise<void> {
@@ -325,7 +325,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     return prisma.opcionEncuesta.findUnique({
       where: { id: opcionId },
       include: { publicacion: true },
-    }) as unknown as OpcionEncuestaDTO | null
+    })
   }
 
   async haVotadoEncuesta(publicacionId: string, usuarioId: string): Promise<boolean> {

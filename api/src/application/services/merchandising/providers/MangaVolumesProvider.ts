@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { logger } from '../../../../utils/logger'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 
@@ -204,14 +205,14 @@ export class MangaVolumesProvider implements MerchandisingProvider {
     })
 
     if (!response.ok) {
-      logger.warn(
+      console.warn(
         { status: response.status },
         `[MangaVolumesProvider] Open Library [${lang}] responded ${response.status}`
       )
       return []
     }
 
-    const data: any = await response.json()
+    const data = await response.json() as { docs: any[] }
     return data?.docs ?? []
   }
 

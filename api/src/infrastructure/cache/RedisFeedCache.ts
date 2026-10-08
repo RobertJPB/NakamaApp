@@ -29,7 +29,7 @@ export class RedisFeedCache implements IFeedCache {
     }
   }
 
-  async get(usuarioId: string): Promise<import('../../../domain/entities/Resena').ResenaFeedDTO[] | null> {
+  async get(usuarioId: string): Promise<Record<string, any>[] | null> {
     if (!this.redis) return null
     try {
       const data = await this.redis.get(this.PREFIX + usuarioId)
@@ -40,7 +40,7 @@ export class RedisFeedCache implements IFeedCache {
     }
   }
 
-  async set(usuarioId: string, feed: import('../../../domain/entities/Resena').ResenaFeedDTO[]): Promise<void> {
+  async set(usuarioId: string, feed: Record<string, any>[]): Promise<void> {
     if (!this.redis) return
     try {
       await this.redis.setex(this.PREFIX + usuarioId, this.TTL_SECONDS, JSON.stringify(feed))

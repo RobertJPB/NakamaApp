@@ -18,7 +18,7 @@ export class RecomendacionController {
       // Filtrar los que tienen buena nota (>= 7)
       const animesTop = resenas
         .filter((r) => r.calificacion >= 7)
-        .map((r) => (r as unknown as { anime: any }).anime)
+        .map((r) => r.animeId)
 
       if (animesTop.length === 0) {
         // Si no tiene reseñas, enviar populares genéricos

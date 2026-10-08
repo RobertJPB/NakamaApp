@@ -12,7 +12,7 @@ export function limpiarSinopsis(raw?: string): string | undefined {
   )
 }
 
-import { KitsuResource } from './KitsuTypes'
+import { KitsuResource } from '../../../application/types/KitsuTypes'
 
 interface KitsuAttributes {
   titles?: { en?: string; en_jp?: string; en_us?: string; ja_jp?: string }

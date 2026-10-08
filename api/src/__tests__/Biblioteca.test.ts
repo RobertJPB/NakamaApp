@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { AgregarALista } from '../application/usecases/biblioteca/AgregarALista'
 import { EliminarDeLista } from '../application/usecases/biblioteca/EliminarDeLista'
 import { IListaRepository } from '../domain/repositories/IListaRepository'
-import { ListaItemDTO } from '../application/dto/biblioteca/ListaItemDTO'
+import { ListaItemDTO } from '../domain/types/ListaItemDTO'
 
 const ENTRADA_MOCK: ListaItemDTO = {
   id: 'e1',

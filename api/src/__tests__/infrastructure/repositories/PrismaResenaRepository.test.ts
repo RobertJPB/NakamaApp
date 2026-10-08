@@ -71,9 +71,9 @@ describe('PrismaResenaRepository', () => {
         creadoEn: new Date('2026-01-01T00:00:00.000Z'),
         totalLikes: 5,
         totalComentarios: 2,
-        usuario: { id: 'u1', username: 'testuser', nombreDisplay: 'Test User' },
+        usuario: { id: 'u1', username: 'testuser', nombreDisplay: 'Test User' }, editadoEn: null, fechaVisto: null, etiquetas: [],
         anime: { id: 'a1', titulo: 'Test Anime' },
-      }
+      } as any
       ;vi.mocked(prisma.resena.findUnique).mockResolvedValue(mockRaw)
 
       const result = await repository.findById('123')
@@ -96,7 +96,7 @@ describe('PrismaResenaRepository', () => {
         contenido: 'Excelente',
         contieneSpoiler: true,
         esPublica: false,
-        creadoEn: new Date(),
+        creadoEn: new Date(), editadoEn: null, fechaVisto: null, etiquetas: [],
         totalLikes: 0,
         totalComentarios: 0,
       }
