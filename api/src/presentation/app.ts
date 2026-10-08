@@ -70,7 +70,7 @@ app.use(limiterGeneral)
 
 import { container } from '../infrastructure/container'
 import { PagosController } from './controllers/PagosController'
-const pagosCtrl = new PagosController(container.usuarioDataService)
+const pagosCtrl = new PagosController(container.usuarioDataService, container.stripeService)
 
 // Endpoint de webhook de Stripe DEBE ir antes del middleware express.json()
 // para que el body llegue en formato raw (Buffer) y la firma se valide correctamente.

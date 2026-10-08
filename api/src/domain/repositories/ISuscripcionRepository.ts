@@ -1,0 +1,13 @@
+import { Suscripcion } from '../entities/Suscripcion'
+
+export interface ISuscripcionRepository {
+  findByUsuarioId(usuarioId: string): Promise<Suscripcion | null>
+  findByExternalCustomerId(customerId: string): Promise<Suscripcion | null>
+  create(data: Partial<Suscripcion>): Promise<Suscripcion>
+  update(id: string, data: Partial<Suscripcion>): Promise<Suscripcion>
+  upsert(
+    usuarioId: string,
+    data: { update: Partial<Suscripcion>; create: Partial<Suscripcion> }
+  ): Promise<Suscripcion>
+  delete(id: string): Promise<void>
+}

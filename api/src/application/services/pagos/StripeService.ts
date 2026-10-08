@@ -1,7 +1,8 @@
 import { logger } from '../../../utils/logger'
 import Stripe from 'stripe'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
-import { prisma } from '../../../infrastructure/database/prisma/client'
+import { ISuscripcionRepository } from '../../../domain/repositories/ISuscripcionRepository'
+import { IWebhookEventRepository } from '../../../domain/repositories/IWebhookEventRepository'
 import { env } from '../../../config/env'
 
 import { IStripeService } from '../../../domain/services/IStripeService'
@@ -9,7 +10,11 @@ import { IStripeService } from '../../../domain/services/IStripeService'
 export class StripeService implements IStripeService {
   private stripe: Stripe | null = null
 
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {
+  constructor(
+    private readonly usuarioRepo: IUsuarioRepository,
+    private readonly suscripcionRepo: ISuscripcionRepository,
+    private readonly webhookRepo: IWebhookEventRepository
+  ) {
     if (env.STRIPE_SECRET_KEY) {
       this.stripe = new Stripe(env.STRIPE_SECRET_KEY, {
         apiVersion: '2023-10-16' as any,
@@ -47,7 +52,6 @@ export class StripeService implements IStripeService {
 
   async cancelarSuscripcion(subscriptionId: string): Promise<void> {
     if (!this.stripe) {
-      // Hay una suscripción que cancelar pero no podemos hacerlo: seguiría el cobro.
       throw new Error('STRIPE_SECRET_KEY no configurado: no se puede cancelar la suscripción')
     }
     try {
@@ -81,117 +85,110 @@ export class StripeService implements IStripeService {
       throw new Error('Firma de webhook inválida')
     }
 
-    // Idempotencia
+    // Idempotencia transaccional (compensación manual)
     try {
-      await prisma.webhookEvent.create({
-        data: {
-          id: event.id,
-          tipo: event.type,
-        },
+      await this.webhookRepo.create({
+        id: event.id,
+        tipo: event.type,
       })
     } catch (err: any) {
-      if (err.code === 'P2002') {
+      if (err.code === 'P2002' || err.message?.includes('Unique constraint')) {
         logger.info(`[Stripe Webhook] Evento ignorado (ya procesado): ${event.id}`)
         return
       }
       throw err
     }
 
-    if (event.type === 'checkout.session.completed') {
-      const session = event.data.object as Stripe.Checkout.Session
-      const usuarioId = session.client_reference_id
-      const customerId = session.customer as string
-      const subscriptionId = session.subscription as string
+    try {
+      if (event.type === 'checkout.session.completed') {
+        const session = event.data.object as Stripe.Checkout.Session
+        const usuarioId = session.client_reference_id
+        const customerId = session.customer as string
+        const subscriptionId = session.subscription as string
 
-      if (usuarioId) {
-        const user = await this.usuarioRepo.findById(usuarioId)
-        if (user && !user.esPremium) {
-          await this.usuarioRepo.update(usuarioId, { esPremium: true })
+        if (usuarioId) {
+          const user = await this.usuarioRepo.findById(usuarioId)
+          if (user && !user.esPremium) {
+            await this.usuarioRepo.update(usuarioId, { esPremium: true })
 
-          await prisma.suscripcion.upsert({
-            where: { usuarioId },
-            update: {
-              estado: 'activa',
-              externalCustomerId: customerId,
-              externalSubscriptionId: subscriptionId,
-            },
-            create: {
-              usuarioId,
-              estado: 'activa',
-              externalCustomerId: customerId,
-              externalSubscriptionId: subscriptionId,
-            },
-          })
-          logger.info(`[Stripe Webhook] Suscripción activada para el usuario ${usuarioId}`)
-        }
-      }
-    } else if (event.type === 'customer.subscription.deleted') {
-      const subscription = event.data.object as Stripe.Subscription
-      const customerId = subscription.customer as string
-
-      if (customerId) {
-        const suscripcion = await prisma.suscripcion.findFirst({
-          where: { externalCustomerId: customerId },
-        })
-        if (suscripcion) {
-          await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: false })
-          await prisma.suscripcion.update({
-            where: { id: suscripcion.id },
-            data: { estado: 'cancelada', externalSubscriptionId: null },
-          })
-          logger.info(
-            `[Stripe Webhook] Suscripción cancelada para el usuario ${suscripcion.usuarioId}`
-          )
-        }
-      }
-    } else if (event.type === 'customer.subscription.updated') {
-      const subscription = event.data.object as Stripe.Subscription
-      const customerId = subscription.customer as string
-      const status = subscription.status // activa, past_due, canceled, unpaid
-
-      if (customerId) {
-        const suscripcion = await prisma.suscripcion.findFirst({
-          where: { externalCustomerId: customerId },
-        })
-        if (suscripcion) {
-          let estado = 'activa'
-          let esPremium = true
-          if (status === 'canceled' || status === 'unpaid') {
-            estado = 'cancelada'
-            esPremium = false
-          } else if (status === 'past_due') {
-            estado = 'impaga'
-            esPremium = false
+            await this.suscripcionRepo.upsert(usuarioId, {
+              update: {
+                estado: 'activa',
+                externalCustomerId: customerId,
+                externalSubscriptionId: subscriptionId,
+              },
+              create: {
+                estado: 'activa',
+                externalCustomerId: customerId,
+                externalSubscriptionId: subscriptionId,
+              },
+            })
+            logger.info(`[Stripe Webhook] Suscripción activada para el usuario ${usuarioId}`)
           }
-          await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium })
-          await prisma.suscripcion.update({
-            where: { id: suscripcion.id },
-            data: { estado },
-          })
-          logger.info(
-            `[Stripe Webhook] Suscripción actualizada a ${estado} para el usuario ${suscripcion.usuarioId}`
-          )
         }
-      }
-    } else if (event.type === 'invoice.payment_failed') {
-      const invoice = event.data.object as Stripe.Invoice
-      const customerId = invoice.customer as string
+      } else if (event.type === 'customer.subscription.deleted') {
+        const subscription = event.data.object as Stripe.Subscription
+        const customerId = subscription.customer as string
 
-      if (customerId) {
-        const suscripcion = await prisma.suscripcion.findFirst({
-          where: { externalCustomerId: customerId },
-        })
-        if (suscripcion) {
-          await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: false })
-          await prisma.suscripcion.update({
-            where: { id: suscripcion.id },
-            data: { estado: 'impaga' },
-          })
-          logger.info(
-            `[Stripe Webhook] Pago fallido, suscripción impaga para el usuario ${suscripcion.usuarioId}`
-          )
+        if (customerId) {
+          const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
+          if (suscripcion) {
+            await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: false })
+            await this.suscripcionRepo.update(suscripcion.id, { estado: 'cancelada', externalSubscriptionId: undefined })
+            logger.info(`[Stripe Webhook] Suscripción cancelada para el usuario ${suscripcion.usuarioId}`)
+          }
+        }
+      } else if (event.type === 'customer.subscription.updated') {
+        const subscription = event.data.object as Stripe.Subscription
+        const customerId = subscription.customer as string
+        const status = subscription.status
+
+        if (customerId) {
+          const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
+          if (suscripcion) {
+            let estado = 'activa'
+            let esPremium = true
+            if (status === 'canceled' || status === 'unpaid') {
+              estado = 'cancelada'
+              esPremium = false
+            } else if (status === 'past_due') {
+              estado = 'impaga'
+              // Gracia temporal: no quitamos el esPremium de inmediato
+              esPremium = true
+            }
+            await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium })
+            await this.suscripcionRepo.update(suscripcion.id, { estado })
+            logger.info(
+              `[Stripe Webhook] Suscripción actualizada a ${estado} para el usuario ${suscripcion.usuarioId}`
+            )
+          }
+        }
+      } else if (event.type === 'invoice.payment_failed') {
+        const invoice = event.data.object as Stripe.Invoice
+        const customerId = invoice.customer as string
+
+        if (customerId) {
+          const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
+          if (suscripcion) {
+            // Periodo de gracia: dejamos esPremium igual, pero marcamos suscripcion impaga
+            await this.suscripcionRepo.update(suscripcion.id, { estado: 'impaga' })
+            logger.info(
+              `[Stripe Webhook] Pago fallido, suscripción impaga para el usuario ${suscripcion.usuarioId}`
+            )
+          }
         }
       }
+    } catch (error) {
+      // Compensación manual: Si el procesamiento falla (por ej. falla la base de datos),
+      // borramos el webhookEvent para que Stripe pueda reintentarlo exitosamente luego.
+      if (event && event.id) {
+        try {
+          await this.webhookRepo.delete(event.id)
+        } catch (delError) {
+          logger.error({ err: delError }, 'Error al intentar borrar WebhookEvent fallido')
+        }
+      }
+      throw error
     }
   }
 }

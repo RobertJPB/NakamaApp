@@ -101,8 +101,10 @@ export const container = {
   bibliotecaRepo: repos.bibliotecaRepo,
 
   // ── Servicios ────────────────────────────────────────────────────────────────
+  // ── Servicios ────────────────────────────────────────────────────────────────
   animeService: services.animeService,
   emailService: services.emailService,
+  stripeService: services.stripeService,
   // ── Anime ────────────────────────────────────────────────────────────────────
   buscarAnimes: new BuscarAnimes(repos.animeRepo, services.animeService),
   obtenerDetalleAnime: new ObtenerDetalleAnime(
@@ -119,6 +121,7 @@ export const container = {
   actualizarPerfil: new ActualizarPerfil(repos.usuarioRepo),
   eliminarCuenta: new EliminarCuenta(
     repos.usuarioRepo,
+    repos.suscripcionRepo,
     services.stripeService,
     services.supabaseAuthService
   ),

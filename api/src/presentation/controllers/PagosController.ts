@@ -5,12 +5,13 @@ import { StripeService } from '../../application/services/pagos/StripeService'
 import { DomainError } from '../../domain/errors/DomainError'
 import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
 
-export class PagosController {
-  private stripeService: StripeService
+import { IStripeService } from '../../domain/services/IStripeService'
 
-  constructor(private usuarioDataService: IUsuarioRepository) {
-    this.stripeService = new StripeService(this.usuarioDataService)
-  }
+export class PagosController {
+  constructor(
+    private usuarioDataService: IUsuarioRepository,
+    private stripeService: IStripeService
+  ) {}
 
   crearCheckout = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {

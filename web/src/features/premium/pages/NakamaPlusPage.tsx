@@ -60,7 +60,7 @@ export const NakamaPlusPage: React.FC = () => {
     suscribirseMutation.mutate()
   }
 
-  const esPremium = (usuario as { esPremium?: boolean, isPlus?: boolean })?.esPremium || (usuario as { esPremium?: boolean, isPlus?: boolean })?.isPlus
+  const esPremium = (usuario as { esPremium?: boolean })?.esPremium
 
   return (
     <Layout>

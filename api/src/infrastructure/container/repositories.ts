@@ -19,6 +19,8 @@ import { PrismaLogroRepository } from '../repositories/PrismaLogroRepository'
 import { PrismaRecordatorioRepository } from '../repositories/PrismaRecordatorioRepository'
 import { ReporteRepository } from '../repositories/ReporteRepository'
 import { PrismaMerchandisingRepository } from '../repositories/PrismaMerchandisingRepository'
+import { PrismaSuscripcionRepository } from '../repositories/PrismaSuscripcionRepository'
+import { PrismaWebhookEventRepository } from '../repositories/PrismaWebhookEventRepository'
 import { prisma } from '../database/prisma/client'
 
 export const animeRepo = new PrismaAnimeRepository()
@@ -39,3 +41,5 @@ export const logroRepo = new PrismaLogroRepository(prisma)
 export const recordatorioRepo = new PrismaRecordatorioRepository(prisma)
 export const reporteRepo = new ReporteRepository(prisma)
 export const merchandisingRepo = new PrismaMerchandisingRepository(prisma)
+export const suscripcionRepo = new PrismaSuscripcionRepository()
+export const webhookRepo = new PrismaWebhookEventRepository()

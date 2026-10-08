@@ -8,7 +8,7 @@ import { SupabaseAuthService } from '../auth/SupabaseAuthService'
 import { RedisFeedCache } from '../cache/RedisFeedCache'
 import { crearCacheConRespaldoRedis } from '../services/RedisCache'
 import { RedisJikanCache } from '../cache/RedisJikanCache'
-import { usuarioRepo } from './repositories'
+import { usuarioRepo, suscripcionRepo, webhookRepo } from './repositories'
 import { AnimeDetalleCompletoDTO } from '../../application/dto/anime/AnimeDetalleDTO'
 
 export const feedCache = new RedisFeedCache()
@@ -20,7 +20,7 @@ export const jikanCache = new RedisJikanCache()
 
 export const animeService = new KitsuService()
 export const emailService = new EmailService()
-export const stripeService = new StripeService(usuarioRepo)
+export const stripeService = new StripeService(usuarioRepo, suscripcionRepo, webhookRepo)
 export const supabaseAuthService = new SupabaseAuthService()
 
 // Note: RecordatorioController has a circular dep pattern; constructed with empty object

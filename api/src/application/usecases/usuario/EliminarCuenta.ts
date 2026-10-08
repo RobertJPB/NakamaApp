@@ -1,13 +1,14 @@
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import { ISuscripcionRepository } from '../../../domain/repositories/ISuscripcionRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { IStripeService } from '../../../domain/services/IStripeService'
 import { IAuthService } from '../../../domain/services/IAuthService'
 import { logger } from '../../../utils/logger'
-import { prisma } from '../../../infrastructure/database/prisma/client'
 
 export class EliminarCuenta {
   constructor(
     private readonly usuarioRepo: IUsuarioRepository,
+    private readonly suscripcionRepo: ISuscripcionRepository,
     private readonly stripeService: IStripeService,
     private readonly authService: IAuthService
   ) {}
@@ -19,7 +20,7 @@ export class EliminarCuenta {
     }
 
     // 1. Cancelar suscripción de Stripe (lanza si falla, salvo que ya esté cancelada)
-    const suscripcion = await prisma.suscripcion.findUnique({ where: { usuarioId } })
+    const suscripcion = await this.suscripcionRepo.findByUsuarioId(usuarioId)
     if (suscripcion?.externalSubscriptionId) {
       await this.stripeService.cancelarSuscripcion(suscripcion.externalSubscriptionId)
     }

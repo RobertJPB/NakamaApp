@@ -6,7 +6,7 @@ import { validate } from '../middlewares/validate.middleware'
 import { checkoutSchema } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new PagosController(container.usuarioDataService)
+const ctrl = new PagosController(container.usuarioDataService, container.stripeService)
 
 // Endpoint para crear sesión de pago
 router.post('/checkout', authMiddleware, validate(checkoutSchema), ctrl.crearCheckout)
