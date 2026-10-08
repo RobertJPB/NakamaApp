@@ -57,6 +57,17 @@ module.exports = {
       }
     },
     {
+      name: 'infra-must-not-depend-on-presentation',
+      severity: 'error',
+      comment: 'Infrastructure no debe depender de Presentation.',
+      from: {
+        path: '^src/infrastructure'
+      },
+      to: {
+        path: '^src/presentation'
+      }
+    },
+    {
       name: 'no-circular',
       severity: 'error',
       comment: 'No se permiten dependencias circulares.',

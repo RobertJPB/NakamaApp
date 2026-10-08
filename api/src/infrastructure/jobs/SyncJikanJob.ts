@@ -1,7 +1,7 @@
-import { logger } from '../../utils/logger'
+import { logger } from '../../config/logger'
 import cron from 'node-cron'
 import { JikanSyncService } from '../../application/services/sync/JikanSyncService'
-import { container } from '../../infrastructure/container'
+import { container } from '../container'
 
 const syncService = new JikanSyncService()
 

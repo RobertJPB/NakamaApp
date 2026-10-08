@@ -8,6 +8,7 @@ import { AgregarALista } from '../../application/usecases/biblioteca/AgregarALis
 import { IAnimeRepository } from '../../domain/repositories/IAnimeRepository'
 import { LogrosUseCases } from '../../application/usecases/logros/LogrosUseCases'
 import { EliminarDeLista } from '../../application/usecases/biblioteca/EliminarDeLista'
+import { AnimeDetalleCompletoDTO } from '../../application/dto/anime/AnimeDetalleDTO'
 
 export class BibliotecaController {
   constructor(
@@ -15,7 +16,7 @@ export class BibliotecaController {
     private obtenerDetalleAnime: ObtenerDetalleAnime,
     private agregarALista: AgregarALista,
     private animeDataService: IAnimeRepository,
-    private animeCache: ICache<string, string>,
+    private animeCache: ICache<string, AnimeDetalleCompletoDTO>,
     private logrosUseCases: LogrosUseCases,
     private eliminarDeLista: EliminarDeLista
   ) {}

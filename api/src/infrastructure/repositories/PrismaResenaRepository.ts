@@ -1,6 +1,6 @@
 import { prisma } from '../database/prisma/client'
 import { IResenaRepository } from '../../domain/repositories/IResenaRepository'
-import { Resena, ResenaFeedDTO, ResenaCardDTO } from '../../domain/entities/Resena'
+import { Resena, ResenaFeedDTO } from '../../domain/entities/Resena'
 import { ResenaMapper } from '../mappers/ResenaMapper'
 import { SocketServer } from '../websocket/SocketServer'
 

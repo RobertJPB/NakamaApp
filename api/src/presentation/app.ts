@@ -29,7 +29,7 @@ import recordatorioRoutes from './routes/recordatorios.routes'
 import adminRoutes from './routes/admin.routes'
 import merchandisingRoutes from './routes/merchandising.routes'
 
-import { RecordatoriosJob } from './jobs/RecordatoriosJob'
+import { RecordatoriosJob } from '../infrastructure/jobs/RecordatoriosJob'
 
 const app = express()
 

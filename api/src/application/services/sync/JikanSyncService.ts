@@ -1,9 +1,11 @@
-// @ts-nocheck
 import { z } from 'zod'
 import { logger } from '../../../utils/logger'
 import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
 
-const JikanResponseSchema = z.object({ data: z.any() }).passthrough()
+const JikanResponseSchema = z.object({ 
+  data: z.any(),
+  pagination: z.object({ has_next_page: z.boolean().optional() }).optional()
+}).passthrough()
 
 export class JikanSyncService {
   constructor(private animeRepo?: IAnimeRepository) {}

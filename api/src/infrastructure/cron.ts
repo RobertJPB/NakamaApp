@@ -1,7 +1,7 @@
 import cron from 'node-cron'
 import { NewsScraperService } from './services/NewsScraperService'
-import { SyncJikanJob } from '../presentation/jobs/SyncJikanJob'
-import { RecordatoriosJob } from '../presentation/jobs/RecordatoriosJob'
+import { SyncJikanJob } from './jobs/SyncJikanJob'
+import { RecordatoriosJob } from './jobs/RecordatoriosJob'
 import { LimpiarUsuariosHuerfanosJob } from './jobs/LimpiarUsuariosHuerfanosJob'
 import { logger } from '../config/logger'
 

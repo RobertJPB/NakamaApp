@@ -1,7 +1,7 @@
-import { logger } from '../../utils/logger'
+import { logger } from '../../config/logger'
 import cron from 'node-cron'
-import { container } from '../../infrastructure/container'
-import { SocketServer } from '../../infrastructure/websocket/SocketServer'
+import { container } from '../container'
+import { SocketServer } from '../websocket/SocketServer'
 
 export class RecordatoriosJob {
   static init() {

@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import { logger } from '../../../../utils/logger'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 

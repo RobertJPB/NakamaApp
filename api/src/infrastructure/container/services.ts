@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Infrastructure layer — service and cache singletons
 // Depends on repositories for services that need them at construction time.
 
@@ -10,7 +9,7 @@ import { RedisFeedCache } from '../cache/RedisFeedCache'
 import { crearCacheConRespaldoRedis } from '../services/RedisCache'
 import { RedisJikanCache } from '../cache/RedisJikanCache'
 import { usuarioRepo } from './repositories'
-import { AnimeDetalleDTO } from '../../application/dto/anime/AnimeDetalleDTO'
+import { AnimeDetalleCompletoDTO } from '../../application/dto/anime/AnimeDetalleDTO'
 
 export const feedCache = new RedisFeedCache()
 export const animeCache = crearCacheConRespaldoRedis<string, AnimeDetalleCompletoDTO>(200, 60 * 60 * 1000)

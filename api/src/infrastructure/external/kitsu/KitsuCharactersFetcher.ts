@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { responseCache } from './KitsuUtils'
 import { logger } from '../../../config/logger'
 import { KitsuResource, KitsuPaginatedResponse } from '../../../application/types/KitsuTypes'
@@ -290,13 +289,13 @@ export class KitsuCharactersFetcher {
         if (nombresVistos.has(lowerName)) return
         nombresVistos.add(lowerName)
 
-        const id = c?.id.toString()
+        const id = c?.id?.toString() || 'unknown'
         if (!map.has(id)) {
           map.set(id, {
             id,
             nombre: name,
             imagenUrl:
-              (c.attributes?.image as { original?: string; large?: string })?.original || (c.attributes?.image as { original?: string; large?: string })?.large || null,
+              (c.attributes?.image as { original?: string; large?: string })?.original || (c.attributes?.image as { original?: string; large?: string })?.large || undefined,
             
           })
         }

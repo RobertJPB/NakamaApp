@@ -1,16 +1,14 @@
-// @ts-nocheck
 import { KitsuApiClient } from './KitsuApiClient'
 import {
   getMalScoreForKitsuId,
   translateText,
-  franquiciaBase,
   responseCache,
   KITSU_URL,
 } from './KitsuUtils'
 import { mapKitsuToAnime, mapKitsuToManga, limpiarSinopsis } from './KitsuMapper'
 import { Anime } from '../../../domain/entities/Anime'
 import { logger } from '../../../config/logger'
-import { KitsuResource, KitsuPaginatedResponse } from '../../../application/types/KitsuTypes'
+import { KitsuPaginatedResponse } from '../../../application/types/KitsuTypes'
 
 const GENRE_MAP: Record<string, string> = {
   Action: 'Acción',
@@ -33,9 +31,7 @@ const GENRE_MAP: Record<string, string> = {
   Ecchi: 'Ecchi',
 }
 
-const EXCLUIDOS_POR_GENERO: Record<string, string[]> = {
-  Comedy: ['attack on titan'],
-}
+
 
 import type { KitsuMangaFetcher } from './KitsuMangaFetcher'
 
@@ -89,7 +85,7 @@ export class KitsuAnimeFetcher {
 
     const cacheKey = `search_unified_${query}_${pagina}_${perPage}`
     const cached = responseCache.get(cacheKey)
-    if (cached !== undefined) return cached as Partial<import('../../../domain/entities/Anime').Anime>[]
+    if (cached !== undefined) return cached as { pageInfo?: { total: number; currentPage: number; lastPage: number }; animes: Partial<import('../../../domain/entities/Anime').Anime>[] }
 
     const [dataAnime, dataManga] = await Promise.all([
       this.fetchKitsuPaginated(`/anime?filter[text]=${query}`, limit, offset).catch(() => ({
@@ -150,23 +146,23 @@ export class KitsuAnimeFetcher {
       const mangaData = await this.mangaFetcher.obtenerDetalleManga(realId)
       return {
         anime: {
-          ...mangaData.manga,
-          externalId: `manga-${mangaData.manga.externalId}`,
+          ...mangaData.anime,
+          externalId: `manga-${mangaData.anime.externalId}`,
           estadoEmision: (
-            mangaData.manga as Partial<import('../../../domain/entities/Anime').Anime> &
+            mangaData.anime as Partial<import('../../../domain/entities/Anime').Anime> &
               Record<string, any>
           ).estadoPublicacion as string,
           episodios: (
-            mangaData.manga as Partial<import('../../../domain/entities/Anime').Anime> &
+            mangaData.anime as Partial<import('../../../domain/entities/Anime').Anime> &
               Record<string, any>
           ).capitulos as number,
           tipo: (
-            mangaData.manga as Partial<import('../../../domain/entities/Anime').Anime> &
+            mangaData.anime as Partial<import('../../../domain/entities/Anime').Anime> &
               Record<string, any>
           ).tipo
             ? (
                 (
-                  mangaData.manga as Partial<import('../../../domain/entities/Anime').Anime> &
+                  mangaData.anime as Partial<import('../../../domain/entities/Anime').Anime> &
                     Record<string, any>
                 ).tipo as string
               ).toUpperCase()
@@ -179,7 +175,7 @@ export class KitsuAnimeFetcher {
 
     const cacheKey = `detalle_${externalId}`
     const cached = responseCache.get(cacheKey)
-    if (cached !== undefined) return cached as Partial<import('../../../domain/entities/Anime').Anime>[]
+    if (cached !== undefined) return cached as { anime: Partial<import('../../../domain/entities/Anime').Anime>; generos?: string[]; personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[] }
 
     const data = await this.apiClient.fetchKitsu(
       `/anime/${externalId}?include=categories,characters,characters.character`
@@ -216,7 +212,7 @@ export class KitsuAnimeFetcher {
 
     generos = generos.map((g) => g.charAt(0).toUpperCase() + g.slice(1))
 
-    let animeMapping = mapKitsuToAnime(animeData)
+    let animeMapping = mapKitsuToAnime(animeData as import('../../../application/types/KitsuTypes').KitsuResource)
 
     const [sinopsisTraducida, malScore] = await Promise.all([
       animeMapping.sinopsis ? translateText(animeMapping.sinopsis) : Promise.resolve(null),
@@ -238,7 +234,7 @@ export class KitsuAnimeFetcher {
           inc.type === 'characters' || inc.type === 'anime-characters'
       )
       .map((char: import('../../../application/types/KitsuTypes').KitsuResource) => ({
-        id: char.id,
+        externalId: char.id,
         nombre:
           char.attributes?.names?.en ||
           char.attributes?.canonicalName ||
@@ -246,24 +242,9 @@ export class KitsuAnimeFetcher {
           'Desconocido',
         imagenUrl: char.attributes?.image?.original || char.attributes?.image?.large || null,
       }))
-      .filter(
-        (p: {
-          externalId: string
-          nombre: string
-          rol: string
-          imagenUrl: string | null
-          descripcion: string | null
-        }) => p.imagenUrl
-      )
+      .filter((p: any) => p.imagenUrl)
 
-    personajes.forEach(
-      (p: {
-        externalId: string
-        nombre: string
-        rol: string
-        imagenUrl: string | null
-        descripcion: string | null
-      }) => {
+    personajes.forEach((p: any) => {
         if (p.nombre.includes(',')) {
           p.nombre = p.nombre
             .split(',')
@@ -325,7 +306,7 @@ export class KitsuAnimeFetcher {
                             .join(' ')
                         : rawName
                       personajes.push({
-                        id: entry.character.mal_id.toString(),
+                        externalId: entry.character.mal_id.toString(),
                         nombre,
                         imagenUrl:
                           entry.character.images?.webp?.image_url ||
@@ -359,7 +340,7 @@ export class KitsuAnimeFetcher {
                         if (!entry.character) return
                         const img = entry.character.image?.original
                         personajes.push({
-                          id: entry.character.id.toString(),
+                          externalId: entry.character.id.toString(),
                           nombre: entry.character.name || 'Desconocido',
                           imagenUrl: img ? `https://shikimori.one${img}` : null,
                         })
@@ -383,56 +364,56 @@ export class KitsuAnimeFetcher {
       const wrapProxy = (url: string) => `/api/animes/proxy-image?url=${encodeURIComponent(url)}`
       personajes.push(
         {
-          id: '279996',
+          externalId: '279996',
           nombre: 'Nowak',
           imagenUrl: wrapProxy(
             'https://s4.anilist.co/file/anilistcdn/character/large/b279996-MdHZp8RFDafh.png'
           ),
         },
         {
-          id: '280003',
+          externalId: '280003',
           nombre: 'Draka',
           imagenUrl: wrapProxy(
             'https://s4.anilist.co/file/anilistcdn/character/large/b280003-Fu17utO1VAsD.png'
           ),
         },
         {
-          id: '280005',
+          externalId: '280005',
           nombre: 'Schmitt',
           imagenUrl: wrapProxy(
             'https://s4.anilist.co/file/anilistcdn/character/large/b280005-7OvMzRzuFVPx.png'
           ),
         },
         {
-          id: '280002',
+          externalId: '280002',
           nombre: 'Oczy',
           imagenUrl: wrapProxy(
             'https://s4.anilist.co/file/anilistcdn/character/large/b280002-3E9GkKZ8YH9D.png'
           ),
         },
         {
-          id: '279999',
+          externalId: '279999',
           nombre: 'Badeni',
           imagenUrl: wrapProxy(
             'https://s4.anilist.co/file/anilistcdn/character/large/b279999-VKadGXZplQiE.png'
           ),
         },
         {
-          id: '280001',
+          externalId: '280001',
           nombre: 'Rafał',
           imagenUrl: wrapProxy(
             'https://s4.anilist.co/file/anilistcdn/character/large/b280001-40iXrV4vLyqR.png'
           ),
         },
         {
-          id: '279998',
+          externalId: '279998',
           nombre: 'Jolenta',
           imagenUrl: wrapProxy(
             'https://s4.anilist.co/file/anilistcdn/character/large/b279998-Jxzcihblmclf.png'
           ),
         },
         {
-          id: '279995',
+          externalId: '279995',
           nombre: 'Kolbe',
           imagenUrl: wrapProxy(
             'https://s4.anilist.co/file/anilistcdn/character/large/b279995-4n4fhISlYg9Z.png'
