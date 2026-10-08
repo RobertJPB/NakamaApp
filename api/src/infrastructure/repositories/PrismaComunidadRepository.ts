@@ -277,23 +277,20 @@ export class PrismaComunidadRepository implements IComunidadRepository {
 
     return posts.map((p) => ({
       ...p,
-      hasLiked: usuarioId
-        ? ((p as any).reacciones?.length ?? 0) > 0
-        : false,
+      hasLiked: usuarioId ? ((p as any).reacciones?.length ?? 0) > 0 : false,
       reacciones: undefined,
     })) as PublicacionDTO[]
   }
 
   async crearPublicacion(dto: Record<string, unknown>): Promise<PublicacionDTO> {
-    return prisma.publicacion.create({ include: { usuario: true },
+    return prisma.publicacion.create({
+      include: { usuario: true },
       data: dto as Parameters<typeof prisma.publicacion.create>[0]['data'],
     })
   }
 
   async obtenerPublicacion(pubId: string): Promise<PublicacionDTO | null> {
-    return prisma.publicacion.findUnique({ include: { usuario: true },
-      where: { id: pubId },
-    })
+    return prisma.publicacion.findUnique({ include: { usuario: true }, where: { id: pubId } })
   }
 
   async eliminarPublicacionById(pubId: string): Promise<void> {

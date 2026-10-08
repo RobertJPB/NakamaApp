@@ -12,7 +12,10 @@ import { usuarioRepo } from './repositories'
 import { AnimeDetalleCompletoDTO } from '../../application/dto/anime/AnimeDetalleDTO'
 
 export const feedCache = new RedisFeedCache()
-export const animeCache = crearCacheConRespaldoRedis<string, AnimeDetalleCompletoDTO>(200, 60 * 60 * 1000)
+export const animeCache = crearCacheConRespaldoRedis<string, AnimeDetalleCompletoDTO>(
+  200,
+  60 * 60 * 1000
+)
 export const jikanCache = new RedisJikanCache()
 
 export const animeService = new KitsuService()

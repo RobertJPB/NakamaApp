@@ -211,7 +211,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
       return []
     }
 
-    const data = await response.json() as { docs: any[] }
+    const data = (await response.json()) as { docs: any[] }
     return data?.docs ?? []
   }
 

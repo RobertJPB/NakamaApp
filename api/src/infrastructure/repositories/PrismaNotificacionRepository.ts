@@ -1,5 +1,9 @@
 import { prisma } from '../database/prisma/client'
-import { INotificacionRepository, NotificacionEntity, NotificacionCreateDTO } from '../../domain/repositories/INotificacionRepository'
+import {
+  INotificacionRepository,
+  NotificacionEntity,
+  NotificacionCreateDTO,
+} from '../../domain/repositories/INotificacionRepository'
 
 export class PrismaNotificacionRepository implements INotificacionRepository {
   async listar(usuarioId: string, blockedIds: string[] = []): Promise<NotificacionEntity[]> {

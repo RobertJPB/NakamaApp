@@ -45,7 +45,7 @@ describe('StripeService Webhook', () => {
     ).rejects.toThrow('Firma de webhook inválida')
   })
 
-  it('debe procesar checkout.session.completed y activar isPlus', async () => {
+  it('debe procesar checkout.session.completed y activar esPremium', async () => {
     constructEventMock.mockReturnValueOnce({
       type: 'checkout.session.completed',
       data: {
@@ -57,19 +57,19 @@ describe('StripeService Webhook', () => {
       },
     })
 
-    usuarioRepoMock.findById.mockResolvedValueOnce({ id: 'user_123', isPlus: false })
+    usuarioRepoMock.findById.mockResolvedValueOnce({ id: 'user_123', esPremium: false })
 
     await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
 
     expect(usuarioRepoMock.findById).toHaveBeenCalledWith('user_123')
     expect(usuarioRepoMock.update).toHaveBeenCalledWith('user_123', {
-      isPlus: true,
+      esPremium: true,
       stripeCustomerId: 'cus_123',
       stripeSubscriptionId: 'sub_123',
     })
   })
 
-  it('debe procesar customer.subscription.deleted y desactivar isPlus', async () => {
+  it('debe procesar customer.subscription.deleted y desactivar esPremium', async () => {
     constructEventMock.mockReturnValueOnce({
       type: 'customer.subscription.deleted',
       data: {
@@ -79,13 +79,16 @@ describe('StripeService Webhook', () => {
       },
     })
 
-    usuarioRepoMock.findByStripeCustomerId.mockResolvedValueOnce({ id: 'user_123', isPlus: true })
+    usuarioRepoMock.findByStripeCustomerId.mockResolvedValueOnce({
+      id: 'user_123',
+      esPremium: true,
+    })
 
     await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
 
     expect(usuarioRepoMock.findByStripeCustomerId).toHaveBeenCalledWith('cus_123')
     expect(usuarioRepoMock.update).toHaveBeenCalledWith('user_123', {
-      isPlus: false,
+      esPremium: false,
       stripeSubscriptionId: undefined,
     })
   })

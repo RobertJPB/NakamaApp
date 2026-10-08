@@ -34,11 +34,9 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       logroDestacadoId: r.logroDestacadoId ?? undefined,
       logroDestacado: (r.logroDestacado as Usuario['logroDestacado']) ?? undefined,
       role: (r.rol ?? 'USER') as 'USER' | 'MOD' | 'ADMIN',
-      isPlus: r.esPremium ?? false,
+      esPremium: r.esPremium ?? false,
       plusExpiresAt: r.premiumHasta ?? undefined,
       nameStyleConfig: (r.configuracionNombre as Usuario['nameStyleConfig']) ?? undefined,
-      stripeCustomerId: r.stripeCustomerId ?? undefined,
-      stripeSubscriptionId: r.stripeSubscriptionId ?? undefined,
     }
   }
 
@@ -53,8 +51,11 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
   }
 
   async findByStripeCustomerId(customerId: string): Promise<Usuario | null> {
-    const raw = await prisma.usuario.findFirst({ where: { stripeCustomerId: customerId } })
-    return raw ? this.mapear(raw) : null
+    const suscripcion = await prisma.suscripcion.findFirst({
+      where: { externalCustomerId: customerId },
+      include: { usuario: true },
+    })
+    return suscripcion?.usuario ? this.mapear(suscripcion.usuario) : null
   }
 
   async create(data: Partial<Usuario>): Promise<Usuario> {
@@ -84,10 +85,8 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
         resenasPublicas: data.resenasPublicas,
         listasPublicas: data.listasPublicas,
         logroDestacadoId: (data as Record<string, unknown>).logroDestacadoId as string | undefined,
-        esPremium: data.isPlus,
+        esPremium: data.esPremium,
         premiumHasta: data.plusExpiresAt,
-        stripeCustomerId: data.stripeCustomerId,
-        stripeSubscriptionId: data.stripeSubscriptionId,
       },
     })
     return this.mapear(raw)

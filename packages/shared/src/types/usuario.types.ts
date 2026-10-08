@@ -23,16 +23,14 @@ export interface Usuario {
     rareza: 'COMUN' | 'RARO' | 'EPICO' | 'LEGENDARIO'
   }
   role: 'USER' | 'MOD' | 'ADMIN'
-  isPlus: boolean
+  esPremium: boolean
   plusExpiresAt?: Date
   nameStyleConfig?: {
     color?: string
     gradient?: string
     animation?: string
   }
-  stripeCustomerId?: string
-  stripeSubscriptionId?: string
-}
+    }
 
 export interface UsuarioPerfil {
   id:            string
@@ -54,7 +52,7 @@ export interface UsuarioPerfil {
     icono: string
   }
   role?: 'USER' | 'MOD' | 'ADMIN'
-  isPlus?: boolean
+  esPremium?: boolean
   nameStyleConfig?: {
     color?: string
     gradient?: string

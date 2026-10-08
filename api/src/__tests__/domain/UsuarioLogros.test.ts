@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { UsuarioLogros, IMetricasUsuario, LogroDefinicionProps } from '../../domain/entities/UsuarioLogros'
+import {
+  UsuarioLogros,
+  IMetricasUsuario,
+  LogroDefinicionProps,
+} from '../../domain/entities/UsuarioLogros'
 
 describe('UsuarioLogros Entity', () => {
   const metricasMock: IMetricasUsuario = {
@@ -23,7 +27,9 @@ describe('UsuarioLogros Entity', () => {
   })
 
   it('tieneLogro returns true si el logro estǭ adquirido', () => {
-    const usuarioLogros = new UsuarioLogros('user1', [{ id: '1', logroId: 'logro1', usuarioId: 'user1', desbloqueadoEn: new Date() }])
+    const usuarioLogros = new UsuarioLogros('user1', [
+      { id: '1', logroId: 'logro1', usuarioId: 'user1', desbloqueadoEn: new Date() },
+    ])
     expect(usuarioLogros.tieneLogro('logro1')).toBe(true)
     expect(usuarioLogros.tieneLogro('logro2')).toBe(false)
   })
@@ -38,13 +44,17 @@ describe('UsuarioLogros Entity', () => {
     const usuarioSinLogros = new UsuarioLogros('user1', [])
 
     it('retorna false si ya lo tiene', async () => {
-      const usuarioLogros = new UsuarioLogros('user1', [{ id: '1', logroId: 'logro-id', usuarioId: 'user1', desbloqueadoEn: new Date() }])
+      const usuarioLogros = new UsuarioLogros('user1', [
+        { id: '1', logroId: 'logro-id', usuarioId: 'user1', desbloqueadoEn: new Date() },
+      ])
       const logro = crearLogro('CUENTA_CREADA')
       expect(await usuarioLogros.puedeDesbloquear(logro, metricasMock)).toBe(false)
     })
 
     it('CUENTA_CREADA siempre es true si no lo tiene', async () => {
-      expect(await usuarioSinLogros.puedeDesbloquear(crearLogro('CUENTA_CREADA'), metricasMock)).toBe(true)
+      expect(
+        await usuarioSinLogros.puedeDesbloquear(crearLogro('CUENTA_CREADA'), metricasMock)
+      ).toBe(true)
     })
 
     it('PRIMER_ANIME', async () => {
@@ -92,7 +102,7 @@ describe('UsuarioLogros Entity', () => {
       ;(metricasMock.totalAnimes as import('vitest').Mock).mockResolvedValue(0)
       ;(metricasMock.totalViendo as import('vitest').Mock).mockResolvedValue(0)
       expect(await usuarioSinLogros.puedeDesbloquear(logro, metricasMock)).toBe(false)
-      
+
       // Tiene animes y viendo < 5 -> true
       ;(metricasMock.totalAnimes as import('vitest').Mock).mockResolvedValue(10)
       ;(metricasMock.totalViendo as import('vitest').Mock).mockResolvedValue(4)

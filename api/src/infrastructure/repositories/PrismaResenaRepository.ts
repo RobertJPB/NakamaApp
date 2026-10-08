@@ -9,7 +9,6 @@ import { PrismaResenaFeedFetcher } from './PrismaResenaFeedFetcher'
 export class PrismaResenaRepository implements IResenaRepository {
   private feedFetcher = new PrismaResenaFeedFetcher()
 
-
   async findById(id: string): Promise<Resena | null> {
     const raw = await prisma.resena.findUnique({ where: { id } })
     return raw ? ResenaMapper.toDTO(raw) : null
@@ -60,7 +59,11 @@ export class PrismaResenaRepository implements IResenaRepository {
       ...ResenaMapper.toDTO(r),
       hasLiked: false,
       totalComentarios: r.totalComentarios,
-      comentarios: r.comentarios?.map((c) => ({ ...c, creadoEn: c.creadoEn.toISOString(), usuario: { ...c.usuario, avatarUrl: c.usuario.avatarUrl ?? undefined } })),
+      comentarios: r.comentarios?.map((c) => ({
+        ...c,
+        creadoEn: c.creadoEn.toISOString(),
+        usuario: { ...c.usuario, avatarUrl: c.usuario.avatarUrl ?? undefined },
+      })),
     }))
   }
 
@@ -138,7 +141,8 @@ export class PrismaResenaRepository implements IResenaRepository {
           ])
           return { accion: 'unliked' as const }
         } catch (err: unknown) {
-          if ((err as Record<string, unknown>)?.code === 'P2025') return { accion: 'unliked' as const }
+          if ((err as Record<string, unknown>)?.code === 'P2025')
+            return { accion: 'unliked' as const }
           throw err
         }
       }
@@ -154,7 +158,6 @@ export class PrismaResenaRepository implements IResenaRepository {
   ): Promise<Record<string, unknown>[]> {
     return this.feedFetcher.findFeedByUsuario(usuarioId, cursor, limit, blockedIds)
   }
-
 
   async findRecientes(limit: number): Promise<ResenaFeedDTO[]> {
     const rows = await prisma.resena.findMany({

@@ -30,14 +30,12 @@ export function crearCacheConRespaldoRedis<K, V>(maxEntradas: number, ttlMs: num
         connectTimeout: 3000,
       })
       cliente.on('error', () => {
-        redisHabilitado = false
-        clienteRedis = null
+        // ioredis intentará reconectar automáticamente
       })
       await cliente.connect()
       clienteRedis = cliente
     } catch {
-      redisHabilitado = false
-      clienteRedis = null
+      conectando = null
     }
   }
 

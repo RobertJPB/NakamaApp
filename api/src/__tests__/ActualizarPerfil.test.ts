@@ -6,7 +6,7 @@ const USUARIO_MOCK = {
   id: 'u1',
   username: 'user1',
   nombreDisplay: 'Usuario 1',
-  isPlus: false,
+  esPremium: false,
 }
 
 const makeRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioRepository => ({
@@ -69,17 +69,17 @@ describe('ActualizarPerfil', () => {
   })
 
   it('lanza 403 si usuario sin Plus intenta personalizar nombre', async () => {
-    const repo = makeRepo() // isPlus: false
+    const repo = makeRepo() // esPremium: false
     const uc = new ActualizarPerfil(repo)
     await expect(
       uc.execute({ usuarioId: 'u1', nameStyleConfig: { color: '#ff0000' } })
     ).rejects.toMatchObject({ statusCode: 403 })
   })
 
-  it('permite nameStyleConfig si el usuario tiene isPlus', async () => {
-    const update = vi.fn().mockResolvedValue({ ...USUARIO_MOCK, isPlus: true })
+  it('permite nameStyleConfig si el usuario tiene esPremium', async () => {
+    const update = vi.fn().mockResolvedValue({ ...USUARIO_MOCK, esPremium: true })
     const repo = makeRepo({
-      findById: vi.fn().mockResolvedValue({ ...USUARIO_MOCK, isPlus: true }),
+      findById: vi.fn().mockResolvedValue({ ...USUARIO_MOCK, esPremium: true }),
       update,
     })
     const uc = new ActualizarPerfil(repo)

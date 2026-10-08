@@ -3,6 +3,7 @@ import { DomainError } from '../../../domain/errors/DomainError'
 import { IStripeService } from '../../../domain/services/IStripeService'
 import { IAuthService } from '../../../domain/services/IAuthService'
 import { logger } from '../../../utils/logger'
+import { prisma } from '../../../infrastructure/database/prisma/client'
 
 export class EliminarCuenta {
   constructor(
@@ -18,8 +19,9 @@ export class EliminarCuenta {
     }
 
     // 1. Cancelar suscripción de Stripe (lanza si falla, salvo que ya esté cancelada)
-    if (usuario.stripeSubscriptionId) {
-      await this.stripeService.cancelarSuscripcion(usuario.stripeSubscriptionId)
+    const suscripcion = await prisma.suscripcion.findUnique({ where: { usuarioId } })
+    if (suscripcion?.externalSubscriptionId) {
+      await this.stripeService.cancelarSuscripcion(suscripcion.externalSubscriptionId)
     }
 
     // 2. Eliminar de Supabase Auth (idempotente: si ya no existe, continúa)

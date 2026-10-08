@@ -25,8 +25,8 @@ export class RecordatoriosJob {
               tipo: 'estreno_anime',
               referenciaId: recordatorio.externalId,
               contenido: `¡El estreno de "${recordatorio.titulo}" ya está disponible!`,
-              leida: false
-            } as any
+              leida: false,
+            } as any,
           })
           try {
             SocketServer.getInstance().emitToUser(

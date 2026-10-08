@@ -151,7 +151,11 @@ export class PrismaResenaFeedFetcher {
       totalComentarios: r.totalComentarios,
       hasLiked: r.reacciones.length > 0,
       hasMoreComments: r.totalComentarios > 3,
-      comentarios: r.comentarios?.map((c) => ({ ...c, creadoEn: c.creadoEn.toISOString(), usuario: { ...c.usuario, avatarUrl: c.usuario.avatarUrl ?? undefined } })),
+      comentarios: r.comentarios?.map((c) => ({
+        ...c,
+        creadoEn: c.creadoEn.toISOString(),
+        usuario: { ...c.usuario, avatarUrl: c.usuario.avatarUrl ?? undefined },
+      })),
     }))
 
     const mappedPublicaciones = publicaciones.map((p) => ({
@@ -189,12 +193,14 @@ export class PrismaResenaFeedFetcher {
           }
         : null,
       opciones:
-        p.opciones?.map((opt: { id: string, texto: string, votos: number, votosUsuarios: unknown[] }) => ({
-          id: opt.id,
-          texto: opt.texto,
-          votos: opt.votos,
-          hasVoted: opt.votosUsuarios.length > 0,
-        })) || [],
+        p.opciones?.map(
+          (opt: { id: string; texto: string; votos: number; votosUsuarios: unknown[] }) => ({
+            id: opt.id,
+            texto: opt.texto,
+            votos: opt.votos,
+            hasVoted: opt.votosUsuarios.length > 0,
+          })
+        ) || [],
       creadoEn: p.creadoEn.toISOString(),
       timestamp: p.creadoEn.getTime(),
       totalLikes: p.totalLikes,

@@ -20,11 +20,7 @@ export class LogroMapper {
     }
   }
 
-  static toDTO(
-    logro: Logro,
-    usuarioLogro?: UsuarioLogro,
-    desbloqueado = false
-  ): LogroDTO {
+  static toDTO(logro: Logro, usuarioLogro?: UsuarioLogro, desbloqueado = false): LogroDTO {
     return {
       id: logro.id,
       nombre: logro.nombre,

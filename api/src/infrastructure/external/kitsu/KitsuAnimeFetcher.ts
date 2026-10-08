@@ -1,10 +1,5 @@
 import { KitsuApiClient } from './KitsuApiClient'
-import {
-  getMalScoreForKitsuId,
-  translateText,
-  responseCache,
-  KITSU_URL,
-} from './KitsuUtils'
+import { getMalScoreForKitsuId, translateText, responseCache, KITSU_URL } from './KitsuUtils'
 import { mapKitsuToAnime, mapKitsuToManga, limpiarSinopsis } from './KitsuMapper'
 import { Anime } from '../../../domain/entities/Anime'
 import { logger } from '../../../config/logger'
@@ -30,8 +25,6 @@ const GENRE_MAP: Record<string, string> = {
   Mecha: 'Mecha',
   Ecchi: 'Ecchi',
 }
-
-
 
 import type { KitsuMangaFetcher } from './KitsuMangaFetcher'
 
@@ -77,7 +70,14 @@ export class KitsuAnimeFetcher {
     return { data: combinedData as any[], included: combinedIncluded as any[], meta: { count } }
   }
 
-  async buscarAnimes(busqueda: string, pagina = 1, perPage = 20): Promise<{ pageInfo?: { total: number; currentPage: number; lastPage: number }; animes: Partial<import('../../../domain/entities/Anime').Anime>[] }> {
+  async buscarAnimes(
+    busqueda: string,
+    pagina = 1,
+    perPage = 20
+  ): Promise<{
+    pageInfo?: { total: number; currentPage: number; lastPage: number }
+    animes: Partial<import('../../../domain/entities/Anime').Anime>[]
+  }> {
     const limit = perPage
     const offset = (pagina - 1) * limit
     busqueda = busqueda.slice(0, 60)
@@ -85,7 +85,11 @@ export class KitsuAnimeFetcher {
 
     const cacheKey = `search_unified_${query}_${pagina}_${perPage}`
     const cached = responseCache.get(cacheKey)
-    if (cached !== undefined) return cached as { pageInfo?: { total: number; currentPage: number; lastPage: number }; animes: Partial<import('../../../domain/entities/Anime').Anime>[] }
+    if (cached !== undefined)
+      return cached as {
+        pageInfo?: { total: number; currentPage: number; lastPage: number }
+        animes: Partial<import('../../../domain/entities/Anime').Anime>[]
+      }
 
     const [dataAnime, dataManga] = await Promise.all([
       this.fetchKitsuPaginated(`/anime?filter[text]=${query}`, limit, offset).catch(() => ({
@@ -140,7 +144,11 @@ export class KitsuAnimeFetcher {
     return result
   }
 
-  async obtenerDetalle(externalId: string): Promise<{ anime: Partial<import('../../../domain/entities/Anime').Anime>; generos?: string[]; personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[] }> {
+  async obtenerDetalle(externalId: string): Promise<{
+    anime: Partial<import('../../../domain/entities/Anime').Anime>
+    generos?: string[]
+    personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[]
+  }> {
     if (externalId.startsWith('manga-')) {
       const realId = externalId.replace('manga-', '')
       const mangaData = await this.mangaFetcher.obtenerDetalleManga(realId)
@@ -175,7 +183,12 @@ export class KitsuAnimeFetcher {
 
     const cacheKey = `detalle_${externalId}`
     const cached = responseCache.get(cacheKey)
-    if (cached !== undefined) return cached as { anime: Partial<import('../../../domain/entities/Anime').Anime>; generos?: string[]; personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[] }
+    if (cached !== undefined)
+      return cached as {
+        anime: Partial<import('../../../domain/entities/Anime').Anime>
+        generos?: string[]
+        personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[]
+      }
 
     const data = await this.apiClient.fetchKitsu(
       `/anime/${externalId}?include=categories,characters,characters.character`
@@ -184,8 +197,14 @@ export class KitsuAnimeFetcher {
     const included = data.included || []
 
     const rawCategories = included
-      .filter((inc: import('../../../application/types/KitsuTypes').KitsuResource) => inc.type === 'categories')
-      .map((cat: import('../../../application/types/KitsuTypes').KitsuResource) => cat.attributes?.title)
+      .filter(
+        (inc: import('../../../application/types/KitsuTypes').KitsuResource) =>
+          inc.type === 'categories'
+      )
+      .map(
+        (cat: import('../../../application/types/KitsuTypes').KitsuResource) =>
+          cat.attributes?.title
+      )
 
     let generos: string[] = []
     let anyGenres: string[] = []
@@ -212,7 +231,9 @@ export class KitsuAnimeFetcher {
 
     generos = generos.map((g) => g.charAt(0).toUpperCase() + g.slice(1))
 
-    let animeMapping = mapKitsuToAnime(animeData as import('../../../application/types/KitsuTypes').KitsuResource)
+    let animeMapping = mapKitsuToAnime(
+      animeData as import('../../../application/types/KitsuTypes').KitsuResource
+    )
 
     const [sinopsisTraducida, malScore] = await Promise.all([
       animeMapping.sinopsis ? translateText(animeMapping.sinopsis) : Promise.resolve(null),
@@ -245,15 +266,14 @@ export class KitsuAnimeFetcher {
       .filter((p: any) => p.imagenUrl)
 
     personajes.forEach((p: any) => {
-        if (p.nombre.includes(',')) {
-          p.nombre = p.nombre
-            .split(',')
-            .map((s: string) => s.trim())
-            .reverse()
-            .join(' ')
-        }
+      if (p.nombre.includes(',')) {
+        p.nombre = p.nombre
+          .split(',')
+          .map((s: string) => s.trim())
+          .reverse()
+          .join(' ')
       }
-    )
+    })
 
     if (personajes.length < 30) {
       try {
@@ -434,5 +454,4 @@ export class KitsuAnimeFetcher {
 
     return result
   }
-
 }

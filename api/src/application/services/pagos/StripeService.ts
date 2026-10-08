@@ -1,13 +1,13 @@
 import { logger } from '../../../utils/logger'
 import Stripe from 'stripe'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import { prisma } from '../../../infrastructure/database/prisma/client'
 import { env } from '../../../config/env'
 
 import { IStripeService } from '../../../domain/services/IStripeService'
 
 export class StripeService implements IStripeService {
   private stripe: Stripe | null = null
-  private processedEvents = new Set<string>()
 
   constructor(private readonly usuarioRepo: IUsuarioRepository) {
     if (env.STRIPE_SECRET_KEY) {
@@ -81,11 +81,21 @@ export class StripeService implements IStripeService {
       throw new Error('Firma de webhook inválida')
     }
 
-    if (this.processedEvents.has(event.id)) {
-      logger.info(`[Stripe Webhook] Evento ignorado (ya procesado): ${event.id}`)
-      return
+    // Idempotencia
+    try {
+      await prisma.webhookEvent.create({
+        data: {
+          id: event.id,
+          tipo: event.type,
+        },
+      })
+    } catch (err: any) {
+      if (err.code === 'P2002') {
+        logger.info(`[Stripe Webhook] Evento ignorado (ya procesado): ${event.id}`)
+        return
+      }
+      throw err
     }
-    this.processedEvents.add(event.id)
 
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session
@@ -95,19 +105,24 @@ export class StripeService implements IStripeService {
 
       if (usuarioId) {
         const user = await this.usuarioRepo.findById(usuarioId)
-        if (user && !user.isPlus) {
-          await this.usuarioRepo.update(usuarioId, {
-            isPlus: true,
-            stripeCustomerId: customerId,
-            stripeSubscriptionId: subscriptionId,
+        if (user && !user.esPremium) {
+          await this.usuarioRepo.update(usuarioId, { esPremium: true })
+
+          await prisma.suscripcion.upsert({
+            where: { usuarioId },
+            update: {
+              estado: 'activa',
+              externalCustomerId: customerId,
+              externalSubscriptionId: subscriptionId,
+            },
+            create: {
+              usuarioId,
+              estado: 'activa',
+              externalCustomerId: customerId,
+              externalSubscriptionId: subscriptionId,
+            },
           })
-          logger.info(
-            `[Stripe Webhook] Suscripción activada para el usuario ${usuarioId} (Evento: ${event.id})`
-          )
-        } else if (user) {
-          logger.info(
-            `[Stripe Webhook] El usuario ${usuarioId} ya era PREMIUM (Evento: ${event.id})`
-          )
+          logger.info(`[Stripe Webhook] Suscripción activada para el usuario ${usuarioId}`)
         }
       }
     } else if (event.type === 'customer.subscription.deleted') {
@@ -115,13 +130,66 @@ export class StripeService implements IStripeService {
       const customerId = subscription.customer as string
 
       if (customerId) {
-        const user = await this.usuarioRepo.findByStripeCustomerId(customerId)
-        if (user) {
-          await this.usuarioRepo.update(user.id, {
-            isPlus: false,
-            stripeSubscriptionId: undefined,
+        const suscripcion = await prisma.suscripcion.findFirst({
+          where: { externalCustomerId: customerId },
+        })
+        if (suscripcion) {
+          await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: false })
+          await prisma.suscripcion.update({
+            where: { id: suscripcion.id },
+            data: { estado: 'cancelada', externalSubscriptionId: null },
           })
-          logger.info(`[Stripe Webhook] Suscripción cancelada para el usuario ${user.id}`)
+          logger.info(
+            `[Stripe Webhook] Suscripción cancelada para el usuario ${suscripcion.usuarioId}`
+          )
+        }
+      }
+    } else if (event.type === 'customer.subscription.updated') {
+      const subscription = event.data.object as Stripe.Subscription
+      const customerId = subscription.customer as string
+      const status = subscription.status // activa, past_due, canceled, unpaid
+
+      if (customerId) {
+        const suscripcion = await prisma.suscripcion.findFirst({
+          where: { externalCustomerId: customerId },
+        })
+        if (suscripcion) {
+          let estado = 'activa'
+          let esPremium = true
+          if (status === 'canceled' || status === 'unpaid') {
+            estado = 'cancelada'
+            esPremium = false
+          } else if (status === 'past_due') {
+            estado = 'impaga'
+            esPremium = false
+          }
+          await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium })
+          await prisma.suscripcion.update({
+            where: { id: suscripcion.id },
+            data: { estado },
+          })
+          logger.info(
+            `[Stripe Webhook] Suscripción actualizada a ${estado} para el usuario ${suscripcion.usuarioId}`
+          )
+        }
+      }
+    } else if (event.type === 'invoice.payment_failed') {
+      const invoice = event.data.object as Stripe.Invoice
+      const customerId = invoice.customer as string
+
+      if (customerId) {
+        const suscripcion = await prisma.suscripcion.findFirst({
+          where: { externalCustomerId: customerId },
+        })
+        if (suscripcion) {
+          await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: false })
+          await prisma.suscripcion.update({
+            where: { id: suscripcion.id },
+            data: { estado: 'impaga' },
+          })
+          logger.info(
+            `[Stripe Webhook] Pago fallido, suscripción impaga para el usuario ${suscripcion.usuarioId}`
+          )
         }
       }
     }

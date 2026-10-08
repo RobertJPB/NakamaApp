@@ -26,7 +26,7 @@ export class ItunesProvider implements MerchandisingProvider {
       const response = await fetch(url)
       if (!response.ok) throw new Error(`iTunes responded with status ${response.status}`)
 
-      const data = await response.json() as { results: any[] }
+      const data = (await response.json()) as { results: any[] }
       const items: MerchandisingItem[] = []
 
       if (data && data.results) {

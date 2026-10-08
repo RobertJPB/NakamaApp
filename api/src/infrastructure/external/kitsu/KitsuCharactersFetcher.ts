@@ -3,7 +3,9 @@ import { logger } from '../../../config/logger'
 import { KitsuResource, KitsuPaginatedResponse } from '../../../application/types/KitsuTypes'
 
 export class KitsuCharactersFetcher {
-  async buscarPersonajes(busqueda: string): Promise<import('../../../application/types/KitsuTypes').PersonajeAnimeType[]> {
+  async buscarPersonajes(
+    busqueda: string
+  ): Promise<import('../../../application/types/KitsuTypes').PersonajeAnimeType[]> {
     try {
       // Acotar la búsqueda para evitar URLs gigantes y errores 414/400 de Kitsu en móvil
       busqueda = busqueda.slice(0, 80).trim()
@@ -140,7 +142,11 @@ export class KitsuCharactersFetcher {
           // Filtrar duplicados de 'includedChars' porque podríamos haber pedido los mismos personajes dos veces
           const uniqueCharsMap = new Map<string, KitsuResource>()
           includedChars.forEach((inc: KitsuResource) => {
-            if (inc.type === 'characters' && inc.attributes?.image && !uniqueCharsMap.has(inc?.id)) {
+            if (
+              inc.type === 'characters' &&
+              inc.attributes?.image &&
+              !uniqueCharsMap.has(inc?.id)
+            ) {
               uniqueCharsMap.set(inc?.id, inc)
             }
           })
@@ -271,10 +277,15 @@ export class KitsuCharactersFetcher {
       }
 
       // Consolidar todos los resultados de búsqueda de personajes por nombre
-      const map = new Map<string, import('../../../application/types/KitsuTypes').PersonajeAnimeType>()
+      const map = new Map<
+        string,
+        import('../../../application/types/KitsuTypes').PersonajeAnimeType
+      >()
       const nombresVistos = new Set<string>()
 
-      const addChar = (c: Partial<import('../../../application/types/KitsuTypes').KitsuResource>) => {
+      const addChar = (
+        c: Partial<import('../../../application/types/KitsuTypes').KitsuResource>
+      ) => {
         if (!c?.attributes?.image) return
         let name = c.attributes?.canonicalName || c.attributes?.name || 'Desconocido'
         if (name && name.includes(',')) {
@@ -295,8 +306,9 @@ export class KitsuCharactersFetcher {
             id,
             nombre: name,
             imagenUrl:
-              (c.attributes?.image as { original?: string; large?: string })?.original || (c.attributes?.image as { original?: string; large?: string })?.large || undefined,
-            
+              (c.attributes?.image as { original?: string; large?: string })?.original ||
+              (c.attributes?.image as { original?: string; large?: string })?.large ||
+              undefined,
           })
         }
       }
@@ -340,7 +352,6 @@ export class KitsuCharactersFetcher {
                     id,
                     nombre,
                     imagenUrl: entry.images?.webp?.image_url || entry.images?.jpg?.image_url,
-                    
                   })
                 }
               }

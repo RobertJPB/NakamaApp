@@ -25,7 +25,9 @@ export class AnimeMapper {
       autor: raw.autor ?? undefined,
       demografia: raw.demografia ?? undefined,
       streamingLinks: raw.streamingLinks ?? undefined,
-      merchandisingTags: Array.isArray(raw.merchandisingTags) ? (raw.merchandisingTags as string[]) : [],
+      merchandisingTags: Array.isArray(raw.merchandisingTags)
+        ? (raw.merchandisingTags as string[])
+        : [],
       creadoEn: raw.creadoEn,
       actualizadoEn: raw.actualizadoEn,
     }

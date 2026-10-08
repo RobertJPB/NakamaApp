@@ -12,7 +12,7 @@ export class BibliotecaMangaController {
       res.json({ lista })
     } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
+      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
     }
   }
 
@@ -23,7 +23,7 @@ export class BibliotecaMangaController {
       res.json({ stats })
     } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
+      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
     }
   }
 
@@ -40,7 +40,7 @@ export class BibliotecaMangaController {
       res.json(upserted)
     } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
+      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
     }
   }
 
@@ -64,7 +64,7 @@ export class BibliotecaMangaController {
       res.json(upserted)
     } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
+      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
     }
   }
 
@@ -78,7 +78,7 @@ export class BibliotecaMangaController {
       res.json({ success: true })
     } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
+      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
     }
   }
 
@@ -95,7 +95,7 @@ export class BibliotecaMangaController {
       res.json({ success: true, esFavorito })
     } catch (e: unknown) {
       const error = e as Error
-      res.status(500).json({ error: (error instanceof Error ? error.message : String(error)) })
+      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
     }
   }
 }

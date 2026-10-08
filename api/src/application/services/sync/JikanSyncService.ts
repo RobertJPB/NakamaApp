@@ -2,10 +2,12 @@ import { z } from 'zod'
 import { logger } from '../../../utils/logger'
 import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
 
-const JikanResponseSchema = z.object({ 
-  data: z.any(),
-  pagination: z.object({ has_next_page: z.boolean().optional() }).optional()
-}).passthrough()
+const JikanResponseSchema = z
+  .object({
+    data: z.any(),
+    pagination: z.object({ has_next_page: z.boolean().optional() }).optional(),
+  })
+  .passthrough()
 
 export class JikanSyncService {
   constructor(private animeRepo?: IAnimeRepository) {}
@@ -41,7 +43,10 @@ export class JikanSyncService {
 
         const json = await res.json()
         const parsed = JikanResponseSchema.safeParse(json)
-        if (!parsed.success) { console.warn(`Zod parse error in JikanResponseSchema`); return { agregados: 0, actualizados: 0 } }
+        if (!parsed.success) {
+          console.warn(`Zod parse error in JikanResponseSchema`)
+          return { agregados: 0, actualizados: 0 }
+        }
         const data = parsed.data
         const animes = data.data || []
         const pagination = data.pagination

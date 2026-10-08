@@ -5,7 +5,9 @@ import { AuthRequest } from '../../../infrastructure/auth/SupabaseAuthMiddleware
 
 describe('ResenaController', () => {
   let controller: ResenaController
-  let mockResenaRepo: import('vitest').Mocked<import('../../../domain/repositories/IResenaRepository').IResenaRepository>
+  let mockResenaRepo: import('vitest').Mocked<
+    import('../../../domain/repositories/IResenaRepository').IResenaRepository
+  >
   let req: Partial<AuthRequest>
   let res: Partial<Response>
   let next: import('express').NextFunction
@@ -16,7 +18,9 @@ describe('ResenaController', () => {
       buscar: vi.fn(),
       findByAnimePaginado: vi.fn(),
       findByUsuarioPublicas: vi.fn(),
-    } as unknown as import('vitest').Mocked<import('../../../domain/repositories/IResenaRepository').IResenaRepository>
+    } as unknown as import('vitest').Mocked<
+      import('../../../domain/repositories/IResenaRepository').IResenaRepository
+    >
 
     controller = new ResenaController(
       {} as never, // obtenerDetalleAnime

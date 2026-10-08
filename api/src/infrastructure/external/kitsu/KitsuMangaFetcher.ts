@@ -9,13 +9,17 @@ export class KitsuMangaFetcher {
     perPage: number = 20
   ): Promise<{
     pageInfo?: { total: number; currentPage: number; lastPage: number }
-    mangas: (Partial<import('../../../domain/entities/Anime').Anime> & { sinopsisTraducida?: boolean })[]
+    mangas: (Partial<import('../../../domain/entities/Anime').Anime> & {
+      sinopsisTraducida?: boolean
+    })[]
   }> {
     const cacheKey = `kitsu_search_manga_${busqueda}_${pagina}_${perPage}`
     const cached = responseCache.get(cacheKey) as
       | {
           pageInfo?: { total: number; currentPage: number; lastPage: number }
-          mangas: (Partial<import('../../../domain/entities/Anime').Anime> & { sinopsisTraducida?: boolean })[]
+          mangas: (Partial<import('../../../domain/entities/Anime').Anime> & {
+            sinopsisTraducida?: boolean
+          })[]
         }
       | undefined
     if (cached) return cached
@@ -52,9 +56,21 @@ export class KitsuMangaFetcher {
     }
   }
 
-  async obtenerDetalleManga(externalId: string): Promise<{ anime: (Partial<import('../../../domain/entities/Anime').Anime> & { sinopsisTraducida?: boolean }); generos?: string[]; personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[] }> {
+  async obtenerDetalleManga(externalId: string): Promise<{
+    anime: Partial<import('../../../domain/entities/Anime').Anime> & { sinopsisTraducida?: boolean }
+    generos?: string[]
+    personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[]
+  }> {
     const cacheKey = `kitsu_detail_manga_${externalId}`
-    const cached = responseCache.get(cacheKey) as { anime: (Partial<import('../../../domain/entities/Anime').Anime> & { sinopsisTraducida?: boolean }); generos?: string[]; personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[] } | undefined;
+    const cached = responseCache.get(cacheKey) as
+      | {
+          anime: Partial<import('../../../domain/entities/Anime').Anime> & {
+            sinopsisTraducida?: boolean
+          }
+          generos?: string[]
+          personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[]
+        }
+      | undefined
     if (cached) {
       if (cached.anime && !cached.anime.sinopsisTraducida && cached.anime.sinopsis) {
         translateText(cached.anime.sinopsis).then((t) => {
@@ -84,27 +100,52 @@ export class KitsuMangaFetcher {
 
       const includes = data.included || []
       const categorias = includes
-        .filter((inc: import('../../../application/types/KitsuTypes').KitsuResource) => inc.type === 'categories')
-        .map((c: import('../../../application/types/KitsuTypes').KitsuResource) => c.attributes.title)
+        .filter(
+          (inc: import('../../../application/types/KitsuTypes').KitsuResource) =>
+            inc.type === 'categories'
+        )
+        .map(
+          (c: import('../../../application/types/KitsuTypes').KitsuResource) => c.attributes.title
+        )
 
       const chars = includes
-        .filter((inc: import('../../../application/types/KitsuTypes').KitsuResource) => inc.type === 'characters')
+        .filter(
+          (inc: import('../../../application/types/KitsuTypes').KitsuResource) =>
+            inc.type === 'characters'
+        )
         .map(
-          (c: import('../../../application/types/KitsuTypes').KitsuResource): import('../../../application/types/KitsuTypes').PersonajeAnimeType => ({
+          (
+            c: import('../../../application/types/KitsuTypes').KitsuResource
+          ): import('../../../application/types/KitsuTypes').PersonajeAnimeType => ({
             externalId: c.id,
             nombre: c.attributes?.canonicalName || c.attributes?.name,
             imagenUrl: c.attributes?.image?.original || undefined,
             rol: undefined,
           })
         )
-        .filter((c: import('../../../application/types/KitsuTypes').PersonajeAnimeType) => c.nombre && c.imagenUrl)
+        .filter(
+          (c: import('../../../application/types/KitsuTypes').PersonajeAnimeType) =>
+            c.nombre && c.imagenUrl
+        )
 
       if (manga.sinopsis) {
         translateText(manga.sinopsis as string).then((t) => {
           if (t) {
-            manga.sinopsis = t;
-            (manga as Partial<import('../../../domain/entities/Anime').Anime> & { sinopsisTraducida?: boolean }).sinopsisTraducida = true;
-            const cachedNow = responseCache.get(cacheKey) as { anime: (Partial<import('../../../domain/entities/Anime').Anime> & { sinopsisTraducida?: boolean }); generos?: string[]; personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[] } | undefined;
+            manga.sinopsis = t
+            ;(
+              manga as Partial<import('../../../domain/entities/Anime').Anime> & {
+                sinopsisTraducida?: boolean
+              }
+            ).sinopsisTraducida = true
+            const cachedNow = responseCache.get(cacheKey) as
+              | {
+                  anime: Partial<import('../../../domain/entities/Anime').Anime> & {
+                    sinopsisTraducida?: boolean
+                  }
+                  generos?: string[]
+                  personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[]
+                }
+              | undefined
             if (cachedNow) {
               cachedNow.anime.sinopsis = t
               cachedNow.anime.sinopsisTraducida = true

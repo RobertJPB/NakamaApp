@@ -16,9 +16,7 @@ export class RecomendacionController {
       const resenas = await this.resenaDataService.findByUsuario(usuarioId, 1, 100)
 
       // Filtrar los que tienen buena nota (>= 7)
-      const animesTop = resenas
-        .filter((r) => r.calificacion >= 7)
-        .map((r) => r.animeId)
+      const animesTop = resenas.filter((r) => r.calificacion >= 7).map((r) => r.animeId)
 
       if (animesTop.length === 0) {
         // Si no tiene reseñas, enviar populares genéricos

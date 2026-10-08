@@ -40,7 +40,9 @@ export class PagosController {
       logger.error({ err: error }, 'Webhook error:')
       res
         .status(400)
-        .send(`Webhook Error: ${error instanceof Error ? (error instanceof Error ? error.message : String(error)) : String(error)}`)
+        .send(
+          `Webhook Error: ${error instanceof Error ? (error instanceof Error ? error.message : String(error)) : String(error)}`
+        )
     }
   }
 }

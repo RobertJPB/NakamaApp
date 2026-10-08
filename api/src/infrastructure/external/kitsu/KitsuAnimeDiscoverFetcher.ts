@@ -24,19 +24,21 @@ export class KitsuAnimeDiscoverFetcher {
     const offset = (pagina - 1) * limit
     const cacheKey = `populares_${pagina}_${perPage}_${genre || 'all'}_${seasonYear || 'all'}_${tipo || 'all'}_${demografia || 'all'}_${temporada || 'all'}`
     const cached = responseCache.get(cacheKey)
-    if (cached !== undefined) return cached as Partial<import('../../../domain/entities/Anime').Anime>[]
+    if (cached !== undefined)
+      return cached as Partial<import('../../../domain/entities/Anime').Anime>[]
 
     let animes: Partial<Anime>[] = []
 
     const hayFiltros = genre || tipo || demografia || temporada
     if (hayFiltros) {
-      const pool: Partial<import('../../../domain/entities/Anime').Anime>[] = await this.obtenerPoolPorGenero({
-        genre,
-        seasonYear,
-        tipo,
-        demografia,
-        temporada,
-      })
+      const pool: Partial<import('../../../domain/entities/Anime').Anime>[] =
+        await this.obtenerPoolPorGenero({
+          genre,
+          seasonYear,
+          tipo,
+          demografia,
+          temporada,
+        })
       animes = pool.slice(offset, offset + limit)
     } else {
       let url = `/anime?sort=-userCount`
@@ -50,12 +52,16 @@ export class KitsuAnimeDiscoverFetcher {
     return animes
   }
 
-  async obtenerEnEmision(pagina = 1, perPage = 20): Promise<Partial<import('../../../domain/entities/Anime').Anime>[]> {
+  async obtenerEnEmision(
+    pagina = 1,
+    perPage = 20
+  ): Promise<Partial<import('../../../domain/entities/Anime').Anime>[]> {
     const limit = perPage
     const offset = (pagina - 1) * limit
     const cacheKey = `emision_${pagina}_${perPage}`
     const cached = responseCache.get(cacheKey)
-    if (cached !== undefined) return cached as Partial<import('../../../domain/entities/Anime').Anime>[]
+    if (cached !== undefined)
+      return cached as Partial<import('../../../domain/entities/Anime').Anime>[]
 
     const url = `/anime?filter[status]=current&sort=-userCount`
     const data = await this.fetcher.fetchKitsuPaginated(url, limit, offset)
@@ -75,7 +81,8 @@ export class KitsuAnimeDiscoverFetcher {
     const { genre, seasonYear, tipo, demografia, temporada } = params
     const cacheKey = `pool_${genre || 'all'}_${seasonYear || 'all'}_${tipo || 'all'}_${demografia || 'all'}_${temporada || 'all'}`
     const cached = responseCache.get(cacheKey)
-    if (cached !== undefined) return cached as Partial<import('../../../domain/entities/Anime').Anime>[]
+    if (cached !== undefined)
+      return cached as Partial<import('../../../domain/entities/Anime').Anime>[]
 
     const POOL_SIZE = 100
     const anioSeason = seasonYear ?? new Date().getFullYear()
@@ -106,11 +113,18 @@ export class KitsuAnimeDiscoverFetcher {
     const rankeado = (data.data || [])
       .map((anime: KitsuResource, index: number) => {
         const cats = (anime.relationships?.categories?.data || [])
-          .map((rel: import('../../../application/types/KitsuTypes').KitsuResource) => titleById.get(rel.id) || '')
+          .map(
+            (rel: import('../../../application/types/KitsuTypes').KitsuResource) =>
+              titleById.get(rel.id) || ''
+          )
           .filter(Boolean)
         const total = cats.length || 1
         const coincide = cats.some((c: string) => c.toLowerCase() === target)
-        return { anime: mapKitsuToAnime(anime as any), score: coincide ? 1 / total : 0, rank: index }
+        return {
+          anime: mapKitsuToAnime(anime as any),
+          score: coincide ? 1 / total : 0,
+          rank: index,
+        }
       })
       .sort(
         (a: { score: number; rank: number }, b: { score: number; rank: number }) =>

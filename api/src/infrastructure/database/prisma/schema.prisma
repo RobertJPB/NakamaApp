@@ -285,8 +285,7 @@ model Usuario {
   esPremium             Boolean   @default(false) @map("es_premium")
   premiumHasta          DateTime? @map("premium_hasta")
   configuracionNombre   Json?     @map("configuracion_nombre")
-  stripeCustomerId      String?   @map("stripe_customer_id")
-  stripeSubscriptionId  String?   @map("stripe_subscription_id")
+
   publicacionFijadaId   String?   @map("publicacion_fijada_id")
 
   // Relaciones
@@ -314,6 +313,7 @@ model Usuario {
   votosEncuesta           VotoEncuesta[]
   plantillasTierList      PlantillaTierList[]
   logros                  UsuarioLogro[]
+  suscripcion             Suscripcion?
   listaManga              ListaUsuarioManga[]
   resenasManga            ResenaManga[]
   recordatoriosEstrenos   RecordatorioEstreno[]
@@ -750,6 +750,35 @@ model OpcionEncuesta {
 
   @@map("opciones_encuesta")
   @@schema("comunidad")
+}
+
+model Suscripcion {
+  id                     String    @id @default(uuid())
+  usuarioId              String    @unique @map("usuario_id")
+  proveedor              String    @default("stripe") @db.VarChar(50)
+  estado                 String    @default("activa") @db.VarChar(50)
+  plan                   String    @default("plus") @db.VarChar(50)
+  renovacionAutomatica   Boolean   @default(true) @map("renovacion_automatica")
+  fechaInicio            DateTime  @default(now()) @map("fecha_inicio")
+  fechaFin               DateTime? @map("fecha_fin")
+  externalCustomerId     String?   @map("external_customer_id")
+  externalSubscriptionId String?   @unique @map("external_subscription_id")
+  creadoEn               DateTime  @default(now()) @map("creado_en")
+  actualizadoEn          DateTime  @updatedAt @map("actualizado_en")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@map("suscripciones")
+  @@schema("social")
+}
+
+model WebhookEvent {
+  id        String   @id
+  tipo      String   @db.VarChar(100)
+  creadoEn  DateTime @default(now()) @map("creado_en")
+
+  @@map("webhook_events")
+  @@schema("sistema")
 }
 
 model VotoEncuesta {

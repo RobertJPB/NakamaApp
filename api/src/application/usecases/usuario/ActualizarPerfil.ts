@@ -36,7 +36,7 @@ export class ActualizarPerfil implements IUseCase<ActualizarPerfilDTO, any> {
       }
     }
 
-    if (input.nameStyleConfig && !usuario.isPlus) {
+    if (input.nameStyleConfig && !usuario.esPremium) {
       throw new DomainError(
         'Solo los usuarios de Nakama Plus pueden personalizar el estilo de su nombre',
         403

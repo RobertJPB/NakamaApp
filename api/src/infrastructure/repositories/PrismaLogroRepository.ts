@@ -1,6 +1,10 @@
 import { PrismaClient } from '@prisma/client'
 import { ILogroRepository, LogroDTO } from '../../domain/repositories/ILogroRepository'
-import { LogroAsignadoProps, LogroDefinicionProps, IMetricasUsuario } from '../../domain/entities/UsuarioLogros'
+import {
+  LogroAsignadoProps,
+  LogroDefinicionProps,
+  IMetricasUsuario,
+} from '../../domain/entities/UsuarioLogros'
 import { LogroMapper } from '../mappers/LogroMapper'
 
 export class PrismaLogroRepository implements ILogroRepository {
@@ -22,9 +26,7 @@ export class PrismaLogroRepository implements ILogroRepository {
     })
   }
 
-  async obtenerLogrosAsignados(
-    usuarioId: string
-  ): Promise<LogroAsignadoProps[]> {
+  async obtenerLogrosAsignados(usuarioId: string): Promise<LogroAsignadoProps[]> {
     const logrosUsuario = await this.prisma.usuarioLogro.findMany({
       where: { usuarioId },
     })
@@ -46,9 +48,7 @@ export class PrismaLogroRepository implements ILogroRepository {
     }
   }
 
-  obtenerMetricasUsuario(
-    usuarioId: string
-  ): IMetricasUsuario {
+  obtenerMetricasUsuario(usuarioId: string): IMetricasUsuario {
     return {
       totalAnimes: async () => this.prisma.listaUsuario.count({ where: { usuarioId } }),
       totalCompletados: async () =>
@@ -94,9 +94,7 @@ export class PrismaLogroRepository implements ILogroRepository {
     }
   }
 
-  async obtenerLogroPorCondicion(
-    condicion: string
-  ): Promise<LogroDefinicionProps | null> {
+  async obtenerLogroPorCondicion(condicion: string): Promise<LogroDefinicionProps | null> {
     const l = await this.prisma.logro.findFirst({ where: { condicion } })
     if (!l) return null
     return LogroMapper.toDefinicionProps(l)

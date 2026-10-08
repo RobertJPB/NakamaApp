@@ -1,7 +1,13 @@
 export interface NotificacionEntity {
   id: string
   usuarioId: string
-  tipo: 'nuevo_seguidor' | 'like_resena' | 'comentario_publicacion' | 'actividad_seguido' | 'nuevo_episodio' | 'estreno_anime'
+  tipo:
+    | 'nuevo_seguidor'
+    | 'like_resena'
+    | 'comentario_publicacion'
+    | 'actividad_seguido'
+    | 'nuevo_episodio'
+    | 'estreno_anime'
   actorId?: string | null
   referenciaId?: string | null
   contenido?: string | null

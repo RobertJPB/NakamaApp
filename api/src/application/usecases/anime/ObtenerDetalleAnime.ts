@@ -37,7 +37,8 @@ export class ObtenerDetalleAnime {
       !/[Written by MAL Rewrite]/i.test(animeLocal.sinopsis)
         ? animeLocal.sinopsis
         : null
-    if (datos.sinopsis && !datos.sinopsis.match(/[a-zA-Z]/) && localSinopsisValida) { // fallback heuristic
+    if (datos.sinopsis && !datos.sinopsis.match(/[a-zA-Z]/) && localSinopsisValida) {
+      // fallback heuristic
       datos.sinopsis = localSinopsisValida
     }
 

@@ -27,8 +27,8 @@ vi.mock('../../../infrastructure/database/prisma/client', () => ({
     },
     publicacion: {
       findMany: vi.fn(),
-    }
-  }
+    },
+  },
 }))
 
 vi.mock('../../../infrastructure/websocket/SocketServer', () => {
@@ -51,7 +51,7 @@ describe('PrismaResenaRepository', () => {
 
   describe('findById', () => {
     it('debe retornar null si no existe', async () => {
-      ;vi.mocked(prisma.resena.findUnique).mockResolvedValue(null)
+      vi.mocked(prisma.resena.findUnique).mockResolvedValue(null)
 
       const result = await repository.findById('id-no-existe')
 
@@ -71,10 +71,13 @@ describe('PrismaResenaRepository', () => {
         creadoEn: new Date('2026-01-01T00:00:00.000Z'),
         totalLikes: 5,
         totalComentarios: 2,
-        usuario: { id: 'u1', username: 'testuser', nombreDisplay: 'Test User' }, editadoEn: null, fechaVisto: null, etiquetas: [],
+        usuario: { id: 'u1', username: 'testuser', nombreDisplay: 'Test User' },
+        editadoEn: null,
+        fechaVisto: null,
+        etiquetas: [],
         anime: { id: 'a1', titulo: 'Test Anime' },
       } as any
-      ;vi.mocked(prisma.resena.findUnique).mockResolvedValue(mockRaw)
+      vi.mocked(prisma.resena.findUnique).mockResolvedValue(mockRaw)
 
       const result = await repository.findById('123')
 
@@ -96,11 +99,14 @@ describe('PrismaResenaRepository', () => {
         contenido: 'Excelente',
         contieneSpoiler: true,
         esPublica: false,
-        creadoEn: new Date(), editadoEn: null, fechaVisto: null, etiquetas: [],
+        creadoEn: new Date(),
+        editadoEn: null,
+        fechaVisto: null,
+        etiquetas: [],
         totalLikes: 0,
         totalComentarios: 0,
       }
-      ;vi.mocked(prisma.resena.upsert).mockResolvedValue(mockRaw)
+      vi.mocked(prisma.resena.upsert).mockResolvedValue(mockRaw)
 
       const result = await repository.upsert({
         usuarioId: 'u1',
@@ -120,35 +126,39 @@ describe('PrismaResenaRepository', () => {
 
   describe('delete', () => {
     it('debe llamar a deleteMany con id y usuarioId', async () => {
-      ;vi.mocked(prisma.resena.deleteMany).mockResolvedValue({ count: 1 })
+      vi.mocked(prisma.resena.deleteMany).mockResolvedValue({ count: 1 })
 
       await repository.delete('123', 'u1')
 
       expect(prisma.resena.deleteMany).toHaveBeenCalledWith({
-        where: { id: '123', usuarioId: 'u1' }
+        where: { id: '123', usuarioId: 'u1' },
       })
     })
   })
 
   describe('findByUsuarioPublicas', () => {
     it('debe filtrar solo las públicas si el viewer no es el dueño', async () => {
-      ;vi.mocked(prisma.resena.findMany).mockResolvedValue([])
+      vi.mocked(prisma.resena.findMany).mockResolvedValue([])
 
       await repository.findByUsuarioPublicas('u1', 'u2') // viewer 'u2' != 'u1'
 
-      expect(prisma.resena.findMany).toHaveBeenCalledWith(expect.objectContaining({
-        where: { usuarioId: 'u1', esPublica: true },
-      }))
+      expect(prisma.resena.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { usuarioId: 'u1', esPublica: true },
+        })
+      )
     })
 
     it('no debe filtrar por esPublica si el viewer es el dueño', async () => {
-      ;vi.mocked(prisma.resena.findMany).mockResolvedValue([])
+      vi.mocked(prisma.resena.findMany).mockResolvedValue([])
 
       await repository.findByUsuarioPublicas('u1', 'u1') // viewer 'u1' == 'u1'
 
-      expect(prisma.resena.findMany).toHaveBeenCalledWith(expect.objectContaining({
-        where: { usuarioId: 'u1' },
-      }))
+      expect(prisma.resena.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { usuarioId: 'u1' },
+        })
+      )
     })
   })
 })

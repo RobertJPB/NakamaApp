@@ -11,7 +11,8 @@ export class KitsuApiClient {
     })
     if (!res.ok) throw new Error(`Kitsu API error: ${res.status} - ${res.statusText}`)
     return (await res.json()) as
-      import('../../../application/types/KitsuTypes').KitsuPaginatedResponse | import('../../../application/types/KitsuTypes').KitsuResponse
+      | import('../../../application/types/KitsuTypes').KitsuPaginatedResponse
+      | import('../../../application/types/KitsuTypes').KitsuResponse
   }
 
   async fetchKitsuPaginated(
