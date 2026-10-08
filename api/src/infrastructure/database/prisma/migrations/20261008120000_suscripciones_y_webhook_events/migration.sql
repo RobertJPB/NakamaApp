@@ -1,42 +1,42 @@
 -- AlterTable
-ALTER TABLE "social"."Usuario" DROP COLUMN "stripeCustomerId",
-DROP COLUMN "stripeSubscriptionId";
+ALTER TABLE "social"."usuarios" DROP COLUMN "stripe_customer_id",
+DROP COLUMN "stripe_subscription_id";
 
 -- CreateTable
-CREATE TABLE "social"."Suscripcion" (
+CREATE TABLE "social"."suscripciones" (
     "id" TEXT NOT NULL,
-    "usuarioId" TEXT NOT NULL,
-    "proveedor" TEXT NOT NULL DEFAULT 'stripe',
-    "estado" TEXT NOT NULL DEFAULT 'activa',
-    "plan" TEXT NOT NULL DEFAULT 'plus',
-    "renovacionAutomatica" BOOLEAN NOT NULL DEFAULT true,
-    "fechaInicio" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "fechaFin" TIMESTAMP(3),
-    "externalCustomerId" TEXT,
-    "externalSubscriptionId" TEXT,
-    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "actualizadoEn" TIMESTAMP(3) NOT NULL,
+    "usuario_id" TEXT NOT NULL,
+    "proveedor" VARCHAR(50) NOT NULL DEFAULT 'stripe',
+    "estado" VARCHAR(50) NOT NULL DEFAULT 'activa',
+    "plan" VARCHAR(50) NOT NULL DEFAULT 'plus',
+    "renovacion_automatica" BOOLEAN NOT NULL DEFAULT true,
+    "fecha_inicio" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "fecha_fin" TIMESTAMP(3),
+    "external_customer_id" TEXT,
+    "external_subscription_id" TEXT,
+    "creado_en" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "actualizado_en" TIMESTAMP(3) NOT NULL,
 
-    CONSTRAINT "Suscripcion_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "suscripciones_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
-CREATE TABLE "sistema"."WebhookEvent" (
+CREATE TABLE "sistema"."webhook_events" (
     "id" TEXT NOT NULL,
-    "tipo" TEXT NOT NULL,
-    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "tipo" VARCHAR(100) NOT NULL,
+    "creado_en" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT "WebhookEvent_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "webhook_events_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Suscripcion_usuarioId_key" ON "social"."Suscripcion"("usuarioId");
+CREATE UNIQUE INDEX "suscripciones_usuario_id_key" ON "social"."suscripciones"("usuario_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Suscripcion_externalCustomerId_key" ON "social"."Suscripcion"("externalCustomerId");
+CREATE UNIQUE INDEX "suscripciones_external_customer_id_key" ON "social"."suscripciones"("external_customer_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Suscripcion_externalSubscriptionId_key" ON "social"."Suscripcion"("externalSubscriptionId");
+CREATE UNIQUE INDEX "suscripciones_external_subscription_id_key" ON "social"."suscripciones"("external_subscription_id");
 
 -- AddForeignKey
-ALTER TABLE "social"."Suscripcion" ADD CONSTRAINT "Suscripcion_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "social"."Usuario"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "social"."suscripciones" ADD CONSTRAINT "suscripciones_usuario_id_fkey" FOREIGN KEY ("usuario_id") REFERENCES "social"."usuarios"("id") ON DELETE CASCADE ON UPDATE CASCADE;

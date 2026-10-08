@@ -1,7 +1,7 @@
 import { logger } from '../../utils/logger'
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { StripeService } from '../../application/services/pagos/StripeService'
+
 import { DomainError } from '../../domain/errors/DomainError'
 import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
 
