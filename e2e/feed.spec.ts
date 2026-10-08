@@ -11,5 +11,5 @@ test('navegación básica por la aplicación', async ({ page }) => {
   // Navegar a descubrir (Catálogo)
   await page.getByLabel('Descubrir').click();
   await expect(page).toHaveURL(/.*\/descubrir/);
-  await expect(page.getByRole('heading', { name: 'Recomendado para ti', exact: false })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'Animes Populares', exact: false })).toBeVisible({ timeout: 15000 });
 });
