@@ -10,7 +10,6 @@ import { reporteSchema, paramsIdSchema, emptySchema } from '../validations/schem
 const router = Router()
 const ctrl = new ReporteController(
   container.crearReporte,
-  container.usuarioDataService,
   container.listarReportes,
   container.resolverReporte
 )

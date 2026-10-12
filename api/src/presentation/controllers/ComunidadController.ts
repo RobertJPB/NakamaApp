@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { IComunidadRepository } from '../../domain/repositories/IComunidadRepository'
 import {
   CrearComunidad,
   EditarComunidad,
@@ -20,11 +19,15 @@ import {
   ComentarPublicacionComunidad,
   ListarSolicitudes,
   ResponderSolicitud,
+  ListarComunidades,
+  ObtenerDetalleComunidad,
+  ObtenerEstadoMembresia,
 } from '../../application/usecases/comunidad/ComunidadUseCases'
 
 export class ComunidadController {
   constructor(
-    private readonly comunidadDataService: IComunidadRepository,
+    private readonly listarComunidadesUseCase: ListarComunidades,
+    private readonly obtenerDetalleComunidadUseCase: ObtenerDetalleComunidad,
     private readonly crearComunidadUseCase: CrearComunidad,
     private readonly editarComunidadUseCase: EditarComunidad,
     private readonly eliminarComunidadUseCase: EliminarComunidad,
@@ -41,7 +44,8 @@ export class ComunidadController {
     private readonly cambiarRolMiembro: CambiarRolMiembro,
     private readonly comentarPublicacionComunidad: ComentarPublicacionComunidad,
     private readonly listarSolicitudesUseCase: ListarSolicitudes,
-    private readonly responderSolicitudUseCase: ResponderSolicitud
+    private readonly responderSolicitudUseCase: ResponderSolicitud,
+    private readonly obtenerEstadoMembresiaUseCase?: ObtenerEstadoMembresia
   ) {}
 
   listar = async (req: Request, res: Response, next: NextFunction) => {
@@ -49,7 +53,7 @@ export class ComunidadController {
       const tipo = req.query.tipo as string | undefined
       const page = Number(req.query.page) || 1
       const limit = Number(req.query.limit) || 20
-      const resultado = await this.comunidadDataService.findMany(tipo, page, limit)
+      const resultado = await this.listarComunidadesUseCase.execute(tipo, page, limit)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -69,13 +73,13 @@ export class ComunidadController {
 
   detalle = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const comunidad = await this.comunidadDataService.findById(req.params.id)
-      if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
+      const comunidad = await this.obtenerDetalleComunidadUseCase.execute(req.params.id)
       res.json(comunidad)
     } catch (err) {
       next(err)
     }
   }
+
 
   publicaciones = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
@@ -167,7 +171,10 @@ export class ComunidadController {
 
   obtenerEstadoMembresia = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const estado = await this.comunidadDataService.obtenerEstadoMembresia(
+      if (!this.obtenerEstadoMembresiaUseCase) {
+        return res.json({ esMiembro: false, rol: null })
+      }
+      const estado = await this.obtenerEstadoMembresiaUseCase.execute(
         req.userId,
         req.params.id
       )

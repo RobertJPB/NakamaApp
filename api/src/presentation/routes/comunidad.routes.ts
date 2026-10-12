@@ -21,7 +21,8 @@ import {
 
 const router = Router()
 const ctrl = new ComunidadController(
-  container.comunidadDataService,
+  container.listarComunidades,
+  container.obtenerDetalleComunidad,
   container.crearComunidad,
   container.editarComunidad,
   container.eliminarComunidad,
@@ -38,7 +39,8 @@ const ctrl = new ComunidadController(
   container.cambiarRolMiembro,
   container.comentarPublicacionComunidad,
   container.listarSolicitudes,
-  container.responderSolicitud
+  container.responderSolicitud,
+  container.obtenerEstadoMembresia
 )
 
 router.get('/', ctrl.listar)

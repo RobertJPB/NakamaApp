@@ -6,12 +6,11 @@ import { MerchandisingScraperService } from '../../application/services/merchand
 import { MangaVolumesProvider } from '../../application/services/merchandising/providers/MangaVolumesProvider'
 
 const router = Router()
-const merchandisingService = new MerchandisingScraperService()
-const mangaProvider = new MangaVolumesProvider()
 const merchandisingController = new MerchandisingController(
-  merchandisingService,
-  mangaProvider,
-  container.merchandisingDataService
+  container.buscarMerchandisingExterno,
+  container.listarMerchandisingTienda,
+  container.obtenerMangasPorAnime,
+  container.obtenerTendenciasMerchandising
 )
 
 router.get('/search', merchandisingController.search)

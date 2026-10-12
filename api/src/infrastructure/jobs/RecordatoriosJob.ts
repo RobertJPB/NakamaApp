@@ -1,6 +1,11 @@
 import { logger } from '../../config/logger'
 import cron from 'node-cron'
-import { container } from '../container'
+import {
+  recordatorioRepo,
+  notificacionRepo,
+  usuarioRepo,
+} from '../container/repositories'
+import { emailService } from '../container/services'
 import { SocketServer } from '../websocket/SocketServer'
 
 export class RecordatoriosJob {
@@ -9,7 +14,7 @@ export class RecordatoriosJob {
       logger.info('[CRON] Ejecutando comprobación de recordatorios de estrenos...')
       try {
         const hoy = new Date()
-        const pendientes = await container.recordatorioDataService.findPendientesDeNotificar(hoy)
+        const pendientes = await recordatorioRepo.findPendientesDeNotificar(hoy)
 
         if (pendientes.length === 0) {
           logger.info('[CRON] No hay estrenos pendientes para notificar hoy.')
@@ -19,7 +24,7 @@ export class RecordatoriosJob {
         const idsNotificados: string[] = []
 
         for (const recordatorio of pendientes) {
-          const noti = await container.notificacionDataService.create({
+          const noti = await notificacionRepo.create({
             data: {
               usuarioId: recordatorio.usuarioId,
               tipo: 'estreno_anime',
@@ -39,10 +44,10 @@ export class RecordatoriosJob {
           }
 
           try {
-            const user = await container.usuarioDataService.findById(recordatorio.usuarioId)
+            const user = await usuarioRepo.findById(recordatorio.usuarioId)
             if (user && user.email) {
               const linkAnime = `${process.env.FRONTEND_URL || 'https://nakama-app.com'}/anime/${recordatorio.externalId}`
-              await container.emailService.notificarEstreno(
+              await emailService.notificarEstreno(
                 user.email,
                 recordatorio.titulo,
                 linkAnime
@@ -55,7 +60,7 @@ export class RecordatoriosJob {
           idsNotificados.push(recordatorio.id)
         }
 
-        await container.recordatorioDataService.marcarNotificados(idsNotificados)
+        await recordatorioRepo.marcarNotificados(idsNotificados)
         logger.info(`[CRON] Se han generado ${idsNotificados.length} notificaciones de estrenos.`)
       } catch (error) {
         logger.error({ err: error }, '[CRON] Error al procesar recordatorios:')

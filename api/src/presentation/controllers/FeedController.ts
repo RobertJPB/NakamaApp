@@ -8,7 +8,6 @@ import { EliminarFeedResena } from '../../application/usecases/feed/FeedUseCases
 import { EliminarPublicacionFeed } from '../../application/usecases/feed/FeedUseCases'
 import { ToggleLikeResena } from '../../application/usecases/resena/ToggleLikeResena'
 import { ToggleLikePublicacion } from '../../application/usecases/feed/FeedUseCases'
-import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
 import { ObtenerComentarios } from '../../application/usecases/feed/FeedUseCases'
 import { ObtenerComentariosPaginados } from '../../application/usecases/feed/FeedUseCases'
 import { CrearComentario } from '../../application/usecases/feed/FeedUseCases'
@@ -23,12 +22,12 @@ export class FeedController {
     private eliminarPublicacionFeed: EliminarPublicacionFeed,
     private toggleLikeResena: ToggleLikeResena,
     private toggleLikePublicacion: ToggleLikePublicacion,
-    private usuarioDataService: IUsuarioRepository,
     private obtenerComentarios: ObtenerComentarios,
     private obtenerComentariosPaginados: ObtenerComentariosPaginados,
     private crearComentario: CrearComentario,
     private eliminarComentario: EliminarComentario
   ) {}
+
 
   getFeed = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
@@ -106,8 +105,7 @@ export class FeedController {
   getComments = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { tipo, id } = req.params
-      const blockedIds = req.userId ? await this.usuarioDataService.getBloqueados(req.userId) : []
-      const comentarios = await this.obtenerComentarios.execute(tipo, id, blockedIds)
+      const comentarios = await this.obtenerComentarios.execute(tipo, id, req.userId)
       res.json(comentarios)
     } catch (err) {
       next(err)
@@ -119,13 +117,12 @@ export class FeedController {
       const { tipo, id } = req.params
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
       const limit = Number(req.query.limit) || 20
-      const blockedIds = req.userId ? await this.usuarioDataService.getBloqueados(req.userId) : []
       const resultado = await this.obtenerComentariosPaginados.execute(
         tipo,
         id,
         cursor,
         limit,
-        blockedIds
+        req.userId
       )
       res.json(resultado)
     } catch (err) {

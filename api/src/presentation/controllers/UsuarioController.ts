@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
 import { ComprobarBloqueo } from '../../application/usecases/usuario/Bloqueos'
 import { ActualizarPerfil } from '../../application/usecases/usuario/ActualizarPerfil'
 import { EliminarCuenta } from '../../application/usecases/usuario/EliminarCuenta'
@@ -9,24 +8,40 @@ import { ToggleSeguir } from '../../application/usecases/usuario/ToggleSeguir'
 import { BloquearUsuario } from '../../application/usecases/usuario/Bloqueos'
 import { DesbloquearUsuario } from '../../application/usecases/usuario/Bloqueos'
 import { ListarBloqueados } from '../../application/usecases/usuario/Bloqueos'
+import {
+  ObtenerUsuarioActual,
+  ObtenerPerfilUsuario,
+  ListarSeguidores,
+  ListarSiguiendo,
+  BuscarUsuarios,
+  ObtenerUsuariosSugeridos,
+  ObtenerActividadUsuario,
+  RegistrarDispositivoUsuario,
+} from '../../application/usecases/usuario/UsuarioQueryUseCases'
 
 export class UsuarioController {
   constructor(
-    private usuarioDataService: IUsuarioRepository,
+    private obtenerUsuarioActual: ObtenerUsuarioActual,
+    private obtenerPerfilUsuario: ObtenerPerfilUsuario,
     private comprobarBloqueo: ComprobarBloqueo,
     private actualizarPerfil: ActualizarPerfil,
     private eliminarCuentaUseCase: EliminarCuenta,
     private toggleSeguirUseCase: ToggleSeguir,
     private bloquearUsuario: BloquearUsuario,
     private desbloquearUsuario: DesbloquearUsuario,
-    private listarBloqueados: ListarBloqueados
+    private listarBloqueados: ListarBloqueados,
+    private listarSeguidores: ListarSeguidores,
+    private listarSiguiendo: ListarSiguiendo,
+    private buscarUsuarios: BuscarUsuarios,
+    private obtenerUsuariosSugeridos: ObtenerUsuariosSugeridos,
+    private obtenerActividadUsuario: ObtenerActividadUsuario,
+    private registrarDispositivoUsuario: RegistrarDispositivoUsuario
   ) {}
 
   me = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const usuario = await this.usuarioDataService.findByIdRaw(req.userId)
-      if (!usuario) throw new DomainError('Usuario no encontrado', 404)
+      const usuario = await this.obtenerUsuarioActual.execute(req.userId)
       res.json(usuario)
     } catch (err) {
       next(err)
@@ -35,8 +50,7 @@ export class UsuarioController {
 
   perfil = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const usuario = await this.usuarioDataService.findPerfilPorUsername(req.params.username)
-      if (!usuario) throw new DomainError('Usuario no encontrado', 404)
+      const usuario = await this.obtenerPerfilUsuario.execute(req.params.username)
 
       // Un perfil bloqueado (en cualquier dirección) se comporta como inexistente
       if (req.userId && (await this.comprobarBloqueo.execute(req.userId, usuario.id))) {
@@ -45,7 +59,7 @@ export class UsuarioController {
 
       let esSeguido = false
       if (req.userId) {
-        const estado = await this.usuarioDataService.obtenerEstadoSeguimiento(
+        const estado = await this.obtenerPerfilUsuario.obtenerEstadoSeguimiento(
           req.userId,
           usuario.id
         )
@@ -104,8 +118,8 @@ export class UsuarioController {
   seguidores = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params
-      const seguidores = await this.usuarioDataService.findSeguidores(id)
-      res.json({ usuarioId: id, usuarios: seguidores.map((s) => s.seguidor) })
+      const resultado = await this.listarSeguidores.execute(id)
+      res.json(resultado)
     } catch (err) {
       next(err)
     }
@@ -114,19 +128,17 @@ export class UsuarioController {
   siguiendo = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params
-      const siguiendo = await this.usuarioDataService.findSiguiendo(id)
-      res.json({ usuarioId: id, usuarios: siguiendo.map((s) => s.seguido) })
+      const resultado = await this.listarSiguiendo.execute(id)
+      res.json(resultado)
     } catch (err) {
       next(err)
     }
   }
+
   buscar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const q = String(req.query.q ?? '').trim()
-      if (q.length < 2) return res.json([])
-
-      const usuarios = await this.usuarioDataService.buscarUsuarios(q)
-
+      const usuarios = await this.buscarUsuarios.execute(q)
       res.json(usuarios)
     } catch (err) {
       next(err)
@@ -135,20 +147,9 @@ export class UsuarioController {
 
   sugeridos = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      // Si el usuario está autenticado, excluimos al propio usuario
-      // y a los que ya sigue. Por simplicidad ahora, solo devolvemos 4 usuarios aleatorios
-      // excluyendo al usuario actual.
-      let excludedIds: string[] = []
-
-      if (req.userId) {
-        excludedIds.push(req.userId)
-        excludedIds.push(...(await this.usuarioDataService.findSeguidoIds(req.userId)))
-      }
-
       const all = req.query.all === 'true'
-      let sugeridos = await this.usuarioDataService.findSugeridos(excludedIds, all ? 50 : 4)
-
-      res.json(all ? { usuarios: sugeridos } : sugeridos)
+      const sugeridos = await this.obtenerUsuariosSugeridos.execute(req.userId, all)
+      res.json(sugeridos)
     } catch (err) {
       next(err)
     }
@@ -157,172 +158,10 @@ export class UsuarioController {
   actividad = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const username = req.params.username
-      const usuario = await this.usuarioDataService.findByUsername(username)
-      if (!usuario) throw new DomainError('Usuario no encontrado', 404)
-
       const limit = Number(req.query.limit) || 20
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
 
-      const { publicaciones, resenas } = await this.usuarioDataService.findActividad(
-        usuario.id,
-        req.userId,
-        cursor,
-        limit
-      )
-
-      const mappedResenas = (
-        resenas as {
-          id: string
-          usuario: {
-            id: string
-            username: string
-            nombreDisplay?: string
-            avatarUrl?: string
-            marcoUrl?: string
-          }
-          anime: { titulo: string; externalId: string; imagenUrl?: string }
-          calificacion: number
-          contenido: string
-          etiquetas?: string[]
-          fechaVisto?: Date | null
-          creadoEn: Date
-          totalLikes: number
-          totalComentarios: number
-          reacciones?: any[]
-          usuarioId: string
-          comentarios?: any[]
-        }[]
-      ).map((r) => ({
-        id: r.id,
-        tipo: 'resena',
-        actorId: r.usuario.id,
-        actorUsername: r.usuario.username,
-        actorNombre: r.usuario.nombreDisplay,
-        actorAvatar: r.usuario.avatarUrl,
-        actorMarco: r.usuario.marcoUrl,
-        animeTitulo: r.anime.titulo,
-        externalId: r.anime.externalId,
-        animeImagen: r.anime.imagenUrl,
-        calificacion: r.calificacion,
-        contenido: r.contenido,
-        etiquetas: r.etiquetas,
-        fechaVisto: r.fechaVisto ? r.fechaVisto.toISOString() : null,
-        creadoEn: r.creadoEn.toISOString(),
-        timestamp: r.creadoEn.getTime(),
-        totalLikes: r.totalLikes,
-        totalComentarios: r.totalComentarios,
-        hasLiked: (r.reacciones?.length ?? 0) > 0,
-        likedByTarget: r.usuarioId !== usuario.id,
-        comentarios: r.comentarios,
-      }))
-
-      const mappedPublicaciones = (
-        publicaciones as {
-          id: string
-          tipo: string
-          usuario: {
-            id: string
-            username: string
-            nombreDisplay?: string
-            avatarUrl?: string
-            marcoUrl?: string
-          }
-          comunidadId?: string
-          comunidad?: { nombre: string; imagenUrl?: string }
-          titulo?: string
-          contenido: string
-          imagenUrl?: string
-          resena?: {
-            id: string
-            anime: { titulo: string; externalId: string; imagenUrl?: string }
-            calificacion: number
-          }
-          resenaPersonaje?: {
-            id: string
-            personaje: { nombre: string; imagenUrl?: string }
-            anime: { titulo: string; externalId: string }
-            calificacion: number
-            contenido: string
-            contieneSpoiler: boolean
-          }
-          opciones?: {
-            id: string
-            texto: string
-            votos: number
-            votosUsuarios: { usuarioId: string }[]
-          }[]
-          creadoEn: Date
-          totalLikes: number
-          totalComentarios: number
-          reacciones?: any[]
-          usuarioId: string
-          comentarios?: any[]
-        }[]
-      ).map((p) => ({
-        id: p.id,
-        tipo: p.tipo,
-        actorId: p.usuario.id,
-        actorUsername: p.usuario.username,
-        actorNombre: p.usuario.nombreDisplay,
-        actorAvatar: p.usuario.avatarUrl,
-        actorMarco: p.usuario.marcoUrl,
-        comunidadId: p.comunidadId,
-        comunidadNombre: p.comunidad?.nombre,
-        comunidadImagen: p.comunidad?.imagenUrl,
-        titulo: p.titulo,
-        contenido: p.contenido,
-        imagenUrl: p.imagenUrl,
-        resena: p.resena
-          ? {
-              id: p.resena.id,
-              animeTitulo: p.resena.anime.titulo,
-              externalId: p.resena.anime.externalId,
-              animeImagen: p.resena.anime.imagenUrl,
-              calificacion: p.resena.calificacion,
-            }
-          : null,
-        resenaPersonaje: p.resenaPersonaje
-          ? {
-              id: p.resenaPersonaje.id,
-              personajeNombre: p.resenaPersonaje.personaje.nombre,
-              personajeImagen: p.resenaPersonaje.personaje.imagenUrl,
-              animeTitulo: p.resenaPersonaje.anime.titulo,
-              externalId: p.resenaPersonaje.anime.externalId,
-              calificacion: p.resenaPersonaje.calificacion,
-              contenido: p.resenaPersonaje.contenido,
-              contieneSpoiler: p.resenaPersonaje.contieneSpoiler,
-            }
-          : null,
-        opciones:
-          p.opciones?.map(
-            (opt: {
-              id: string
-              texto: string
-              votos: number
-              votosUsuarios: { usuarioId: string }[]
-            }) => ({
-              id: opt.id,
-              texto: opt.texto,
-              votos: opt.votos,
-              hasVoted: opt.votosUsuarios.some(
-                (v: { usuarioId: string }) => v.usuarioId === req.userId
-              ),
-            })
-          ) || [],
-        creadoEn: p.creadoEn.toISOString(),
-        timestamp: p.creadoEn.getTime(),
-        totalLikes: p.totalLikes,
-        totalComentarios: p.totalComentarios,
-        hasLiked: (p.reacciones?.length ?? 0) > 0,
-        likedByTarget: p.usuarioId !== usuario.id,
-        comentarios: p.comentarios,
-      }))
-
-      const feed = [...mappedResenas, ...mappedPublicaciones]
-        .sort((a, b) => b.timestamp - a.timestamp)
-        .slice(0, limit)
-        .map(({ timestamp: _timestamp, ...rest }) => rest)
-
+      const feed = await this.obtenerActividadUsuario.execute(username, req.userId, cursor, limit)
       res.json(feed)
     } catch (err) {
       next(err)
@@ -335,8 +174,7 @@ export class UsuarioController {
       if (!userId) throw new DomainError('No autorizado', 401)
 
       const { fcmToken, plataforma, modelo } = req.body
-
-      const result = await this.usuarioDataService.upsertDispositivo(
+      const result = await this.registrarDispositivoUsuario.execute(
         userId,
         fcmToken,
         plataforma,

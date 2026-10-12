@@ -2,36 +2,32 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { Response } from 'express'
 import { ResenaController } from '../ResenaController'
 import { AuthRequest } from '../../../infrastructure/auth/SupabaseAuthMiddleware'
+import {
+  ObtenerResenasRecientes,
+  BuscarResenas,
+} from '../../../application/usecases/resena/ResenaQueryUseCases'
 
 describe('ResenaController', () => {
   let controller: ResenaController
-  let mockResenaRepo: import('vitest').Mocked<
-    import('../../../domain/repositories/IResenaRepository').IResenaRepository
-  >
+  let mockObtenerRecientes: { execute: ReturnType<typeof vi.fn> }
+  let mockBuscarResenas: { execute: ReturnType<typeof vi.fn> }
   let req: Partial<AuthRequest>
   let res: Partial<Response>
   let next: import('express').NextFunction
 
   beforeEach(() => {
-    mockResenaRepo = {
-      findRecientes: vi.fn(),
-      buscar: vi.fn(),
-      findByAnimePaginado: vi.fn(),
-      findByUsuarioPublicas: vi.fn(),
-    } as unknown as import('vitest').Mocked<
-      import('../../../domain/repositories/IResenaRepository').IResenaRepository
-    >
+    mockObtenerRecientes = { execute: vi.fn() }
+    mockBuscarResenas = { execute: vi.fn() }
 
     controller = new ResenaController(
-      {} as never, // obtenerDetalleAnime
-      {} as never, // animeDataService
+      mockObtenerRecientes as unknown as ObtenerResenasRecientes,
+      mockBuscarResenas as unknown as BuscarResenas,
+      {} as never, // obtenerResenasPorAnime
+      {} as never, // obtenerResenasPorUsuario
       {} as never, // crearResena
-      {} as never, // logrosUseCases
       {} as never, // crearResenaPersonaje
-      mockResenaRepo,
-      {} as never, // eliminarResena
-      {} as never, // animeCache
       {} as never, // editarResena
+      {} as never, // eliminarResena
       {} as never // toggleLikeResena
     )
 
@@ -43,35 +39,26 @@ describe('ResenaController', () => {
     next = vi.fn()
   })
 
-  it('recientes - debe llamar a resenaRepo.findRecientes', async () => {
+  it('recientes - debe llamar a obtenerResenasRecientes.execute', async () => {
     req.query = { limit: '5' }
     const resenasFake = [{ id: '1' }] as never
-    mockResenaRepo.findRecientes.mockResolvedValue(resenasFake)
+    mockObtenerRecientes.execute.mockResolvedValue(resenasFake)
 
     await controller.recientes(req as AuthRequest, res as Response, next)
 
-    expect(mockResenaRepo.findRecientes).toHaveBeenCalledWith(5)
+    expect(mockObtenerRecientes.execute).toHaveBeenCalledWith(5)
     expect(res.json).toHaveBeenCalledWith(resenasFake)
     expect(next).not.toHaveBeenCalled()
   })
 
-  it('buscar - debe llamar a resenaRepo.buscar si query >= 2 chars', async () => {
+  it('buscar - debe llamar a buscarResenas.execute', async () => {
     req.query = { q: 'naruto' }
     const resenasFake = [{ id: '1' }] as never
-    mockResenaRepo.buscar.mockResolvedValue(resenasFake)
+    mockBuscarResenas.execute.mockResolvedValue(resenasFake)
 
     await controller.buscar(req as AuthRequest, res as Response, next)
 
-    expect(mockResenaRepo.buscar).toHaveBeenCalledWith('naruto')
+    expect(mockBuscarResenas.execute).toHaveBeenCalledWith('naruto')
     expect(res.json).toHaveBeenCalledWith(resenasFake)
-  })
-
-  it('buscar - debe retornar [] si query < 2 chars', async () => {
-    req.query = { q: 'a' }
-
-    await controller.buscar(req as AuthRequest, res as Response, next)
-
-    expect(mockResenaRepo.buscar).not.toHaveBeenCalled()
-    expect(res.json).toHaveBeenCalledWith([])
   })
 })

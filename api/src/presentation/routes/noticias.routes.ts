@@ -3,7 +3,10 @@ import { NoticiasController } from '../controllers/NoticiasController'
 import { container } from '../../infrastructure/container'
 
 const router = Router()
-const controller = new NoticiasController(container.noticiaDataService)
+const controller = new NoticiasController(
+  container.obtenerNoticiasRecientes,
+  container.obtenerNoticiasPopulares
+)
 
 router.get('/', (req, res) => controller.getNoticias(req, res))
 router.get('/popular', (req, res) => controller.getPopular(req, res))

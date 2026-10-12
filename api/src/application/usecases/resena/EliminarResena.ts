@@ -1,5 +1,7 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
+import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
+import { ICache } from '../../../domain/cache/ICache'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { ResenaEntity } from '../../../domain/entities/ResenaEntity'
 
@@ -9,7 +11,11 @@ export interface EliminarResenaInput {
 }
 
 export class EliminarResena implements IUseCase<EliminarResenaInput, void> {
-  constructor(private readonly resenaRepo: IResenaRepository) {}
+  constructor(
+    private readonly resenaRepo: IResenaRepository,
+    private readonly animeRepo?: IAnimeRepository,
+    private readonly animeCache?: ICache<string, any>
+  ) {}
 
   async execute(input: EliminarResenaInput): Promise<void> {
     const resenaData = await this.resenaRepo.findById(input.resenaId)
@@ -43,5 +49,13 @@ export class EliminarResena implements IUseCase<EliminarResenaInput, void> {
     }
 
     await this.resenaRepo.delete(input.resenaId, input.usuarioId)
+
+    if (this.animeRepo && this.animeCache && resenaData.animeId) {
+      const anime = await this.animeRepo.findById(resenaData.animeId)
+      if (anime?.externalId) {
+        this.animeCache.delete(`detalle_exec_${anime.externalId}`)
+      }
+    }
   }
 }
+

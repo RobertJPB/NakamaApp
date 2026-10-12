@@ -1,16 +1,14 @@
 import { logger } from '../../utils/logger'
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-
 import { DomainError } from '../../domain/errors/DomainError'
-import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
-
 import { IStripeService } from '../../domain/services/IStripeService'
+import { CrearCheckoutSession } from '../../application/usecases/pagos/CrearCheckoutSession'
 
 export class PagosController {
   constructor(
-    private usuarioDataService: IUsuarioRepository,
-    private stripeService: IStripeService
+    private readonly crearCheckoutSession: CrearCheckoutSession,
+    private readonly stripeService: IStripeService
   ) {}
 
   crearCheckout = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -19,12 +17,7 @@ export class PagosController {
         throw new DomainError('No autenticado', 401)
       }
 
-      const usuario = await this.usuarioDataService.findById(req.userId)
-      if (!usuario || !usuario.email) throw new DomainError('Usuario no encontrado', 404)
-
-      const url = await this.stripeService.crearCheckoutSession(req.userId, usuario.email)
-      if (!url) throw new DomainError('No se pudo crear la sesión de pago', 500)
-
+      const url = await this.crearCheckoutSession.execute(req.userId)
       res.json({ url })
     } catch (error) {
       next(error)
@@ -42,7 +35,7 @@ export class PagosController {
       res
         .status(400)
         .send(
-          `Webhook Error: ${error instanceof Error ? (error instanceof Error ? error.message : String(error)) : String(error)}`
+          `Webhook Error: ${error instanceof Error ? error.message : String(error)}`
         )
     }
   }

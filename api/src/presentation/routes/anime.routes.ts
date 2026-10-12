@@ -6,8 +6,10 @@ import { limiterProxyImagen } from '../middlewares/rateLimit'
 const router = Router()
 const ctrl = new AnimeController(
   container.buscarAnimes,
-  container.animeDataService,
   container.obtenerDetalleAnime,
+  container.obtenerAnimesPopulares,
+  container.obtenerAnimesEnEmision,
+  container.limpiarSinopsisAnimes,
   container.animeService,
   container.animeCache
 )

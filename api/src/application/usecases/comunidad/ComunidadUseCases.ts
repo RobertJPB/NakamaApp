@@ -312,3 +312,30 @@ export class ComentarPublicacionComunidad {
     return this.comunidadRepo.crearComentarioPub(pubId, usuarioId, contenido)
   }
 }
+
+export class ListarComunidades {
+  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
+  async execute(tipo?: string, page = 1, limit = 20) {
+    return this.comunidadRepo.findMany(tipo, page, limit)
+  }
+}
+
+export class ObtenerDetalleComunidad {
+  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
+  async execute(id: string) {
+    const comunidad = await this.comunidadRepo.findById(id)
+    if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
+    return comunidad
+  }
+}
+
+export class ObtenerEstadoMembresia {
+  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+
+  async execute(usuarioId: string | undefined, comunidadId: string) {
+    return this.comunidadRepo.obtenerEstadoMembresia(usuarioId, comunidadId)
+  }
+}
+

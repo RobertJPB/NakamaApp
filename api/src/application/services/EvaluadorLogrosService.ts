@@ -2,18 +2,24 @@ import { logger } from '../../utils/logger'
 import { LogrosUseCases } from '../usecases/logros/LogrosUseCases'
 import { Server } from 'socket.io'
 
+export type SocketIOProvider = () => Server | undefined
+
 export class EvaluadorLogrosService {
   constructor(
-    private logrosUseCases?: LogrosUseCases,
-    private io?: Server
+    private readonly logrosUseCases: LogrosUseCases,
+    private readonly ioProvider?: SocketIOProvider | Server
   ) {}
 
-  public setSocketServer(io: Server) {
-    this.io = io
-  }
-
-  public setLogrosUseCases(logrosUseCases: LogrosUseCases) {
-    this.logrosUseCases = logrosUseCases
+  private getIO(): Server | undefined {
+    if (!this.ioProvider) return undefined
+    if (typeof this.ioProvider === 'function') {
+      try {
+        return this.ioProvider()
+      } catch {
+        return undefined
+      }
+    }
+    return this.ioProvider
   }
 
   /**
@@ -31,7 +37,7 @@ export class EvaluadorLogrosService {
       const logrosUsuario = await activeUseCases.obtenerLogrosUsuario(usuarioId)
 
       const logrosDesbloqueadosIds = new Set(
-        logrosUsuario.filter((lu: any) => lu.desbloqueado).map((lu: any) => lu.id)
+        logrosUsuario.filter((lu: { desbloqueado?: boolean; id: string }) => lu.desbloqueado).map((lu: { id: string }) => lu.id)
       )
 
       for (const logro of todosLosLogros) {
@@ -41,9 +47,9 @@ export class EvaluadorLogrosService {
             logro.condicion
           )
           if (desbloqueado) {
-            // Emitir evento por WebSocket si está configurado
-            if (this.io) {
-              this.io.to(`user_${usuarioId}`).emit('nuevo_logro', {
+            const io = this.getIO()
+            if (io) {
+              io.to(`user_${usuarioId}`).emit('nuevo_logro', {
                 logroId: desbloqueado.id,
                 nombre: desbloqueado.nombre,
                 descripcion: desbloqueado.descripcion,
@@ -61,5 +67,3 @@ export class EvaluadorLogrosService {
     }
   }
 }
-
-export const evaluadorLogros = new EvaluadorLogrosService()

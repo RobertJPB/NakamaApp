@@ -11,7 +11,14 @@ import {
 } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new BibliotecaMangaController(container.listaMangaDataService)
+const ctrl = new BibliotecaMangaController(
+  container.obtenerListaManga,
+  container.obtenerStatsManga,
+  container.agregarMangaALista,
+  container.actualizarMangaEnLista,
+  container.eliminarMangaDeLista,
+  container.toggleFavoritoManga
+)
 
 router.get('/:usuarioId', ctrl.getLista)
 router.get('/:usuarioId/stats', ctrl.getStats)

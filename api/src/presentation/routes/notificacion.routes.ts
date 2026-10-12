@@ -7,7 +7,6 @@ import { emptySchema, paramsIdSchema } from '../validations/schemas'
 
 const router = Router()
 const ctrl = new NotificacionController(
-  container.usuarioDataService,
   container.listarNotificaciones,
   container.marcarTodasLeidas,
   container.marcarLeida

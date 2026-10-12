@@ -1,17 +1,23 @@
 import { Request, Response, NextFunction } from 'express'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
-import { Anime } from '../../domain/entities/Anime'
 
 import { BuscarAnimes } from '../../application/usecases/anime/BuscarAnimes'
-import { IAnimeRepository } from '../../domain/repositories/IAnimeRepository'
 import { ObtenerDetalleAnime } from '../../application/usecases/anime/ObtenerDetalleAnime'
+import {
+  ObtenerAnimesPopulares,
+  ObtenerAnimesEnEmision,
+  LimpiarSinopsisAnimes,
+} from '../../application/usecases/anime/AnimeCatalogUseCases'
 import { IAnimeExternalService } from '../../application/interfaces/IAnimeExternalService'
 import { ICache } from '../../domain/cache/ICache'
+
 export class AnimeController {
   constructor(
     private buscarAnimes: BuscarAnimes,
-    private animeDataService: IAnimeRepository,
     private obtenerDetalleAnime: ObtenerDetalleAnime,
+    private obtenerAnimesPopulares: ObtenerAnimesPopulares,
+    private obtenerAnimesEnEmision: ObtenerAnimesEnEmision,
+    private limpiarSinopsisAnimes: LimpiarSinopsisAnimes,
     private animeService: IAnimeExternalService,
     private animeCache: ICache<string, any>
   ) {}
@@ -31,18 +37,6 @@ export class AnimeController {
         Number(page)
       )
 
-      // Enriquecer con notas MAL de la base de datos local
-      let animesList: Array<{ externalId: string }> = []
-      if (Array.isArray(resultado)) {
-        animesList = resultado as Array<{ externalId: string }>
-      } else if (resultado && typeof resultado === 'object' && 'animes' in resultado) {
-        animesList = (resultado as { animes: Array<{ externalId: string }> }).animes
-      }
-
-      if (animesList && animesList.length > 0) {
-        await this.animeDataService.enriquecerConCalificaciones(animesList)
-      }
-
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -51,7 +45,7 @@ export class AnimeController {
 
   detalle = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { externalId } = req.params // Changed from externalId
+      const { externalId } = req.params
       const resultado = await this.obtenerDetalleAnime.execute(String(externalId))
       res.json(resultado)
     } catch (err) {
@@ -62,7 +56,7 @@ export class AnimeController {
   populares = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { page = 1, perPage = 22, genero, anio, tipo, demografia, temporada } = req.query
-      const resultado = await this.animeService.obtenerPopulares(
+      const resultado = await this.obtenerAnimesPopulares.execute(
         Number(page),
         Number(perPage),
         genero ? String(genero) : undefined,
@@ -71,13 +65,6 @@ export class AnimeController {
         demografia ? String(demografia) : undefined,
         temporada ? String(temporada) : undefined
       )
-
-      // Enriquecer con notas MAL de la base de datos local
-      if (resultado && resultado.length > 0) {
-        await this.animeDataService.enriquecerConCalificaciones(
-          resultado as (Partial<Anime> & { externalId: string })[]
-        )
-      }
 
       res.json(resultado)
     } catch (err) {
@@ -88,14 +75,10 @@ export class AnimeController {
   emision = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { page = 1, perPage = 22 } = req.query
-      const resultado = await this.animeService.obtenerEnEmision(Number(page), Number(perPage))
-
-      // Enriquecer con notas MAL de la base de datos local
-      if (resultado && resultado.length > 0) {
-        await this.animeDataService.enriquecerConCalificaciones(
-          resultado as (Partial<Anime> & { externalId: string })[]
-        )
-      }
+      const resultado = await this.obtenerAnimesEnEmision.execute(
+        Number(page),
+        Number(perPage)
+      )
 
       res.json(resultado)
     } catch (err) {
@@ -130,23 +113,15 @@ export class AnimeController {
     }
   }
 
-  clearSynopsis = async (req: Request, res: Response, next: NextFunction) => {
+  clearSynopsis = async (_req: Request, res: Response, next: NextFunction) => {
     try {
-      // 1. Limpiar sinopsis en la BD
-      const animesIds = await this.animeDataService.limpiarSinopsisTodas()
-
-      // 2. Invalidar caché en memoria para cada anime (fuerza re-fetch con traducción)
-      for (const externalId of animesIds) {
-        if (externalId) this.animeCache.delete(`detalle_exec_${externalId}`)
-      }
-
-      res.json({
-        message: `Sinopsis limpiadas exitosamente. ${animesIds.length} animes actualizados. Caché en memoria invalidado.`,
-      })
+      const resultado = await this.limpiarSinopsisAnimes.execute()
+      res.json(resultado)
     } catch (err) {
       next(err)
     }
   }
+
 
   jikanUpcoming = async (req: Request, res: Response, _next: NextFunction) => {
     try {

@@ -12,15 +12,14 @@ import {
 
 const router = Router()
 const ctrl = new ResenaController(
-  container.obtenerDetalleAnime,
-  container.animeDataService,
+  container.obtenerResenasRecientes,
+  container.buscarResenas,
+  container.obtenerResenasPorAnime,
+  container.obtenerResenasPorUsuario,
   container.crearResena,
-  container.logrosUseCases,
   container.crearResenaPersonaje,
-  container.resenaDataService,
-  container.eliminarResena,
-  container.animeCache,
   container.editarResena,
+  container.eliminarResena,
   container.toggleLikeResena
 )
 

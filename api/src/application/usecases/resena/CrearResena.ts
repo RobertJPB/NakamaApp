@@ -5,6 +5,9 @@ import { Calificacion } from '../../../domain/value-objects/Calificacion'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { ICache } from '../../../domain/cache/ICache'
 import { LogrosUseCases } from '../logros/LogrosUseCases'
+import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
+import { ObtenerDetalleAnime } from '../anime/ObtenerDetalleAnime'
+import { EvaluadorLogrosService } from '../../services/EvaluadorLogrosService'
 import { logger } from '../../../config/logger'
 
 export interface CrearResenaInput {
@@ -24,18 +27,33 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
     private readonly resenaRepo: IResenaRepository,
     private readonly feedCache: IFeedCache,
     private readonly animeCache: ICache<string, any>,
-    private readonly logrosUseCases?: LogrosUseCases
+    private readonly logrosUseCases?: LogrosUseCases,
+    private readonly animeRepo?: IAnimeRepository,
+    private readonly obtenerDetalleAnime?: ObtenerDetalleAnime,
+    private readonly evaluadorLogros?: EvaluadorLogrosService
   ) {}
 
   async execute(input: CrearResenaInput) {
     const calificacion = new Calificacion(input.calificacion)
 
-    const existente = await this.resenaRepo.findByUsuarioYAnime(input.usuarioId, input.animeId)
+    let animeIdEnDb = input.animeId
+    let externalId = input.animeExternalId || input.animeId
+
+    if (this.obtenerDetalleAnime && animeIdEnDb && !animeIdEnDb.includes('-')) {
+      const { anime } = await this.obtenerDetalleAnime.execute(String(animeIdEnDb))
+      animeIdEnDb = anime.id
+      externalId = anime.externalId
+    } else if (this.animeRepo && animeIdEnDb) {
+      const anime = await this.animeRepo.findById(animeIdEnDb)
+      if (anime) externalId = anime.externalId
+    }
+
+    const existente = await this.resenaRepo.findByUsuarioYAnime(input.usuarioId, animeIdEnDb)
     if (existente) throw new DomainError('Ya tienes una reseña para este anime', 409)
 
     const resenaGuardada = await this.resenaRepo.upsert({
       usuarioId: input.usuarioId,
-      animeId: input.animeId,
+      animeId: animeIdEnDb,
       calificacion: calificacion.value,
       contenido: input.contenido,
       contieneSpoiler: input.contieneSpoiler,
@@ -45,11 +63,10 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
     })
 
     // Invalidate the cache for this anime so the new review appears immediately
-    if (input.animeExternalId) {
-      this.animeCache.delete(`detalle_exec_${input.animeExternalId}`)
+    if (externalId) {
+      this.animeCache.delete(`detalle_exec_${externalId}`)
     } else {
-      // Fallback en caso de que se pase el externalId directamente en animeId (por legacy)
-      this.animeCache.delete(`detalle_exec_${input.animeId}`)
+      this.animeCache.delete(`detalle_exec_${animeIdEnDb}`)
     }
 
     let logrosDesbloqueados: any[] = []
@@ -66,7 +83,12 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
       }
     }
 
+    if (this.evaluadorLogros) {
+      this.evaluadorLogros.evaluarLogros(input.usuarioId, this.logrosUseCases).catch(() => {})
+    }
+
     await this.feedCache.invalidate(input.usuarioId)
     return { ...resenaGuardada, logrosDesbloqueados }
   }
 }
+

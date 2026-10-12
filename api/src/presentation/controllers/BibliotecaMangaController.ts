@@ -1,101 +1,104 @@
-import { Request, Response } from 'express'
+import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { IListaMangaRepository } from '../../domain/repositories/IListaMangaRepository'
+import { DomainError } from '../../domain/errors/DomainError'
+import {
+  ObtenerListaManga,
+  ObtenerStatsManga,
+  AgregarMangaALista,
+  ActualizarMangaEnLista,
+  EliminarMangaDeLista,
+  ToggleFavoritoManga,
+} from '../../application/usecases/biblioteca/BibliotecaMangaUseCases'
 
 export class BibliotecaMangaController {
-  constructor(private listaMangaDataService: IListaMangaRepository) {}
+  constructor(
+    private obtenerListaManga: ObtenerListaManga,
+    private obtenerStatsManga: ObtenerStatsManga,
+    private agregarMangaALista: AgregarMangaALista,
+    private actualizarMangaEnLista: ActualizarMangaEnLista,
+    private eliminarMangaDeLista: EliminarMangaDeLista,
+    private toggleFavoritoManga: ToggleFavoritoManga
+  ) {}
 
-  getLista = async (req: Request, res: Response) => {
+  getLista = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { usuarioId } = req.params
-      const lista = await this.listaMangaDataService.findByUsuario(usuarioId)
+      const lista = await this.obtenerListaManga.execute(usuarioId)
       res.json({ lista })
     } catch (e: unknown) {
-      const error = e as Error
-      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
+      next(e)
     }
   }
 
-  getStats = async (req: Request, res: Response) => {
+  getStats = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { usuarioId } = req.params
-      const stats = await this.listaMangaDataService.getStats(usuarioId)
+      const stats = await this.obtenerStatsManga.execute(usuarioId)
       res.json({ stats })
     } catch (e: unknown) {
-      const error = e as Error
-      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
+      next(e)
     }
   }
 
-  agregar = async (req: AuthRequest, res: Response) => {
+  agregar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { mangaId, estado } = req.body
       const usuarioId = req.userId
-      if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
-      const upserted = await this.listaMangaDataService.upsert({
+      if (!usuarioId) throw new DomainError('No autorizado', 401)
+      const upserted = await this.agregarMangaALista.execute({
         usuarioId,
         mangaId,
-        estados: [estado],
+        estado,
       })
       res.json(upserted)
     } catch (e: unknown) {
-      const error = e as Error
-      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
+      next(e)
     }
   }
 
-  actualizar = async (req: AuthRequest, res: Response) => {
+  actualizar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { mangaId } = req.params
       const usuarioId = req.userId
-      if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
+      if (!usuarioId) throw new DomainError('No autorizado', 401)
 
-      const entrada = await this.listaMangaDataService.findEntrada(usuarioId, mangaId)
-      if (!entrada) return res.status(404).json({ error: 'No encontrado' })
-
-      const upserted = await this.listaMangaDataService.upsert({
+      const upserted = await this.actualizarMangaEnLista.execute({
         usuarioId,
         mangaId,
-        estados: req.body.estados ?? entrada.estados,
-        capitulosLeidos: req.body.capitulosLeidos ?? entrada.capitulosLeidos,
-        esPrivada: req.body.esPrivada ?? entrada.esPrivada,
-        notasPrivadas: req.body.notasPrivadas ?? entrada.notasPrivadas,
+        estados: req.body.estados,
+        capitulosLeidos: req.body.capitulosLeidos,
+        esPrivada: req.body.esPrivada,
+        notasPrivadas: req.body.notasPrivadas,
       })
       res.json(upserted)
     } catch (e: unknown) {
-      const error = e as Error
-      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
+      next(e)
     }
   }
 
-  eliminar = async (req: AuthRequest, res: Response) => {
+  eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { mangaId } = req.params
       const usuarioId = req.userId
-      if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
+      if (!usuarioId) throw new DomainError('No autorizado', 401)
 
-      await this.listaMangaDataService.delete(usuarioId, mangaId)
+      await this.eliminarMangaDeLista.execute(usuarioId, mangaId)
       res.json({ success: true })
     } catch (e: unknown) {
-      const error = e as Error
-      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
+      next(e)
     }
   }
 
-  toggleFavorito = async (req: AuthRequest, res: Response) => {
+  toggleFavorito = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { mangaId } = req.params
       const usuarioId = req.userId
-      if (!usuarioId) return res.status(401).json({ error: 'No autorizado' })
+      if (!usuarioId) throw new DomainError('No autorizado', 401)
 
-      const entrada = await this.listaMangaDataService.findEntrada(usuarioId, mangaId)
-      const esFavorito = entrada ? !entrada.esFavorito : true
-
-      await this.listaMangaDataService.upsert({ usuarioId, mangaId, esFavorito })
-      res.json({ success: true, esFavorito })
+      const resultado = await this.toggleFavoritoManga.execute(usuarioId, mangaId)
+      res.json({ success: true, ...resultado })
     } catch (e: unknown) {
-      const error = e as Error
-      res.status(500).json({ error: error instanceof Error ? error.message : String(error) })
+      next(e)
     }
   }
 }

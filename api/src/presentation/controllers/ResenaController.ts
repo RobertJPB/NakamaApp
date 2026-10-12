@@ -1,41 +1,40 @@
 import { Response, NextFunction } from 'express'
-import { ICache } from '../../domain/cache/ICache'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
 
-import { ObtenerDetalleAnime } from '../../application/usecases/anime/ObtenerDetalleAnime'
-import { IAnimeRepository } from '../../domain/repositories/IAnimeRepository'
 import { CrearResena } from '../../application/usecases/resena/CrearResena'
-import { LogrosUseCases } from '../../application/usecases/logros/LogrosUseCases'
 import { CrearResenaPersonaje } from '../../application/usecases/contenido/CrearResenaPersonaje'
-import { IResenaRepository } from '../../domain/repositories/IResenaRepository'
 import { EliminarResena } from '../../application/usecases/resena/EliminarResena'
 import { EditarResena } from '../../application/usecases/resena/EditarResena'
 import { ToggleLikeResena } from '../../application/usecases/resena/ToggleLikeResena'
+import {
+  ObtenerResenasRecientes,
+  BuscarResenas,
+  ObtenerResenasPorAnime,
+  ObtenerResenasPorUsuario,
+} from '../../application/usecases/resena/ResenaQueryUseCases'
 
 /**
- * SRP: solo maneja HTTP (parsear request, llamar caso de uso, devolver response)
- * DIP: usa el container, no instancia nada directamente
+ * SRP: solo maneja HTTP (parsear request, llamar caso de uso, devolver response).
+ * DIP: depende únicamente de abstracciones de casos de uso (Capa de Aplicación).
  */
 export class ResenaController {
   constructor(
-    private obtenerDetalleAnime: ObtenerDetalleAnime,
-    private animeDataService: IAnimeRepository,
+    private obtenerResenasRecientes: ObtenerResenasRecientes,
+    private buscarResenas: BuscarResenas,
+    private obtenerResenasPorAnime: ObtenerResenasPorAnime,
+    private obtenerResenasPorUsuario: ObtenerResenasPorUsuario,
     private crearResena: CrearResena,
-    private logrosUseCases: LogrosUseCases,
     private crearResenaPersonaje: CrearResenaPersonaje,
-    private resenaDataService: IResenaRepository,
-    private eliminarResena: EliminarResena,
-    private animeCache: ICache<string, any>,
     private editarResena: EditarResena,
+    private eliminarResena: EliminarResena,
     private toggleLikeResena: ToggleLikeResena
   ) {}
 
   recientes = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const limit = Number(req.query.limit) || 8
-      const resenas = await this.resenaDataService.findRecientes(limit)
-
+      const resenas = await this.obtenerResenasRecientes.execute(limit)
       res.json(resenas)
     } catch (error) {
       next(error)
@@ -45,10 +44,7 @@ export class ResenaController {
   buscar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const q = String(req.query.q ?? '').trim()
-      if (q.length < 2) return res.json([])
-
-      const resenas = await this.resenaDataService.buscar(q)
-
+      const resenas = await this.buscarResenas.execute(q)
       res.json(resenas)
     } catch (error) {
       next(error)
@@ -61,7 +57,7 @@ export class ResenaController {
       const page = Number(req.query.page) || 1
       const limit = Number(req.query.limit) || 20
 
-      const result = await this.resenaDataService.findByAnimePaginado(animeId, page, limit)
+      const result = await this.obtenerResenasPorAnime.execute(animeId, page, limit)
       res.json(result)
     } catch (err) {
       next(err)
@@ -71,7 +67,7 @@ export class ResenaController {
   porUsuario = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { usuarioId } = req.params
-      const result = await this.resenaDataService.findByUsuarioPublicas(usuarioId, req.userId)
+      const result = await this.obtenerResenasPorUsuario.execute(usuarioId, req.userId)
       res.json(result)
     } catch (err) {
       next(err)
@@ -82,33 +78,15 @@ export class ResenaController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
 
-      let animeIdEnDb = req.body.animeId
-      let externalId = req.body.animeId
-      // Si el frontend envía un ID de Kitsu (string), debemos asegurar que el anime exista
-      if (animeIdEnDb && !animeIdEnDb.includes('-')) {
-        // Si no es un UUID, asume que es externalId
-        const { anime } = await this.obtenerDetalleAnime.execute(String(animeIdEnDb))
-        animeIdEnDb = anime.id
-        externalId = anime.externalId
-      } else if (animeIdEnDb) {
-        const anime = await this.animeDataService.findById(animeIdEnDb)
-        if (anime) externalId = anime.externalId
-      }
-
       const resena = await this.crearResena.execute({
         usuarioId: req.userId,
-        animeId: animeIdEnDb,
+        animeId: req.body.animeId,
         calificacion: req.body.calificacion,
         contenido: req.body.contenido,
         contieneSpoiler: req.body.contieneSpoiler ?? false,
         esPublica: req.body.esPublica ?? true,
         fechaVisto: req.body.fechaVisto,
         etiquetas: req.body.etiquetas,
-        animeExternalId: externalId,
-      })
-
-      import('../../application/services/EvaluadorLogrosService').then(({ evaluadorLogros }) => {
-        evaluadorLogros.evaluarLogros(req.userId!, this.logrosUseCases)
       })
 
       res.status(201).json(resena)
@@ -137,14 +115,7 @@ export class ResenaController {
   eliminar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resena = await this.resenaDataService.findById(req.params.id)
       await this.eliminarResena.execute({ resenaId: req.params.id, usuarioId: req.userId })
-
-      if (resena?.animeId) {
-        const anime = await this.animeDataService.findById(resena.animeId)
-        if (anime) this.animeCache.delete(`detalle_exec_${anime.externalId}`)
-      }
-
       res.json({ mensaje: 'Reseña eliminada correctamente' })
     } catch (err) {
       next(err)
@@ -163,11 +134,6 @@ export class ResenaController {
         esPublica: req.body.esPublica,
         etiquetas: req.body.etiquetas,
       })
-
-      if (resena?.animeId) {
-        const anime = await this.animeDataService.findById(resena.animeId)
-        if (anime) this.animeCache.delete(`detalle_exec_${anime.externalId}`)
-      }
 
       res.json(resena)
     } catch (err) {

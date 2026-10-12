@@ -1,4 +1,5 @@
 import { IFeedRepository } from '../../../domain/repositories/IFeedRepository'
+import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { IFeedCache } from '../../../domain/cache/IFeedCache'
 import { DomainError } from '../../../domain/errors/DomainError'
 
@@ -49,8 +50,17 @@ export class ToggleLikePublicacion {
 }
 
 export class ObtenerComentarios {
-  constructor(private readonly feedRepo: IFeedRepository) {}
-  async execute(tipo: string, id: string, blockedIds?: string[]) {
+  constructor(
+    private readonly feedRepo: IFeedRepository,
+    private readonly usuarioRepo?: IUsuarioRepository
+  ) {}
+  async execute(tipo: string, id: string, usuarioIdOrBlocked?: string | string[]) {
+    let blockedIds: string[] = []
+    if (Array.isArray(usuarioIdOrBlocked)) {
+      blockedIds = usuarioIdOrBlocked
+    } else if (usuarioIdOrBlocked && this.usuarioRepo) {
+      blockedIds = await this.usuarioRepo.getBloqueados(usuarioIdOrBlocked)
+    }
     return this.feedRepo.obtenerComentarios(tipo, id, blockedIds)
   }
 }
@@ -76,14 +86,23 @@ export class EliminarComentario {
 }
 
 export class ObtenerComentariosPaginados {
-  constructor(private readonly feedRepo: IFeedRepository) {}
+  constructor(
+    private readonly feedRepo: IFeedRepository,
+    private readonly usuarioRepo?: IUsuarioRepository
+  ) {}
   async execute(
     tipo: string,
     id: string,
     cursor: string | null,
     limit: number,
-    blockedIds?: string[]
+    usuarioIdOrBlocked?: string | string[]
   ) {
+    let blockedIds: string[] = []
+    if (Array.isArray(usuarioIdOrBlocked)) {
+      blockedIds = usuarioIdOrBlocked
+    } else if (usuarioIdOrBlocked && this.usuarioRepo) {
+      blockedIds = await this.usuarioRepo.getBloqueados(usuarioIdOrBlocked)
+    }
     return this.feedRepo.obtenerComentariosPaginados(tipo, id, cursor, limit, blockedIds)
   }
 }

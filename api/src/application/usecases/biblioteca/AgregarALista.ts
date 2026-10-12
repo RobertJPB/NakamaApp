@@ -1,5 +1,8 @@
 import { IListaRepository } from '../../../domain/repositories/IListaRepository'
+import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
+import { ICache } from '../../../domain/cache/ICache'
 import { LogrosUseCases } from '../logros/LogrosUseCases'
+import { EvaluadorLogrosService } from '../../services/EvaluadorLogrosService'
 import { logger } from '../../../config/logger'
 
 export interface AgregarAListaDTO {
@@ -14,7 +17,10 @@ export interface AgregarAListaDTO {
 export class AgregarALista {
   constructor(
     private readonly listaRepo: IListaRepository,
-    private readonly logrosUseCases?: LogrosUseCases
+    private readonly logrosUseCases?: LogrosUseCases,
+    private readonly animeRepo?: IAnimeRepository,
+    private readonly animeCache?: ICache<string, any>,
+    private readonly evaluadorLogros?: EvaluadorLogrosService
   ) {}
 
   async execute(dto: AgregarAListaDTO) {
@@ -35,6 +41,13 @@ export class AgregarALista {
       esPrivada: dto.esPrivada ?? actual?.esPrivada ?? false,
       notasPrivadas: dto.notasPrivadas ?? actual?.notasPrivadas,
     })
+
+    if (this.animeRepo && this.animeCache && dto.animeId) {
+      const animeDb = await this.animeRepo.findById(dto.animeId)
+      if (animeDb?.externalId) {
+        this.animeCache.delete(`detalle_exec_${animeDb.externalId}`)
+      }
+    }
 
     let logrosDesbloqueados: import('../../../domain/repositories/ILogroRepository').LogroDTO[] = []
     if (this.logrosUseCases) {
@@ -57,6 +70,11 @@ export class AgregarALista {
       logrosDesbloqueados = resultadosLogros.filter(Boolean) as any
     }
 
+    if (this.evaluadorLogros) {
+      this.evaluadorLogros.evaluarLogros(dto.usuarioId, this.logrosUseCases).catch(() => {})
+    }
+
     return { ...res, logrosDesbloqueados }
   }
 }
+

@@ -16,16 +16,6 @@ export function initCronJobs() {
     await newsScraper.fetchAndStoreNews()
   })
 
-  // Ping cada 10 minutos para mantener Render despierto (evitar cold start)
-  cron.schedule('*/10 * * * *', async () => {
-    try {
-      await fetch('https://nakamaapp.onrender.com/health')
-      logger.info('[Keep-alive] Ping enviado a Render OK')
-    } catch {
-      logger.warn('[Keep-alive] Ping fallido — servidor posiblemente dormido')
-    }
-  })
-
   // Sincronización con Jikan API
   SyncJikanJob.init()
 

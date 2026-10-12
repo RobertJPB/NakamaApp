@@ -14,6 +14,7 @@ import { translateToSpanish } from '../../../lib/translate'
 import { Eye, Heart, Clock, Star, Users, Edit3, ChevronLeft, ChevronRight } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import { MangaSidebar } from '../components/MangaSidebar'
+import { mangaApi } from '../api'
 export const MangaPage: React.FC = () => {
   const { id }                    = useParams<{ id: string }>()
   const location                  = useLocation()
@@ -63,19 +64,13 @@ export const MangaPage: React.FC = () => {
     ;(async () => {
       try {
         // Paso 1: obtener MAL ID desde Kitsu mappings
-        const mapRes = await fetch(`https://kitsu.io/api/edge/anime/${externalId}/mappings`, {
-          headers: { Accept: 'application/vnd.api+json' }
-        })
-        if (!mapRes.ok) return
-        const mapData = await mapRes.json()
-        const malMapping = (mapData.data ?? []).find((m: { attributes?: { externalSite?: string, externalId?: string } }) => m.attributes?.externalSite === 'myanimelist/anime')
+        const mapData = await mangaApi.getMappings(externalId)
+        const malMapping = (mapData?.data ?? []).find((m: { attributes?: { externalSite?: string, externalId?: string } }) => m.attributes?.externalSite === 'myanimelist/anime')
         const malId = malMapping?.attributes?.externalId
         if (!malId) return
 
         // Paso 2: buscar personajes en Shikimori (proxy-free, sin bloqueo)
-        const shikiRes = await fetch(`https://shikimori.one/api/animes/${malId}/roles`)
-        if (!shikiRes.ok) return
-        const shikiData = await shikiRes.json()
+        const shikiData = await mangaApi.getRoles(malId)
         if (!Array.isArray(shikiData)) return
         const nuevos = shikiData
           .filter((r: { roles?: string[], character?: { image?: { original?: string } } }) => (r.roles?.includes('Main') || r.roles?.includes('Supporting')) && r.character?.image?.original)

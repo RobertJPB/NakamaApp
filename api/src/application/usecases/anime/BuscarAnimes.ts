@@ -29,11 +29,30 @@ export class BuscarAnimes {
         if (mangasList[i]) combinados.push(mangasList[i])
       }
 
+      if (combinados.length > 0) {
+        const itemsValidos = combinados.filter(
+          (item): item is typeof item & { externalId: string } => typeof item.externalId === 'string'
+        )
+        if (itemsValidos.length > 0) {
+          await this.animeRepo.enriquecerConCalificaciones(itemsValidos)
+        }
+      }
+
       return {
         animes: combinados,
         pageInfo: resAnimes.pageInfo, // aproxima usando pageInfo de anime
       }
     }
-    return this.animeRepo.findMany(filters, page, limit)
+
+    const resultado = await this.animeRepo.findMany(filters, page, limit)
+    if (resultado && resultado.length > 0) {
+      const itemsValidos = resultado.filter(
+        (item): item is typeof item & { externalId: string } => typeof item.externalId === 'string'
+      )
+      if (itemsValidos.length > 0) {
+        await this.animeRepo.enriquecerConCalificaciones(itemsValidos)
+      }
+    }
+    return resultado
   }
 }

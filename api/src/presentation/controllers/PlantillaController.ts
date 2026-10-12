@@ -1,13 +1,22 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { IPlantillaRepository } from '../../domain/repositories/IPlantillaRepository'
+import { DomainError } from '../../domain/errors/DomainError'
+import {
+  ListarPlantillas,
+  CrearPlantilla,
+  EliminarPlantilla,
+} from '../../application/usecases/plantilla/PlantillaUseCases'
 
 export class PlantillaController {
-  constructor(private readonly plantillaRepo: IPlantillaRepository) {}
+  constructor(
+    private readonly listarPlantillas: ListarPlantillas,
+    private readonly crearPlantillaUseCase: CrearPlantilla,
+    private readonly eliminarPlantillaUseCase: EliminarPlantilla
+  ) {}
 
   listar = async (_req: Request, res: Response, next: NextFunction) => {
     try {
-      const plantillas = await this.plantillaRepo.listar()
+      const plantillas = await this.listarPlantillas.execute()
       res.json(plantillas)
     } catch (err) {
       next(err)
@@ -20,15 +29,10 @@ export class PlantillaController {
       const usuarioId = req.userId
 
       if (!usuarioId) {
-        return res.status(401).json({ error: 'No autorizado' })
+        throw new DomainError('No autorizado', 401)
       }
 
-      if (!nombre || !datos) {
-        return res.status(400).json({ error: 'Nombre y datos son requeridos' })
-      }
-
-      const plantilla = await this.plantillaRepo.crear({ nombre, datos, usuarioId })
-
+      const plantilla = await this.crearPlantillaUseCase.execute({ nombre, datos, usuarioId })
       res.status(201).json(plantilla)
     } catch (err) {
       next(err)
@@ -41,11 +45,10 @@ export class PlantillaController {
       const usuarioId = req.userId
 
       if (!usuarioId) {
-        return res.status(401).json({ error: 'No autorizado' })
+        throw new DomainError('No autorizado', 401)
       }
 
-      await this.plantillaRepo.eliminar(id, usuarioId)
-
+      await this.eliminarPlantillaUseCase.execute(id, usuarioId)
       res.status(204).send()
     } catch (err) {
       next(err)

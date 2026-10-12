@@ -1,7 +1,7 @@
 import { logger } from '../../config/logger'
 import cron from 'node-cron'
 import { JikanSyncService } from '../../application/services/sync/JikanSyncService'
-import { container } from '../container'
+import { animeRepo } from '../container/repositories'
 
 const syncService = new JikanSyncService()
 
@@ -11,7 +11,7 @@ export class SyncJikanJob {
     cron.schedule('0 3 * * *', async () => {
       logger.info('[CRON] Iniciando sincronización nocturna con Jikan API...')
       try {
-        await syncService.syncTemporadaActual(container.animeDataService)
+        await syncService.syncTemporadaActual(animeRepo)
       } catch (error) {
         logger.error({ err: error }, '[CRON] Falla en sincronización de Jikan:')
       }

@@ -12,7 +12,17 @@ import {
 } from '../validations/schemas'
 
 const router = Router()
-const ctrl = new ColeccionController(container.coleccionDataService, container.buscarColecciones)
+const ctrl = new ColeccionController(
+  container.obtenerColeccionesEditoriales,
+  container.obtenerColeccionesPorUsuario,
+  container.buscarColecciones,
+  container.obtenerDetalleColeccion,
+  container.crearColeccion,
+  container.editarColeccion,
+  container.eliminarColeccion,
+  container.agregarAnimeColeccion,
+  container.quitarAnimeColeccion
+)
 
 router.get('/editoriales', ctrl.editoriales)
 router.get('/usuario/:usuarioId', ctrl.porUsuario)

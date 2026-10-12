@@ -1,17 +1,24 @@
 import { logger } from '../../utils/logger'
 import { Request, Response } from 'express'
-import { IMerchandisingRepository } from '../../domain/repositories/IMerchandisingRepository'
+import {
+  AdminListarMerch,
+  AdminCrearMerch,
+  AdminActualizarMerch,
+  AdminEliminarMerch,
+} from '../../application/usecases/merchandising/MerchandisingUseCases'
 
 export class AdminMerchController {
-  constructor(private merchandisingDataService: IMerchandisingRepository) {}
+  constructor(
+    private readonly adminListarMerch: AdminListarMerch,
+    private readonly adminCrearMerch: AdminCrearMerch,
+    private readonly adminActualizarMerch: AdminActualizarMerch,
+    private readonly adminEliminarMerch: AdminEliminarMerch
+  ) {}
 
-  // Listar items, opcionalmente filtrados por anime
   list = async (req: Request, res: Response): Promise<void> => {
     try {
       const animeTitulo = req.query.anime as string
-
-      const items = await this.merchandisingDataService.buscar('', '', animeTitulo || '', 0, 1000)
-
+      const items = await this.adminListarMerch.execute(animeTitulo)
       res.json({ data: items })
     } catch (error) {
       logger.error({ err: error }, '[AdminMerchController] List error:')
@@ -19,7 +26,6 @@ export class AdminMerchController {
     }
   }
 
-  // Crear un nuevo item
   create = async (req: Request, res: Response): Promise<void> => {
     try {
       const { animeTitulo, titulo, url, tienda, categoria } = req.body
@@ -29,8 +35,8 @@ export class AdminMerchController {
         return
       }
 
-      const newItem = await this.merchandisingDataService.create({
-        animeTitulo: animeTitulo.toLowerCase(), // Normalizamos para que coincida en búsquedas
+      const newItem = await this.adminCrearMerch.execute({
+        animeTitulo: animeTitulo.toLowerCase(),
         titulo,
         precio: req.body.precio !== undefined ? String(req.body.precio) : undefined,
         imagenUrl: req.body.imagenUrl || req.body.imagen,
@@ -46,13 +52,12 @@ export class AdminMerchController {
     }
   }
 
-  // Actualizar un item existente
   update = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params
       const { animeTitulo, titulo, url, tienda, categoria } = req.body
 
-      const updatedItem = await this.merchandisingDataService.update(id, {
+      const updatedItem = await this.adminActualizarMerch.execute(id, {
         animeTitulo: animeTitulo ? animeTitulo.toLowerCase() : undefined,
         titulo,
         precio: req.body.precio !== undefined ? String(req.body.precio) : undefined,
@@ -69,13 +74,10 @@ export class AdminMerchController {
     }
   }
 
-  // Eliminar un item
   delete = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params
-
-      await this.merchandisingDataService.delete(id)
-
+      await this.adminEliminarMerch.execute(id)
       res.status(204).send()
     } catch (error) {
       logger.error({ err: error }, '[AdminMerchController] Delete error:')

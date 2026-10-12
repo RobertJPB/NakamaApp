@@ -4,7 +4,12 @@ import { authMiddleware, requireAdmin } from '../../infrastructure/auth/Supabase
 import { AdminMerchController } from '../controllers/AdminMerchController'
 
 const router = Router()
-const merchCtrl = new AdminMerchController(container.merchandisingDataService)
+const merchCtrl = new AdminMerchController(
+  container.adminListarMerch,
+  container.adminCrearMerch,
+  container.adminActualizarMerch,
+  container.adminEliminarMerch
+)
 
 // Rutas de administración
 // Todas protegidas por autenticación y el rol ADMIN

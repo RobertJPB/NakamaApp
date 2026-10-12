@@ -1,5 +1,7 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
+import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
+import { ICache } from '../../../domain/cache/ICache'
 import { ResenaEntity } from '../../../domain/entities/ResenaEntity'
 import { DomainError } from '../../../domain/errors/DomainError'
 
@@ -17,7 +19,11 @@ export class EditarResena implements IUseCase<
   EditarResenaInput,
   import('../../../domain/entities/ResenaEntity').ResenaEntityProps
 > {
-  constructor(private readonly resenaRepo: IResenaRepository) {}
+  constructor(
+    private readonly resenaRepo: IResenaRepository,
+    private readonly animeRepo?: IAnimeRepository,
+    private readonly animeCache?: ICache<string, any>
+  ) {}
 
   async execute(input: EditarResenaInput) {
     const resenaData = await this.resenaRepo.findById(input.resenaId)
@@ -55,11 +61,21 @@ export class EditarResena implements IUseCase<
     })
 
     const data = resenaEntity.toData()
-    return this.resenaRepo.upsert({
+    const actualizado = (await this.resenaRepo.upsert({
       ...data,
       contenido: data.contenido || undefined,
       fechaVisto: data.fechaVisto || undefined,
       editadoEn: data.editadoEn || undefined,
-    }) as any
+    })) as any
+
+    if (this.animeRepo && this.animeCache && resenaData.animeId) {
+      const anime = await this.animeRepo.findById(resenaData.animeId)
+      if (anime?.externalId) {
+        this.animeCache.delete(`detalle_exec_${anime.externalId}`)
+      }
+    }
+
+    return actualizado
   }
 }
+

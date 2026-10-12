@@ -136,8 +136,8 @@ export const CalendarioPage: React.FC = () => {
         const VIP_IDS = Object.keys(VIP_TITLES).join(',');
         
         const [vipRes, upcomingRes] = await Promise.all([
-          fetch(`https://kitsu.io/api/edge/anime?filter[id]=${VIP_IDS}&page[limit]=20`).then(r => r.json()),
-          fetch('https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=20').then(r => r.json())
+          animeApi.getUpcomingVip(VIP_IDS),
+          animeApi.getUpcomingStatus()
         ]);
 
         let mergedList: { id?: string | number, attributes?: { startDate?: string, canonicalTitle?: string, titles?: { en_jp?: string }, posterImage?: { small?: string, original?: string }, showType?: string } }[] = [];

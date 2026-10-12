@@ -3,7 +3,7 @@ import { Router } from 'express'
 import { RecomendacionController } from '../controllers/RecomendacionController'
 
 const router = Router()
-const controller = new RecomendacionController(container.resenaDataService, container.animeService)
+const controller = new RecomendacionController(container.obtenerRecomendaciones)
 
 router.get('/usuario/:usuarioId', controller.obtenerRecomendaciones)
 

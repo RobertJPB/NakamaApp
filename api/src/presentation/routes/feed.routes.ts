@@ -19,7 +19,6 @@ const ctrl = new FeedController(
   container.eliminarPublicacionFeed,
   container.toggleLikeResena,
   container.toggleLikePublicacion,
-  container.usuarioDataService,
   container.obtenerComentarios,
   container.obtenerComentariosPaginados,
   container.crearComentario,

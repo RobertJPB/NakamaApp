@@ -2,17 +2,9 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import styles from './MerchandisingSection.module.css'
 import { ExternalLink, Loader2, Book, Box, Shirt, Image as ImageIcon, ChevronDown, ChevronUp, Store, TrendingUp, Music } from 'lucide-react'
+import { merchandisingApi, MerchandisingItem } from '../../merchandising/api'
 
-export interface MerchandisingItem {
-  titulo: string
-  descripcion?: string
-  precio?: string
-  imagen?: string
-  url: string
-  tienda?: string
-  tipoCss?: string
-  categoria?: 'mangas' | 'posters' | 'figuras' | 'ropa'
-}
+export type { MerchandisingItem }
 
 interface MerchandisingSectionProps {
   animeId: string
@@ -71,10 +63,7 @@ export const MerchandisingSection: React.FC<MerchandisingSectionProps> = ({
     const fetchMerchandising = async () => {
       try {
         setCargando(true)
-        const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000'
-        const res = await fetch(`${baseUrl}/api/merchandising/search?q=${encodeURIComponent(tituloAnime)}&img=${encodeURIComponent(imagenAnime || '')}&limit=50`)
-        if (!res.ok) throw new Error('Error fetching merch')
-        const data = await res.json()
+        const data = await merchandisingApi.search(tituloAnime, imagenAnime || '', 50)
         if (data && data.data) setProductos(data.data)
       } catch {
         setError(true)

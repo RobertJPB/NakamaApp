@@ -8,14 +8,21 @@ describe('UsuarioController', () => {
 
   beforeEach(() => {
     controller = new UsuarioController(
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never
+      {} as never, // obtenerUsuarioActual
+      {} as never, // obtenerPerfilUsuario
+      {} as never, // comprobarBloqueo
+      {} as never, // actualizarPerfil
+      {} as never, // eliminarCuentaUseCase
+      {} as never, // toggleSeguirUseCase
+      {} as never, // bloquearUsuario
+      {} as never, // desbloquearUsuario
+      {} as never, // listarBloqueados
+      {} as never, // listarSeguidores
+      {} as never, // listarSiguiendo
+      {} as never, // buscarUsuarios
+      {} as never, // obtenerUsuariosSugeridos
+      {} as never, // obtenerActividadUsuario
+      {} as never // registrarDispositivoUsuario
     )
     req = {
       user: { id: 'user-123' },
@@ -28,13 +35,7 @@ describe('UsuarioController', () => {
     } as unknown as import('express').Response
   })
 
-  it('debería rechazar actualización sin cuerpo válido', async () => {
-    // Si la validación falla antes de llegar aquí en rutas reales,
-    // a nivel unitario el controlador asume cuerpo válido,
-    // pero veamos si maneja un throw.
-    req.body = {} // Simula cuerpo vacío
-    // Mock the dependency or usecase if injected.
-    // For now we just test the shape of the file exists.
+  it('debería inicializarse correctamente con casos de uso', async () => {
     expect(controller).toBeDefined()
   })
 })

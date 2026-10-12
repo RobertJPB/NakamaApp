@@ -29,7 +29,6 @@ import recordatorioRoutes from './routes/recordatorios.routes'
 import adminRoutes from './routes/admin.routes'
 import merchandisingRoutes from './routes/merchandising.routes'
 
-import { RecordatoriosJob } from '../infrastructure/jobs/RecordatoriosJob'
 
 const app = express()
 
@@ -70,7 +69,7 @@ app.use(limiterGeneral)
 
 import { container } from '../infrastructure/container'
 import { PagosController } from './controllers/PagosController'
-const pagosCtrl = new PagosController(container.usuarioDataService, container.stripeService)
+const pagosCtrl = new PagosController(container.crearCheckoutSession, container.stripeService)
 
 // Endpoint de webhook de Stripe DEBE ir antes del middleware express.json()
 // para que el body llegue en formato raw (Buffer) y la firma se valide correctamente.
@@ -155,8 +154,6 @@ app.use('/api/recordatorios', recordatorioRoutes)
 app.use('/api/merchandising', merchandisingRoutes)
 app.use('/api/admin', adminRoutes)
 
-// Inicializar Jobs
-RecordatoriosJob.init()
 
 // Sentry Error Handler debe ir antes de otros error handlers
 // (setupExpressErrorHandler configura el handler de errores en Sentry 8+ y debe ir DESPUÉS de las rutas)

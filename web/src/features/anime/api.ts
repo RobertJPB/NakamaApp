@@ -15,5 +15,13 @@ export const animeApi = {
   eliminarResena: (id: string) => api.delete(`/api/resenas/${id}`),
   crearResenaPersonaje: (personajeId: string | number, payload: unknown) =>
     api.post(`/resenas/personaje/${personajeId}`, payload),
-  publicarEnFeed: (payload: unknown) => api.post('/api/feed', payload)
+  publicarEnFeed: (payload: unknown) => api.post('/api/feed', payload),
+  getUpcomingVip: async (vipIds: string) => {
+    const res = await fetch(`https://kitsu.io/api/edge/anime?filter[id]=${vipIds}&page[limit]=20`)
+    return res.json()
+  },
+  getUpcomingStatus: async () => {
+    const res = await fetch('https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=20')
+    return res.json()
+  },
 }

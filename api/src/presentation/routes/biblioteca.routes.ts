@@ -15,13 +15,20 @@ import {
 
 const router = Router()
 const ctrl = new BibliotecaController(
-  container.bibliotecaRepo,
-  container.obtenerDetalleAnime,
+  container.obtenerListaBiblioteca,
+  container.obtenerColumnasBiblioteca,
+  container.guardarColumnaBiblioteca,
+  container.quitarColumnaGuardada,
+  container.generarInviteColumna,
+  container.aceptarInviteColumna,
+  container.crearColumnaBiblioteca,
+  container.actualizarColumnaBiblioteca,
+  container.eliminarColumnaBiblioteca,
+  container.toggleFavoritoBiblioteca,
+  container.verificarColaborador,
   container.agregarALista,
-  container.animeDataService,
-  container.animeCache,
-  container.logrosUseCases,
-  container.eliminarDeLista
+  container.eliminarDeLista,
+  container.obtenerDetalleAnime
 )
 
 router.get('/:usuarioId', validateParams(paramsUsuarioIdSchema), ctrl.getLista)

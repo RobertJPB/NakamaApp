@@ -1,7 +1,7 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from './SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
-import { container } from '../container'
+import { usuarioRepo } from '../container/repositories'
 
 export const requireRole = (allowedRoles: ('ADMIN' | 'MOD' | 'USER')[]) => {
   return async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -10,7 +10,7 @@ export const requireRole = (allowedRoles: ('ADMIN' | 'MOD' | 'USER')[]) => {
         throw new DomainError('No autenticado', 401)
       }
 
-      const usuario = await container.usuarioDataService.findByIdRaw(req.userId)
+      const usuario = await usuarioRepo.findByIdRaw(req.userId)
       if (!usuario) {
         throw new DomainError('Usuario no encontrado', 404)
       }

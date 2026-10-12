@@ -13,14 +13,21 @@ import { container } from '../../infrastructure/container'
 
 const router = Router()
 const ctrl = new UsuarioController(
-  container.usuarioDataService,
+  container.obtenerUsuarioActual,
+  container.obtenerPerfilUsuario,
   container.comprobarBloqueo,
   container.actualizarPerfil,
   container.eliminarCuenta,
   container.toggleSeguir,
   container.bloquearUsuario,
   container.desbloquearUsuario,
-  container.listarBloqueados
+  container.listarBloqueados,
+  container.listarSeguidores,
+  container.listarSiguiendo,
+  container.buscarUsuarios,
+  container.obtenerUsuariosSugeridos,
+  container.obtenerActividadUsuario,
+  container.registrarDispositivoUsuario
 )
 const statsCtrl = new EstadisticasController(container.obtenerEstadisticasUsuario)
 

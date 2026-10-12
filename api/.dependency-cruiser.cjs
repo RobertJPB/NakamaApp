@@ -36,7 +36,7 @@ module.exports = {
     {
       name: 'presentation-must-not-depend-on-infra-db',
       severity: 'error',
-      comment: 'Presentation no debe usar bases de datos directamente, debe ir a través de Application (Casos de Uso) o, temporalmente, de los Repositorios inyectados.',
+      comment: 'Presentation no debe usar bases de datos directamente, debe ir a través de Application (Casos de Uso).',
       from: {
         path: '^src/presentation'
       },
@@ -45,12 +45,22 @@ module.exports = {
       }
     },
     {
+      name: 'presentation-controllers-must-not-depend-on-domain-repositories',
+      severity: 'error',
+      comment: 'Los controladores de Presentation deben orquestar Casos de Uso y no depender directamente de Repositorios de Dominio.',
+      from: {
+        path: '^src/presentation/controllers'
+      },
+      to: {
+        path: '^src/domain/repositories'
+      }
+    },
+    {
       name: 'presentation-must-not-depend-on-infra-repositories',
       severity: 'error',
-      comment: 'Presentation no debe usar repositorios directamente, salvo en el cableado de rutas.',
+      comment: 'Presentation no debe usar repositorios de infraestructura directamente.',
       from: {
-        path: '^src/presentation',
-        pathNot: '^src/presentation/routes'
+        path: '^src/presentation'
       },
       to: {
         path: '^src/infrastructure/repositories'

@@ -2,14 +2,12 @@ import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
 import { CrearReporte } from '../../application/usecases/reporte/CrearReporte'
-import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
 import { ListarReportes } from '../../application/usecases/reporte/ListarReportes'
 import { ResolverReporte } from '../../application/usecases/reporte/ResolverReporte'
 
 export class ReporteController {
   constructor(
     private crearReporte: CrearReporte,
-    private usuarioDataService: IUsuarioRepository,
     private listarReportes: ListarReportes,
     private resolverReporte: ResolverReporte
   ) {}
@@ -34,12 +32,8 @@ export class ReporteController {
   listar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const admin = await this.usuarioDataService.findById(req.userId)
-      if (!admin || (admin.role !== 'ADMIN' && admin.role !== 'MOD')) {
-        throw new DomainError('Acceso denegado', 403)
-      }
-
       const reportes = await this.listarReportes.execute({
+        adminId: req.userId,
         estado: req.query.estado as string,
       })
       res.json(reportes)
