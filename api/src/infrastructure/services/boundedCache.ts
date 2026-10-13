@@ -3,11 +3,8 @@ interface CacheEntrada<V> {
   ts: number
 }
 
-export interface ICache<K, V> {
-  get(key: K): V | undefined
-  set(key: K, data: V): void
-  delete(key: K): void
-}
+import { ICache } from '../../domain/cache/ICache'
+export { ICache }
 
 /**
  * Caché en memoria con límite de entradas y TTL.

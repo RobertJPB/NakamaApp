@@ -24,14 +24,24 @@ import { PrismaWebhookEventRepository } from '../repositories/PrismaWebhookEvent
 import { JsonRankingRepository } from '../repositories/JsonRankingRepository'
 import { prisma } from '../database/prisma/client'
 
+import { EventEmitterEventBus } from '../events/EventEmitterEventBus'
+import { NotificationEventHandler } from '../events/handlers/NotificationEventHandler'
+
+export const eventBus = new EventEmitterEventBus()
+
+eventBus.subscribe('resena.likeada', NotificationEventHandler.handleResenaLikeada)
+eventBus.subscribe('publicacion.likeada', NotificationEventHandler.handlePublicacionLikeada)
+eventBus.subscribe('comentario.creado', NotificationEventHandler.handleComentarioCreado)
+eventBus.subscribe('usuario.seguido', NotificationEventHandler.handleUsuarioSeguido)
+
 export const animeRepo = new PrismaAnimeRepository()
-export const usuarioRepo = new PrismaUsuarioRepository()
-export const resenaRepo = new PrismaResenaRepository()
+export const usuarioRepo = new PrismaUsuarioRepository(eventBus)
+export const resenaRepo = new PrismaResenaRepository(eventBus)
 export const listaRepo = new PrismaListaRepository()
 export const listaMangaRepo = new PrismaListaMangaRepository()
 export const comunidadRepo = new PrismaComunidadRepository()
 export const coleccionRepo = new PrismaColeccionRepository()
-export const feedRepo = new PrismaFeedRepository()
+export const feedRepo = new PrismaFeedRepository(eventBus)
 export const notificacionRepo = new PrismaNotificacionRepository()
 export const bibliotecaRepo = new PrismaBibliotecaRepository()
 export const noticiaRepo = new PrismaNoticiaRepository()

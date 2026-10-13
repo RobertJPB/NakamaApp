@@ -3,6 +3,7 @@ import { Router } from 'express'
 import { ResenaController } from '../controllers/ResenaController'
 import { authMiddleware, authOpcional } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
+import { limiterWrite } from '../middlewares/rateLimit'
 import {
   crearResenaSchema,
   paramsPersonajeIdSchema,
@@ -27,10 +28,11 @@ router.get('/recientes', ctrl.recientes)
 router.get('/buscar', ctrl.buscar)
 router.get('/anime/:animeId', authOpcional, ctrl.porAnime)
 router.get('/usuario/:usuarioId', authOpcional, ctrl.porUsuario)
-router.post('/', authMiddleware, validate(crearResenaSchema), ctrl.crear)
+router.post('/', authMiddleware, limiterWrite, validate(crearResenaSchema), ctrl.crear)
 router.post(
   '/personaje/:personajeId',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsPersonajeIdSchema),
   validate(crearResenaPersonajeSchema),
   ctrl.crearPersonaje
@@ -38,11 +40,12 @@ router.post(
 router.put(
   '/:id',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsIdSchema),
   validate(crearResenaSchema),
   ctrl.editar
 )
-router.delete('/:id', authMiddleware, validateParams(paramsIdSchema), ctrl.eliminar)
-router.post('/:id/like', authMiddleware, validateParams(paramsIdSchema), ctrl.toggleLike)
+router.delete('/:id', authMiddleware, limiterWrite, validateParams(paramsIdSchema), ctrl.eliminar)
+router.post('/:id/like', authMiddleware, limiterWrite, validateParams(paramsIdSchema), ctrl.toggleLike)
 
 export default router

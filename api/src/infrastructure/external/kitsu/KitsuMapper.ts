@@ -64,6 +64,7 @@ export function mapKitsuToAnime(kitsuData: KitsuResource): Partial<Anime> {
     episodios: attrs.episodeCount || undefined,
     duracionMin: attrs.episodeLength || undefined,
     anio: attrs.startDate ? new Date(attrs.startDate).getFullYear() : undefined,
+    ...(attrs.startDate ? { fechaEstreno: new Date(attrs.startDate) } : {}),
     tipo: attrs.showType || undefined,
     calificacionPromedio: attrs.averageRating
       ? parseFloat((parseFloat(attrs.averageRating) / 10).toFixed(1))

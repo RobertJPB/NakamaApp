@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
 import { obtenerImagenProtegida } from '../../infrastructure/services/imageProxy'
-
+import { parsePagination } from '../middlewares/pagination'
 import { BuscarAnimes } from '../../application/usecases/anime/BuscarAnimes'
 import { ObtenerDetalleAnime } from '../../application/usecases/anime/ObtenerDetalleAnime'
 import {
@@ -55,16 +55,17 @@ export class AnimeController {
 
   populares = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { page = 1, perPage = 22, genero, anio, tipo, demografia, temporada } = req.query
-      const resultado = await this.obtenerAnimesPopulares.execute(
-        Number(page),
-        Number(perPage),
-        genero ? String(genero) : undefined,
-        anio ? Number(anio) : undefined,
-        tipo ? String(tipo) : undefined,
-        demografia ? String(demografia) : undefined,
-        temporada ? String(temporada) : undefined
-      )
+      const { page, limit } = parsePagination(req.query as any, 22, 50)
+      const { genero, anio, tipo, demografia, temporada } = req.query
+      const resultado = await this.obtenerAnimesPopulares.execute({
+        page,
+        perPage: limit,
+        genero: genero ? String(genero) : undefined,
+        anio: anio ? Number(anio) : undefined,
+        tipo: tipo ? String(tipo) : undefined,
+        demografia: demografia ? String(demografia) : undefined,
+        temporada: temporada ? String(temporada) : undefined,
+      })
 
       res.json(resultado)
     } catch (err) {
@@ -74,11 +75,11 @@ export class AnimeController {
 
   emision = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { page = 1, perPage = 22 } = req.query
-      const resultado = await this.obtenerAnimesEnEmision.execute(
-        Number(page),
-        Number(perPage)
-      )
+      const { page, limit } = parsePagination(req.query as any, 22, 50)
+      const resultado = await this.obtenerAnimesEnEmision.execute({
+        page,
+        perPage: limit,
+      })
 
       res.json(resultado)
     } catch (err) {

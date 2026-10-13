@@ -75,6 +75,54 @@ export class PrismaSuscripcionRepository implements ISuscripcionRepository {
     await prisma.suscripcion.delete({ where: { id } })
   }
 
+  async activarSuscripcionTransaccional(
+    usuarioId: string,
+    customerId: string,
+    subscriptionId: string
+  ): Promise<void> {
+    await prisma.$transaction([
+      prisma.usuario.update({
+        where: { id: usuarioId },
+        data: { esPremium: true },
+      }),
+      prisma.suscripcion.upsert({
+        where: { usuarioId },
+        update: {
+          estado: 'activa',
+          externalCustomerId: customerId,
+          externalSubscriptionId: subscriptionId,
+        },
+        create: {
+          usuarioId,
+          estado: 'activa',
+          externalCustomerId: customerId,
+          externalSubscriptionId: subscriptionId,
+          proveedor: 'stripe',
+          plan: 'plus',
+        },
+      }),
+    ])
+  }
+
+  async cancelarSuscripcionTransaccional(
+    suscripcionId: string,
+    usuarioId: string
+  ): Promise<void> {
+    await prisma.$transaction([
+      prisma.usuario.update({
+        where: { id: usuarioId },
+        data: { esPremium: false },
+      }),
+      prisma.suscripcion.update({
+        where: { id: suscripcionId },
+        data: {
+          estado: 'cancelada',
+          externalSubscriptionId: null,
+        },
+      }),
+    ])
+  }
+
   private mapear(raw: any): Suscripcion {
     return {
       id: raw.id,

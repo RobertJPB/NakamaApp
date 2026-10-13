@@ -7,7 +7,7 @@ import {
 
 export class PrismaNotificacionRepository implements INotificacionRepository {
   async listar(usuarioId: string, blockedIds: string[] = []): Promise<NotificacionEntity[]> {
-    return prisma.notificacion.findMany({
+    const rows = await prisma.notificacion.findMany({
       where: {
         usuarioId,
         actorId: { notIn: blockedIds },
@@ -18,6 +18,10 @@ export class PrismaNotificacionRepository implements INotificacionRepository {
         actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } },
       },
     })
+    return rows.map((r) => ({
+      ...r,
+      contenido: r.mensaje,
+    })) as NotificacionEntity[]
   }
 
   async marcarTodasLeidas(usuarioId: string): Promise<void> {
@@ -35,6 +39,20 @@ export class PrismaNotificacionRepository implements INotificacionRepository {
   }
 
   async create(args: NotificacionCreateDTO): Promise<NotificacionEntity> {
-    return prisma.notificacion.create(args) as unknown as NotificacionEntity
+    const mensaje = args.data.mensaje ?? args.data.contenido ?? null
+    const raw = await prisma.notificacion.create({
+      data: {
+        usuarioId: args.data.usuarioId,
+        tipo: args.data.tipo,
+        actorId: args.data.actorId ?? null,
+        referenciaId: args.data.referenciaId ?? null,
+        mensaje,
+        leida: args.data.leida ?? false,
+      },
+    })
+    return {
+      ...raw,
+      contenido: raw.mensaje,
+    } as NotificacionEntity
   }
 }

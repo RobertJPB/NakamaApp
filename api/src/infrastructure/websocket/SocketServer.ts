@@ -6,7 +6,7 @@ import { verifyToken } from '../auth/SupabaseAuthMiddleware'
 
 import { checkCorsOrigin } from '../../config/cors'
 import { createAdapter } from '@socket.io/redis-adapter'
-import Redis from 'ioredis'
+import { getSharedRedisClient } from '../cache/redisClient'
 
 interface AuthenticatedSocket extends Socket {
   userId?: string
@@ -28,13 +28,15 @@ export class SocketServer {
     })
 
     if (env.REDIS_URL) {
-      const pubClient = new Redis(env.REDIS_URL)
-      const subClient = pubClient.duplicate()
-      pubClient.on('error', (err) => logger.error({ err }, 'Redis PubClient Error in Socket.io'))
-      subClient.on('error', (err) => logger.error({ err }, 'Redis SubClient Error in Socket.io'))
+      const pubClient = getSharedRedisClient()
+      if (pubClient) {
+        const subClient = pubClient.duplicate()
+        pubClient.on('error', (err) => logger.error({ err }, 'Redis PubClient Error in Socket.io'))
+        subClient.on('error', (err) => logger.error({ err }, 'Redis SubClient Error in Socket.io'))
 
-      this.io.adapter(createAdapter(pubClient, subClient))
-      logger.info('Redis Adapter configurado para Socket.io')
+        this.io.adapter(createAdapter(pubClient, subClient))
+        logger.info('Redis Adapter configurado para Socket.io')
+      }
     }
 
     this.io.use(async (socket: AuthenticatedSocket, next) => {
@@ -85,6 +87,20 @@ export class SocketServer {
     return SocketServer.instance
   }
 
+  public static getOptionalInstance(): SocketServer | undefined {
+    return SocketServer.instance
+  }
+
+  public static emitToUserSafe(userId: string, event: string, data: any): void {
+    if (SocketServer.instance) {
+      SocketServer.instance.emitToUser(userId, event, data)
+    } else {
+      if (event === 'nueva_notificacion') {
+        SocketServer.sendPushDirect(userId, data).catch(() => {})
+      }
+    }
+  }
+
   public getIO(): Server {
     return this.io
   }
@@ -97,11 +113,11 @@ export class SocketServer {
 
     // Si es una notificación, disparamos también Push a sus dispositivos
     if (event === 'nueva_notificacion') {
-      this.sendPushFallback(userId, data)
+      SocketServer.sendPushDirect(userId, data).catch(() => {})
     }
   }
 
-  private async sendPushFallback(userId: string, noti: any) {
+  public static async sendPushDirect(userId: string, noti: any) {
     try {
       // Importamos dinámicamente para evitar dependencias circulares tempranas
       const { prisma } = await import('../database/prisma/client')
@@ -116,7 +132,7 @@ export class SocketServer {
         await firebaseService.sendPushNotificationToUser(
           tokens,
           'Nueva Notificación en Nakama',
-          noti.mensaje || 'Tienes una nueva notificación'
+          noti.mensaje || noti.contenido || 'Tienes una nueva notificación'
         )
       }
     } catch (error) {

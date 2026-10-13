@@ -84,7 +84,7 @@ export class KitsuAnimeFetcher {
     const query = encodeURIComponent(busqueda)
 
     const cacheKey = `search_unified_${query}_${pagina}_${perPage}`
-    const cached = responseCache.get(cacheKey)
+    const cached = await responseCache.get(cacheKey)
     if (cached !== undefined)
       return cached as {
         pageInfo?: { total: number; currentPage: number; lastPage: number }
@@ -182,7 +182,7 @@ export class KitsuAnimeFetcher {
     }
 
     const cacheKey = `detalle_${externalId}`
-    const cached = responseCache.get(cacheKey)
+    const cached = await responseCache.get(cacheKey)
     if (cached !== undefined)
       return cached as {
         anime: Partial<import('../../../domain/entities/Anime').Anime>

@@ -1,7 +1,6 @@
-import Redis from 'ioredis'
-import { env } from '../../config/env'
 import { IFeedCache } from '../../domain/cache/IFeedCache'
-import { logger } from '../../config/logger'
+import { getSharedRedisClient } from './redisClient'
+import type Redis from 'ioredis'
 
 export class RedisFeedCache implements IFeedCache {
   private redis: Redis | null = null
@@ -9,22 +8,7 @@ export class RedisFeedCache implements IFeedCache {
   private readonly PREFIX = 'nakama:feed:'
 
   constructor() {
-    if (env.REDIS_URL) {
-      try {
-        this.redis = new Redis(env.REDIS_URL, {
-          lazyConnect: true,
-          maxRetriesPerRequest: 1,
-          enableOfflineQueue: false,
-          connectTimeout: 3000,
-        })
-
-        this.redis.on('error', (err) => {
-          logger.warn({ err: err.message }, '[RedisFeedCache] Redis error, retrying...')
-        })
-      } catch (err) {
-        logger.warn({ err }, '[RedisFeedCache] Could not init Redis.')
-      }
-    }
+    this.redis = getSharedRedisClient()
   }
 
   async get(usuarioId: string): Promise<Record<string, any>[] | null> {

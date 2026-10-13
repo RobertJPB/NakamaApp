@@ -3,7 +3,7 @@
 
 import { KitsuService } from '../external/kitsu/KitsuService'
 import { EmailService } from '../../application/services/EmailService'
-import { StripeService } from '../../application/services/pagos/StripeService'
+import { StripeService } from '../services/StripeService'
 import { SupabaseAuthService } from '../auth/SupabaseAuthService'
 import { RedisFeedCache } from '../cache/RedisFeedCache'
 import { crearCacheConRespaldoRedis } from '../services/RedisCache'

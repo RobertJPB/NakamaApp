@@ -1,10 +1,11 @@
 import { prisma } from '../database/prisma/client'
 import { IFeedRepository } from '../../domain/repositories/IFeedRepository'
 import { DomainError } from '../../domain/errors/DomainError'
-import { SocketServer } from '../websocket/SocketServer'
+import { IEventBus } from '../../domain/events/IEventBus'
 import { asegurarSinBloqueo } from './bloqueoUtil'
 
 export class PrismaFeedRepository implements IFeedRepository {
+  constructor(private readonly eventBus?: IEventBus) {}
   async crearPublicacion(dto: {
     usuarioId: string
     contenido?: string
@@ -64,22 +65,14 @@ export class PrismaFeedRepository implements IFeedRepository {
           data: { totalLikes: { increment: 1 } },
         }),
       ])
-      if (pub.usuarioId !== usuarioId) {
-        const noti = await prisma.notificacion.create({
-          data: {
-            usuarioId: pub.usuarioId,
-            tipo: 'like_resena',
-            actorId: usuarioId,
-            referenciaId: pub.id,
-            mensaje: 'Le dio me gusta a tu publicación.',
-          },
-          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
+      if (this.eventBus && pub.usuarioId !== usuarioId) {
+        this.eventBus.publish({
+          eventName: 'publicacion.likeada',
+          occurredOn: new Date(),
+          publicacionId: pub.id,
+          autorId: pub.usuarioId,
+          usuarioId,
         })
-        try {
-          SocketServer.getInstance().emitToUser(pub.usuarioId, 'nueva_notificacion', noti)
-        } catch {
-          /* ignorar si el socket server no está inicializado */
-        }
       }
       return { accion: 'liked' }
     } catch (e: any) {
@@ -160,22 +153,16 @@ export class PrismaFeedRepository implements IFeedRepository {
           data: { totalComentarios: { increment: 1 } },
         }),
       ])
-      if (resena.usuarioId !== dto.usuarioId) {
-        const noti = await prisma.notificacion.create({
-          data: {
-            usuarioId: resena.usuarioId,
-            tipo: 'comentario_publicacion',
-            actorId: dto.usuarioId,
-            referenciaId: resena.id,
-            mensaje: 'Comentó en tu reseña.',
-          },
-          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
+      if (this.eventBus && resena.usuarioId !== dto.usuarioId) {
+        this.eventBus.publish({
+          eventName: 'comentario.creado',
+          occurredOn: new Date(),
+          tipo: 'resena',
+          referenciaId: resena.id,
+          autorId: resena.usuarioId,
+          usuarioId: dto.usuarioId,
+          contenido: dto.contenido,
         })
-        try {
-          SocketServer.getInstance().emitToUser(resena.usuarioId, 'nueva_notificacion', noti)
-        } catch {
-          /* ignorar */
-        }
       }
     } else {
       ;[nuevo, pub] = await prisma.$transaction([
@@ -190,22 +177,16 @@ export class PrismaFeedRepository implements IFeedRepository {
           data: { totalComentarios: { increment: 1 } },
         }),
       ])
-      if (pub.usuarioId !== dto.usuarioId) {
-        const noti = await prisma.notificacion.create({
-          data: {
-            usuarioId: pub.usuarioId,
-            tipo: 'comentario_publicacion',
-            actorId: dto.usuarioId,
-            referenciaId: pub.id,
-            mensaje: 'Comentó en tu publicación.',
-          },
-          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
+      if (this.eventBus && pub.usuarioId !== dto.usuarioId) {
+        this.eventBus.publish({
+          eventName: 'comentario.creado',
+          occurredOn: new Date(),
+          tipo: 'publicacion',
+          referenciaId: pub.id,
+          autorId: pub.usuarioId,
+          usuarioId: dto.usuarioId,
+          contenido: dto.contenido,
         })
-        try {
-          SocketServer.getInstance().emitToUser(pub.usuarioId, 'nueva_notificacion', noti)
-        } catch {
-          /* ignorar */
-        }
       }
     }
     return nuevo

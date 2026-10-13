@@ -12,6 +12,7 @@ import { contenidoModule } from './modules/contenido'
 import { pagosModule } from './modules/pagos'
 import { logrosModule } from './modules/logros'
 import { emailService } from './services'
+import { eventBus } from './repositories'
 
 export {
   animeModule,
@@ -21,12 +22,16 @@ export {
   contenidoModule,
   pagosModule,
   logrosModule,
+  eventBus,
 }
 
 export const container = {
   checkHealth: async () => {
     await prisma.$queryRaw`SELECT 1`
   },
+
+  // ── Bus de eventos de dominio ────────────────────────────────────────────────
+  eventBus,
 
   // ── Servicios ──────────────────────────────────────────────────────────────
   emailService,

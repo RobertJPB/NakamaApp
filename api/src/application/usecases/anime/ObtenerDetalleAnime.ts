@@ -18,7 +18,7 @@ export class ObtenerDetalleAnime {
   async execute(externalId: string): Promise<AnimeDetalleCompletoDTO> {
     // Devolver desde cachǸ si estǭ disponible (evita upsert + 4 queries de BD)
     const cacheKey = `detalle_exec_${externalId}`
-    const cached = this.cache.get(cacheKey)
+    const cached = await this.cache.get(cacheKey)
     if (cached !== undefined) {
       return cached
     }
@@ -29,12 +29,12 @@ export class ObtenerDetalleAnime {
     const { anime: datos, personajes, generos } = await this.animeService.obtenerDetalle(externalId)
     if (!datos) throw new DomainError('Anime no encontrado', 404)
 
-    // Si la traduccin en vivo fall, usamos la sinopsis local si existe (para no sobrescribir espaol con inglǸs).
+    // Si la traducción en vivo falló, usamos la sinopsis local si existe (para no sobrescribir español con inglés).
     // Ojo: no usar sinopsis locales corruptas (p.ej. error "QUERY LENGTH LIMIT" de MyMemory guardado en la DB).
     const localSinopsisValida =
       animeLocal?.sinopsis &&
       !/QUERY LENGTH/i.test(animeLocal.sinopsis) &&
-      !/[Written by MAL Rewrite]/i.test(animeLocal.sinopsis)
+      !animeLocal.sinopsis.includes('[Written by MAL Rewrite]')
         ? animeLocal.sinopsis
         : null
     if (datos.sinopsis && !datos.sinopsis.match(/[a-zA-Z]/) && localSinopsisValida) {
@@ -42,8 +42,11 @@ export class ObtenerDetalleAnime {
       datos.sinopsis = localSinopsisValida
     }
 
-    // Actualizamos siempre para guardar la traduccin y limpieza
-    const animeModel = await this.animeRepo.upsert(datos)
+    // Solo persistir si aún no existe en base de datos local (evitar escritura en ruta GET)
+    let animeModel = animeLocal
+    if (!animeModel) {
+      animeModel = await this.animeRepo.upsert(datos)
+    }
 
     // Usar la calificacion de la BD (actualizada por MAL) en lugar de la de Kitsu/Jikan en vivo
     // para que sea coherente con el ranking global
@@ -61,6 +64,10 @@ export class ObtenerDetalleAnime {
       this.listaRepo.countByAnimeAndState(animeModel.id, 'Me gusta'),
     ])
 
+    const fechaEstreno =
+      (datos as any)?.fechaEstreno ||
+      (datos.anio ? new Date(datos.anio, 0, 1) : null)
+
     const anime: AnimeDetalleDTO = {
       id: animeModel.id,
       titulo: animeModel.titulo,
@@ -73,7 +80,7 @@ export class ObtenerDetalleAnime {
       estadoEmision: animeModel.estadoEmision || null,
       episodios: animeModel.episodios,
       calificacionPromedio,
-      fechaEstreno: animeModel.creadoEn || null, // fallback as it's not present natively on Anime
+      fechaEstreno,
       externalId: animeModel.externalId,
       generos: generos || [],
       resenas,

@@ -10,4 +10,10 @@ export interface ISuscripcionRepository {
     data: { update: Partial<Suscripcion>; create: Partial<Suscripcion> }
   ): Promise<Suscripcion>
   delete(id: string): Promise<void>
+  activarSuscripcionTransaccional(
+    usuarioId: string,
+    customerId: string,
+    subscriptionId: string
+  ): Promise<void>
+  cancelarSuscripcionTransaccional(suscripcionId: string, usuarioId: string): Promise<void>
 }

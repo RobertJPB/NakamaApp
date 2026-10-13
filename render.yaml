@@ -25,7 +25,7 @@ services:
       - key: REDIS_URL
         sync: false   # Opcional: activa caché compartida entre instancias
       - key: RUN_CRON
-        value: "false"   # El cron de noticias corre en un worker aparte
+        value: "true"    # Tareas programadas (noticias, recordatorios) habilitadas
       - key: LOG_LEVEL
         value: info
     healthCheckPath: /health

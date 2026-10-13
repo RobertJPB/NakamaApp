@@ -11,7 +11,7 @@ export const responseCache = crearCacheConRespaldoRedis<string, unknown>(500, RE
 
 export async function getMalScoreForKitsuId(kitsuId: string): Promise<number | null> {
   // Check cache first
-  const cached = malScoreCache.get(kitsuId)
+  const cached = await malScoreCache.get(kitsuId)
   if (cached !== undefined) {
     return cached.score
   }

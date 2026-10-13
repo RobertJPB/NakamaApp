@@ -12,16 +12,15 @@ import { SocketServer } from './infrastructure/websocket/SocketServer'
 const PORT = env.PORT || 4000
 
 // Las tareas programadas (recolección de noticias) corren fuera del proceso API
-// por defecto. Para habilitarlas aquí, definir RUN_CRON=true en el entorno.
-// Alternativa recomendada: desplegar `node dist/worker.js` como proceso separado.
-if (env.RUN_CRON === 'true') {
-  initCronJobs()
-}
-
 const httpServer = createServer(app)
 
 // Inicializar WebSocket Server
 SocketServer.initialize(httpServer)
+
+// Las tareas programadas (recolección de noticias y recordatorios) corren cuando RUN_CRON=true
+if (env.RUN_CRON === 'true') {
+  initCronJobs()
+}
 
 
 httpServer.listen(PORT, () => {

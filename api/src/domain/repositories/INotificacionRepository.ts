@@ -11,6 +11,7 @@ export interface NotificacionEntity {
   actorId?: string | null
   referenciaId?: string | null
   contenido?: string | null
+  mensaje?: string | null
   leida: boolean
   creadoEn: Date
 }

@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
+import { parsePagination } from '../middlewares/pagination'
 import { ObtenerFeed } from '../../application/usecases/feed/ObtenerFeed'
 import { CrearPublicacionFeed } from '../../application/usecases/feed/FeedUseCases'
 import { EliminarResena } from '../../application/usecases/resena/EliminarResena'
@@ -32,7 +33,7 @@ export class FeedController {
   getFeed = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const limit = Number(req.query.limit) || 20
+      const { limit } = parsePagination(req.query as any, 20, 50)
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
       let resultado = await this.obtenerFeed.execute({
         usuarioId: req.userId,
@@ -116,7 +117,7 @@ export class FeedController {
     try {
       const { tipo, id } = req.params
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
-      const limit = Number(req.query.limit) || 20
+      const { limit } = parsePagination(req.query as any, 20, 50)
       const resultado = await this.obtenerComentariosPaginados.execute(
         tipo,
         id,

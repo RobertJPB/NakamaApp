@@ -1,6 +1,5 @@
-import Redis from 'ioredis'
-import { env } from '../../config/env'
-import { logger } from '../../config/logger'
+import { getSharedRedisClient } from './redisClient'
+import type Redis from 'ioredis'
 
 export class RedisJikanCache {
   private redis: Redis | null = null
@@ -9,24 +8,7 @@ export class RedisJikanCache {
   private readonly PREFIX = 'nakama:jikan:'
 
   constructor() {
-    if (env.REDIS_URL) {
-      try {
-        this.redis = new Redis(env.REDIS_URL, {
-          lazyConnect: true,
-          maxRetriesPerRequest: 1,
-          enableOfflineQueue: false,
-          connectTimeout: 3000,
-        })
-
-        this.redis.on('error', (err) => {
-          logger.warn({ err: err.message }, '[RedisJikanCache] Redis error, disabled cache.')
-          this.redis = null
-        })
-      } catch (err) {
-        logger.warn({ err }, '[RedisJikanCache] Could not init Redis.')
-        this.redis = null
-      }
-    }
+    this.redis = getSharedRedisClient()
   }
 
   async get(key: string): Promise<any | null> {

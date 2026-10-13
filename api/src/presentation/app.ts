@@ -89,9 +89,7 @@ app.post(
 app.use(express.json({ limit: '1mb' }))
 app.use(express.urlencoded({ limit: '1mb', extended: true }))
 
-import Redis from 'ioredis'
-
-let healthRedisClient: Redis | null = null
+import { getSharedRedisClient } from '../infrastructure/cache/redisClient'
 
 app.get('/health', async (_req, res) => {
   const health: Record<string, string> = {
@@ -113,17 +111,14 @@ app.get('/health', async (_req, res) => {
   if (env.REDIS_URL) {
     health.redis = 'unknown'
     try {
-      if (!healthRedisClient) {
-        healthRedisClient = new Redis(env.REDIS_URL, {
-          maxRetriesPerRequest: 1,
-          connectTimeout: 2000,
-        })
-        healthRedisClient.on('error', (err) =>
-          logger.warn({ err }, 'Redis HealthCheck Client Error')
-        )
+      const client = getSharedRedisClient()
+      if (client) {
+        await client.ping()
+        health.redis = 'connected'
+      } else {
+        health.status = 'error'
+        health.redis = 'disconnected'
       }
-      await healthRedisClient.ping()
-      health.redis = 'connected'
     } catch {
       health.status = 'error'
       health.redis = 'disconnected'

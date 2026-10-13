@@ -38,6 +38,7 @@ const makeResenaRepo = (overrides: Partial<IResenaRepository> = {}): IResenaRepo
   findByUsuarioYAnime: vi.fn().mockResolvedValue(null),
   findByAnime: vi.fn().mockResolvedValue([]),
   findByUsuario: vi.fn().mockResolvedValue([]),
+  create: vi.fn().mockResolvedValue({}),
   upsert: vi.fn().mockResolvedValue({}),
   delete: vi.fn().mockResolvedValue(undefined),
   toggleLike: vi.fn().mockResolvedValue({ accion: 'liked' }),

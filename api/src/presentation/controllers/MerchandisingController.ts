@@ -19,7 +19,7 @@ export class MerchandisingController {
   search = async (req: Request, res: Response): Promise<void> => {
     try {
       const q = req.query.q as string
-      const limit = parseInt(req.query.limit as string) || 8
+      const limit = Math.min(24, Math.max(1, parseInt(req.query.limit as string) || 8))
       const img = req.query.img as string
 
       const results = await this.buscarMerchandisingExterno.execute(q, limit, img)

@@ -10,6 +10,7 @@ const makeRepo = (overrides: Partial<IResenaRepository> = {}): IResenaRepository
   findByUsuarioYAnime: vi.fn().mockResolvedValue(null),
   findByAnime: vi.fn().mockResolvedValue([]),
   findByUsuario: vi.fn().mockResolvedValue([]),
+  create: vi.fn().mockResolvedValue({ id: 'r1', calificacion: 8 }),
   upsert: vi.fn().mockResolvedValue({ id: 'r1', calificacion: 8 }),
   delete: vi.fn().mockResolvedValue(undefined),
   toggleLike: vi.fn().mockResolvedValue({ accion: 'liked' }),
@@ -65,14 +66,22 @@ describe('CrearResena', () => {
     await expect(uc.execute(baseInput)).rejects.toMatchObject({ statusCode: 409 })
   })
 
-  it('crea la reseña correctamente y llama a upsert', async () => {
-    const upsert = vi.fn().mockResolvedValue({ id: 'r1', calificacion: 8 })
-    const repo = makeRepo({ upsert })
+  it('crea la reseña correctamente y llama a create', async () => {
+    const create = vi.fn().mockResolvedValue({ id: 'r1', calificacion: 8 })
+    const repo = makeRepo({ create })
     const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
 
     const result = await uc.execute(baseInput)
 
-    expect(upsert).toHaveBeenCalledOnce()
+    expect(create).toHaveBeenCalledOnce()
     expect(result).toMatchObject({ id: 'r1' })
+  })
+
+  it('devuelve 409 si ocurre una condición de carrera y create arroja P2002', async () => {
+    const create = vi.fn().mockRejectedValue({ code: 'P2002', message: 'Unique constraint failed' })
+    const repo = makeRepo({ create })
+    const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
+
+    await expect(uc.execute(baseInput)).rejects.toMatchObject({ statusCode: 409 })
   })
 })

@@ -6,14 +6,6 @@ import { AgregarALista } from '../../application/usecases/biblioteca/AgregarALis
 import { EliminarDeLista } from '../../application/usecases/biblioteca/EliminarDeLista'
 import {
   ObtenerListaBiblioteca,
-  ObtenerColumnasBiblioteca,
-  GuardarColumnaBiblioteca,
-  QuitarColumnaGuardada,
-  GenerarInviteColumna,
-  AceptarInviteColumna,
-  CrearColumnaBiblioteca,
-  ActualizarColumnaBiblioteca,
-  EliminarColumnaBiblioteca,
   VerificarColaborador,
   ToggleFavoritoBiblioteca,
 } from '../../application/usecases/biblioteca/BibliotecaUseCases'
@@ -21,14 +13,6 @@ import {
 export class BibliotecaController {
   constructor(
     private obtenerListaBiblioteca: ObtenerListaBiblioteca,
-    private obtenerColumnasBiblioteca: ObtenerColumnasBiblioteca,
-    private guardarColumnaBiblioteca: GuardarColumnaBiblioteca,
-    private quitarColumnaGuardadaUseCase: QuitarColumnaGuardada,
-    private generarInviteColumna: GenerarInviteColumna,
-    private aceptarInviteColumna: AceptarInviteColumna,
-    private crearColumnaBiblioteca: CrearColumnaBiblioteca,
-    private actualizarColumnaBiblioteca: ActualizarColumnaBiblioteca,
-    private eliminarColumnaBiblioteca: EliminarColumnaBiblioteca,
     private toggleFavoritoBiblioteca: ToggleFavoritoBiblioteca,
     private verificarColaboradorUseCase: VerificarColaborador,
     private agregarALista: AgregarALista,
@@ -40,16 +24,6 @@ export class BibliotecaController {
     try {
       const targetUserId = req.params.usuarioId
       const resultado = await this.obtenerListaBiblioteca.execute(targetUserId)
-      res.json(resultado)
-    } catch (err) {
-      next(err)
-    }
-  }
-
-  getColumnas = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const targetUserId = req.params.usuarioId
-      const resultado = await this.obtenerColumnasBiblioteca.execute(targetUserId)
       res.json(resultado)
     } catch (err) {
       next(err)
@@ -83,87 +57,6 @@ export class BibliotecaController {
           conteoPorEstado,
         },
       })
-    } catch (err) {
-      next(err)
-    }
-  }
-
-
-  guardarColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
-    try {
-      if (!req.userId) throw new DomainError('No autenticado', 401)
-      const { columnaId } = req.params
-      await this.guardarColumnaBiblioteca.execute(columnaId, req.userId)
-      res.json({ message: 'Lista guardada correctamente' })
-    } catch (err) {
-      next(err)
-    }
-  }
-
-  quitarColumnaGuardada = async (req: AuthRequest, res: Response, next: NextFunction) => {
-    try {
-      if (!req.userId) throw new DomainError('No autenticado', 401)
-      const { columnaId } = req.params
-      await this.quitarColumnaGuardadaUseCase.execute(columnaId, req.userId)
-      res.json({ message: 'Lista removida de guardados' })
-    } catch (err) {
-      next(err)
-    }
-  }
-
-  generarInvite = async (req: AuthRequest, res: Response, next: NextFunction) => {
-    try {
-      if (!req.userId) throw new DomainError('No autenticado', 401)
-      const { columnaId } = req.params
-      const inviteUrl = await this.generarInviteColumna.execute(columnaId, req.userId)
-      res.json({ url: inviteUrl })
-    } catch (err) {
-      next(err)
-    }
-  }
-
-  aceptarInvite = async (req: AuthRequest, res: Response, next: NextFunction) => {
-    try {
-      if (!req.userId) throw new DomainError('No autenticado', 401)
-      const { columnaId } = req.body
-      await this.aceptarInviteColumna.execute(columnaId, req.userId)
-      res.json({ mensaje: 'Invitación aceptada correctamente' })
-    } catch (err) {
-      next(err)
-    }
-  }
-
-  crearColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
-    try {
-      if (!req.userId) throw new DomainError('No autenticado', 401)
-      const nueva = await this.crearColumnaBiblioteca.execute(req.userId, req.body)
-      res.status(201).json(nueva)
-    } catch (err) {
-      next(err)
-    }
-  }
-
-  actualizarColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
-    try {
-      if (!req.userId) throw new DomainError('No autenticado', 401)
-      const { columnaId } = req.params
-      const actualizada = await this.actualizarColumnaBiblioteca.execute(
-        columnaId,
-        req.userId,
-        req.body
-      )
-      res.json(actualizada)
-    } catch (err) {
-      next(err)
-    }
-  }
-
-  eliminarColumna = async (req: AuthRequest, res: Response, next: NextFunction) => {
-    try {
-      if (!req.userId) throw new DomainError('No autenticado', 401)
-      const { columnaId } = req.params
-      await this.eliminarColumnaBiblioteca.execute(columnaId, req.userId)
-      res.json({ message: 'Lista eliminada correctamente' })
     } catch (err) {
       next(err)
     }

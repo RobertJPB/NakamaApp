@@ -23,6 +23,17 @@ module.exports = {
       }
     },
     {
+      name: 'domain-and-app-must-not-depend-on-external-sdks',
+      severity: 'error',
+      comment: 'Domain y Application no deben importar SDKs de terceros (Stripe, Socket.io, Firebase, Supabase).',
+      from: {
+        path: '^src/(domain|application)'
+      },
+      to: {
+        path: '^(stripe|socket\\.io|firebase-admin|@supabase)'
+      }
+    },
+    {
       name: 'app-must-not-depend-on-infra',
       severity: 'error',
       comment: 'La capa Application solo coordina. No debe importar detalles de Infrastructure ni Presentation.',

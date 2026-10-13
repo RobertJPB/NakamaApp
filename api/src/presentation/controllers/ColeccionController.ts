@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
+import { parsePagination } from '../middlewares/pagination'
 import { BuscarColecciones } from '../../application/usecases/coleccion/BuscarColecciones'
 import {
   ObtenerColeccionesEditoriales,
@@ -28,8 +29,7 @@ export class ColeccionController {
 
   editoriales = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const page = Number(req.query.page) || 1
-      const limit = Number(req.query.limit) || 20
+      const { page, limit } = parsePagination(req.query as any, 20, 50)
       const resultado = await this.obtenerColeccionesEditoriales.execute(page, limit)
       res.json(resultado)
     } catch (err) {

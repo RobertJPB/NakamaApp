@@ -1,25 +1,26 @@
 import { logger } from '../../utils/logger'
 import { LogrosUseCases } from '../usecases/logros/LogrosUseCases'
-import { Server } from 'socket.io'
-
-export type SocketIOProvider = () => Server | undefined
+export type NotificationEmitter = (userId: string, event: string, data: unknown) => void
 
 export class EvaluadorLogrosService {
   constructor(
     private readonly logrosUseCases: LogrosUseCases,
-    private readonly ioProvider?: SocketIOProvider | Server
+    private readonly notificationEmitter?: NotificationEmitter | (() => any)
   ) {}
 
-  private getIO(): Server | undefined {
-    if (!this.ioProvider) return undefined
-    if (typeof this.ioProvider === 'function') {
-      try {
-        return this.ioProvider()
-      } catch {
-        return undefined
+  private emitEvent(userId: string, event: string, data: unknown): void {
+    if (!this.notificationEmitter) return
+    try {
+      if (typeof this.notificationEmitter === 'function') {
+        const res = this.notificationEmitter(userId, event, data)
+        // Soporte de compatibilidad si el provider devuelve una instancia de SocketServer/IO
+        if (res && typeof res.to === 'function') {
+          res.to(`user_${userId}`).emit(event, data)
+        }
       }
+    } catch {
+      /* ignorar fallos de emisión */
     }
-    return this.ioProvider
   }
 
   /**
@@ -47,15 +48,12 @@ export class EvaluadorLogrosService {
             logro.condicion
           )
           if (desbloqueado) {
-            const io = this.getIO()
-            if (io) {
-              io.to(`user_${usuarioId}`).emit('nuevo_logro', {
-                logroId: desbloqueado.id,
-                nombre: desbloqueado.nombre,
-                descripcion: desbloqueado.descripcion,
-                imagenUrl: desbloqueado.imagenUrl,
-              })
-            }
+            this.emitEvent(usuarioId, 'nuevo_logro', {
+              logroId: desbloqueado.id,
+              nombre: desbloqueado.nombre,
+              descripcion: desbloqueado.descripcion,
+              imagenUrl: desbloqueado.imagenUrl,
+            })
           }
         }
       }

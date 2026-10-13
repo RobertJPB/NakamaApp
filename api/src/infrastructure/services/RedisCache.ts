@@ -1,13 +1,11 @@
-import Redis from 'ioredis'
-import { env } from '../../config/env'
+import { getSharedRedisClient } from '../cache/redisClient'
 import { crearCacheEnMemoria, ICache } from './boundedCache'
 
 /**
  * Caché con respaldo opcional en Redis.
  * - Sin REDIS_URL: comportamiento idéntico a la caché en memoria (nada cambia).
- * - Con REDIS_URL: la caché en memoria sigue respondiendo de forma síncrona
- *   (sin latencia extra por request) y replica escrituras/lecturas a Redis en
- *   segundo plano para que varias instancias compartan resultados.
+ * - Con REDIS_URL: la caché en memoria responde si ya tiene el dato; si está frío,
+ *   lee de Redis de forma asíncrona y puebla la memoria local en la primera petición.
  *
  * Si Redis no está disponible (conexión fallida o caída), se desactiva en
  * silencio y se continúa solo con la memoria: nunca bloquea ni rompe requests.
@@ -17,54 +15,29 @@ export function crearCacheConRespaldoRedis<K, V>(maxEntradas: number, ttlMs: num
   const prefijo = 'nakama:cache:'
   const llave = (key: K): string => prefijo + String(key)
 
-  let clienteRedis: Redis | null = null
-  let redisHabilitado = Boolean(env.REDIS_URL)
-  let conectando: Promise<void> | null = null
-
-  async function conectar(): Promise<void> {
-    try {
-      const cliente = new Redis(env.REDIS_URL!, {
-        lazyConnect: true,
-        maxRetriesPerRequest: 1,
-        enableOfflineQueue: false,
-        connectTimeout: 3000,
-      })
-      cliente.on('error', () => {
-        // ioredis intentará reconectar automáticamente
-      })
-      await cliente.connect()
-      clienteRedis = cliente
-    } catch {
-      conectando = null
-    }
-  }
-
-  function redis(): Redis | null {
-    if (!redisHabilitado) return null
-    if (!clienteRedis && !conectando) conectando = conectar()
-    return clienteRedis
+  function redis(): import('ioredis').default | null {
+    return getSharedRedisClient()
   }
 
   return {
-    get(key: K): V | undefined {
+    async get(key: K): Promise<V | undefined> {
       const valor = memoria.get(key)
       if (valor !== undefined) return valor
 
       const r = redis()
       if (r) {
-        r.get(llave(key))
-          .then((raw) => {
-            if (raw) {
-              try {
-                memoria.set(key, JSON.parse(raw) as V)
-              } catch {
-                /* dato corrupto en Redis: se ignora */
-              }
-            }
-          })
-          .catch(() => undefined)
+        try {
+          const raw = await r.get(llave(key))
+          if (raw) {
+            const parsed = JSON.parse(raw) as V
+            memoria.set(key, parsed)
+            return parsed
+          }
+        } catch {
+          /* dato corrupto o fallo temporal en Redis: se ignora */
+        }
       }
-      return valor
+      return undefined
     },
 
     set(key: K, data: V): void {

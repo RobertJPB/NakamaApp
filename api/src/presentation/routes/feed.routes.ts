@@ -3,6 +3,7 @@ import { Router } from 'express'
 import { FeedController } from '../controllers/FeedController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
+import { limiterWrite } from '../middlewares/rateLimit'
 import {
   postFeedSchema,
   comentarioSchema,
@@ -26,16 +27,18 @@ const ctrl = new FeedController(
 )
 
 router.get('/', authMiddleware, ctrl.getFeed)
-router.post('/', authMiddleware, validate(postFeedSchema), ctrl.postFeed)
+router.post('/', authMiddleware, limiterWrite, validate(postFeedSchema), ctrl.postFeed)
 router.delete(
   '/:tipo/:id',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsFeedTipoIdSchema),
   ctrl.deleteFeedItem
 )
 router.post(
   '/:tipo/:id/like',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsFeedTipoIdSchema),
   ctrl.toggleLike
 )
@@ -49,6 +52,7 @@ router.get(
 router.post(
   '/:tipo/:id/comentarios',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsFeedTipoIdSchema),
   validate(comentarioSchema),
   ctrl.postComment
@@ -56,6 +60,7 @@ router.post(
 router.delete(
   '/:tipo/:id/comentarios/:comentarioId',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsFeedComentarioSchema),
   ctrl.deleteComment
 )

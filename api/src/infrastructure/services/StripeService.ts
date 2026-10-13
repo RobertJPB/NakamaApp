@@ -1,11 +1,10 @@
-import { logger } from '../../../utils/logger'
+import { logger } from '../../utils/logger'
 import Stripe from 'stripe'
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
-import { ISuscripcionRepository } from '../../../domain/repositories/ISuscripcionRepository'
-import { IWebhookEventRepository } from '../../../domain/repositories/IWebhookEventRepository'
-import { env } from '../../../config/env'
-
-import { IStripeService } from '../../../domain/services/IStripeService'
+import { IUsuarioRepository } from '../../domain/repositories/IUsuarioRepository'
+import { ISuscripcionRepository } from '../../domain/repositories/ISuscripcionRepository'
+import { IWebhookEventRepository } from '../../domain/repositories/IWebhookEventRepository'
+import { env } from '../../config/env'
+import { IStripeService } from '../../domain/services/IStripeService'
 
 export class StripeService implements IStripeService {
   private stripe: Stripe | null = null
@@ -108,22 +107,36 @@ export class StripeService implements IStripeService {
 
         if (usuarioId) {
           const user = await this.usuarioRepo.findById(usuarioId)
-          if (user && !user.esPremium) {
-            await this.usuarioRepo.update(usuarioId, { esPremium: true })
+          if (user) {
+            const suscripcionActual = await this.suscripcionRepo.findByUsuarioId(usuarioId)
+            const yaEstaActiva =
+              suscripcionActual?.estado === 'activa' &&
+              suscripcionActual?.externalSubscriptionId === subscriptionId
 
-            await this.suscripcionRepo.upsert(usuarioId, {
-              update: {
-                estado: 'activa',
-                externalCustomerId: customerId,
-                externalSubscriptionId: subscriptionId,
-              },
-              create: {
-                estado: 'activa',
-                externalCustomerId: customerId,
-                externalSubscriptionId: subscriptionId,
-              },
-            })
-            logger.info(`[Stripe Webhook] Suscripción activada para el usuario ${usuarioId}`)
+            if (!yaEstaActiva) {
+              if (this.suscripcionRepo.activarSuscripcionTransaccional) {
+                await this.suscripcionRepo.activarSuscripcionTransaccional(
+                  usuarioId,
+                  customerId,
+                  subscriptionId
+                )
+              } else {
+                await this.usuarioRepo.update(usuarioId, { esPremium: true })
+                await this.suscripcionRepo.upsert(usuarioId, {
+                  update: {
+                    estado: 'activa',
+                    externalCustomerId: customerId,
+                    externalSubscriptionId: subscriptionId,
+                  },
+                  create: {
+                    estado: 'activa',
+                    externalCustomerId: customerId,
+                    externalSubscriptionId: subscriptionId,
+                  },
+                })
+              }
+              logger.info(`[Stripe Webhook] Suscripción activada transaccionalmente para el usuario ${usuarioId}`)
+            }
           }
         }
       } else if (event.type === 'customer.subscription.deleted') {
@@ -133,8 +146,18 @@ export class StripeService implements IStripeService {
         if (customerId) {
           const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
           if (suscripcion) {
-            await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: false })
-            await this.suscripcionRepo.update(suscripcion.id, { estado: 'cancelada', externalSubscriptionId: undefined })
+            if (this.suscripcionRepo.cancelarSuscripcionTransaccional) {
+              await this.suscripcionRepo.cancelarSuscripcionTransaccional(
+                suscripcion.id,
+                suscripcion.usuarioId
+              )
+            } else {
+              await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: false })
+              await this.suscripcionRepo.update(suscripcion.id, {
+                estado: 'cancelada',
+                externalSubscriptionId: null as any,
+              })
+            }
             logger.info(`[Stripe Webhook] Suscripción cancelada para el usuario ${suscripcion.usuarioId}`)
           }
         }

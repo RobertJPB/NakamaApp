@@ -14,7 +14,7 @@ export class KitsuMangaFetcher {
     })[]
   }> {
     const cacheKey = `kitsu_search_manga_${busqueda}_${pagina}_${perPage}`
-    const cached = responseCache.get(cacheKey) as
+    const cached = (await responseCache.get(cacheKey)) as
       | {
           pageInfo?: { total: number; currentPage: number; lastPage: number }
           mangas: (Partial<import('../../../domain/entities/Anime').Anime> & {
@@ -62,7 +62,7 @@ export class KitsuMangaFetcher {
     personajes: import('../../../application/types/KitsuTypes').PersonajeAnimeType[]
   }> {
     const cacheKey = `kitsu_detail_manga_${externalId}`
-    const cached = responseCache.get(cacheKey) as
+    const cached = (await responseCache.get(cacheKey)) as
       | {
           anime: Partial<import('../../../domain/entities/Anime').Anime> & {
             sinopsisTraducida?: boolean
@@ -129,7 +129,7 @@ export class KitsuMangaFetcher {
         )
 
       if (manga.sinopsis) {
-        translateText(manga.sinopsis as string).then((t) => {
+        translateText(manga.sinopsis as string).then(async (t) => {
           if (t) {
             manga.sinopsis = t
             ;(
@@ -137,7 +137,7 @@ export class KitsuMangaFetcher {
                 sinopsisTraducida?: boolean
               }
             ).sinopsisTraducida = true
-            const cachedNow = responseCache.get(cacheKey) as
+            const cachedNow = (await responseCache.get(cacheKey)) as
               | {
                   anime: Partial<import('../../../domain/entities/Anime').Anime> & {
                     sinopsisTraducida?: boolean

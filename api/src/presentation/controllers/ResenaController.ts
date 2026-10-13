@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
+import { parsePagination } from '../middlewares/pagination'
 
 import { CrearResena } from '../../application/usecases/resena/CrearResena'
 import { CrearResenaPersonaje } from '../../application/usecases/contenido/CrearResenaPersonaje'
@@ -33,7 +34,7 @@ export class ResenaController {
 
   recientes = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const limit = Number(req.query.limit) || 8
+      const { limit } = parsePagination(req.query as any, 8, 50)
       const resenas = await this.obtenerResenasRecientes.execute(limit)
       res.json(resenas)
     } catch (error) {
@@ -54,8 +55,7 @@ export class ResenaController {
   porAnime = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { animeId } = req.params
-      const page = Number(req.query.page) || 1
-      const limit = Number(req.query.limit) || 20
+      const { page, limit } = parsePagination(req.query as any, 20, 50)
 
       const result = await this.obtenerResenasPorAnime.execute(animeId, page, limit)
       res.json(result)

@@ -24,43 +24,48 @@ export class RecordatoriosJob {
         const idsNotificados: string[] = []
 
         for (const recordatorio of pendientes) {
-          const noti = await notificacionRepo.create({
-            data: {
-              usuarioId: recordatorio.usuarioId,
-              tipo: 'estreno_anime',
-              referenciaId: recordatorio.externalId,
-              contenido: `¡El estreno de "${recordatorio.titulo}" ya está disponible!`,
-              leida: false,
-            } as any,
-          })
           try {
-            SocketServer.getInstance().emitToUser(
+            const mensaje = `¡El estreno de "${recordatorio.titulo}" ya está disponible!`
+            const noti = await notificacionRepo.create({
+              data: {
+                usuarioId: recordatorio.usuarioId,
+                tipo: 'estreno_anime',
+                referenciaId: recordatorio.externalId,
+                mensaje,
+                contenido: mensaje,
+                leida: false,
+              },
+            })
+
+            SocketServer.emitToUserSafe(
               recordatorio.usuarioId,
               'nueva_notificacion',
               noti
             )
-          } catch {
-            /* ignorar */
-          }
 
-          try {
-            const user = await usuarioRepo.findById(recordatorio.usuarioId)
-            if (user && user.email) {
-              const linkAnime = `${process.env.FRONTEND_URL || 'https://nakama-app.com'}/anime/${recordatorio.externalId}`
-              await emailService.notificarEstreno(
-                user.email,
-                recordatorio.titulo,
-                linkAnime
-              )
+            try {
+              const user = await usuarioRepo.findById(recordatorio.usuarioId)
+              if (user && user.email) {
+                const linkAnime = `${process.env.FRONTEND_URL || 'https://nakama-app.com'}/anime/${recordatorio.externalId}`
+                await emailService.notificarEstreno(
+                  user.email,
+                  recordatorio.titulo,
+                  linkAnime
+                )
+              }
+            } catch (e) {
+              logger.error({ err: e }, '[CRON] Error enviando correo de estreno')
             }
-          } catch (e) {
-            logger.error({ err: e }, '[CRON] Error enviando correo de estreno')
-          }
 
-          idsNotificados.push(recordatorio.id)
+            idsNotificados.push(recordatorio.id)
+          } catch (itemError) {
+            logger.error({ err: itemError, recordatorioId: recordatorio.id }, '[CRON] Error procesando recordatorio individual')
+          }
         }
 
-        await recordatorioRepo.marcarNotificados(idsNotificados)
+        if (idsNotificados.length > 0) {
+          await recordatorioRepo.marcarNotificados(idsNotificados)
+        }
         logger.info(`[CRON] Se han generado ${idsNotificados.length} notificaciones de estrenos.`)
       } catch (error) {
         logger.error({ err: error }, '[CRON] Error al procesar recordatorios:')

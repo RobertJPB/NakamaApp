@@ -2,12 +2,14 @@ import { prisma } from '../database/prisma/client'
 import { IResenaRepository } from '../../domain/repositories/IResenaRepository'
 import { Resena, ResenaFeedDTO } from '../../domain/entities/Resena'
 import { ResenaMapper } from '../mappers/ResenaMapper'
-import { SocketServer } from '../websocket/SocketServer'
+import { IEventBus } from '../../domain/events/IEventBus'
 
 import { PrismaResenaFeedFetcher } from './PrismaResenaFeedFetcher'
 
 export class PrismaResenaRepository implements IResenaRepository {
   private feedFetcher = new PrismaResenaFeedFetcher()
+
+  constructor(private readonly eventBus?: IEventBus) {}
 
   async findById(id: string): Promise<Resena | null> {
     const raw = await prisma.resena.findUnique({ where: { id } })
@@ -77,6 +79,26 @@ export class PrismaResenaRepository implements IResenaRepository {
     return rows.map(ResenaMapper.toDTO)
   }
 
+  async create(data: Partial<Resena>): Promise<Resena> {
+    const payload = {
+      calificacion: data.calificacion!,
+      contenido: data.contenido,
+      contieneSpoiler: data.contieneSpoiler ?? false,
+      esPublica: data.esPublica ?? true,
+      fechaVisto: data.fechaVisto,
+      etiquetas: data.etiquetas ?? [],
+      editadoEn: data.editadoEn,
+    }
+    const raw = await prisma.resena.create({
+      data: {
+        usuarioId: data.usuarioId!,
+        animeId: data.animeId!,
+        ...payload,
+      },
+    })
+    return ResenaMapper.toDTO(raw)
+  }
+
   async upsert(data: Partial<Resena>): Promise<Resena> {
     const payload = {
       calificacion: data.calificacion!,
@@ -109,22 +131,14 @@ export class PrismaResenaRepository implements IResenaRepository {
         }),
       ])
 
-      if (resena.usuarioId !== usuarioId) {
-        const noti = await prisma.notificacion.create({
-          data: {
-            usuarioId: resena.usuarioId,
-            tipo: 'like_resena',
-            actorId: usuarioId,
-            referenciaId: resena.id,
-            mensaje: 'Le dio me gusta a tu reseña.',
-          },
-          include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
+      if (this.eventBus && resena.usuarioId !== usuarioId) {
+        this.eventBus.publish({
+          eventName: 'resena.likeada',
+          occurredOn: new Date(),
+          resenaId: resena.id,
+          autorId: resena.usuarioId,
+          usuarioId,
         })
-        try {
-          SocketServer.getInstance().emitToUser(resena.usuarioId, 'nueva_notificacion', noti)
-        } catch {
-          /* ignorar */
-        }
       }
       return { accion: 'liked' as const }
     } catch (e: unknown) {

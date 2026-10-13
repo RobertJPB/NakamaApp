@@ -1,8 +1,10 @@
 import { container } from '../../infrastructure/container'
 import { Router } from 'express'
 import { BibliotecaController } from '../controllers/BibliotecaController'
+import { BibliotecaColumnaController } from '../controllers/BibliotecaColumnaController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
+import { limiterWrite } from '../middlewares/rateLimit'
 import {
   bibliotecaSchema,
   actualizarBibliotecaSchema,
@@ -14,16 +16,9 @@ import {
 } from '../validations/schemas'
 
 const router = Router()
+
 const ctrl = new BibliotecaController(
   container.obtenerListaBiblioteca,
-  container.obtenerColumnasBiblioteca,
-  container.guardarColumnaBiblioteca,
-  container.quitarColumnaGuardada,
-  container.generarInviteColumna,
-  container.aceptarInviteColumna,
-  container.crearColumnaBiblioteca,
-  container.actualizarColumnaBiblioteca,
-  container.eliminarColumnaBiblioteca,
   container.toggleFavoritoBiblioteca,
   container.verificarColaborador,
   container.agregarALista,
@@ -31,55 +26,73 @@ const ctrl = new BibliotecaController(
   container.obtenerDetalleAnime
 )
 
+const columnaCtrl = new BibliotecaColumnaController(
+  container.obtenerColumnasBiblioteca,
+  container.guardarColumnaBiblioteca,
+  container.quitarColumnaGuardada,
+  container.generarInviteColumna,
+  container.aceptarInviteColumna,
+  container.crearColumnaBiblioteca,
+  container.actualizarColumnaBiblioteca,
+  container.eliminarColumnaBiblioteca
+)
+
 router.get('/:usuarioId', validateParams(paramsUsuarioIdSchema), ctrl.getLista)
 router.get('/:usuarioId/stats', validateParams(paramsUsuarioIdSchema), ctrl.getStats)
-router.get('/:usuarioId/columnas', validateParams(paramsUsuarioIdSchema), ctrl.getColumnas)
-router.post('/columnas', authMiddleware, validate(crearColumnaSchema), ctrl.crearColumna)
+router.get('/:usuarioId/columnas', validateParams(paramsUsuarioIdSchema), columnaCtrl.getColumnas)
+router.post('/columnas', authMiddleware, limiterWrite, validate(crearColumnaSchema), columnaCtrl.crearColumna)
 router.put(
   '/columnas/:columnaId',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsColumnaIdSchema),
-  ctrl.actualizarColumna
+  columnaCtrl.actualizarColumna
 )
 router.delete(
   '/columnas/:columnaId',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsColumnaIdSchema),
-  ctrl.eliminarColumna
+  columnaCtrl.eliminarColumna
 )
 router.post(
   '/columnas/:columnaId/guardar',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsColumnaIdSchema),
-  ctrl.guardarColumna
+  columnaCtrl.guardarColumna
 )
 router.delete(
   '/columnas/:columnaId/guardar',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsColumnaIdSchema),
-  ctrl.quitarColumnaGuardada
+  columnaCtrl.quitarColumnaGuardada
 )
-router.post('/', authMiddleware, validate(bibliotecaSchema), ctrl.agregar)
+router.post('/', authMiddleware, limiterWrite, validate(bibliotecaSchema), ctrl.agregar)
 router.put(
   '/:animeId',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsAnimeIdSchema),
   validate(actualizarBibliotecaSchema),
   ctrl.actualizar
 )
-router.delete('/:animeId', authMiddleware, validateParams(paramsAnimeIdSchema), ctrl.eliminar)
+router.delete('/:animeId', authMiddleware, limiterWrite, validateParams(paramsAnimeIdSchema), ctrl.eliminar)
 router.post(
   '/:animeId/favorito',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsAnimeIdSchema),
   ctrl.toggleFavorito
 )
 router.post(
   '/invitar/:columnaId',
   authMiddleware,
+  limiterWrite,
   validateParams(paramsColumnaIdSchema),
-  ctrl.generarInvite
+  columnaCtrl.generarInvite
 )
-router.post('/aceptar', authMiddleware, validate(aceptarInviteSchema), ctrl.aceptarInvite)
+router.post('/aceptar', authMiddleware, limiterWrite, validate(aceptarInviteSchema), columnaCtrl.aceptarInvite)
 
 export default router

@@ -1,8 +1,10 @@
 import { Router } from 'express'
 import { UsuarioController } from '../controllers/UsuarioController'
+import { UsuarioSocialController } from '../controllers/UsuarioSocialController'
 import { EstadisticasController } from '../controllers/EstadisticasController'
 import { authMiddleware, authOpcional } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
+import { limiterWrite } from '../middlewares/rateLimit'
 import {
   actualizarPerfilSchema,
   dispositivoSchema,
@@ -12,12 +14,18 @@ import {
 import { container } from '../../infrastructure/container'
 
 const router = Router()
+
 const ctrl = new UsuarioController(
   container.obtenerUsuarioActual,
   container.obtenerPerfilUsuario,
   container.comprobarBloqueo,
   container.actualizarPerfil,
   container.eliminarCuenta,
+  container.obtenerActividadUsuario,
+  container.registrarDispositivoUsuario
+)
+
+const socialCtrl = new UsuarioSocialController(
   container.toggleSeguir,
   container.bloquearUsuario,
   container.desbloquearUsuario,
@@ -25,26 +33,25 @@ const ctrl = new UsuarioController(
   container.listarSeguidores,
   container.listarSiguiendo,
   container.buscarUsuarios,
-  container.obtenerUsuariosSugeridos,
-  container.obtenerActividadUsuario,
-  container.registrarDispositivoUsuario
+  container.obtenerUsuariosSugeridos
 )
+
 const statsCtrl = new EstadisticasController(container.obtenerEstadisticasUsuario)
 
 router.get('/me', authMiddleware, ctrl.me)
-router.get('/bloqueados', authMiddleware, ctrl.bloqueados)
-router.get('/sugeridos', authOpcional, ctrl.sugeridos)
-router.get('/buscar', authOpcional, ctrl.buscar)
+router.get('/bloqueados', authMiddleware, socialCtrl.bloqueados)
+router.get('/sugeridos', authOpcional, socialCtrl.sugeridos)
+router.get('/buscar', authOpcional, socialCtrl.buscar)
 router.get('/:username', authOpcional, ctrl.perfil)
 router.get('/:username/estadisticas', authOpcional, statsCtrl.getEstadisticasUsuario)
 router.get('/:username/actividad', authOpcional, ctrl.actividad)
-router.put('/me', authMiddleware, validate(actualizarPerfilSchema), ctrl.actualizar)
-router.delete('/me', authMiddleware, validate(emptySchema), ctrl.eliminarCuenta)
-router.post('/:id/seguir', authMiddleware, validateParams(paramsIdSchema), ctrl.toggleSeguir)
-router.get('/:id/seguidores', ctrl.seguidores)
-router.get('/:id/siguiendo', ctrl.siguiendo)
-router.post('/dispositivos', authMiddleware, validate(dispositivoSchema), ctrl.registrarDispositivo)
-router.post('/:id/bloquear', authMiddleware, validateParams(paramsIdSchema), ctrl.bloquear)
-router.delete('/:id/bloquear', authMiddleware, validateParams(paramsIdSchema), ctrl.desbloquear)
+router.put('/me', authMiddleware, limiterWrite, validate(actualizarPerfilSchema), ctrl.actualizar)
+router.delete('/me', authMiddleware, limiterWrite, validate(emptySchema), ctrl.eliminarCuenta)
+router.post('/:id/seguir', authMiddleware, limiterWrite, validateParams(paramsIdSchema), socialCtrl.seguir)
+router.get('/:id/seguidores', socialCtrl.seguidores)
+router.get('/:id/siguiendo', socialCtrl.siguiendo)
+router.post('/dispositivos', authMiddleware, limiterWrite, validate(dispositivoSchema), ctrl.registrarDispositivo)
+router.post('/:id/bloquear', authMiddleware, limiterWrite, validateParams(paramsIdSchema), socialCtrl.bloquear)
+router.delete('/:id/bloquear', authMiddleware, limiterWrite, validateParams(paramsIdSchema), socialCtrl.desbloquear)
 
 export default router

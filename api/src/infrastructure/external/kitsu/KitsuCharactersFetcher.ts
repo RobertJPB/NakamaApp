@@ -10,7 +10,7 @@ export class KitsuCharactersFetcher {
       // Acotar la búsqueda para evitar URLs gigantes y errores 414/400 de Kitsu en móvil
       busqueda = busqueda.slice(0, 80).trim()
       const cacheKey = `personajes_${busqueda.toLowerCase()}`
-      const cached = responseCache.get(cacheKey)
+      const cached = await responseCache.get(cacheKey)
       if (cached !== undefined) {
         return cached as import('../../../application/types/KitsuTypes').PersonajeAnimeType[]
       }

@@ -5,6 +5,7 @@ export interface IResenaRepository {
   findByUsuarioYAnime(usuarioId: string, animeId: string): Promise<Resena | null>
   findByAnime(animeId: string, page: number, limit: number): Promise<ResenaFeedDTO[]>
   findByUsuario(usuarioId: string, page: number, limit: number): Promise<Resena[]>
+  create(data: Partial<Resena>): Promise<Resena>
   upsert(data: Partial<Resena>): Promise<Resena>
   delete(id: string, usuarioId: string): Promise<void>
   toggleLike(usuarioId: string, resenaId: string): Promise<{ accion: 'liked' | 'unliked' }>

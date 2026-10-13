@@ -7,12 +7,13 @@ import {
   UsuarioBloqueadoResumen,
 } from '../../domain/repositories/IUsuarioRepository'
 import { Usuario } from '../../domain/entities/Usuario'
-import { SocketServer } from '../websocket/SocketServer'
+import { IEventBus } from '../../domain/events/IEventBus'
 import { DomainError } from '../../domain/errors/DomainError'
 
 import { Usuario as PrismaUsuario } from '@prisma/client'
 
 export class PrismaUsuarioRepository implements IUsuarioRepository {
+  constructor(private readonly eventBus?: IEventBus) {}
   private mapear(raw: PrismaUsuario & Record<string, unknown>): Usuario {
     const r = raw
     return {
@@ -131,21 +132,13 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       data: { seguidorId, seguidoId, estado },
     })
 
-    if (estado === 'aceptado') {
-      const noti = await prisma.notificacion.create({
-        data: {
-          usuarioId: seguidoId,
-          tipo: 'nuevo_seguidor',
-          actorId: seguidorId,
-          mensaje: 'Ha comenzado a seguirte',
-        },
-        include: { actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } } },
+    if (estado === 'aceptado' && this.eventBus) {
+      this.eventBus.publish({
+        eventName: 'usuario.seguido',
+        occurredOn: new Date(),
+        seguidoId,
+        seguidorId,
       })
-      try {
-        SocketServer.getInstance().emitToUser(seguidoId, 'nueva_notificacion', noti)
-      } catch {
-        /* ignorar */
-      }
     }
 
     return { accion: estado === 'pendiente' ? ('pendiente' as const) : ('seguido' as const) }

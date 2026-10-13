@@ -23,7 +23,7 @@ export class KitsuAnimeDiscoverFetcher {
     const limit = perPage
     const offset = (pagina - 1) * limit
     const cacheKey = `populares_${pagina}_${perPage}_${genre || 'all'}_${seasonYear || 'all'}_${tipo || 'all'}_${demografia || 'all'}_${temporada || 'all'}`
-    const cached = responseCache.get(cacheKey)
+    const cached = await responseCache.get(cacheKey)
     if (cached !== undefined)
       return cached as Partial<import('../../../domain/entities/Anime').Anime>[]
 
@@ -59,7 +59,7 @@ export class KitsuAnimeDiscoverFetcher {
     const limit = perPage
     const offset = (pagina - 1) * limit
     const cacheKey = `emision_${pagina}_${perPage}`
-    const cached = responseCache.get(cacheKey)
+    const cached = await responseCache.get(cacheKey)
     if (cached !== undefined)
       return cached as Partial<import('../../../domain/entities/Anime').Anime>[]
 
@@ -80,7 +80,7 @@ export class KitsuAnimeDiscoverFetcher {
   }) {
     const { genre, seasonYear, tipo, demografia, temporada } = params
     const cacheKey = `pool_${genre || 'all'}_${seasonYear || 'all'}_${tipo || 'all'}_${demografia || 'all'}_${temporada || 'all'}`
-    const cached = responseCache.get(cacheKey)
+    const cached = await responseCache.get(cacheKey)
     if (cached !== undefined)
       return cached as Partial<import('../../../domain/entities/Anime').Anime>[]
 
