@@ -1,17 +1,25 @@
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import {
+  IUsuarioCrudRepository,
+  IUsuarioPerfilRepository,
+} from '../../../domain/repositories/IUsuarioRepository'
 import { ISuscripcionRepository } from '../../../domain/repositories/ISuscripcionRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { IStripeService } from '../../../domain/services/IStripeService'
 import { IAuthService } from '../../../domain/services/IAuthService'
-import { logger } from '../../../utils/logger'
+import { ILogger, NoopLogger } from '../../ports/ILogger'
 
 export class EliminarCuenta {
+  private readonly logger: ILogger
+
   constructor(
-    private readonly usuarioRepo: IUsuarioRepository,
+    private readonly usuarioRepo: IUsuarioCrudRepository & IUsuarioPerfilRepository,
     private readonly suscripcionRepo: ISuscripcionRepository,
     private readonly stripeService: IStripeService,
-    private readonly authService: IAuthService
-  ) {}
+    private readonly authService: IAuthService,
+    logger?: ILogger
+  ) {
+    this.logger = logger || new NoopLogger()
+  }
 
   async execute(usuarioId: string): Promise<void> {
     const usuario = await this.usuarioRepo.findByIdRaw(usuarioId)
@@ -34,7 +42,7 @@ export class EliminarCuenta {
     try {
       await this.usuarioRepo.delete(usuarioId)
     } catch (err) {
-      logger.error(
+      this.logger.error(
         { err, usuarioId },
         '[EliminarCuenta] CRÍTICO: usuario borrado de Auth pero falló el borrado en BD. Reintentar la eliminación.'
       )

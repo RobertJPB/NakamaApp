@@ -1,10 +1,10 @@
 import { INotificacionRepository } from '../../../domain/repositories/INotificacionRepository'
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import { IUsuarioBloqueosRepository } from '../../../domain/repositories/IUsuarioRepository'
 
 export class ListarNotificaciones {
   constructor(
     private readonly notificacionRepo: INotificacionRepository,
-    private readonly usuarioRepo?: IUsuarioRepository
+    private readonly usuarioRepo?: IUsuarioBloqueosRepository
   ) {}
 
   async execute(usuarioId: string, blockedIds?: string[]) {

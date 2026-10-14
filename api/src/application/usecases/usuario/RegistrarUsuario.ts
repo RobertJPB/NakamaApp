@@ -1,4 +1,4 @@
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import { IUsuarioCrudRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { Username } from '../../../domain/value-objects/Username'
 import { DomainError } from '../../../domain/errors/DomainError'
 
@@ -10,7 +10,7 @@ export interface RegistrarUsuarioDTO {
 }
 
 export class RegistrarUsuario {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(private readonly usuarioRepo: IUsuarioCrudRepository) {}
 
   async execute(dto: RegistrarUsuarioDTO) {
     const username = new Username(dto.username)

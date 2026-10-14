@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { logger } from '../../../utils/logger'
+import { ILogger, NoopLogger } from '../../ports/ILogger'
 import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
 
 const JikanResponseSchema = z
@@ -10,7 +10,14 @@ const JikanResponseSchema = z
   .passthrough()
 
 export class JikanSyncService {
-  constructor(private animeRepo?: IAnimeRepository) {}
+  private readonly logger: ILogger
+
+  constructor(
+    private animeRepo?: IAnimeRepository,
+    logger?: ILogger
+  ) {
+    this.logger = logger || new NoopLogger()
+  }
 
   /**
    * Sincroniza los animes actualmente en emisión (Temporada Actual) desde Jikan API.
@@ -22,7 +29,7 @@ export class JikanSyncService {
     if (!activeRepo) {
       throw new Error('[JikanSyncService] IAnimeRepository de datos no provisto')
     }
-    logger.info('[JikanSyncService] Iniciando sincronización de temporada actual...')
+    this.logger.info('[JikanSyncService] Iniciando sincronización de temporada actual...')
 
     let page = 1
     let hasNextPage = true
@@ -34,7 +41,7 @@ export class JikanSyncService {
         // Pausar 1 segundo entre peticiones para respetar rate limit de Jikan (3 requests / seg)
         await new Promise((r) => setTimeout(r, 1000))
 
-        logger.info(`[JikanSyncService] Fetching página ${page}...`)
+        this.logger.info(`[JikanSyncService] Fetching página ${page}...`)
         const res = await fetch(`https://api.jikan.moe/v4/seasons/now?page=${page}`)
 
         if (!res.ok) {
@@ -44,7 +51,7 @@ export class JikanSyncService {
         const json = await res.json()
         const parsed = JikanResponseSchema.safeParse(json)
         if (!parsed.success) {
-          console.warn(`Zod parse error in JikanResponseSchema`)
+          this.logger.warn(`Zod parse error in JikanResponseSchema`)
           return { agregados: 0, actualizados: 0 }
         }
         const data = parsed.data
@@ -62,7 +69,6 @@ export class JikanSyncService {
           const sinopsis = item.synopsis || null
           const estadoEmision = item.status || 'Currently Airing'
           const episodios = item.episodes || null
-          const _duracionMin = parseInt(item.duration?.split(' ')[0]) || null
           const temporada = item.season || null
           const anio = item.year || null
           const tipo = item.type || 'TV'
@@ -89,12 +95,12 @@ export class JikanSyncService {
         page++
       }
 
-      logger.info(
+      this.logger.info(
         `[JikanSyncService] Sincronización completada. Agregados: ${agregados}, Actualizados: ${actualizados}`
       )
       return { agregados, actualizados }
     } catch (error) {
-      logger.error({ err: error }, '[JikanSyncService] Error crítico durante la sincronización:')
+      this.logger.error({ err: error }, '[JikanSyncService] Error crítico durante la sincronización:')
       throw error
     }
   }

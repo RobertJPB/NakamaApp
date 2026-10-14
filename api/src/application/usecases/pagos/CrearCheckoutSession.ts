@@ -1,10 +1,10 @@
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import { IUsuarioCrudRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { IStripeService } from '../../../domain/services/IStripeService'
 import { DomainError } from '../../../domain/errors/DomainError'
 
 export class CrearCheckoutSession {
   constructor(
-    private readonly usuarioRepo: IUsuarioRepository,
+    private readonly usuarioRepo: IUsuarioCrudRepository,
     private readonly stripeService: IStripeService
   ) {}
 

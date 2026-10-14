@@ -1,4 +1,8 @@
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import {
+  IUsuarioBloqueosRepository,
+  IUsuarioCrudRepository,
+  IUsuarioSocialRepository,
+} from '../../../domain/repositories/IUsuarioRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { IEventBus } from '../../../domain/events/IEventBus'
 
@@ -9,7 +13,9 @@ export interface ToggleSeguirDTO {
 
 export class ToggleSeguir {
   constructor(
-    private readonly usuarioRepo: IUsuarioRepository,
+    private readonly usuarioRepo: IUsuarioCrudRepository &
+      IUsuarioBloqueosRepository &
+      IUsuarioSocialRepository,
     private readonly eventBus: IEventBus
   ) {}
 

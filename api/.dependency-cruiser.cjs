@@ -34,6 +34,17 @@ module.exports = {
       }
     },
     {
+      name: 'domain-and-app-must-not-depend-on-logger',
+      severity: 'error',
+      comment: 'Domain y Application no deben importar loggers concretos de config o utils (deben usar el puerto ILogger).',
+      from: {
+        path: '^src/(domain|application)'
+      },
+      to: {
+        path: '^src/(config/logger|utils/logger)'
+      }
+    },
+    {
       name: 'app-must-not-depend-on-infra',
       severity: 'error',
       comment: 'La capa Application solo coordina. No debe importar detalles de Infrastructure ni Presentation.',

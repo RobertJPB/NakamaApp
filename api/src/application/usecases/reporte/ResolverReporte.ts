@@ -2,7 +2,7 @@ import { IUseCase } from '../../interfaces/IUseCase'
 import { IReporteRepository } from '../../../domain/repositories/IReporteRepository'
 import { Reporte } from '../../../domain/entities/Reporte'
 import { DomainError } from '../../../domain/errors/DomainError'
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import { IUsuarioCrudRepository } from '../../../domain/repositories/IUsuarioRepository'
 
 export interface ResolverReporteDTO {
   adminId: string
@@ -14,7 +14,7 @@ export interface ResolverReporteDTO {
 export class ResolverReporte implements IUseCase<ResolverReporteDTO, Reporte> {
   constructor(
     private readonly reporteRepo: IReporteRepository,
-    private readonly usuarioRepo: IUsuarioRepository
+    private readonly usuarioRepo: IUsuarioCrudRepository
   ) {}
 
   async execute(input: ResolverReporteDTO) {

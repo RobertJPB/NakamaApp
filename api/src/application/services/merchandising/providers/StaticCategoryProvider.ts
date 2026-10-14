@@ -1,11 +1,17 @@
-import { logger } from '../../../../utils/logger'
+import { ILogger, NoopLogger } from '../../../ports/ILogger'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 import { IMerchandisingRepository } from '../../../../domain/repositories/IMerchandisingRepository'
 
 export class StaticCategoryProvider implements MerchandisingProvider {
   readonly name = 'Nakama Shop'
+  private readonly logger: ILogger
 
-  constructor(private merchandisingRepo?: IMerchandisingRepository) {}
+  constructor(
+    private merchandisingRepo?: IMerchandisingRepository,
+    logger?: ILogger
+  ) {
+    this.logger = logger || new NoopLogger()
+  }
 
   async searchProducts(
     query: string,
@@ -46,7 +52,7 @@ export class StaticCategoryProvider implements MerchandisingProvider {
         categoria: item.categoria as any,
       }))
     } catch (error) {
-      logger.error({ err: error }, '[StaticCategoryProvider] DB fetch error:')
+      this.logger.error({ err: error }, '[StaticCategoryProvider] DB fetch error:')
       return []
     }
   }

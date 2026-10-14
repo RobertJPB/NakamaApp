@@ -43,16 +43,7 @@ async function gracefulShutdown(signal: string) {
   forceExitTimeout.unref()
 
   try {
-    // 1. Dejar de aceptar nuevas conexiones HTTP
-    await new Promise<void>((resolve) => {
-      httpServer.close((err) => {
-        if (err) logger.error({ err }, '[Shutdown] Error cerrando httpServer')
-        else logger.info('[Shutdown] Servidor HTTP cerrado correctamente')
-        resolve()
-      })
-    })
-
-    // 2. Cerrar WebSockets
+    // 1. Cerrar WebSockets primero para desconectar clientes y liberar sockets
     try {
       const io = SocketServer.getInstance().getIO()
       io.close()
@@ -61,7 +52,21 @@ async function gracefulShutdown(signal: string) {
       // SocketServer podría no estar inicializado
     }
 
-    // 3. Desconectar Prisma
+    // 2. Cerrar conexiones HTTP inactivas (keep-alive)
+    if (typeof httpServer.closeIdleConnections === 'function') {
+      httpServer.closeIdleConnections()
+    }
+
+    // 3. Dejar de aceptar nuevas conexiones HTTP y esperar a que las pendientes finalicen
+    await new Promise<void>((resolve) => {
+      httpServer.close((err) => {
+        if (err) logger.error({ err }, '[Shutdown] Error cerrando httpServer')
+        else logger.info('[Shutdown] Servidor HTTP cerrado correctamente')
+        resolve()
+      })
+    })
+
+    // 4. Desconectar Prisma
     try {
       await prisma.$disconnect()
       logger.info('[Shutdown] Prisma desconectado')
@@ -69,7 +74,7 @@ async function gracefulShutdown(signal: string) {
       logger.error({ err }, '[Shutdown] Error desconectando Prisma')
     }
 
-    // 4. Desconectar Redis
+    // 5. Desconectar Redis
     try {
       const redis = getSharedRedisClient()
       if (redis && redis.status !== 'end') {

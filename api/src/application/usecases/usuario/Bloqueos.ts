@@ -1,8 +1,13 @@
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import {
+  IUsuarioBloqueosRepository,
+  IUsuarioCrudRepository,
+} from '../../../domain/repositories/IUsuarioRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
 
 export class BloquearUsuario {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(
+    private readonly usuarioRepo: IUsuarioCrudRepository & IUsuarioBloqueosRepository
+  ) {}
 
   async execute(bloqueadorId: string, bloqueadoId: string): Promise<void> {
     if (bloqueadorId === bloqueadoId) {
@@ -16,7 +21,7 @@ export class BloquearUsuario {
 }
 
 export class DesbloquearUsuario {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(private readonly usuarioRepo: IUsuarioBloqueosRepository) {}
 
   async execute(bloqueadorId: string, bloqueadoId: string): Promise<void> {
     await this.usuarioRepo.desbloquearUsuario(bloqueadorId, bloqueadoId)
@@ -24,7 +29,7 @@ export class DesbloquearUsuario {
 }
 
 export class ListarBloqueados {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(private readonly usuarioRepo: IUsuarioBloqueosRepository) {}
 
   /** Usuarios que `usuarioId` ha bloqueado (solo esa dirección). */
   async execute(usuarioId: string) {
@@ -34,7 +39,7 @@ export class ListarBloqueados {
 
 /** Comprueba si hay bloqueo en cualquier dirección entre dos usuarios. */
 export class ComprobarBloqueo {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(private readonly usuarioRepo: IUsuarioBloqueosRepository) {}
 
   async execute(a: string, b: string): Promise<boolean> {
     if (a === b) return false

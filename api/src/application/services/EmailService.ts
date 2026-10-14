@@ -1,4 +1,4 @@
-import { logger } from '../../utils/logger'
+import { ILogger, NoopLogger } from '../ports/ILogger'
 import nodemailer from 'nodemailer'
 
 // Configuración genérica SMTP.
@@ -13,6 +13,12 @@ const transporter = nodemailer.createTransport({
 })
 
 export class EmailService {
+  private readonly logger: ILogger
+
+  constructor(logger?: ILogger) {
+    this.logger = logger || new NoopLogger()
+  }
+
   /**
    * Envía un correo electrónico general.
    */
@@ -24,9 +30,9 @@ export class EmailService {
         subject,
         html,
       })
-      logger.info(`[EmailService] Correo enviado a ${to}: ${info.messageId}`)
+      this.logger.info(`[EmailService] Correo enviado a ${to}: ${info.messageId}`)
     } catch (error) {
-      logger.error({ err: error }, `[EmailService] Error enviando correo a ${to}:`)
+      this.logger.error({ err: error }, `[EmailService] Error enviando correo a ${to}:`)
     }
   }
 

@@ -1,8 +1,13 @@
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import {
+  IUsuarioCrudRepository,
+  IUsuarioDispositivoRepository,
+  IUsuarioPerfilRepository,
+  IUsuarioSocialRepository,
+} from '../../../domain/repositories/IUsuarioRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
 
 export class ObtenerUsuarioActual {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(private readonly usuarioRepo: IUsuarioPerfilRepository) {}
 
   async execute(userId: string) {
     const usuario = await this.usuarioRepo.findByIdRaw(userId)
@@ -12,7 +17,9 @@ export class ObtenerUsuarioActual {
 }
 
 export class ObtenerPerfilUsuario {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(
+    private readonly usuarioRepo: IUsuarioPerfilRepository & IUsuarioSocialRepository
+  ) {}
 
   async execute(username: string) {
     const usuario = await this.usuarioRepo.findPerfilPorUsername(username)
@@ -26,7 +33,7 @@ export class ObtenerPerfilUsuario {
 }
 
 export class ListarSeguidores {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(private readonly usuarioRepo: IUsuarioSocialRepository) {}
 
   async execute(usuarioId: string) {
     const seguidores = await this.usuarioRepo.findSeguidores(usuarioId)
@@ -35,7 +42,7 @@ export class ListarSeguidores {
 }
 
 export class ListarSiguiendo {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(private readonly usuarioRepo: IUsuarioSocialRepository) {}
 
   async execute(usuarioId: string) {
     const siguiendo = await this.usuarioRepo.findSiguiendo(usuarioId)
@@ -44,7 +51,7 @@ export class ListarSiguiendo {
 }
 
 export class BuscarUsuarios {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(private readonly usuarioRepo: IUsuarioCrudRepository) {}
 
   async execute(q: string) {
     if (!q || q.trim().length < 2) return []
@@ -53,7 +60,7 @@ export class BuscarUsuarios {
 }
 
 export class ObtenerUsuariosSugeridos {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(private readonly usuarioRepo: IUsuarioSocialRepository) {}
 
   async execute(currentUserId?: string, all = false) {
     const excludedIds: string[] = []
@@ -68,7 +75,9 @@ export class ObtenerUsuariosSugeridos {
 }
 
 export class ObtenerActividadUsuario {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(
+    private readonly usuarioRepo: IUsuarioCrudRepository & IUsuarioPerfilRepository
+  ) {}
 
   async execute(username: string, viewerId?: string, cursor?: string | null, limit = 20) {
     const usuario = await this.usuarioRepo.findByUsername(username)
@@ -164,7 +173,7 @@ export class ObtenerActividadUsuario {
 }
 
 export class RegistrarDispositivoUsuario {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(private readonly usuarioRepo: IUsuarioDispositivoRepository) {}
 
   async execute(userId: string, fcmToken: string, plataforma?: string, modelo?: string) {
     return this.usuarioRepo.upsertDispositivo(userId, fcmToken, plataforma, modelo)

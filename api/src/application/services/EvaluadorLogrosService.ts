@@ -1,12 +1,18 @@
-import { logger } from '../../utils/logger'
+import { ILogger, NoopLogger } from '../ports/ILogger'
 import { LogrosUseCases } from '../usecases/logros/LogrosUseCases'
+
 export type NotificationEmitter = (userId: string, event: string, data: unknown) => void
 
 export class EvaluadorLogrosService {
+  private readonly logger: ILogger
+
   constructor(
     private readonly logrosUseCases: LogrosUseCases,
-    private readonly notificationEmitter?: NotificationEmitter | (() => any)
-  ) {}
+    private readonly notificationEmitter?: NotificationEmitter | (() => any),
+    logger?: ILogger
+  ) {
+    this.logger = logger || new NoopLogger()
+  }
 
   private emitEvent(userId: string, event: string, data: unknown): void {
     if (!this.notificationEmitter) return
@@ -30,7 +36,7 @@ export class EvaluadorLogrosService {
   async evaluarLogros(usuarioId: string, customUseCases?: LogrosUseCases) {
     const activeUseCases = customUseCases || this.logrosUseCases
     if (!activeUseCases) {
-      logger.warn(`[EvaluadorLogros] LogrosUseCases no provisto para el usuario ${usuarioId}`)
+      this.logger.warn(`[EvaluadorLogros] LogrosUseCases no provisto para el usuario ${usuarioId}`)
       return
     }
     try {
@@ -38,7 +44,9 @@ export class EvaluadorLogrosService {
       const logrosUsuario = await activeUseCases.obtenerLogrosUsuario(usuarioId)
 
       const logrosDesbloqueadosIds = new Set(
-        logrosUsuario.filter((lu: { desbloqueado?: boolean; id: string }) => lu.desbloqueado).map((lu: { id: string }) => lu.id)
+        logrosUsuario
+          .filter((lu: { desbloqueado?: boolean; id: string }) => lu.desbloqueado)
+          .map((lu: { id: string }) => lu.id)
       )
 
       for (const logro of todosLosLogros) {
@@ -58,7 +66,7 @@ export class EvaluadorLogrosService {
         }
       }
     } catch (error) {
-      logger.error(
+      this.logger.error(
         { err: error },
         `[EvaluadorLogros] Error al evaluar logros para el usuario ${usuarioId}:`
       )

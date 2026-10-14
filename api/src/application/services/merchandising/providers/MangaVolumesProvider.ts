@@ -1,4 +1,4 @@
-import { logger } from '../../../../utils/logger'
+import { ILogger, NoopLogger } from '../../../ports/ILogger'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 
 /**
@@ -17,6 +17,11 @@ import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvid
  */
 export class MangaVolumesProvider implements MerchandisingProvider {
   readonly name = 'Amazon'
+  private readonly logger: ILogger
+
+  constructor(logger?: ILogger) {
+    this.logger = logger || new NoopLogger()
+  }
 
   /** Resultados por idioma que pedimos a Open Library */
   private readonly OL_FETCH_LIMIT = 30
@@ -37,7 +42,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         this.fetchFromOpenLibrary(animeTitle, 'spa'),
       ])
 
-      logger.info(`[MangaVolumesProvider] Raw results → EN: ${docsEn.length}, ES: ${docsEs.length}`)
+      this.logger.info(`[MangaVolumesProvider] Raw results → EN: ${docsEn.length}, ES: ${docsEs.length}`)
 
       // ── 2. Filtrar por relevancia — excluir ruido ──
       const titleLower = animeTitle.toLowerCase()
@@ -174,10 +179,10 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         })
       }
 
-      logger.info(`[MangaVolumesProvider] Final: ${items.length} volumes for "${animeTitle}"`)
+      this.logger.info(`[MangaVolumesProvider] Final: ${items.length} volumes for "${animeTitle}"`)
       return items
     } catch (error) {
-      logger.error({ err: error }, `[MangaVolumesProvider] Error for "${animeTitle}":`)
+      this.logger.error({ err: error }, `[MangaVolumesProvider] Error for "${animeTitle}":`)
       return []
     }
   }

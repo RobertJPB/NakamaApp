@@ -2,13 +2,13 @@ import {
   IEstadisticasRepository,
   EstadisticasUsuario,
 } from '../../../domain/repositories/IEstadisticasRepository'
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import { IUsuarioCrudRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
 
 export class ObtenerEstadisticasUsuario {
   constructor(
     private estadisticasRepo: IEstadisticasRepository,
-    private usuarioRepo: IUsuarioRepository
+    private usuarioRepo: IUsuarioCrudRepository
   ) {}
 
   async ejecutar(username: string, periodo?: string): Promise<EstadisticasUsuario> {

@@ -1,4 +1,7 @@
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import {
+  IUsuarioBloqueosRepository,
+  IUsuarioCrudRepository,
+} from '../../../domain/repositories/IUsuarioRepository'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { IFeedCache } from '../../../domain/cache/IFeedCache'
 import { DomainError } from '../../../domain/errors/DomainError'
@@ -11,7 +14,7 @@ export interface ObtenerFeedDTO {
 
 export class ObtenerFeed {
   constructor(
-    private readonly usuarioRepo: IUsuarioRepository,
+    private readonly usuarioRepo: IUsuarioCrudRepository & IUsuarioBloqueosRepository,
     private readonly resenaRepo: IResenaRepository,
     private readonly feedCache: IFeedCache
   ) {}

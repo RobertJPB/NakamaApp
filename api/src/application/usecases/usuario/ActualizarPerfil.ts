@@ -1,5 +1,5 @@
 import { IUseCase } from '../../interfaces/IUseCase'
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import { IUsuarioCrudRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { Usuario } from '../../../domain/entities/Usuario'
 import { DomainError } from '../../../domain/errors/DomainError'
 
@@ -24,7 +24,7 @@ export interface ActualizarPerfilDTO {
 }
 
 export class ActualizarPerfil implements IUseCase<ActualizarPerfilDTO, Usuario> {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(private readonly usuarioRepo: IUsuarioCrudRepository) {}
 
   async execute(input: ActualizarPerfilDTO) {
     const usuario = await this.usuarioRepo.findById(input.usuarioId)

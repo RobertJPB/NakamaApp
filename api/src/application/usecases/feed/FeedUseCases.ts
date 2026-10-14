@@ -1,5 +1,5 @@
 import { IFeedRepository } from '../../../domain/repositories/IFeedRepository'
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import { IUsuarioBloqueosRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { IFeedCache } from '../../../domain/cache/IFeedCache'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { IEventBus } from '../../../domain/events/IEventBus'
@@ -66,7 +66,7 @@ export class ToggleLikePublicacion {
 export class ObtenerComentarios {
   constructor(
     private readonly feedRepo: IFeedRepository,
-    private readonly usuarioRepo?: IUsuarioRepository
+    private readonly usuarioRepo?: IUsuarioBloqueosRepository
   ) {}
   async execute(tipo: string, id: string, usuarioIdOrBlocked?: string | string[]) {
     let blockedIds: string[] = []
@@ -119,7 +119,7 @@ export class EliminarComentario {
 export class ObtenerComentariosPaginados {
   constructor(
     private readonly feedRepo: IFeedRepository,
-    private readonly usuarioRepo?: IUsuarioRepository
+    private readonly usuarioRepo?: IUsuarioBloqueosRepository
   ) {}
   async execute(
     tipo: string,

@@ -20,17 +20,5 @@
   ],
   "devDependencies": {
     "@playwright/test": "^1.63.0"
-  },
-  "overrides": {
-    "proxy-addr": "^2.0.8",
-    "axios": "^1.20.0",
-    "brace-expansion": "^2.1.5",
-    "browserslist": "^4.28.7"
-  },
-  "resolutions": {
-    "proxy-addr": "^2.0.8",
-    "axios": "^1.20.0",
-    "brace-expansion": "^2.1.5",
-    "browserslist": "^4.28.7"
   }
 }

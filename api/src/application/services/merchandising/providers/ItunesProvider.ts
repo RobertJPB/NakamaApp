@@ -1,8 +1,13 @@
-import { logger } from '../../../../utils/logger'
+import { ILogger, NoopLogger } from '../../../ports/ILogger'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 
 export class ItunesProvider implements MerchandisingProvider {
   readonly name = 'Apple Music (OST)'
+  private readonly logger: ILogger
+
+  constructor(logger?: ILogger) {
+    this.logger = logger || new NoopLogger()
+  }
 
   async searchProducts(
     query: string,
@@ -63,7 +68,7 @@ export class ItunesProvider implements MerchandisingProvider {
 
       return items
     } catch (error) {
-      logger.error({ err: error }, `[ItunesProvider] Error searching for ${query}:`)
+      this.logger.error({ err: error }, `[ItunesProvider] Error searching for ${query}:`)
       return []
     }
   }

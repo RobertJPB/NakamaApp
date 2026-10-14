@@ -22,13 +22,16 @@ import {
   RegistrarDispositivoUsuario,
 } from '../../../application/usecases/usuario/UsuarioQueryUseCases'
 
+import { appLogger } from '../../logging/PinoLoggerAdapter'
+
 export const registrarUsuario = new RegistrarUsuario(usuarioRepo)
 export const actualizarPerfil = new ActualizarPerfil(usuarioRepo)
 export const eliminarCuenta = new EliminarCuenta(
   usuarioRepo,
   suscripcionRepo,
   stripeService,
-  supabaseAuthService
+  supabaseAuthService,
+  appLogger
 )
 export const toggleSeguir = new ToggleSeguir(usuarioRepo, eventBus)
 export const bloquearUsuario = new BloquearUsuario(usuarioRepo)

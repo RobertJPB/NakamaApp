@@ -1,12 +1,18 @@
-import { IComunidadRepository } from '../../../domain/repositories/IComunidadRepository'
-import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
+import {
+  IComunidadCrudRepository,
+  IComunidadEncuestasRepository,
+  IComunidadMembresiaRepository,
+  IComunidadPublicacionesRepository,
+  IComunidadSolicitudesRepository,
+} from '../../../domain/repositories/IComunidadRepository'
+import { IUsuarioBloqueosRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { TipoComunidad } from '../../../domain/entities/Comunidad'
 
 // ─── Comunidad CRUD ──────────────────────────────────────────────────────────
 
 export class CrearComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(private readonly comunidadRepo: IComunidadCrudRepository) {}
 
   async execute(data: {
     nombre: string
@@ -26,7 +32,9 @@ export class CrearComunidad {
 }
 
 export class EditarComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(
+    private readonly comunidadRepo: IComunidadCrudRepository & IComunidadMembresiaRepository
+  ) {}
 
   async execute(
     comunidadId: string,
@@ -56,7 +64,7 @@ export class EditarComunidad {
 }
 
 export class EliminarComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(private readonly comunidadRepo: IComunidadCrudRepository) {}
 
   async execute(comunidadId: string, usuarioId: string) {
     const comunidad = await this.comunidadRepo.findById(comunidadId)
@@ -73,7 +81,11 @@ export class EliminarComunidad {
 // ─── Membresía ───────────────────────────────────────────────────────────────
 
 export class UnirseComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(
+    private readonly comunidadRepo: IComunidadCrudRepository &
+      IComunidadMembresiaRepository &
+      IComunidadSolicitudesRepository
+  ) {}
 
   async execute(usuarioId: string, comunidadId: string, conInvitacion = false) {
     const isBanned = await this.comunidadRepo.isBanned(usuarioId, comunidadId)
@@ -96,7 +108,9 @@ export class UnirseComunidad {
 }
 
 export class SalirComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(
+    private readonly comunidadRepo: IComunidadCrudRepository & IComunidadMembresiaRepository
+  ) {}
 
   async execute(usuarioId: string, comunidadId: string) {
     const comunidad = await this.comunidadRepo.findById(comunidadId)
@@ -114,7 +128,9 @@ export class SalirComunidad {
 }
 
 export class ExpulsarMiembro {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(
+    private readonly comunidadRepo: IComunidadCrudRepository & IComunidadMembresiaRepository
+  ) {}
 
   async execute(comunidadId: string, objetivoId: string, adminId: string, banear = false) {
     if (adminId === objetivoId) throw new DomainError('No puedes expulsarte a ti mismo', 400)
@@ -141,7 +157,9 @@ export class ExpulsarMiembro {
 }
 
 export class CambiarRolMiembro {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(
+    private readonly comunidadRepo: IComunidadCrudRepository & IComunidadMembresiaRepository
+  ) {}
 
   async execute(comunidadId: string, objetivoId: string, adminId: string, rol: string) {
     if (!['admin', 'moderador', 'miembro'].includes(rol)) throw new DomainError('Rol inválido', 400)
@@ -165,7 +183,9 @@ export class CambiarRolMiembro {
 // ─── Solicitudes ─────────────────────────────────────────────────────────────
 
 export class ListarSolicitudes {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(
+    private readonly comunidadRepo: IComunidadMembresiaRepository & IComunidadSolicitudesRepository
+  ) {}
 
   async execute(comunidadId: string, usuarioId: string) {
     const rol = await this.comunidadRepo.obtenerRolMiembro(usuarioId, comunidadId)
@@ -177,7 +197,9 @@ export class ListarSolicitudes {
 }
 
 export class ResponderSolicitud {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(
+    private readonly comunidadRepo: IComunidadMembresiaRepository & IComunidadSolicitudesRepository
+  ) {}
 
   async execute(solicitudId: string, adminId: string, aceptar: boolean) {
     const sol = await this.comunidadRepo.obtenerSolicitud(solicitudId)
@@ -203,7 +225,7 @@ export class ResponderSolicitud {
 // ─── Publicaciones ───────────────────────────────────────────────────────────
 
 export class BuscarComunidades {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(private readonly comunidadRepo: IComunidadCrudRepository) {}
   async execute(q: string) {
     return this.comunidadRepo.buscar(q)
   }
@@ -211,8 +233,8 @@ export class BuscarComunidades {
 
 export class ListarPublicacionesComunidadDirecto {
   constructor(
-    private readonly comunidadRepo: IComunidadRepository,
-    private readonly usuarioRepo: IUsuarioRepository
+    private readonly comunidadRepo: IComunidadPublicacionesRepository,
+    private readonly usuarioRepo: IUsuarioBloqueosRepository
   ) {}
 
   async execute(comunidadId: string, seccion?: string, page = 1, limit = 20, usuarioId?: string) {
@@ -229,7 +251,7 @@ export class ListarPublicacionesComunidadDirecto {
 }
 
 export class CrearPublicacionComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(private readonly comunidadRepo: IComunidadPublicacionesRepository) {}
 
   async execute(dto: {
     comunidadId: string
@@ -247,7 +269,9 @@ export class CrearPublicacionComunidad {
 }
 
 export class EliminarPublicacionComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(
+    private readonly comunidadRepo: IComunidadPublicacionesRepository & IComunidadMembresiaRepository
+  ) {}
 
   async execute(pubId: string, usuarioId: string) {
     const pub = await this.comunidadRepo.obtenerPublicacion(pubId)
@@ -265,7 +289,7 @@ export class EliminarPublicacionComunidad {
 }
 
 export class EditarPublicacionComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(private readonly comunidadRepo: IComunidadPublicacionesRepository) {}
 
   async execute(pubId: string, usuarioId: string, contenido: string) {
     if (!contenido?.trim()) throw new DomainError('El contenido no puede estar vacío', 400)
@@ -279,7 +303,7 @@ export class EditarPublicacionComunidad {
 }
 
 export class VotarEncuestaComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(private readonly comunidadRepo: IComunidadEncuestasRepository) {}
 
   async execute(opcionId: string, usuarioId: string) {
     const op = await this.comunidadRepo.obtenerOpcionEncuesta(opcionId)
@@ -294,14 +318,14 @@ export class VotarEncuestaComunidad {
 }
 
 export class ListarMiembrosComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(private readonly comunidadRepo: IComunidadMembresiaRepository) {}
   async execute(comunidadId: string) {
     return this.comunidadRepo.listarMiembros(comunidadId)
   }
 }
 
 export class ComentarPublicacionComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(private readonly comunidadRepo: IComunidadPublicacionesRepository) {}
 
   async execute(pubId: string, usuarioId: string, contenido: string) {
     if (!contenido?.trim()) throw new DomainError('Comentario vacío', 400)
@@ -314,7 +338,7 @@ export class ComentarPublicacionComunidad {
 }
 
 export class ListarComunidades {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(private readonly comunidadRepo: IComunidadCrudRepository) {}
 
   async execute(tipo?: string, page = 1, limit = 20) {
     return this.comunidadRepo.findMany(tipo, page, limit)
@@ -322,7 +346,7 @@ export class ListarComunidades {
 }
 
 export class ObtenerDetalleComunidad {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(private readonly comunidadRepo: IComunidadCrudRepository) {}
 
   async execute(id: string) {
     const comunidad = await this.comunidadRepo.findById(id)
@@ -332,7 +356,7 @@ export class ObtenerDetalleComunidad {
 }
 
 export class ObtenerEstadoMembresia {
-  constructor(private readonly comunidadRepo: IComunidadRepository) {}
+  constructor(private readonly comunidadRepo: IComunidadMembresiaRepository) {}
 
   async execute(usuarioId: string | undefined, comunidadId: string) {
     return this.comunidadRepo.obtenerEstadoMembresia(usuarioId, comunidadId)

@@ -1,4 +1,4 @@
-import { logger } from '../../../utils/logger'
+import { ILogger, NoopLogger } from '../../ports/ILogger'
 import { MerchandisingItem, MerchandisingProvider } from './MerchandisingProvider'
 import { ItunesProvider } from './providers/ItunesProvider'
 import { StaticCategoryProvider } from './providers/StaticCategoryProvider'
@@ -7,13 +7,18 @@ import { IMerchandisingRepository } from '../../../domain/repositories/IMerchand
 
 export class MerchandisingScraperService {
   private providers: MerchandisingProvider[] = []
+  private readonly logger: ILogger
 
-  constructor(merchandisingRepo?: IMerchandisingRepository) {
+  constructor(
+    merchandisingRepo?: IMerchandisingRepository,
+    logger?: ILogger
+  ) {
+    this.logger = logger || new NoopLogger()
     // Registrar proveedor de categorías y Apple Music
-    this.providers.push(new StaticCategoryProvider(merchandisingRepo))
-    this.providers.push(new ItunesProvider())
+    this.providers.push(new StaticCategoryProvider(merchandisingRepo, this.logger))
+    this.providers.push(new ItunesProvider(this.logger))
     // Proveedor de volúmenes de manga automáticos (Open Library + Amazon links)
-    this.providers.push(new MangaVolumesProvider())
+    this.providers.push(new MangaVolumesProvider(this.logger))
   }
 
   /**
@@ -48,7 +53,7 @@ export class MerchandisingScraperService {
 
       return allResults
     } catch (error) {
-      logger.error({ err: error }, '[MerchandisingScraperService] Global search error:')
+      this.logger.error({ err: error }, '[MerchandisingScraperService] Global search error:')
       return []
     }
   }

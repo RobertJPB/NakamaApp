@@ -1,5 +1,6 @@
 import http from 'node:http'
 import https from 'node:https'
+import dns from 'node:dns'
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
 import { DomainError } from '../../domain/errors/DomainError'
@@ -104,6 +105,37 @@ function fetchSingleRequest(
   return new Promise((resolve, reject) => {
     const client = urlValida.protocol === 'https:' ? https : http
 
+    // Validar IP resuelta en DNS ANTES de iniciar la conexión TCP (previene GET ciegos a IPs privadas)
+    const customLookup = ((
+      hostname: string,
+      options: unknown,
+      callback: (err: NodeJS.ErrnoException | null, address: string | dns.LookupAddress[], family?: number) => void
+    ) => {
+      dns.lookup(hostname, options as any, (err, address, family) => {
+        if (err) return callback(err, address as any, family)
+
+        if (Array.isArray(address)) {
+          if (address.some((item) => esIpPrivada(item.address))) {
+            return callback(
+              Object.assign(new Error('La dirección IP resuelta es privada'), { code: 'EADDRNOTAVAIL' }),
+              address as any,
+              family
+            )
+          }
+        } else if (typeof address === 'string') {
+          if (esIpPrivada(address)) {
+            return callback(
+              Object.assign(new Error('La dirección IP resuelta es privada'), { code: 'EADDRNOTAVAIL' }),
+              address as any,
+              family
+            )
+          }
+        }
+
+        callback(null, address as any, family)
+      })
+    }) as unknown as typeof dns.lookup
+
     const req = client.get(
       urlValida.toString(),
       {
@@ -111,7 +143,8 @@ function fetchSingleRequest(
           'User-Agent': USER_AGENT,
           Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
         },
-        timeout: TIMEOUT_MS,
+        lookup: customLookup,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       },
       (res) => {
         const contentLength = Number(res.headers['content-length'] || '0')
@@ -146,7 +179,7 @@ function fetchSingleRequest(
       }
     )
 
-    // Prevenir DNS Rebinding validando la IP conectada directamente en el socket TCP
+    // Doble verificación: comprobar socket.remoteAddress al conectar por defensa en profundidad
     req.on('socket', (socket) => {
       socket.on('connect', () => {
         const remoteIp = socket.remoteAddress
@@ -156,14 +189,15 @@ function fetchSingleRequest(
       })
     })
 
-    req.on('timeout', () => {
-      req.destroy()
-      reject(new DomainError('Tiempo de espera agotado', 504))
-    })
-
-    req.on('error', (err) => {
+    req.on('error', (err: any) => {
       if (err instanceof DomainError) {
         return reject(err)
+      }
+      if (err?.name === 'AbortError' || err?.code === 'ABORT_ERR') {
+        return reject(new DomainError('Tiempo de espera agotado', 504))
+      }
+      if (err?.message?.includes('privada') || err?.code === 'EADDRNOTAVAIL') {
+        return reject(new DomainError('La URL apunta a una IP privada', 403))
       }
       reject(new DomainError('No se pudo cargar la imagen', 502))
     })

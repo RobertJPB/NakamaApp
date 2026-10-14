@@ -56,14 +56,15 @@ export const eliminarPlantilla = new EliminarPlantilla(plantillaRepo)
 
 import { MerchandisingScraperService } from '../../../application/services/merchandising/MerchandisingScraperService'
 import { MangaVolumesProvider } from '../../../application/services/merchandising/providers/MangaVolumesProvider'
+import { appLogger } from '../../logging/PinoLoggerAdapter'
 
 // Recordatorios
 export const obtenerRecordatoriosUsuario = new ObtenerRecordatoriosUsuario(recordatorioRepo)
 export const toggleRecordatorio = new ToggleRecordatorio(recordatorioRepo)
 
 // Merchandising
-const merchandisingScraperService = new MerchandisingScraperService()
-const mangaVolumesProvider = new MangaVolumesProvider()
+const merchandisingScraperService = new MerchandisingScraperService(undefined, appLogger)
+const mangaVolumesProvider = new MangaVolumesProvider(appLogger)
 
 export const buscarMerchandisingExterno = new BuscarMerchandisingExterno(merchandisingScraperService)
 export const listarMerchandisingTienda = new ListarMerchandisingTienda(

@@ -1,9 +1,14 @@
-import { logger } from '../../../../utils/logger'
+import { ILogger, NoopLogger } from '../../../ports/ILogger'
 import * as cheerio from 'cheerio'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 
 export class EbayProvider implements MerchandisingProvider {
   readonly name = 'eBay'
+  private readonly logger: ILogger
+
+  constructor(logger?: ILogger) {
+    this.logger = logger || new NoopLogger()
+  }
 
   async searchProducts(query: string, limit: number = 4): Promise<MerchandisingItem[]> {
     try {
@@ -69,7 +74,7 @@ export class EbayProvider implements MerchandisingProvider {
 
       return items
     } catch (error) {
-      logger.error({ err: error }, `[EbayProvider] Error searching for ${query}:`)
+      this.logger.error({ err: error }, `[EbayProvider] Error searching for ${query}:`)
       return []
     }
   }
