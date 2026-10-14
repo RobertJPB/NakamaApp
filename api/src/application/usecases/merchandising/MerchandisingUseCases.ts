@@ -1,7 +1,7 @@
 import { IMerchandisingRepository } from '../../../domain/repositories/IMerchandisingRepository'
 import { MerchandisingScraperService } from '../../services/merchandising/MerchandisingScraperService'
 import { MangaVolumesProvider } from '../../services/merchandising/providers/MangaVolumesProvider'
-import { logger } from '../../../config/logger'
+import { ILogger, NoopLogger } from '../../ports/ILogger'
 import { DomainError } from '../../../domain/errors/DomainError'
 
 export class BuscarMerchandisingExterno {
@@ -14,10 +14,15 @@ export class BuscarMerchandisingExterno {
 }
 
 export class ListarMerchandisingTienda {
+  private readonly logger: ILogger
+
   constructor(
     private readonly repo: IMerchandisingRepository,
-    private readonly mangaProvider: MangaVolumesProvider
-  ) {}
+    private readonly mangaProvider: MangaVolumesProvider,
+    logger?: ILogger
+  ) {
+    this.logger = logger || new NoopLogger()
+  }
 
   async execute(filters: {
     q?: string
@@ -40,7 +45,7 @@ export class ListarMerchandisingTienda {
 
     if (categoria === 'mangas' && items.length === 0) {
       const searchTerm = q || anime || 'manga'
-      logger.info(
+      this.logger.info(
         `[ListarMerchandisingTienda] Manga fallback → buscando "${searchTerm}" en Open Library`
       )
 
@@ -72,7 +77,7 @@ export class ListarMerchandisingTienda {
           total = inserted.length
         }
       } catch (fallbackErr) {
-        logger.error({ err: fallbackErr }, '[ListarMerchandisingTienda] Manga fallback error:')
+        this.logger.error({ err: fallbackErr }, '[ListarMerchandisingTienda] Manga fallback error:')
       }
     }
 

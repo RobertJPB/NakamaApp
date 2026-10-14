@@ -58,16 +58,18 @@ export interface OpcionEncuestaDTO {
   votos: number
 }
 
-export interface IComunidadRepository {
-  // ─── CRUD ──────────────────────────────────────────────────────────────────
+// ─── Interfaces Segregadas (ISP) ──────────────────────────────────────────
+
+export interface IComunidadCrudRepository {
   findById(id: string): Promise<Comunidad | null>
   findMany(tipo?: string, page?: number, limit?: number): Promise<Comunidad[]>
   create(data: Partial<Comunidad>): Promise<Comunidad>
   update(id: string, data: Partial<Comunidad>): Promise<Comunidad>
   delete(id: string): Promise<void>
   buscar(q: string): Promise<Comunidad[]>
+}
 
-  // ─── Membresía ─────────────────────────────────────────────────────────────
+export interface IComunidadMembresiaRepository {
   esMiembro(usuarioId: string, comunidadId: string): Promise<boolean>
   isBanned(usuarioId: string, comunidadId: string): Promise<boolean>
   obtenerRolMiembro(usuarioId: string, comunidadId: string): Promise<{ rol: string } | null>
@@ -82,14 +84,16 @@ export interface IComunidadRepository {
   /** @deprecated Use SalirComunidad use case instead */
   salir(usuarioId: string, comunidadId: string): Promise<void>
   listarMiembros(comunidadId: string): Promise<MiembroDTO[]>
+}
 
-  // ─── Solicitudes ───────────────────────────────────────────────────────────
+export interface IComunidadSolicitudesRepository {
   crearSolicitud(usuarioId: string, comunidadId: string): Promise<void>
   obtenerSolicitudes(comunidadId: string): Promise<SolicitudDTO[]>
   obtenerSolicitud(solicitudId: string): Promise<SolicitudDTO | null>
   actualizarSolicitud(solicitudId: string, estado: string): Promise<void>
+}
 
-  // ─── Publicaciones ─────────────────────────────────────────────────────────
+export interface IComunidadPublicacionesRepository {
   listarPublicaciones(
     comunidadId: string,
     seccion?: string,
@@ -103,9 +107,17 @@ export interface IComunidadRepository {
   eliminarPublicacionById(pubId: string): Promise<void>
   editarPublicacionById(pubId: string, contenido?: string | null): Promise<void>
   crearComentarioPub(pubId: string, usuarioId: string, contenido?: string | null): Promise<unknown>
+}
 
-  // ─── Encuestas ─────────────────────────────────────────────────────────────
+export interface IComunidadEncuestasRepository {
   obtenerOpcionEncuesta(opcionId: string): Promise<OpcionEncuestaDTO | null>
   haVotadoEncuesta(publicacionId: string, usuarioId: string): Promise<boolean>
   registrarVotoEncuesta(opcionId: string, usuarioId: string): Promise<void>
 }
+
+export interface IComunidadRepository
+  extends IComunidadCrudRepository,
+    IComunidadMembresiaRepository,
+    IComunidadSolicitudesRepository,
+    IComunidadPublicacionesRepository,
+    IComunidadEncuestasRepository {}

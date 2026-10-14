@@ -4,6 +4,7 @@ services:
     runtime: node
     rootDir: api
     buildCommand: npm install -g pnpm && pnpm install && pnpm prisma generate && pnpm build
+    preDeployCommand: pnpm exec prisma migrate deploy --schema=src/infrastructure/database/prisma/schema.prisma
     startCommand: node dist/server.js
     envVars:
       - key: NODE_ENV

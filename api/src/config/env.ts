@@ -44,6 +44,10 @@ const envSchema = z
       path: ['STRIPE_PRICE_ID'],
     }
   )
+  .refine((data) => data.NODE_ENV !== 'production' || !!data.CRON_SECRET, {
+    message: 'CRON_SECRET is required in production',
+    path: ['CRON_SECRET'],
+  })
 
 const _env = envSchema.safeParse(process.env)
 

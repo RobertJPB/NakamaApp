@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import { Router, Request, Response, NextFunction } from 'express'
 import { env } from '../../config/env'
 import { RecordatoriosJob } from '../../infrastructure/jobs/RecordatoriosJob'
@@ -12,12 +13,22 @@ const router = Router()
 const newsScraper = new NewsScraperService()
 
 export function cronAuth(req: Request, res: Response, next: NextFunction) {
-  const secret = env.CRON_SECRET || 'nakama-cron-secret-fallback'
+  const secret = env.CRON_SECRET
+  if (!secret) {
+    return res.status(401).json({ error: 'No autorizado para invocar cron' })
+  }
   const authHeader = req.headers.authorization
-  const headerSecret = req.headers['x-cron-secret']
+  const headerSecret = typeof req.headers['x-cron-secret'] === 'string' ? req.headers['x-cron-secret'] : undefined
   const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : headerSecret
 
-  if (!token || token !== secret) {
+  if (!token) {
+    return res.status(401).json({ error: 'No autorizado para invocar cron' })
+  }
+
+  const tokenBuf = Buffer.from(token)
+  const secretBuf = Buffer.from(secret)
+
+  if (tokenBuf.length !== secretBuf.length || !crypto.timingSafeEqual(tokenBuf, secretBuf)) {
     return res.status(401).json({ error: 'No autorizado para invocar cron' })
   }
   next()

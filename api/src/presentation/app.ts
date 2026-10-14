@@ -117,16 +117,17 @@ app.get('/health', async (_req, res) => {
         await client.ping()
         health.redis = 'connected'
       } else {
-        health.status = 'error'
         health.redis = 'disconnected'
       }
     } catch {
-      health.status = 'error'
       health.redis = 'disconnected'
     }
   }
 
-  res.status(health.status === 'ok' ? 200 : 503).json(health)
+  // La base de datos es crítica para la disponibilidad; Redis es una caché opcional resiliente
+  const isHealthy = health.db === 'connected'
+  health.status = isHealthy ? (health.redis === 'disconnected' ? 'degraded' : 'ok') : 'error'
+  res.status(isHealthy ? 200 : 503).json(health)
 })
 
 app.use('/api/animes', animeRoutes)

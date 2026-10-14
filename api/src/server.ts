@@ -8,6 +8,8 @@ import { logger } from './config/logger'
 
 import { createServer } from 'http'
 import { SocketServer } from './infrastructure/websocket/SocketServer'
+import { prisma } from './infrastructure/database/prisma/client'
+import { getSharedRedisClient } from './infrastructure/cache/redisClient'
 
 const PORT = env.PORT || 4000
 const httpServer = createServer(app)
@@ -20,10 +22,74 @@ if (env.RUN_CRON === 'true') {
   initCronJobs()
 }
 
-
 httpServer.listen(PORT, () => {
   logger.info(`🚀 Nakama API corriendo en http://localhost:${PORT}`)
 })
+
+// ─── Apagado Ordenado (Graceful Shutdown) ───────────────────────────
+let isShuttingDown = false
+
+async function gracefulShutdown(signal: string) {
+  if (isShuttingDown) return
+  isShuttingDown = true
+
+  logger.info(`[Shutdown] Recibida señal ${signal}. Iniciando apagado ordenado...`)
+
+  // Forzar salida si el cierre tarda más de 10 segundos
+  const forceExitTimeout = setTimeout(() => {
+    logger.error('[Shutdown] Tiempo límite de apagado excedido (10s). Forzando terminación.')
+    process.exit(1)
+  }, 10000)
+  forceExitTimeout.unref()
+
+  try {
+    // 1. Dejar de aceptar nuevas conexiones HTTP
+    await new Promise<void>((resolve) => {
+      httpServer.close((err) => {
+        if (err) logger.error({ err }, '[Shutdown] Error cerrando httpServer')
+        else logger.info('[Shutdown] Servidor HTTP cerrado correctamente')
+        resolve()
+      })
+    })
+
+    // 2. Cerrar WebSockets
+    try {
+      const io = SocketServer.getInstance().getIO()
+      io.close()
+      logger.info('[Shutdown] Conexiones WebSocket cerradas')
+    } catch {
+      // SocketServer podría no estar inicializado
+    }
+
+    // 3. Desconectar Prisma
+    try {
+      await prisma.$disconnect()
+      logger.info('[Shutdown] Prisma desconectado')
+    } catch (err) {
+      logger.error({ err }, '[Shutdown] Error desconectando Prisma')
+    }
+
+    // 4. Desconectar Redis
+    try {
+      const redis = getSharedRedisClient()
+      if (redis && redis.status !== 'end') {
+        await redis.quit()
+        logger.info('[Shutdown] Redis desconectado')
+      }
+    } catch (err) {
+      logger.error({ err }, '[Shutdown] Error desconectando Redis')
+    }
+
+    logger.info('[Shutdown] Apagado ordenado finalizado con éxito')
+    process.exit(0)
+  } catch (err) {
+    logger.error({ err }, '[Shutdown] Error inesperado durante el apagado')
+    process.exit(1)
+  }
+}
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'))
+process.on('SIGINT', () => gracefulShutdown('SIGINT'))
 
 // Manejo de errores no controlados para evitar caídas silenciosas
 process.on('uncaughtException', (err) => {

@@ -18,23 +18,42 @@ export const api = axios.create({
 let cachedToken: string | null = null
 let tokenExpiresAt: number = 0
 
+// Margen de seguridad (60s) para evitar enviar tokens a punto de expirar
+const CLOCK_SKEW_BUFFER_MS = 60 * 1000
+
 async function getToken(): Promise<string | null> {
   if (cachedToken && Date.now() < tokenExpiresAt) return cachedToken
+
   const { data } = await supabase.auth.getSession()
-  cachedToken = data.session?.access_token ?? null
-  // Supabase tokens expire in ~3600s; cache for 55 minutes to be safe
-  tokenExpiresAt = Date.now() + 55 * 60 * 1000
+  const session = data.session
+
+  if (!session?.access_token) {
+    cachedToken = null
+    tokenExpiresAt = 0
+    return null
+  }
+
+  cachedToken = session.access_token
+  // Respetar expires_at real de Supabase (en segundos) con margen de seguridad
+  if (session.expires_at) {
+    tokenExpiresAt = session.expires_at * 1000 - CLOCK_SKEW_BUFFER_MS
+  } else {
+    tokenExpiresAt = Date.now() + 5 * 60 * 1000
+  }
+
   return cachedToken
 }
 
-// Escuchar cambios de sesión para limpiar el token
+// Escuchar cambios de sesión para limpiar o actualizar el token
 supabase.auth.onAuthStateChange((event, session) => {
-  if (event === 'SIGNED_OUT') {
+  if (event === 'SIGNED_OUT' || !session?.access_token) {
     cachedToken = null
     tokenExpiresAt = 0
-  } else if (session?.access_token) {
+  } else {
     cachedToken = session.access_token
-    tokenExpiresAt = Date.now() + 55 * 60 * 1000
+    tokenExpiresAt = session.expires_at
+      ? session.expires_at * 1000 - CLOCK_SKEW_BUFFER_MS
+      : Date.now() + 5 * 60 * 1000
   }
 })
 

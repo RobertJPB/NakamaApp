@@ -6,7 +6,7 @@ import { DomainError } from '../../../domain/errors/DomainError'
 import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
 import { ObtenerDetalleAnime } from '../anime/ObtenerDetalleAnime'
 import { IEventBus } from '../../../domain/events/IEventBus'
-import { logger } from '../../../config/logger'
+import { ILogger, NoopLogger } from '../../ports/ILogger'
 
 export interface CrearResenaInput {
   usuarioId: string
@@ -23,12 +23,17 @@ export interface CrearResenaInput {
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 export class CrearResena implements IUseCase<CrearResenaInput, Resena> {
+  private readonly logger: ILogger
+
   constructor(
     private readonly resenaRepo: IResenaRepository,
     private readonly eventBus: IEventBus,
     private readonly animeRepo?: IAnimeRepository,
-    private readonly obtenerDetalleAnime?: ObtenerDetalleAnime
-  ) {}
+    private readonly obtenerDetalleAnime?: ObtenerDetalleAnime,
+    logger?: ILogger
+  ) {
+    this.logger = logger || new NoopLogger()
+  }
 
   async execute(input: CrearResenaInput) {
     const calificacion = new Calificacion(input.calificacion)
@@ -50,11 +55,18 @@ export class CrearResena implements IUseCase<CrearResenaInput, Resena> {
         // Fallback solo si es un ID externo que aún no ha sido indexado localmente
         try {
           const { anime } = await this.obtenerDetalleAnime.execute(String(animeIdEnDb))
+          if (!anime?.id) {
+            throw new DomainError('El anime no fue encontrado', 404)
+          }
           animeIdEnDb = anime.id
           externalId = anime.externalId
         } catch (extErr) {
-          logger.warn({ err: extErr, animeId: animeIdEnDb }, '[CrearResena] No se pudo obtener anime externo')
+          this.logger.warn({ err: extErr, animeId: animeIdEnDb }, '[CrearResena] No se pudo obtener anime externo')
+          if (extErr instanceof DomainError) throw extErr
+          throw new DomainError('El anime no fue encontrado o el servicio externo no está disponible', 404)
         }
+      } else if (!isUuid) {
+        throw new DomainError('El anime especificado no fue encontrado', 404)
       }
     }
 
@@ -63,7 +75,7 @@ export class CrearResena implements IUseCase<CrearResenaInput, Resena> {
     if (existente) throw new DomainError('Ya tienes una reseña para este anime', 409)
 
     // 3. Inserción atómica con resenaRepo.create (previene condición de carrera check-then-upsert)
-    let resenaGuardada: any
+    let resenaGuardada: Resena
     try {
       resenaGuardada = await this.resenaRepo.create({
         usuarioId: input.usuarioId,
@@ -75,8 +87,9 @@ export class CrearResena implements IUseCase<CrearResenaInput, Resena> {
         fechaVisto: input.fechaVisto ? new Date(input.fechaVisto) : undefined,
         etiquetas: input.etiquetas ?? [],
       })
-    } catch (err: any) {
-      if (err?.code === 'P2002' || err?.message?.includes('Unique constraint')) {
+    } catch (err: unknown) {
+      const errorWithCode = err as { code?: string; message?: string }
+      if (errorWithCode?.code === 'P2002' || errorWithCode?.message?.includes('Unique constraint')) {
         throw new DomainError('Ya tienes una reseña para este anime', 409)
       }
       throw err

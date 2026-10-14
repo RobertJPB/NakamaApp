@@ -84,4 +84,27 @@ describe('CrearResena', () => {
 
     await expect(uc.execute(baseInput)).rejects.toMatchObject({ statusCode: 409 })
   })
+
+  it('devuelve 404 claro si el anime externo no se encuentra o Kitsu falla', async () => {
+    const repo = makeRepo()
+    const animeRepo = {
+      findById: vi.fn().mockResolvedValue(null),
+      findByExternalId: vi.fn().mockResolvedValue(null),
+      create: vi.fn(),
+      update: vi.fn(),
+      buscar: vi.fn(),
+      findPopulares: vi.fn(),
+      findEnEmision: vi.fn(),
+      limpiarSinopsis: vi.fn(),
+      count: vi.fn(),
+    }
+    const mockDetalle = {
+      execute: vi.fn().mockRejectedValue(new Error('Kitsu network error')),
+    }
+    const uc = new CrearResena(repo, makeEventBus(), animeRepo as any, mockDetalle as any)
+
+    await expect(uc.execute({ ...baseInput, animeId: '12345' })).rejects.toMatchObject({
+      statusCode: 404,
+    })
+  })
 })

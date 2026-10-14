@@ -1,3 +1,5 @@
+import http from 'node:http'
+import https from 'node:https'
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
 import { DomainError } from '../../domain/errors/DomainError'
@@ -15,8 +17,17 @@ const DOMINIOS_PERMITIDOS = [
   'shikimori.me',
 ]
 
+const PERMITTED_IMAGE_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'image/gif',
+]
+
 const TAMANO_MAX_IMAGEN = 10 * 1024 * 1024 // 10 MB
 const TIMEOUT_MS = 8000
+const MAX_REDIRECTS = 3
 
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
@@ -87,66 +98,121 @@ async function validarUrl(url: string): Promise<URL> {
   return parsed
 }
 
+function fetchSingleRequest(
+  urlValida: URL
+): Promise<{ statusCode?: number; headers: http.IncomingHttpHeaders; body: Buffer }> {
+  return new Promise((resolve, reject) => {
+    const client = urlValida.protocol === 'https:' ? https : http
+
+    const req = client.get(
+      urlValida.toString(),
+      {
+        headers: {
+          'User-Agent': USER_AGENT,
+          Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+        },
+        timeout: TIMEOUT_MS,
+      },
+      (res) => {
+        const contentLength = Number(res.headers['content-length'] || '0')
+        if (contentLength > TAMANO_MAX_IMAGEN) {
+          res.destroy()
+          return reject(new DomainError('La imagen excede el tamaño permitido', 413))
+        }
+
+        const chunks: Buffer[] = []
+        let totalBytes = 0
+
+        res.on('data', (chunk: Buffer) => {
+          totalBytes += chunk.length
+          if (totalBytes > TAMANO_MAX_IMAGEN) {
+            res.destroy()
+            return reject(new DomainError('La imagen excede el tamaño permitido', 413))
+          }
+          chunks.push(chunk)
+        })
+
+        res.on('end', () => {
+          resolve({
+            statusCode: res.statusCode,
+            headers: res.headers,
+            body: Buffer.concat(chunks),
+          })
+        })
+
+        res.on('error', (err) => {
+          reject(err)
+        })
+      }
+    )
+
+    // Prevenir DNS Rebinding validando la IP conectada directamente en el socket TCP
+    req.on('socket', (socket) => {
+      socket.on('connect', () => {
+        const remoteIp = socket.remoteAddress
+        if (remoteIp && esIpPrivada(remoteIp)) {
+          socket.destroy(new DomainError('La conexión remota apunta a una IP privada', 403))
+        }
+      })
+    })
+
+    req.on('timeout', () => {
+      req.destroy()
+      reject(new DomainError('Tiempo de espera agotado', 504))
+    })
+
+    req.on('error', (err) => {
+      if (err instanceof DomainError) {
+        return reject(err)
+      }
+      reject(new DomainError('No se pudo cargar la imagen', 502))
+    })
+  })
+}
+
 export async function obtenerImagenProtegida(
   url: string
 ): Promise<{ buffer: Buffer; contentType: string | null }> {
-  const urlValida = await validarUrl(url)
+  let currentUrl = url
+  let redirectsCount = 0
 
-  const controlador = new AbortController()
-  const temporizador = setTimeout(() => controlador.abort(), TIMEOUT_MS)
+  while (redirectsCount <= MAX_REDIRECTS) {
+    const urlValida = await validarUrl(currentUrl)
+    const { statusCode, headers, body } = await fetchSingleRequest(urlValida)
 
-  try {
-    const respuesta = await fetch(urlValida.toString(), {
-      headers: {
-        'User-Agent': USER_AGENT,
-        Accept: 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
-      },
-      signal: controlador.signal,
-      redirect: 'follow',
-    })
-
-    // Tras las redirecciones el host puede cambiar (p.ej. media.kitsu.io → s3.amazonaws.com)
-    await validarUrl(respuesta.url)
-
-    if (!respuesta.ok) {
-      throw new DomainError(`El servidor remoto respondió con el estado ${respuesta.status}`, 502)
-    }
-
-    const longitudDeclarada = Number(respuesta.headers.get('content-length') || '0')
-    if (longitudDeclarada > TAMANO_MAX_IMAGEN) {
-      throw new DomainError('La imagen excede el tamaño permitido', 413)
-    }
-
-    if (!respuesta.body) {
-      throw new DomainError('El servidor remoto no devolvió contenido', 502)
-    }
-
-    const lector = respuesta.body.getReader()
-    const fragmentos: Uint8Array[] = []
-    let total = 0
-
-    for (;;) {
-      const { done, value } = await lector.read()
-      if (done) break
-      total += value.byteLength
-      if (total > TAMANO_MAX_IMAGEN) {
-        await lector.cancel().catch(() => {})
-        throw new DomainError('La imagen excede el tamaño permitido', 413)
+    // Manejo de redirecciones manuales y seguras
+    if (statusCode && [301, 302, 303, 307, 308].includes(statusCode)) {
+      const location = headers.location
+      if (!location) {
+        throw new DomainError('Redirección sin encabezado Location', 502)
       }
-      fragmentos.push(value)
+
+      currentUrl = new URL(location, urlValida).toString()
+      redirectsCount++
+      continue
+    }
+
+    if (!statusCode || statusCode < 200 || statusCode >= 300) {
+      throw new DomainError(`El servidor remoto respondió con el estado ${statusCode ?? 'desconocido'}`, 502)
+    }
+
+    // Validación estricta de Content-Type
+    const rawContentType = headers['content-type']
+    const contentType = Array.isArray(rawContentType) ? rawContentType[0] : rawContentType
+    const normalizedType = contentType?.toLowerCase().split(';')[0].trim() || ''
+
+    if (!PERMITTED_IMAGE_TYPES.includes(normalizedType)) {
+      throw new DomainError(
+        `Tipo de contenido no permitido (${normalizedType || 'desconocido'}). Solo se permiten imágenes rasterizadas seguras.`,
+        415
+      )
     }
 
     return {
-      buffer: Buffer.concat(fragmentos),
-      contentType: respuesta.headers.get('content-type'),
+      buffer: body,
+      contentType: normalizedType,
     }
-  } catch (error) {
-    if (error instanceof DomainError) throw error
-    if (error instanceof Error && error.name === 'AbortError') {
-      throw new DomainError('Tiempo de espera agotado', 504)
-    }
-    throw new DomainError('No se pudo cargar la imagen', 502)
-  } finally {
-    clearTimeout(temporizador)
   }
+
+  throw new DomainError('Demasiadas redirecciones al obtener la imagen', 502)
 }

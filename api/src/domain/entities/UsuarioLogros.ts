@@ -30,11 +30,48 @@ export interface IMetricasUsuario {
   completadosUltimaSemana(): Promise<number>
 }
 
+export type EvaluadorCondicion = (metricas: IMetricasUsuario) => Promise<boolean> | boolean
+
+export const EVALUADORES_CONDICIONES_LOGROS: Record<string, EvaluadorCondicion> = {
+  CUENTA_CREADA: () => true,
+  PRIMER_ANIME: async (m) => (await m.totalAnimes()) >= 1,
+  ANIMES_50: async (m) => (await m.totalAnimes()) >= 50,
+  COMPLETADOS_20: async (m) => (await m.totalCompletados()) >= 20,
+  COMPLETADOS_100: async (m) => (await m.totalCompletados()) >= 100,
+  DROPPED_5: async (m) => (await m.totalAbandonados()) >= 5,
+  VIENDO_MENOS_5: async (m) => {
+    const viendo = await m.totalViendo()
+    const total = await m.totalAnimes()
+    return total > 0 && viendo < 5
+  },
+  PELICULAS_5: async (m) => (await m.totalPeliculas()) >= 5,
+  PRIMER_MANGA: async (m) => (await m.totalMangas()) >= 1,
+  PRIMERA_RESENA: async (m) => (await m.totalResenas()) >= 1,
+  RESENAS_10: async (m) => (await m.totalResenas()) >= 10,
+  RESENAS_BAJAS_3: async (m) => (await m.totalResenasBajas()) >= 3,
+  RESENAS_ALTAS_3: async (m) => (await m.totalResenasAltas()) >= 3,
+  SEGUIDORES_10: async (m) => (await m.totalSeguidores()) >= 10,
+  SEGUIDORES_50: async (m) => (await m.totalSeguidores()) >= 50,
+  SEGUIDORES_100: async (m) => (await m.totalSeguidores()) >= 100,
+  PRIMERA_COMUNIDAD: async (m) => (await m.totalComunidades()) >= 1,
+  COMUNIDADES_5: async (m) => (await m.totalComunidades()) >= 5,
+  GENEROS_5: async (m) => (await m.totalGenerosDistintos()) >= 5,
+  COMPLETADOS_3_SEMANA: async (m) => (await m.completadosUltimaSemana()) >= 3,
+}
+
 export class UsuarioLogros {
+  private readonly evaluadores: Record<string, EvaluadorCondicion>
+
   constructor(
     private readonly usuarioId: string,
-    private readonly logrosAdquiridos: LogroAsignadoProps[]
-  ) {}
+    private readonly logrosAdquiridos: LogroAsignadoProps[],
+    evaluadoresPersonalizados?: Record<string, EvaluadorCondicion>
+  ) {
+    this.evaluadores = {
+      ...EVALUADORES_CONDICIONES_LOGROS,
+      ...evaluadoresPersonalizados,
+    }
+  }
 
   tieneLogro(logroId: string): boolean {
     return this.logrosAdquiridos.some((l) => l.logroId === logroId)
@@ -48,52 +85,11 @@ export class UsuarioLogros {
       return false
     }
 
-    switch (logro.condicion) {
-      case 'CUENTA_CREADA':
-        return true
-      case 'PRIMER_ANIME':
-        return (await metricas.totalAnimes()) >= 1
-      case 'ANIMES_50':
-        return (await metricas.totalAnimes()) >= 50
-      case 'COMPLETADOS_20':
-        return (await metricas.totalCompletados()) >= 20
-      case 'COMPLETADOS_100':
-        return (await metricas.totalCompletados()) >= 100
-      case 'DROPPED_5':
-        return (await metricas.totalAbandonados()) >= 5
-      case 'VIENDO_MENOS_5': {
-        const viendo = await metricas.totalViendo()
-        const total = await metricas.totalAnimes()
-        return total > 0 && viendo < 5
-      }
-      case 'PELICULAS_5':
-        return (await metricas.totalPeliculas()) >= 5
-      case 'PRIMER_MANGA':
-        return (await metricas.totalMangas()) >= 1
-      case 'PRIMERA_RESENA':
-        return (await metricas.totalResenas()) >= 1
-      case 'RESENAS_10':
-        return (await metricas.totalResenas()) >= 10
-      case 'RESENAS_BAJAS_3':
-        return (await metricas.totalResenasBajas()) >= 3
-      case 'RESENAS_ALTAS_3':
-        return (await metricas.totalResenasAltas()) >= 3
-      case 'SEGUIDORES_10':
-        return (await metricas.totalSeguidores()) >= 10
-      case 'SEGUIDORES_50':
-        return (await metricas.totalSeguidores()) >= 50
-      case 'SEGUIDORES_100':
-        return (await metricas.totalSeguidores()) >= 100
-      case 'PRIMERA_COMUNIDAD':
-        return (await metricas.totalComunidades()) >= 1
-      case 'COMUNIDADES_5':
-        return (await metricas.totalComunidades()) >= 5
-      case 'GENEROS_5':
-        return (await metricas.totalGenerosDistintos()) >= 5
-      case 'COMPLETADOS_3_SEMANA':
-        return (await metricas.completadosUltimaSemana()) >= 3
-      default:
-        return false
+    const evaluador = this.evaluadores[logro.condicion]
+    if (!evaluador) {
+      return false
     }
+
+    return evaluador(metricas)
   }
 }

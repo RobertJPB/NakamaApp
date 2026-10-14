@@ -3,7 +3,8 @@ import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
 import { ICache } from '../../../domain/cache/ICache'
 import { LogrosUseCases } from '../logros/LogrosUseCases'
 import { EvaluadorLogrosService } from '../../services/EvaluadorLogrosService'
-import { logger } from '../../../config/logger'
+import { ILogger, NoopLogger } from '../../ports/ILogger'
+import { LogroDTO } from '../../../domain/repositories/ILogroRepository'
 
 export interface AgregarAListaDTO {
   usuarioId: string
@@ -15,13 +16,18 @@ export interface AgregarAListaDTO {
 }
 
 export class AgregarALista {
+  private readonly logger: ILogger
+
   constructor(
     private readonly listaRepo: IListaRepository,
     private readonly logrosUseCases?: LogrosUseCases,
     private readonly animeRepo?: IAnimeRepository,
     private readonly animeCache?: ICache<string, unknown>,
-    private readonly evaluadorLogros?: EvaluadorLogrosService
-  ) {}
+    private readonly evaluadorLogros?: EvaluadorLogrosService,
+    logger?: ILogger
+  ) {
+    this.logger = logger || new NoopLogger()
+  }
 
   async execute(dto: AgregarAListaDTO) {
     const actual = await this.listaRepo.findEntrada(dto.usuarioId, dto.animeId)
@@ -49,25 +55,25 @@ export class AgregarALista {
       }
     }
 
-    let logrosDesbloqueados: import('../../../domain/repositories/ILogroRepository').LogroDTO[] = []
+    let logrosDesbloqueados: LogroDTO[] = []
     if (this.logrosUseCases) {
       const resultadosLogros = await Promise.all([
         this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'PRIMERA_LISTA').catch((e) => {
-          logger.error(e)
+          this.logger.error(e)
           return null
         }),
         this.logrosUseCases.verificarYOtorgarLogro(dto.usuarioId, 'DIEZ_COMPLETADOS').catch((e) => {
-          logger.error(e)
+          this.logger.error(e)
           return null
         }),
         this.logrosUseCases
           .verificarYOtorgarLogro(dto.usuarioId, 'CINCUENTA_COMPLETADOS')
           .catch((e) => {
-            logger.error(e)
+            this.logger.error(e)
             return null
           }),
       ])
-      logrosDesbloqueados = resultadosLogros.filter(Boolean) as any
+      logrosDesbloqueados = resultadosLogros.filter((l): l is LogroDTO => l !== null)
     }
 
     if (this.evaluadorLogros) {

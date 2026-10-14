@@ -1,7 +1,10 @@
 import { container } from '../../infrastructure/container'
 import { Router } from 'express'
 import { AnimeController } from '../controllers/AnimeController'
-import { limiterProxyImagen } from '../middlewares/rateLimit'
+import { limiterProxyImagen, limiterWrite } from '../middlewares/rateLimit'
+import { authMiddleware, requireAdmin } from '../../infrastructure/auth/SupabaseAuthMiddleware'
+import { validate } from '../middlewares/validate.middleware'
+import { emptySchema } from '../validations/schemas'
 
 const router = Router()
 const ctrl = new AnimeController(
@@ -14,7 +17,14 @@ const ctrl = new AnimeController(
   container.animeCache
 )
 
-router.get('/admin/clear-synopsis', ctrl.clearSynopsis) // Temporary route to clear prod db
+router.post(
+  '/admin/clear-synopsis',
+  authMiddleware,
+  requireAdmin,
+  limiterWrite,
+  validate(emptySchema),
+  ctrl.clearSynopsis
+)
 router.get('/', ctrl.buscar)
 router.get('/populares', ctrl.populares)
 router.get('/emision', ctrl.emision)
