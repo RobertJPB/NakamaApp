@@ -10,8 +10,6 @@ import { createServer } from 'http'
 import { SocketServer } from './infrastructure/websocket/SocketServer'
 
 const PORT = env.PORT || 4000
-
-// Las tareas programadas (recolección de noticias) corren fuera del proceso API
 const httpServer = createServer(app)
 
 // Inicializar WebSocket Server

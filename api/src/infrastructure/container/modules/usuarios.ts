@@ -1,4 +1,4 @@
-import { usuarioRepo, suscripcionRepo, estadisticasRepo } from '../repositories'
+import { usuarioRepo, suscripcionRepo, estadisticasRepo, eventBus } from '../repositories'
 import { stripeService, supabaseAuthService } from '../services'
 import { RegistrarUsuario } from '../../../application/usecases/usuario/RegistrarUsuario'
 import { ActualizarPerfil } from '../../../application/usecases/usuario/ActualizarPerfil'
@@ -30,7 +30,7 @@ export const eliminarCuenta = new EliminarCuenta(
   stripeService,
   supabaseAuthService
 )
-export const toggleSeguir = new ToggleSeguir(usuarioRepo)
+export const toggleSeguir = new ToggleSeguir(usuarioRepo, eventBus)
 export const bloquearUsuario = new BloquearUsuario(usuarioRepo)
 export const desbloquearUsuario = new DesbloquearUsuario(usuarioRepo)
 export const listarBloqueados = new ListarBloqueados(usuarioRepo)

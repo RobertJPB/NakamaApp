@@ -1,13 +1,11 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
-import { IFeedCache } from '../../../domain/cache/IFeedCache'
+import { Resena } from '../../../domain/entities/Resena'
 import { Calificacion } from '../../../domain/value-objects/Calificacion'
 import { DomainError } from '../../../domain/errors/DomainError'
-import { ICache } from '../../../domain/cache/ICache'
-import { LogrosUseCases } from '../logros/LogrosUseCases'
 import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
 import { ObtenerDetalleAnime } from '../anime/ObtenerDetalleAnime'
-import { EvaluadorLogrosService } from '../../services/EvaluadorLogrosService'
+import { IEventBus } from '../../../domain/events/IEventBus'
 import { logger } from '../../../config/logger'
 
 export interface CrearResenaInput {
@@ -24,15 +22,12 @@ export interface CrearResenaInput {
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
-export class CrearResena implements IUseCase<CrearResenaInput, any> {
+export class CrearResena implements IUseCase<CrearResenaInput, Resena> {
   constructor(
     private readonly resenaRepo: IResenaRepository,
-    private readonly feedCache: IFeedCache,
-    private readonly animeCache: ICache<string, any>,
-    private readonly logrosUseCases?: LogrosUseCases,
+    private readonly eventBus: IEventBus,
     private readonly animeRepo?: IAnimeRepository,
-    private readonly obtenerDetalleAnime?: ObtenerDetalleAnime,
-    private readonly evaluadorLogros?: EvaluadorLogrosService
+    private readonly obtenerDetalleAnime?: ObtenerDetalleAnime
   ) {}
 
   async execute(input: CrearResenaInput) {
@@ -87,33 +82,16 @@ export class CrearResena implements IUseCase<CrearResenaInput, any> {
       throw err
     }
 
-    // Invalidar caché de detalle para reflejar la nueva reseña inmediatamente
-    if (externalId) {
-      this.animeCache.delete(`detalle_exec_${externalId}`)
-    } else {
-      this.animeCache.delete(`detalle_exec_${animeIdEnDb}`)
-    }
+    // 4. Publicar evento de dominio para invalidación de caché y evaluación de logros desacoplada
+    await this.eventBus.publish({
+      eventName: 'resena.creada',
+      occurredOn: new Date(),
+      resenaId: resenaGuardada.id,
+      usuarioId: input.usuarioId,
+      animeId: animeIdEnDb,
+      externalId,
+    })
 
-    // 4. Mecanismo unificado de logros con logging
-    let logrosDesbloqueados: any[] = []
-    if (this.evaluadorLogros) {
-      this.evaluadorLogros.evaluarLogros(input.usuarioId, this.logrosUseCases).catch((err) => {
-        logger.error({ err, usuarioId: input.usuarioId }, '[CrearResena] Error evaluando logros')
-      })
-    } else if (this.logrosUseCases) {
-      const resultado = await this.logrosUseCases
-        .verificarYOtorgarLogro(input.usuarioId, 'CINCO_RESENAS')
-        .catch((e) => {
-          logger.error({ err: e, usuarioId: input.usuarioId }, '[CrearResena] Error verificando logro CINCO_RESENAS')
-          return null
-        })
-      if (resultado) {
-        logrosDesbloqueados.push(resultado)
-      }
-    }
-
-    await this.feedCache.invalidate(input.usuarioId)
-    return { ...resenaGuardada, logrosDesbloqueados }
+    return resenaGuardada
   }
 }
-

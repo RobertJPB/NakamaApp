@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useQueries } from '@tanstack/react-query'
 import { perfilApi } from '../api'
+import { animeApi } from '../../anime/api'
 import { Eye, Bookmark, Star, ThumbsDown, Sparkles, TrendingUp } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import styles from './EstadisticasPage.module.css'
@@ -82,8 +83,7 @@ export const EstadisticasPage: React.FC = () => {
   const { data: animeFallback } = useQuery({
     queryKey: ['anime', ultimoAnimeId],
     queryFn: async () => {
-      const { api: axiosApi } = await import('../../../lib/axios')
-      const r = await axiosApi.get(`/api/anime/${ultimoAnimeId}`)
+      const r = await animeApi.getAnime(ultimoAnimeId!)
       return r.data
     },
     enabled: !!ultimoAnimeId

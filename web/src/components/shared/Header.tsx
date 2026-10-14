@@ -88,7 +88,11 @@ export const Header: React.FC = () => {
                     if (!n.leida) marcarComoLeida(n.id)
                     setMostrarNotif(false)
                     if (n.actor?.username) {
-                      if (n.tipo === 'like_resena' || n.tipo === 'comentario_publicacion') {
+                      if (
+                        n.tipo === 'like_resena' ||
+                        n.tipo === 'like_publicacion' ||
+                        n.tipo === 'comentario_publicacion'
+                      ) {
                         navigate(`/perfil/${usuario?.username}`)
                       } else {
                         navigate(`/perfil/${n.actor.username}`)

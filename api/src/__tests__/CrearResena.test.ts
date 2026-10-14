@@ -1,9 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { CrearResena } from '../application/usecases/resena/CrearResena'
 import { IResenaRepository } from '../domain/repositories/IResenaRepository'
-import { IFeedCache } from '../domain/cache/IFeedCache'
-
-import { ICache } from '../domain/cache/ICache'
+import { IEventBus } from '../domain/events/IEventBus'
 
 const makeRepo = (overrides: Partial<IResenaRepository> = {}): IResenaRepository => ({
   findById: vi.fn().mockResolvedValue(null),
@@ -24,16 +22,9 @@ const makeRepo = (overrides: Partial<IResenaRepository> = {}): IResenaRepository
   ...overrides,
 })
 
-const makeFeedCache = (): IFeedCache => ({
-  get: vi.fn().mockResolvedValue(null),
-  set: vi.fn().mockResolvedValue(undefined),
-  invalidate: vi.fn().mockResolvedValue(undefined),
-})
-
-const makeAnimeCache = (): ICache<string, any> => ({
-  get: vi.fn().mockReturnValue(undefined),
-  set: vi.fn(),
-  delete: vi.fn(),
+const makeEventBus = (): IEventBus => ({
+  publish: vi.fn().mockResolvedValue(undefined),
+  subscribe: vi.fn(),
 })
 
 describe('CrearResena', () => {
@@ -48,13 +39,13 @@ describe('CrearResena', () => {
 
   it('lanza DomainError si la calificación es menor a 1', async () => {
     const repo = makeRepo()
-    const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
+    const uc = new CrearResena(repo, makeEventBus())
     await expect(uc.execute({ ...baseInput, calificacion: 0 })).rejects.toThrow()
   })
 
   it('lanza DomainError si la calificación es mayor a 10', async () => {
     const repo = makeRepo()
-    const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
+    const uc = new CrearResena(repo, makeEventBus())
     await expect(uc.execute({ ...baseInput, calificacion: 11 })).rejects.toThrow()
   })
 
@@ -62,25 +53,34 @@ describe('CrearResena', () => {
     const repo = makeRepo({
       findByUsuarioYAnime: vi.fn().mockResolvedValue({ id: 'existente' }),
     })
-    const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
+    const uc = new CrearResena(repo, makeEventBus())
     await expect(uc.execute(baseInput)).rejects.toMatchObject({ statusCode: 409 })
   })
 
-  it('crea la reseña correctamente y llama a create', async () => {
+  it('crea la reseña correctamente, llama a create y publica resena.creada', async () => {
     const create = vi.fn().mockResolvedValue({ id: 'r1', calificacion: 8 })
     const repo = makeRepo({ create })
-    const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
+    const eventBus = makeEventBus()
+    const uc = new CrearResena(repo, eventBus)
 
     const result = await uc.execute(baseInput)
 
     expect(create).toHaveBeenCalledOnce()
     expect(result).toMatchObject({ id: 'r1' })
+    expect(eventBus.publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventName: 'resena.creada',
+        resenaId: 'r1',
+        usuarioId: 'u1',
+        animeId: 'a1',
+      })
+    )
   })
 
   it('devuelve 409 si ocurre una condición de carrera y create arroja P2002', async () => {
     const create = vi.fn().mockRejectedValue({ code: 'P2002', message: 'Unique constraint failed' })
     const repo = makeRepo({ create })
-    const uc = new CrearResena(repo, makeFeedCache(), makeAnimeCache())
+    const uc = new CrearResena(repo, makeEventBus())
 
     await expect(uc.execute(baseInput)).rejects.toMatchObject({ statusCode: 409 })
   })

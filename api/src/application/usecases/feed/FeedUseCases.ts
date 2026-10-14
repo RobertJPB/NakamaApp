@@ -2,6 +2,7 @@ import { IFeedRepository } from '../../../domain/repositories/IFeedRepository'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { IFeedCache } from '../../../domain/cache/IFeedCache'
 import { DomainError } from '../../../domain/errors/DomainError'
+import { IEventBus } from '../../../domain/events/IEventBus'
 
 export class CrearPublicacionFeed {
   constructor(
@@ -43,9 +44,22 @@ export class EliminarFeedResena {
 }
 
 export class ToggleLikePublicacion {
-  constructor(private readonly feedRepo: IFeedRepository) {}
+  constructor(
+    private readonly feedRepo: IFeedRepository,
+    private readonly eventBus: IEventBus
+  ) {}
   async execute(id: string, usuarioId: string) {
-    return this.feedRepo.toggleLike(id, usuarioId)
+    const res = await this.feedRepo.toggleLike(id, usuarioId)
+    if (res.accion === 'liked' && res.autorId && res.autorId !== usuarioId) {
+      await this.eventBus.publish({
+        eventName: 'publicacion.likeada',
+        occurredOn: new Date(),
+        publicacionId: id,
+        autorId: res.autorId,
+        usuarioId,
+      })
+    }
+    return { accion: res.accion }
   }
 }
 
@@ -66,7 +80,10 @@ export class ObtenerComentarios {
 }
 
 export class CrearComentario {
-  constructor(private readonly feedRepo: IFeedRepository) {}
+  constructor(
+    private readonly feedRepo: IFeedRepository,
+    private readonly eventBus: IEventBus
+  ) {}
   async execute(dto: {
     tipo: string
     id: string
@@ -74,7 +91,21 @@ export class CrearComentario {
     contenido: string
     padreId?: string
   }) {
-    return this.feedRepo.crearComentario(dto)
+    const res = await this.feedRepo.crearComentario(dto)
+    const autorId = (res as any)?.autorObjetivoId
+    if (autorId && autorId !== dto.usuarioId) {
+      await this.eventBus.publish({
+        eventName: 'comentario.creado',
+        occurredOn: new Date(),
+        tipo: dto.tipo,
+        referenciaId: dto.id,
+        autorId,
+        usuarioId: dto.usuarioId,
+        contenido: dto.contenido,
+      })
+    }
+    const { autorObjetivoId: _, ...comentario } = (res as any) || {}
+    return comentario
   }
 }
 

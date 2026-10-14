@@ -14,7 +14,9 @@ export interface ObtenerAnimesPopularesInput {
   temporada?: string
 }
 
-export class ObtenerAnimesPopulares implements IUseCase<ObtenerAnimesPopularesInput | number, any> {
+export class ObtenerAnimesPopulares
+  implements IUseCase<ObtenerAnimesPopularesInput | number, Partial<Anime>[]>
+{
   constructor(
     private readonly animeService: IAnimeExternalService,
     private readonly animeRepo: IAnimeRepository
@@ -67,7 +69,9 @@ export interface ObtenerAnimesEnEmisionInput {
   perPage?: number
 }
 
-export class ObtenerAnimesEnEmision implements IUseCase<ObtenerAnimesEnEmisionInput | number, any> {
+export class ObtenerAnimesEnEmision
+  implements IUseCase<ObtenerAnimesEnEmisionInput | number, Partial<Anime>[]>
+{
   constructor(
     private readonly animeService: IAnimeExternalService,
     private readonly animeRepo: IAnimeRepository
@@ -100,7 +104,7 @@ export class ObtenerAnimesEnEmision implements IUseCase<ObtenerAnimesEnEmisionIn
 export class LimpiarSinopsisAnimes {
   constructor(
     private readonly animeRepo: IAnimeRepository,
-    private readonly animeCache: ICache<string, any>
+    private readonly animeCache: ICache<string, unknown>
   ) {}
 
   async execute() {

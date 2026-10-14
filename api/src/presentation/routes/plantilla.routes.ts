@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { PlantillaController } from '../controllers/PlantillaController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { container } from '../../infrastructure/container'
+import { limiterWrite } from '../middlewares/rateLimit'
 import { validate, validateParams } from '../middlewares/validate.middleware'
 import { plantillaSchema, paramsIdSchema } from '../validations/schemas'
 
@@ -13,7 +14,7 @@ const ctrl = new PlantillaController(
 )
 
 router.get('/', ctrl.listar)
-router.post('/', authMiddleware, validate(plantillaSchema), ctrl.crear)
-router.delete('/:id', authMiddleware, validateParams(paramsIdSchema), ctrl.eliminar)
+router.post('/', authMiddleware, limiterWrite, validate(plantillaSchema), ctrl.crear)
+router.delete('/:id', authMiddleware, limiterWrite, validateParams(paramsIdSchema), ctrl.eliminar)
 
 export default router

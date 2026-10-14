@@ -26,23 +26,38 @@ import { prisma } from '../database/prisma/client'
 
 import { EventEmitterEventBus } from '../events/EventEmitterEventBus'
 import { NotificationEventHandler } from '../events/handlers/NotificationEventHandler'
+import {
+  ResenaLikeadaEvent,
+  PublicacionLikeadaEvent,
+  ComentarioCreadoEvent,
+  UsuarioSeguidoEvent,
+} from '../../domain/events/DomainEvents'
 
 export const eventBus = new EventEmitterEventBus()
+export const notificacionRepo = new PrismaNotificacionRepository()
+export const notificationEventHandler = new NotificationEventHandler(notificacionRepo)
 
-eventBus.subscribe('resena.likeada', NotificationEventHandler.handleResenaLikeada)
-eventBus.subscribe('publicacion.likeada', NotificationEventHandler.handlePublicacionLikeada)
-eventBus.subscribe('comentario.creado', NotificationEventHandler.handleComentarioCreado)
-eventBus.subscribe('usuario.seguido', NotificationEventHandler.handleUsuarioSeguido)
+eventBus.subscribe<ResenaLikeadaEvent>('resena.likeada', (e) =>
+  notificationEventHandler.handleResenaLikeada(e)
+)
+eventBus.subscribe<PublicacionLikeadaEvent>('publicacion.likeada', (e) =>
+  notificationEventHandler.handlePublicacionLikeada(e)
+)
+eventBus.subscribe<ComentarioCreadoEvent>('comentario.creado', (e) =>
+  notificationEventHandler.handleComentarioCreado(e)
+)
+eventBus.subscribe<UsuarioSeguidoEvent>('usuario.seguido', (e) =>
+  notificationEventHandler.handleUsuarioSeguido(e)
+)
 
 export const animeRepo = new PrismaAnimeRepository()
-export const usuarioRepo = new PrismaUsuarioRepository(eventBus)
-export const resenaRepo = new PrismaResenaRepository(eventBus)
+export const usuarioRepo = new PrismaUsuarioRepository()
+export const resenaRepo = new PrismaResenaRepository()
 export const listaRepo = new PrismaListaRepository()
 export const listaMangaRepo = new PrismaListaMangaRepository()
 export const comunidadRepo = new PrismaComunidadRepository()
 export const coleccionRepo = new PrismaColeccionRepository()
-export const feedRepo = new PrismaFeedRepository(eventBus)
-export const notificacionRepo = new PrismaNotificacionRepository()
+export const feedRepo = new PrismaFeedRepository()
 export const bibliotecaRepo = new PrismaBibliotecaRepository()
 export const noticiaRepo = new PrismaNoticiaRepository()
 export const plantillaRepo = new PrismaPlantillaRepository()

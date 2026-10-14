@@ -36,6 +36,7 @@ describe('StripeService Webhook', () => {
       update: vi.fn(),
       activarSuscripcionTransaccional: vi.fn(),
       cancelarSuscripcionTransaccional: vi.fn(),
+      actualizarEstadoTransaccional: vi.fn(),
     }
 
     webhookRepoMock = {
@@ -146,5 +147,100 @@ describe('StripeService Webhook', () => {
     await expect(stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))).rejects.toThrow('db down')
 
     expect(webhookRepoMock.delete).toHaveBeenCalledWith('evt_3')
+  })
+
+  it('procesa customer.subscription.updated llamando a actualizarEstadoTransaccional', async () => {
+    constructEventMock.mockReturnValueOnce({
+      id: 'evt_update',
+      type: 'customer.subscription.updated',
+      data: {
+        object: {
+          customer: 'cus_123',
+          status: 'canceled',
+        },
+      },
+    })
+
+    suscripcionRepoMock.findByExternalCustomerId.mockResolvedValueOnce({
+      id: 'sub_1',
+      usuarioId: 'u_1',
+    })
+
+    await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
+
+    expect(suscripcionRepoMock.actualizarEstadoTransaccional).toHaveBeenCalledWith(
+      'sub_1',
+      'u_1',
+      'cancelada',
+      false
+    )
+  })
+
+  it('procesa invoice.payment_failed marcando impaga atómicamente', async () => {
+    constructEventMock.mockReturnValueOnce({
+      id: 'evt_failed',
+      type: 'invoice.payment_failed',
+      data: {
+        object: {
+          customer: 'cus_123',
+        },
+      },
+    })
+
+    suscripcionRepoMock.findByExternalCustomerId.mockResolvedValueOnce({
+      id: 'sub_1',
+      usuarioId: 'u_1',
+    })
+
+    await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
+
+    expect(suscripcionRepoMock.actualizarEstadoTransaccional).toHaveBeenCalledWith(
+      'sub_1',
+      'u_1',
+      'impaga',
+      true
+    )
+  })
+
+  it('escenario: falla a mitad y Stripe reintenta con éxito', async () => {
+    const webhookEvent = {
+      id: 'evt_retry_flow',
+      type: 'checkout.session.completed',
+      data: {
+        object: {
+          client_reference_id: 'user_999',
+          customer: 'cus_999',
+          subscription: 'sub_999',
+        },
+      },
+    }
+
+    // Intento 1: falla en activarSuscripcionTransaccional
+    constructEventMock.mockReturnValueOnce(webhookEvent)
+    usuarioRepoMock.findById.mockResolvedValueOnce({ id: 'user_999', esPremium: false })
+    suscripcionRepoMock.findByUsuarioId.mockResolvedValueOnce(null)
+    suscripcionRepoMock.activarSuscripcionTransaccional.mockRejectedValueOnce(
+      new Error('Transaction timeout')
+    )
+
+    await expect(stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))).rejects.toThrow(
+      'Transaction timeout'
+    )
+    expect(webhookRepoMock.delete).toHaveBeenCalledWith('evt_retry_flow')
+
+    // Intento 2 (Reintento de Stripe): webhook vuelve a llegar y esta vez la base de datos responde
+    constructEventMock.mockReturnValueOnce(webhookEvent)
+    usuarioRepoMock.findById.mockResolvedValueOnce({ id: 'user_999', esPremium: false })
+    suscripcionRepoMock.findByUsuarioId.mockResolvedValueOnce(null)
+    suscripcionRepoMock.activarSuscripcionTransaccional.mockResolvedValueOnce(undefined)
+
+    await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
+
+    expect(suscripcionRepoMock.activarSuscripcionTransaccional).toHaveBeenCalledTimes(2)
+    expect(suscripcionRepoMock.activarSuscripcionTransaccional).toHaveBeenLastCalledWith(
+      'user_999',
+      'cus_999',
+      'sub_999'
+    )
   })
 })

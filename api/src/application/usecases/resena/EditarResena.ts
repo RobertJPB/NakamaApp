@@ -22,7 +22,7 @@ export class EditarResena implements IUseCase<
   constructor(
     private readonly resenaRepo: IResenaRepository,
     private readonly animeRepo?: IAnimeRepository,
-    private readonly animeCache?: ICache<string, any>
+    private readonly animeCache?: ICache<string, unknown>
   ) {}
 
   async execute(input: EditarResenaInput) {

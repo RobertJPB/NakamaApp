@@ -49,6 +49,9 @@ export class PrismaNotificacionRepository implements INotificacionRepository {
         mensaje,
         leida: args.data.leida ?? false,
       },
+      include: {
+        actor: { select: { username: true, nombreDisplay: true, avatarUrl: true } },
+      },
     })
     return {
       ...raw,

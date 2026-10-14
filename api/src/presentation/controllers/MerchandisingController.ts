@@ -7,6 +7,8 @@ import {
   ObtenerTendenciasMerchandising,
 } from '../../application/usecases/merchandising/MerchandisingUseCases'
 
+import { parsePagination } from '../middlewares/pagination'
+
 export class MerchandisingController {
   constructor(
     private readonly buscarMerchandisingExterno: BuscarMerchandisingExterno,
@@ -19,7 +21,7 @@ export class MerchandisingController {
   search = async (req: Request, res: Response): Promise<void> => {
     try {
       const q = req.query.q as string
-      const limit = Math.min(24, Math.max(1, parseInt(req.query.limit as string) || 8))
+      const { limit } = parsePagination(req.query as any, 8, 24)
       const img = req.query.img as string
 
       const results = await this.buscarMerchandisingExterno.execute(q, limit, img)
@@ -40,8 +42,7 @@ export class MerchandisingController {
       const q = (req.query.q as string) || ''
       const categoria = (req.query.categoria as string) || ''
       const anime = (req.query.anime as string) || ''
-      const page = Math.max(1, parseInt(req.query.page as string) || 1)
-      const limit = Math.min(96, parseInt(req.query.limit as string) || 48)
+      const { page, limit } = parsePagination(req.query as any, 48, 96)
 
       const result = await this.listarMerchandisingTienda.execute({
         q,
@@ -62,7 +63,7 @@ export class MerchandisingController {
   mangasPorAnime = async (req: Request, res: Response): Promise<void> => {
     try {
       const anime = (req.query.anime as string)?.trim()
-      const limit = Math.min(50, parseInt(req.query.limit as string) || 20)
+      const { limit } = parsePagination(req.query as any, 20, 50)
 
       const result = await this.obtenerMangasPorAnime.execute(anime, limit)
       res.json(result)

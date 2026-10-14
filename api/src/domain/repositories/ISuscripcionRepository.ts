@@ -16,4 +16,10 @@ export interface ISuscripcionRepository {
     subscriptionId: string
   ): Promise<void>
   cancelarSuscripcionTransaccional(suscripcionId: string, usuarioId: string): Promise<void>
+  actualizarEstadoTransaccional(
+    suscripcionId: string,
+    usuarioId: string,
+    estado: string,
+    esPremium: boolean
+  ): Promise<void>
 }

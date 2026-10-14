@@ -1,9 +1,10 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IReporteRepository } from '../../../domain/repositories/IReporteRepository'
+import { Reporte } from '../../../domain/entities/Reporte'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
 
-export class ListarReportes implements IUseCase<{ estado?: string; adminId?: string }, any> {
+export class ListarReportes implements IUseCase<{ estado?: string; adminId?: string }, Reporte[]> {
   constructor(
     private readonly reporteRepo: IReporteRepository,
     private readonly usuarioRepo?: IUsuarioRepository

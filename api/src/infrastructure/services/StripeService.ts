@@ -105,7 +105,7 @@ export class StripeService implements IStripeService {
         const customerId = session.customer as string
         const subscriptionId = session.subscription as string
 
-        if (usuarioId) {
+        if (usuarioId && customerId && subscriptionId) {
           const user = await this.usuarioRepo.findById(usuarioId)
           if (user) {
             const suscripcionActual = await this.suscripcionRepo.findByUsuarioId(usuarioId)
@@ -114,27 +114,11 @@ export class StripeService implements IStripeService {
               suscripcionActual?.externalSubscriptionId === subscriptionId
 
             if (!yaEstaActiva) {
-              if (this.suscripcionRepo.activarSuscripcionTransaccional) {
-                await this.suscripcionRepo.activarSuscripcionTransaccional(
-                  usuarioId,
-                  customerId,
-                  subscriptionId
-                )
-              } else {
-                await this.usuarioRepo.update(usuarioId, { esPremium: true })
-                await this.suscripcionRepo.upsert(usuarioId, {
-                  update: {
-                    estado: 'activa',
-                    externalCustomerId: customerId,
-                    externalSubscriptionId: subscriptionId,
-                  },
-                  create: {
-                    estado: 'activa',
-                    externalCustomerId: customerId,
-                    externalSubscriptionId: subscriptionId,
-                  },
-                })
-              }
+              await this.suscripcionRepo.activarSuscripcionTransaccional(
+                usuarioId,
+                customerId,
+                subscriptionId
+              )
               logger.info(`[Stripe Webhook] Suscripción activada transaccionalmente para el usuario ${usuarioId}`)
             }
           }
@@ -146,18 +130,10 @@ export class StripeService implements IStripeService {
         if (customerId) {
           const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
           if (suscripcion) {
-            if (this.suscripcionRepo.cancelarSuscripcionTransaccional) {
-              await this.suscripcionRepo.cancelarSuscripcionTransaccional(
-                suscripcion.id,
-                suscripcion.usuarioId
-              )
-            } else {
-              await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: false })
-              await this.suscripcionRepo.update(suscripcion.id, {
-                estado: 'cancelada',
-                externalSubscriptionId: null as any,
-              })
-            }
+            await this.suscripcionRepo.cancelarSuscripcionTransaccional(
+              suscripcion.id,
+              suscripcion.usuarioId
+            )
             logger.info(`[Stripe Webhook] Suscripción cancelada para el usuario ${suscripcion.usuarioId}`)
           }
         }
@@ -179,8 +155,12 @@ export class StripeService implements IStripeService {
               // Gracia temporal: no quitamos el esPremium de inmediato
               esPremium = true
             }
-            await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium })
-            await this.suscripcionRepo.update(suscripcion.id, { estado })
+            await this.suscripcionRepo.actualizarEstadoTransaccional(
+              suscripcion.id,
+              suscripcion.usuarioId,
+              estado,
+              esPremium
+            )
             logger.info(
               `[Stripe Webhook] Suscripción actualizada a ${estado} para el usuario ${suscripcion.usuarioId}`
             )
@@ -193,8 +173,13 @@ export class StripeService implements IStripeService {
         if (customerId) {
           const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
           if (suscripcion) {
-            // Periodo de gracia: dejamos esPremium igual, pero marcamos suscripcion impaga
-            await this.suscripcionRepo.update(suscripcion.id, { estado: 'impaga' })
+            // Periodo de gracia: dejamos esPremium igual, pero marcamos suscripcion impaga transaccionalmente
+            await this.suscripcionRepo.actualizarEstadoTransaccional(
+              suscripcion.id,
+              suscripcion.usuarioId,
+              'impaga',
+              true
+            )
             logger.info(
               `[Stripe Webhook] Pago fallido, suscripción impaga para el usuario ${suscripcion.usuarioId}`
             )

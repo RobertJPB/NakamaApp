@@ -24,8 +24,7 @@ export const FollowListModal: React.FC<FollowListModalProps> = ({ isOpen, onClos
     queryKey: ['follow-list', usuarioId, tipo],
     queryFn: async () => {
       if (tipo === 'sugeridos') {
-        const { api: axiosApi } = await import('../../../lib/axios')
-        const { data } = await axiosApi.get('/api/usuarios/sugeridos?all=true')
+        const data = await perfilApi.getSugeridos(true)
         return data.usuarios || []
       }
       return tipo === 'seguidores' ? (await perfilApi.getSeguidores(usuarioId)).usuarios : (await perfilApi.getSiguiendo(usuarioId)).usuarios

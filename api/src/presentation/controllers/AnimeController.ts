@@ -19,7 +19,7 @@ export class AnimeController {
     private obtenerAnimesEnEmision: ObtenerAnimesEnEmision,
     private limpiarSinopsisAnimes: LimpiarSinopsisAnimes,
     private animeService: IAnimeExternalService,
-    private animeCache: ICache<string, any>
+    private animeCache: ICache<string, unknown>
   ) {}
 
   buscar = async (req: Request, res: Response, next: NextFunction) => {

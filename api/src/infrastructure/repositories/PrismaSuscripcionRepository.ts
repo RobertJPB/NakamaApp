@@ -123,6 +123,24 @@ export class PrismaSuscripcionRepository implements ISuscripcionRepository {
     ])
   }
 
+  async actualizarEstadoTransaccional(
+    suscripcionId: string,
+    usuarioId: string,
+    estado: string,
+    esPremium: boolean
+  ): Promise<void> {
+    await prisma.$transaction([
+      prisma.usuario.update({
+        where: { id: usuarioId },
+        data: { esPremium },
+      }),
+      prisma.suscripcion.update({
+        where: { id: suscripcionId },
+        data: { estado },
+      }),
+    ])
+  }
+
   private mapear(raw: any): Suscripcion {
     return {
       id: raw.id,

@@ -14,7 +14,7 @@ export class EliminarResena implements IUseCase<EliminarResenaInput, void> {
   constructor(
     private readonly resenaRepo: IResenaRepository,
     private readonly animeRepo?: IAnimeRepository,
-    private readonly animeCache?: ICache<string, any>
+    private readonly animeCache?: ICache<string, unknown>
   ) {}
 
   async execute(input: EliminarResenaInput): Promise<void> {

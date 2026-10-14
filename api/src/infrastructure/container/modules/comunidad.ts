@@ -7,10 +7,13 @@ import {
   notificacionRepo,
   reporteRepo,
   animeRepo,
+  eventBus,
 } from '../repositories'
 import { feedCache, animeCache } from '../services'
 import { logrosUseCases, evaluadorLogros } from './logros'
 import { obtenerDetalleAnime } from './anime'
+import { ResenaCreadaHandler } from '../../events/handlers/ResenaCreadaHandler'
+import { ResenaCreadaEvent } from '../../../domain/events/DomainEvents'
 
 import {
   CrearComunidad,
@@ -99,25 +102,31 @@ export const obtenerFeed = new ObtenerFeed(usuarioRepo, resenaRepo, feedCache)
 export const crearPublicacionFeed = new CrearPublicacionFeed(feedRepo, feedCache)
 export const eliminarPublicacionFeed = new EliminarPublicacionFeed(feedRepo)
 export const eliminarFeedResena = new EliminarFeedResena(feedRepo)
-export const toggleLikePublicacion = new ToggleLikePublicacion(feedRepo)
+export const toggleLikePublicacion = new ToggleLikePublicacion(feedRepo, eventBus)
 export const obtenerComentarios = new ObtenerComentarios(feedRepo, usuarioRepo)
 export const obtenerComentariosPaginados = new ObtenerComentariosPaginados(feedRepo, usuarioRepo)
-export const crearComentario = new CrearComentario(feedRepo)
+export const crearComentario = new CrearComentario(feedRepo, eventBus)
 export const eliminarComentario = new EliminarComentario(feedRepo)
 
 // Reseñas
 export const crearResena = new CrearResena(
   resenaRepo,
-  feedCache,
-  animeCache,
-  logrosUseCases,
+  eventBus,
   animeRepo,
-  obtenerDetalleAnime,
-  evaluadorLogros
+  obtenerDetalleAnime
 )
+
+export const resenaCreadaHandler = new ResenaCreadaHandler(
+  animeCache,
+  feedCache,
+  evaluadorLogros,
+  logrosUseCases
+)
+eventBus.subscribe<ResenaCreadaEvent>('resena.creada', (e) => resenaCreadaHandler.handle(e))
+
 export const editarResena = new EditarResena(resenaRepo)
 export const eliminarResena = new EliminarResena(resenaRepo, animeRepo, animeCache)
-export const toggleLikeResena = new ToggleLikeResena(resenaRepo)
+export const toggleLikeResena = new ToggleLikeResena(resenaRepo, eventBus)
 export const crearResenaPersonaje = new CrearResenaPersonaje(resenaPersonajeRepo)
 export const obtenerResenasRecientes = new ObtenerResenasRecientes(resenaRepo)
 export const buscarResenas = new BuscarResenas(resenaRepo)

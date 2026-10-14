@@ -28,6 +28,7 @@ import recomendacionRoutes from './routes/recomendacion.routes'
 import recordatorioRoutes from './routes/recordatorios.routes'
 import adminRoutes from './routes/admin.routes'
 import merchandisingRoutes from './routes/merchandising.routes'
+import cronRoutes from './routes/cron.routes'
 
 
 const app = express()
@@ -148,6 +149,7 @@ app.use('/api/recomendaciones', recomendacionRoutes)
 app.use('/api/recordatorios', recordatorioRoutes)
 app.use('/api/merchandising', merchandisingRoutes)
 app.use('/api/admin', adminRoutes)
+app.use('/api/cron', cronRoutes)
 
 
 // Sentry Error Handler debe ir antes de otros error handlers

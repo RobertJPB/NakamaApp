@@ -1,5 +1,6 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IReporteRepository } from '../../../domain/repositories/IReporteRepository'
+import { Reporte } from '../../../domain/entities/Reporte'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 
@@ -10,7 +11,7 @@ export interface ResolverReporteDTO {
   notasAdmin?: string
 }
 
-export class ResolverReporte implements IUseCase<ResolverReporteDTO, any> {
+export class ResolverReporte implements IUseCase<ResolverReporteDTO, Reporte> {
   constructor(
     private readonly reporteRepo: IReporteRepository,
     private readonly usuarioRepo: IUsuarioRepository

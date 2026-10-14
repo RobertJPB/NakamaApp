@@ -45,6 +45,10 @@ export const perfilApi = {
   buscarAnimes: async (busqueda: string) => {
     const res = await api.get(`/api/animes?busqueda=${encodeURIComponent(busqueda)}`)
     return res.data.animes ? res.data.animes.slice(0, 20) : []
+  },
+  getSugeridos: async (all = false) => {
+    const res = await api.get(`/api/usuarios/sugeridos${all ? '?all=true' : ''}`)
+    return res.data
   }
 }
 

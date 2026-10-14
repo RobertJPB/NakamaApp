@@ -2,14 +2,13 @@ import { prisma } from '../database/prisma/client'
 import { IResenaRepository } from '../../domain/repositories/IResenaRepository'
 import { Resena, ResenaFeedDTO } from '../../domain/entities/Resena'
 import { ResenaMapper } from '../mappers/ResenaMapper'
-import { IEventBus } from '../../domain/events/IEventBus'
 
 import { PrismaResenaFeedFetcher } from './PrismaResenaFeedFetcher'
 
 export class PrismaResenaRepository implements IResenaRepository {
   private feedFetcher = new PrismaResenaFeedFetcher()
 
-  constructor(private readonly eventBus?: IEventBus) {}
+  constructor() {}
 
   async findById(id: string): Promise<Resena | null> {
     const raw = await prisma.resena.findUnique({ where: { id } })
@@ -123,7 +122,7 @@ export class PrismaResenaRepository implements IResenaRepository {
 
   async toggleLike(usuarioId: string, resenaId: string) {
     try {
-      const [_, resena] = await prisma.$transaction([
+      await prisma.$transaction([
         prisma.reaccionResena.create({ data: { usuarioId, resenaId } }),
         prisma.resena.update({
           where: { id: resenaId },
@@ -131,15 +130,6 @@ export class PrismaResenaRepository implements IResenaRepository {
         }),
       ])
 
-      if (this.eventBus && resena.usuarioId !== usuarioId) {
-        this.eventBus.publish({
-          eventName: 'resena.likeada',
-          occurredOn: new Date(),
-          resenaId: resena.id,
-          autorId: resena.usuarioId,
-          usuarioId,
-        })
-      }
       return { accion: 'liked' as const }
     } catch (e: unknown) {
       if ((e as Record<string, unknown>)?.code === 'P2002') {

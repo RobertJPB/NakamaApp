@@ -19,7 +19,7 @@ export class AgregarALista {
     private readonly listaRepo: IListaRepository,
     private readonly logrosUseCases?: LogrosUseCases,
     private readonly animeRepo?: IAnimeRepository,
-    private readonly animeCache?: ICache<string, any>,
+    private readonly animeCache?: ICache<string, unknown>,
     private readonly evaluadorLogros?: EvaluadorLogrosService
   ) {}
 

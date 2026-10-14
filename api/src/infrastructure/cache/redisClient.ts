@@ -30,3 +30,39 @@ export function getSharedRedisClient(): Redis | null {
 
   return sharedClient
 }
+
+/**
+ * Ejecuta una tarea protegida por un bloqueo distribuido en Redis.
+ * Evita ejecuciones concurrentes o duplicadas entre múltiples instancias del servidor.
+ * Si Redis no está disponible o no está configurado, ejecuta la tarea directamente.
+ */
+export async function withDistributedLock<T>(
+  lockKey: string,
+  ttlSeconds: number,
+  task: () => Promise<T>
+): Promise<{ executed: boolean; result?: T }> {
+  const client = getSharedRedisClient()
+  if (!client) {
+    const result = await task()
+    return { executed: true, result }
+  }
+
+  const token = `${Date.now()}-${Math.random()}`
+  try {
+    const acquired = await client.set(lockKey, token, 'EX', ttlSeconds, 'NX')
+    if (!acquired) {
+      logger.info(
+        { lockKey },
+        '[DistributedLock] Tarea ya en ejecución o procesada por otra instancia'
+      )
+      return { executed: false }
+    }
+
+    const result = await task()
+    return { executed: true, result }
+  } catch (err) {
+    logger.warn({ err, lockKey }, '[DistributedLock] Error de Redis al adquirir lock, ejecutando tarea')
+    const result = await task()
+    return { executed: true, result }
+  }
+}

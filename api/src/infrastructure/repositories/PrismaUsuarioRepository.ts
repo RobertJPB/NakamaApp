@@ -7,13 +7,12 @@ import {
   UsuarioBloqueadoResumen,
 } from '../../domain/repositories/IUsuarioRepository'
 import { Usuario } from '../../domain/entities/Usuario'
-import { IEventBus } from '../../domain/events/IEventBus'
 import { DomainError } from '../../domain/errors/DomainError'
 
 import { Usuario as PrismaUsuario } from '@prisma/client'
 
 export class PrismaUsuarioRepository implements IUsuarioRepository {
-  constructor(private readonly eventBus?: IEventBus) {}
+  constructor() {}
   private mapear(raw: PrismaUsuario & Record<string, unknown>): Usuario {
     const r = raw
     return {
@@ -131,15 +130,6 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     await prisma.seguidor.create({
       data: { seguidorId, seguidoId, estado },
     })
-
-    if (estado === 'aceptado' && this.eventBus) {
-      this.eventBus.publish({
-        eventName: 'usuario.seguido',
-        occurredOn: new Date(),
-        seguidoId,
-        seguidorId,
-      })
-    }
 
     return { accion: estado === 'pendiente' ? ('pendiente' as const) : ('seguido' as const) }
   }

@@ -16,15 +16,15 @@ export class ObtenerDetalleAnime {
   ) {}
 
   async execute(externalId: string): Promise<AnimeDetalleCompletoDTO> {
-    // Devolver desde cachǸ si estǭ disponible (evita upsert + 4 queries de BD)
+    // Devolver desde caché si está disponible (evita upsert + 4 queries de BD)
     const cacheKey = `detalle_exec_${externalId}`
     const cached = await this.cache.get(cacheKey)
     if (cached !== undefined) {
       return cached
     }
 
-    // Siempre hacemos el ciclo completo con Kitsu para obtener gǸneros y personajes actualizados
-    // y traducidos. (KitsuService ya tiene su propia cachǸ de 1 hora)
+    // Siempre hacemos el ciclo completo con Kitsu para obtener géneros y personajes actualizados
+    // y traducidos. (KitsuService ya tiene su propia caché de 1 hora)
     const animeLocal = await this.animeRepo.findByExternalId(externalId)
     const { anime: datos, personajes, generos } = await this.animeService.obtenerDetalle(externalId)
     if (!datos) throw new DomainError('Anime no encontrado', 404)

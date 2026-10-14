@@ -3,7 +3,7 @@ import { Toaster } from 'react-hot-toast'
 import { AppRouter }      from './router'
 import { useAuthStore }   from './store/authStore'
 import { supabase }       from './lib/supabase'
-import { api }            from './lib/axios'
+import { configuracionApi } from './features/configuracion/api'
 import { CookieConsent }    from './components/shared/CookieConsent'
 import './styles/variables.css'
 
@@ -29,7 +29,7 @@ const App: React.FC = () => {
         let attempts = 0;
         while (attempts < 3) {
           try {
-            const { data } = await api.get('/api/usuarios/me')
+            const { data } = await configuracionApi.getMe()
             backendUser = data;
             break;
           } catch (error: unknown) {

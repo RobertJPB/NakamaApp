@@ -6,9 +6,9 @@ export interface Suscripcion {
   plan: string
   renovacionAutomatica: boolean
   fechaInicio: Date
-  fechaFin?: Date
-  externalCustomerId?: string
-  externalSubscriptionId?: string
+  fechaFin?: Date | null
+  externalCustomerId?: string | null
+  externalSubscriptionId?: string | null
   creadoEn: Date
   actualizadoEn: Date
 }

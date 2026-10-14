@@ -20,6 +20,7 @@ const envSchema = z
     NEWS_RSS_URL: z.string().trim().url().default('https://ramenparados.com/feed/'),
     REDIS_URL: z.string().optional(),
     RUN_CRON: z.string().optional(),
+    CRON_SECRET: z.string().optional(),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
     SENTRY_DSN: z.string().url().optional(),
     STRIPE_SECRET_KEY: z.string().min(1).optional(),

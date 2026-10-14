@@ -1,5 +1,6 @@
 import { IUsuarioRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
+import { IEventBus } from '../../../domain/events/IEventBus'
 
 export interface ToggleSeguirDTO {
   seguidorId: string
@@ -7,7 +8,10 @@ export interface ToggleSeguirDTO {
 }
 
 export class ToggleSeguir {
-  constructor(private readonly usuarioRepo: IUsuarioRepository) {}
+  constructor(
+    private readonly usuarioRepo: IUsuarioRepository,
+    private readonly eventBus: IEventBus
+  ) {}
 
   async execute(dto: ToggleSeguirDTO) {
     if (dto.seguidorId === dto.seguidoId) {
@@ -22,6 +26,17 @@ export class ToggleSeguir {
       throw new DomainError('No puedes seguir a este usuario', 403)
     }
 
-    return this.usuarioRepo.toggleSeguir(dto.seguidorId, dto.seguidoId)
+    const resultado = await this.usuarioRepo.toggleSeguir(dto.seguidorId, dto.seguidoId)
+
+    if (resultado.accion === 'seguido') {
+      await this.eventBus.publish({
+        eventName: 'usuario.seguido',
+        occurredOn: new Date(),
+        seguidoId: dto.seguidoId,
+        seguidorId: dto.seguidorId,
+      })
+    }
+
+    return resultado
   }
 }

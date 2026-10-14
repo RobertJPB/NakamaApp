@@ -2,9 +2,6 @@ import { container } from '../../infrastructure/container'
 import { Router } from 'express'
 import { MerchandisingController } from '../controllers/MerchandisingController'
 
-import { MerchandisingScraperService } from '../../application/services/merchandising/MerchandisingScraperService'
-import { MangaVolumesProvider } from '../../application/services/merchandising/providers/MangaVolumesProvider'
-
 const router = Router()
 const merchandisingController = new MerchandisingController(
   container.buscarMerchandisingExterno,

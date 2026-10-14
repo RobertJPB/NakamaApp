@@ -1,13 +1,27 @@
 import rateLimit from 'express-rate-limit'
+import { RedisStore } from 'rate-limit-redis'
+import { getSharedRedisClient } from '../../infrastructure/cache/redisClient'
+import { Request } from 'express'
+import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 
 const mensaje = (error: string) => ({ error })
 
+const redisClient = getSharedRedisClient()
+const store = redisClient
+  ? new RedisStore({
+      // @ts-expect-error - ioredis .call is compatible with sendCommand
+      sendCommand: (...args: string[]) => redisClient.call(...args),
+      prefix: 'nakama:rl:',
+    })
+  : undefined
+
 export const limiterGeneral = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
-  max: 500, // Límite por IP (aumentado para desarrollo)
+  max: 500, // Límite por IP
   message: mensaje('Demasiadas peticiones. Intente nuevamente en 15 minutos.'),
   standardHeaders: true,
   legacyHeaders: false,
+  store,
 })
 
 // Límite estricto para el proxy de imágenes: evita que una IP abuse del reenvío
@@ -18,20 +32,18 @@ export const limiterProxyImagen = rateLimit({
   message: mensaje('Demasiadas solicitudes de imágenes. Intente nuevamente en un minuto.'),
   standardHeaders: true,
   legacyHeaders: false,
+  store,
 })
 
 export const limiterWrite = rateLimit({
   windowMs: 60 * 1000, // 1 minuto
   max: 15, // 15 escrituras por minuto
+  keyGenerator: (req: Request) => {
+    const authReq = req as AuthRequest
+    return authReq.userId ? `usr_${authReq.userId}` : `ip_${req.ip || 'unknown'}`
+  },
   message: mensaje('Demasiadas acciones de escritura. Intente nuevamente en un minuto.'),
   standardHeaders: true,
   legacyHeaders: false,
-})
-
-export const limiterAuth = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutos
-  max: 10, // 10 intentos
-  message: mensaje('Demasiados intentos de autenticación. Intente nuevamente en 15 minutos.'),
-  standardHeaders: true,
-  legacyHeaders: false,
+  store,
 })

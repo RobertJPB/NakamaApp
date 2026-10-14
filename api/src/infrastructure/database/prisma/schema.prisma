@@ -30,6 +30,7 @@ enum EstadoSolicitud {
 enum TipoNotificacion {
   nuevo_seguidor
   like_resena
+  like_publicacion
   comentario_publicacion
   actividad_seguido
   nuevo_episodio

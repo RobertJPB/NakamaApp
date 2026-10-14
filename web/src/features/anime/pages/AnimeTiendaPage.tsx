@@ -4,7 +4,6 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { Layout } from '../../../components/shared/Layout'
 import { useAnimeDetalle } from '../../../hooks/useAnime'
 import { useAuth } from '../../../hooks/useAuth'
-import { api } from '../../../lib/axios'
 import toast from 'react-hot-toast'
 import {
   Search, Book, Box, Shirt, Image as ImageIcon, Music,

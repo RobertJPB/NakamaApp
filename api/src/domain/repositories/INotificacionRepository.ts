@@ -4,6 +4,7 @@ export interface NotificacionEntity {
   tipo:
     | 'nuevo_seguidor'
     | 'like_resena'
+    | 'like_publicacion'
     | 'comentario_publicacion'
     | 'actividad_seguido'
     | 'nuevo_episodio'
@@ -14,6 +15,11 @@ export interface NotificacionEntity {
   mensaje?: string | null
   leida: boolean
   creadoEn: Date
+  actor?: {
+    username: string
+    nombreDisplay?: string | null
+    avatarUrl?: string | null
+  } | null
 }
 
 export interface NotificacionCreateDTO {

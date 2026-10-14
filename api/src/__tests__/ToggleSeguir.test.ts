@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { ToggleSeguir } from '../application/usecases/usuario/ToggleSeguir'
 import { IUsuarioRepository } from '../domain/repositories/IUsuarioRepository'
+import { IEventBus } from '../domain/events/IEventBus'
 
 const makeRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioRepository => ({
   findById: vi.fn().mockResolvedValue({ id: 'u2', username: 'other' }),
@@ -29,10 +30,15 @@ const makeRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioReposito
   ...overrides,
 })
 
+const makeEventBus = (): IEventBus => ({
+  publish: vi.fn().mockResolvedValue(undefined),
+  subscribe: vi.fn(),
+})
+
 describe('ToggleSeguir', () => {
   it('lanza DomainError 400 si el usuario intenta seguirse a sí mismo', async () => {
     const repo = makeRepo()
-    const uc = new ToggleSeguir(repo)
+    const uc = new ToggleSeguir(repo, makeEventBus())
     await expect(uc.execute({ seguidorId: 'u1', seguidoId: 'u1' })).rejects.toMatchObject({
       statusCode: 400,
     })
@@ -42,7 +48,7 @@ describe('ToggleSeguir', () => {
     const repo = makeRepo({
       findById: vi.fn().mockResolvedValue(null),
     })
-    const uc = new ToggleSeguir(repo)
+    const uc = new ToggleSeguir(repo, makeEventBus())
     await expect(uc.execute({ seguidorId: 'u1', seguidoId: 'u2' })).rejects.toMatchObject({
       statusCode: 404,
     })
@@ -54,30 +60,40 @@ describe('ToggleSeguir', () => {
       getBloqueados: vi.fn().mockResolvedValue(['u2']),
       toggleSeguir,
     })
-    const uc = new ToggleSeguir(repo)
+    const uc = new ToggleSeguir(repo, makeEventBus())
     await expect(uc.execute({ seguidorId: 'u1', seguidoId: 'u2' })).rejects.toMatchObject({
       statusCode: 403,
     })
     expect(toggleSeguir).not.toHaveBeenCalled()
   })
 
-  it('delega a usuarioRepo.toggleSeguir cuando todo es válido', async () => {
+  it('delega a usuarioRepo.toggleSeguir y publica usuario.seguido cuando se sigue', async () => {
     const toggleSeguir = vi.fn().mockResolvedValue({ accion: 'seguido' })
     const repo = makeRepo({ toggleSeguir })
-    const uc = new ToggleSeguir(repo)
+    const eventBus = makeEventBus()
+    const uc = new ToggleSeguir(repo, eventBus)
 
     const result = await uc.execute({ seguidorId: 'u1', seguidoId: 'u2' })
 
     expect(toggleSeguir).toHaveBeenCalledWith('u1', 'u2')
     expect(result).toMatchObject({ accion: 'seguido' })
+    expect(eventBus.publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventName: 'usuario.seguido',
+        seguidoId: 'u2',
+        seguidorId: 'u1',
+      })
+    )
   })
 
-  it('devuelve "dejado" si el usuario ya seguía al destino', async () => {
+  it('devuelve "dejado" y no publica si el usuario ya seguía al destino', async () => {
     const toggleSeguir = vi.fn().mockResolvedValue({ accion: 'dejado' })
     const repo = makeRepo({ toggleSeguir })
-    const uc = new ToggleSeguir(repo)
+    const eventBus = makeEventBus()
+    const uc = new ToggleSeguir(repo, eventBus)
 
     const result = await uc.execute({ seguidorId: 'u1', seguidoId: 'u2' })
     expect(result).toMatchObject({ accion: 'dejado' })
+    expect(eventBus.publish).not.toHaveBeenCalled()
   })
 })
