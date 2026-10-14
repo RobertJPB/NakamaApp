@@ -2,6 +2,7 @@
   "name": "nakama",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@10.34.7",
   "scripts": {
     "dev": "pnpm --parallel -r dev",
     "build": "pnpm --parallel -r build",
