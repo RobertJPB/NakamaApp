@@ -1,4 +1,4 @@
-import { prisma } from '../database/prisma/client'
+import { prisma, getPrismaClient } from '../database/prisma/client'
 import {
   IUsuarioRepository,
   UsuarioPerfilRaw,
@@ -13,6 +13,9 @@ import { Usuario as PrismaUsuario } from '@prisma/client'
 
 export class PrismaUsuarioRepository implements IUsuarioRepository {
   constructor() {}
+  private get db() {
+    return getPrismaClient()
+  }
   private mapear(raw: PrismaUsuario & Record<string, unknown>): Usuario {
     const r = raw
     return {
@@ -71,7 +74,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
   }
 
   async update(id: string, data: Partial<Usuario>): Promise<Usuario> {
-    const raw = await prisma.usuario.update({
+    const raw = await this.db.usuario.update({
       where: { id },
       data: {
         username: data.username,

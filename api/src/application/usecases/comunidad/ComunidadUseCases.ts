@@ -8,6 +8,8 @@ import {
 import { IUsuarioBloqueosRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { TipoComunidad } from '../../../domain/entities/Comunidad'
+import { ComunidadEntity } from '../../../domain/entities/ComunidadEntity'
+import { ComunidadPolicy } from '../../../domain/policies/ComunidadPolicy'
 
 // ─── Comunidad CRUD ──────────────────────────────────────────────────────────
 
@@ -48,13 +50,19 @@ export class EditarComunidad {
       esPrivada?: boolean
     }
   ) {
-    const comunidad = await this.comunidadRepo.findById(comunidadId)
-    if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
+    const comunidadData = await this.comunidadRepo.findById(comunidadId)
+    if (!comunidadData) throw new DomainError('Comunidad no encontrada', 404)
 
+    const comunidad = new ComunidadEntity(comunidadData)
     const rol = await this.comunidadRepo.obtenerRolMiembro(usuarioId, comunidadId)
-    if (comunidad.creadoPor !== usuarioId && rol?.rol !== 'admin') {
+    if (!ComunidadPolicy.puedeEditar(comunidad.creadoPor ?? '', usuarioId, rol?.rol)) {
       throw new DomainError('No tienes permisos para editar esta comunidad', 403)
     }
+
+    comunidad.actualizarDetalles({
+      ...data,
+      tipo: data.tipo as TipoComunidad | undefined,
+    })
 
     return this.comunidadRepo.update(comunidadId, {
       ...data,
@@ -70,7 +78,7 @@ export class EliminarComunidad {
     const comunidad = await this.comunidadRepo.findById(comunidadId)
     if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
 
-    if (comunidad.creadoPor !== usuarioId) {
+    if (!ComunidadPolicy.puedeEliminar(comunidad.creadoPor ?? '', usuarioId)) {
       throw new DomainError('Solo el creador puede eliminar esta comunidad', 403)
     }
 
@@ -94,10 +102,12 @@ export class UnirseComunidad {
     const yaEs = await this.comunidadRepo.esMiembro(usuarioId, comunidadId)
     if (yaEs) return { estado: 'unido' }
 
-    const comunidad = await this.comunidadRepo.findById(comunidadId)
-    if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
+    const comunidadData = await this.comunidadRepo.findById(comunidadId)
+    if (!comunidadData) throw new DomainError('Comunidad no encontrada', 404)
 
-    if (comunidad.esPrivada && !conInvitacion) {
+    const comunidad = new ComunidadEntity(comunidadData)
+
+    if (comunidad.requiereSolicitudAprobacion(conInvitacion)) {
       await this.comunidadRepo.crearSolicitud(usuarioId, comunidadId)
       return { estado: 'pendiente' }
     }
@@ -113,10 +123,12 @@ export class SalirComunidad {
   ) {}
 
   async execute(usuarioId: string, comunidadId: string) {
-    const comunidad = await this.comunidadRepo.findById(comunidadId)
-    if (!comunidad) throw new DomainError('Comunidad no encontrada', 404)
+    const comunidadData = await this.comunidadRepo.findById(comunidadId)
+    if (!comunidadData) throw new DomainError('Comunidad no encontrada', 404)
 
-    if (comunidad.creadoPor === usuarioId) {
+    const comunidad = new ComunidadEntity(comunidadData)
+
+    if (!comunidad.puedeSalir(usuarioId)) {
       throw new DomainError('El creador no puede salir de la comunidad', 400)
     }
 
@@ -133,20 +145,25 @@ export class ExpulsarMiembro {
   ) {}
 
   async execute(comunidadId: string, objetivoId: string, adminId: string, banear = false) {
-    if (adminId === objetivoId) throw new DomainError('No puedes expulsarte a ti mismo', 400)
-
     const yo = await this.comunidadRepo.obtenerRolMiembro(adminId, comunidadId)
     const objetivo = await this.comunidadRepo.obtenerRolMiembro(objetivoId, comunidadId)
-
-    if (!yo || !objetivo) throw new DomainError('Miembro no encontrado', 404)
-    if (yo.rol === 'miembro') throw new DomainError('No tienes permisos', 403)
-    if (yo.rol === 'moderador' && objetivo.rol !== 'miembro') {
-      throw new DomainError('No puedes expulsar a este usuario', 403)
-    }
-
     const comunidad = await this.comunidadRepo.findById(comunidadId)
-    if (comunidad?.creadoPor === objetivoId) {
-      throw new DomainError('No puedes expulsar al creador', 403)
+
+    const check = ComunidadPolicy.puedeExpulsar(
+      comunidad?.creadoPor ?? '',
+      adminId,
+      objetivoId,
+      yo?.rol,
+      objetivo?.rol
+    )
+    if (!check.permitido) {
+      const status =
+        check.motivo === 'Miembro no encontrado'
+          ? 404
+          : check.motivo === 'No puedes expulsarte a ti mismo'
+            ? 400
+            : 403
+      throw new DomainError(check.motivo || 'No autorizado', status)
     }
 
     await this.comunidadRepo.eliminarMiembro(objetivoId, comunidadId)
@@ -162,15 +179,22 @@ export class CambiarRolMiembro {
   ) {}
 
   async execute(comunidadId: string, objetivoId: string, adminId: string, rol: string) {
-    if (!['admin', 'moderador', 'miembro'].includes(rol)) throw new DomainError('Rol inválido', 400)
-    if (adminId === objetivoId) throw new DomainError('No puedes cambiar tu propio rol', 400)
-
     const yo = await this.comunidadRepo.obtenerRolMiembro(adminId, comunidadId)
-    if (yo?.rol !== 'admin') throw new DomainError('Solo admins pueden cambiar roles', 403)
-
     const comunidad = await this.comunidadRepo.findById(comunidadId)
-    if (comunidad?.creadoPor === objetivoId) {
-      throw new DomainError('No se puede cambiar el rol del creador', 403)
+
+    const check = ComunidadPolicy.puedeCambiarRol(
+      comunidad?.creadoPor ?? '',
+      adminId,
+      objetivoId,
+      yo?.rol,
+      rol
+    )
+    if (!check.permitido) {
+      const status =
+        check.motivo === 'Rol inválido' || check.motivo === 'No puedes cambiar tu propio rol'
+          ? 400
+          : 403
+      throw new DomainError(check.motivo || 'No autorizado', status)
     }
 
     const objetivo = await this.comunidadRepo.obtenerRolMiembro(objetivoId, comunidadId)
@@ -189,7 +213,7 @@ export class ListarSolicitudes {
 
   async execute(comunidadId: string, usuarioId: string) {
     const rol = await this.comunidadRepo.obtenerRolMiembro(usuarioId, comunidadId)
-    if (rol?.rol !== 'admin' && rol?.rol !== 'moderador') {
+    if (!ComunidadPolicy.puedeGestionarSolicitudes(rol?.rol)) {
       throw new DomainError('No tienes permisos para ver solicitudes', 403)
     }
     return this.comunidadRepo.obtenerSolicitudes(comunidadId)
@@ -209,7 +233,7 @@ export class ResponderSolicitud {
     const solUsuarioId = sol.usuarioId as string
 
     const rol = await this.comunidadRepo.obtenerRolMiembro(adminId, comunidadId)
-    if (rol?.rol !== 'admin' && rol?.rol !== 'moderador') {
+    if (!ComunidadPolicy.puedeGestionarSolicitudes(rol?.rol)) {
       throw new DomainError('No tienes permisos para gestionar solicitudes', 403)
     }
 
@@ -277,12 +301,13 @@ export class EliminarPublicacionComunidad {
     const pub = await this.comunidadRepo.obtenerPublicacion(pubId)
     if (!pub) throw new DomainError('Publicación no encontrada', 404)
 
-    let autorizado = pub.usuarioId === usuarioId
-    if (!autorizado && pub.comunidadId) {
-      const rol = await this.comunidadRepo.obtenerRolMiembro(usuarioId, pub.comunidadId as string)
-      autorizado = rol?.rol === 'admin' || rol?.rol === 'moderador'
+    let rol: { rol: string } | null = null
+    if (pub.comunidadId && pub.usuarioId !== usuarioId) {
+      rol = await this.comunidadRepo.obtenerRolMiembro(usuarioId, pub.comunidadId as string)
     }
-    if (!autorizado) throw new DomainError('No autorizado', 403)
+    if (!ComunidadPolicy.puedeModerarPublicacion(pub.usuarioId, usuarioId, rol?.rol)) {
+      throw new DomainError('No autorizado', 403)
+    }
 
     await this.comunidadRepo.eliminarPublicacionById(pubId)
   }

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { ILogger, NoopLogger } from '../../ports/ILogger'
 import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
+import { ICircuitBreaker } from '../../../domain/resilience/ICircuitBreaker'
 
 const JikanResponseSchema = z
   .object({
@@ -14,7 +15,8 @@ export class JikanSyncService {
 
   constructor(
     private animeRepo?: IAnimeRepository,
-    logger?: ILogger
+    logger?: ILogger,
+    private circuitBreaker?: ICircuitBreaker
   ) {
     this.logger = logger || new NoopLogger()
   }
@@ -42,11 +44,16 @@ export class JikanSyncService {
         await new Promise((r) => setTimeout(r, 1000))
 
         this.logger.info(`[JikanSyncService] Fetching página ${page}...`)
-        const res = await fetch(`https://api.jikan.moe/v4/seasons/now?page=${page}`)
-
-        if (!res.ok) {
-          throw new Error(`Jikan API Error: ${res.status} ${res.statusText}`)
+        const fetchPage = async () => {
+          const r = await fetch(`https://api.jikan.moe/v4/seasons/now?page=${page}`)
+          if (!r.ok) {
+            throw new Error(`Jikan API Error: ${r.status} ${r.statusText}`)
+          }
+          return r
         }
+        const res = this.circuitBreaker
+          ? await this.circuitBreaker.execute(fetchPage)
+          : await fetchPage()
 
         const json = await res.json()
         const parsed = JikanResponseSchema.safeParse(json)

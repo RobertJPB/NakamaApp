@@ -782,6 +782,21 @@ model WebhookEvent {
   @@schema("sistema")
 }
 
+model OutboxEvent {
+  id          String    @id @default(uuid())
+  eventName   String    @map("event_name") @db.VarChar(100)
+  payload     Json
+  estado      String    @default("PENDIENTE") @db.VarChar(20)
+  intentos    Int       @default(0)
+  ultimoError String?   @map("ultimo_error")
+  creadoEn    DateTime  @default(now()) @map("creado_en")
+  procesadoEn DateTime? @map("procesado_en")
+
+  @@index([estado, creadoEn])
+  @@map("outbox_events")
+  @@schema("sistema")
+}
+
 model VotoEncuesta {
   usuarioId String   @map("usuario_id")
   opcionId  String   @map("opcion_id")

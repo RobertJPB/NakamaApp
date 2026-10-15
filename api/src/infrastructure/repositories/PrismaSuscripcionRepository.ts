@@ -1,20 +1,25 @@
 import { ISuscripcionRepository } from '../../domain/repositories/ISuscripcionRepository'
 import { Suscripcion } from '../../domain/entities/Suscripcion'
-import { prisma } from '../database/prisma/client'
+import { prisma, getPrismaClient } from '../database/prisma/client'
+import { unitOfWork } from '../database/PrismaUnitOfWork'
 
 export class PrismaSuscripcionRepository implements ISuscripcionRepository {
+  private get db() {
+    return getPrismaClient()
+  }
+
   async findByUsuarioId(usuarioId: string): Promise<Suscripcion | null> {
-    const raw = await prisma.suscripcion.findUnique({ where: { usuarioId } })
+    const raw = await this.db.suscripcion.findUnique({ where: { usuarioId } })
     return raw ? this.mapear(raw) : null
   }
 
   async findByExternalCustomerId(customerId: string): Promise<Suscripcion | null> {
-    const raw = await prisma.suscripcion.findFirst({ where: { externalCustomerId: customerId } })
+    const raw = await this.db.suscripcion.findFirst({ where: { externalCustomerId: customerId } })
     return raw ? this.mapear(raw) : null
   }
 
   async create(data: Partial<Suscripcion>): Promise<Suscripcion> {
-    const raw = await prisma.suscripcion.create({
+    const raw = await this.db.suscripcion.create({
       data: {
         usuarioId: data.usuarioId!,
         proveedor: data.proveedor,
@@ -31,7 +36,7 @@ export class PrismaSuscripcionRepository implements ISuscripcionRepository {
   }
 
   async update(id: string, data: Partial<Suscripcion>): Promise<Suscripcion> {
-    const raw = await prisma.suscripcion.update({
+    const raw = await this.db.suscripcion.update({
       where: { id },
       data: {
         proveedor: data.proveedor,
@@ -50,7 +55,7 @@ export class PrismaSuscripcionRepository implements ISuscripcionRepository {
     usuarioId: string,
     data: { update: Partial<Suscripcion>; create: Partial<Suscripcion> }
   ): Promise<Suscripcion> {
-    const raw = await prisma.suscripcion.upsert({
+    const raw = await this.db.suscripcion.upsert({
       where: { usuarioId },
       update: {
         estado: data.update.estado,
@@ -72,7 +77,7 @@ export class PrismaSuscripcionRepository implements ISuscripcionRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await prisma.suscripcion.delete({ where: { id } })
+    await this.db.suscripcion.delete({ where: { id } })
   }
 
   async activarSuscripcionTransaccional(
@@ -80,13 +85,12 @@ export class PrismaSuscripcionRepository implements ISuscripcionRepository {
     customerId: string,
     subscriptionId: string
   ): Promise<void> {
-    await prisma.$transaction([
-      prisma.usuario.update({
+    await unitOfWork.runInTransaction(async () => {
+      await getPrismaClient().usuario.update({
         where: { id: usuarioId },
         data: { esPremium: true },
-      }),
-      prisma.suscripcion.upsert({
-        where: { usuarioId },
+      })
+      await this.upsert(usuarioId, {
         update: {
           estado: 'activa',
           externalCustomerId: customerId,
@@ -100,27 +104,24 @@ export class PrismaSuscripcionRepository implements ISuscripcionRepository {
           proveedor: 'stripe',
           plan: 'plus',
         },
-      }),
-    ])
+      })
+    })
   }
 
   async cancelarSuscripcionTransaccional(
     suscripcionId: string,
     usuarioId: string
   ): Promise<void> {
-    await prisma.$transaction([
-      prisma.usuario.update({
+    await unitOfWork.runInTransaction(async () => {
+      await getPrismaClient().usuario.update({
         where: { id: usuarioId },
         data: { esPremium: false },
-      }),
-      prisma.suscripcion.update({
-        where: { id: suscripcionId },
-        data: {
-          estado: 'cancelada',
-          externalSubscriptionId: null,
-        },
-      }),
-    ])
+      })
+      await this.update(suscripcionId, {
+        estado: 'cancelada',
+        externalSubscriptionId: null as any,
+      })
+    })
   }
 
   async actualizarEstadoTransaccional(
@@ -129,16 +130,13 @@ export class PrismaSuscripcionRepository implements ISuscripcionRepository {
     estado: string,
     esPremium: boolean
   ): Promise<void> {
-    await prisma.$transaction([
-      prisma.usuario.update({
+    await unitOfWork.runInTransaction(async () => {
+      await getPrismaClient().usuario.update({
         where: { id: usuarioId },
         data: { esPremium },
-      }),
-      prisma.suscripcion.update({
-        where: { id: suscripcionId },
-        data: { estado },
-      }),
-    ])
+      })
+      await this.update(suscripcionId, { estado })
+    })
   }
 
   private mapear(raw: any): Suscripcion {

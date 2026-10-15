@@ -10,6 +10,7 @@ import {
 } from '../../application/usecases/anime/AnimeCatalogUseCases'
 import { IAnimeExternalService } from '../../application/interfaces/IAnimeExternalService'
 import { ICache } from '../../domain/cache/ICache'
+import { jikanBreaker } from '../../infrastructure/resilience/CircuitBreaker'
 
 export class AnimeController {
   constructor(
@@ -131,10 +132,14 @@ export class AnimeController {
         return res.json(cached)
       }
 
-      const resp = await fetch(
-        'https://api.jikan.moe/v4/anime?status=upcoming&order_by=popularity&sort=desc&limit=25',
-        { signal: AbortSignal.timeout(4000) }
-      )
+      const resp = await jikanBreaker.execute(async () => {
+        const r = await fetch(
+          'https://api.jikan.moe/v4/anime?status=upcoming&order_by=popularity&sort=desc&limit=25',
+          { signal: AbortSignal.timeout(4000) }
+        )
+        if (!r.ok) throw new Error(`Jikan HTTP ${r.status}`)
+        return r
+      })
 
       const json = (await resp.json()) as { data?: any[] }
       if (json && json.data) {
@@ -153,8 +158,12 @@ export class AnimeController {
         return res.json(cached)
       }
 
-      const resp = await fetch('https://api.jikan.moe/v4/schedules', {
-        signal: AbortSignal.timeout(4000),
+      const resp = await jikanBreaker.execute(async () => {
+        const r = await fetch('https://api.jikan.moe/v4/schedules', {
+          signal: AbortSignal.timeout(4000),
+        })
+        if (!r.ok) throw new Error(`Jikan HTTP ${r.status}`)
+        return r
       })
 
       const json = (await resp.json()) as { data?: any[] }
@@ -407,8 +416,12 @@ export class AnimeController {
       const cached = await this.animeCache.get(cacheKey)
       if (cached) return res.json({ data: cached, source: 'cache' })
 
-      const resp = await fetch(`https://api.jikan.moe/v4/schedules?filter=${day}&limit=25`, {
-        signal: AbortSignal.timeout(6000),
+      const resp = await jikanBreaker.execute(async () => {
+        const r = await fetch(`https://api.jikan.moe/v4/schedules?filter=${day}&limit=25`, {
+          signal: AbortSignal.timeout(6000),
+        })
+        if (!r.ok) throw new Error(`Jikan HTTP ${r.status}`)
+        return r
       })
       const json = (await resp.json()) as { data?: Array<{ score?: number }> }
 

@@ -3,6 +3,9 @@ import { NewsScraperService } from './services/NewsScraperService'
 import { SyncJikanJob } from './jobs/SyncJikanJob'
 import { RecordatoriosJob } from './jobs/RecordatoriosJob'
 import { LimpiarUsuariosHuerfanosJob } from './jobs/LimpiarUsuariosHuerfanosJob'
+import { OutboxProcessorJob } from './jobs/OutboxProcessorJob'
+import { OutboxEventBus } from './events/OutboxEventBus'
+import { eventBus } from './container/repositories'
 import { logger } from '../config/logger'
 
 import { withDistributedLock } from './cache/redisClient'
@@ -28,4 +31,9 @@ export function initCronJobs() {
 
   // Limpieza de usuarios huérfanos de Auth
   LimpiarUsuariosHuerfanosJob.init()
+
+  // Procesador de Transactional Outbox
+  if (eventBus instanceof OutboxEventBus) {
+    OutboxProcessorJob.init(eventBus)
+  }
 }

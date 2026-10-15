@@ -1,5 +1,6 @@
 import { crearCacheConRespaldoRedis } from '../../services/RedisCache'
 import { logger } from '../../../config/logger'
+import { jikanBreaker, myMemoryBreaker } from '../../resilience/CircuitBreaker'
 
 export const KITSU_URL = 'https://kitsu.io/api/edge'
 const MAL_CACHE_TTL_MS = 24 * 60 * 60 * 1000 // 24 horas
@@ -29,15 +30,19 @@ export async function getMalScoreForKitsuId(kitsuId: string): Promise<number | n
     const malId = mappingData.data?.[0]?.attributes?.externalId
     if (!malId) return null
 
-    // Consultar Jikan (API pública de MAL) para obtener la nota
-    const jikanRes = await fetch(`https://api.jikan.moe/v4/anime/${malId}`)
-    if (!jikanRes.ok) return null
-    const jikanData = (await jikanRes.json()) as { data?: { score?: number } }
-    const score = jikanData.data?.score
-    if (!score) return null
+    // Consultar Jikan (API pública de MAL) para obtener la nota mediante circuit breaker
+    const rounded = await jikanBreaker.execute(async () => {
+      const jikanRes = await fetch(`https://api.jikan.moe/v4/anime/${malId}`)
+      if (!jikanRes.ok) return null
+      const jikanData = (await jikanRes.json()) as { data?: { score?: number } }
+      const score = jikanData.data?.score
+      if (!score) return null
+      return parseFloat(score.toFixed(2))
+    })
 
-    const rounded = parseFloat(score.toFixed(2))
-    malScoreCache.set(kitsuId, { score: rounded })
+    if (rounded !== null) {
+      malScoreCache.set(kitsuId, { score: rounded })
+    }
     return rounded
   } catch {
     // Si falla, simplemente no actualizamos la nota
@@ -102,35 +107,32 @@ export async function translateText(text: string): Promise<string | null> {
   }
 
   // Fallback a MyMemory con chunking para evitar QUERY LENGTH LIMIT EXCEEDED.
-  // `[\s\S]` (no solo `.`) para que los saltos de línea no rompan el chunking.
+  // Fallback a MyMemory con chunking y circuit breaker
   try {
-    const chunks = text.match(/[\s\S]{1,450}(?:\s|$)/g) || [text]
-    let translated = ''
-    let success = true
-    for (const chunk of chunks) {
-      const res = await fetch(
-        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|es&de=support@nakama.com`
-      )
-      if (!res.ok) {
-        success = false
-        break
-      }
-      const data = (await res.json()) as { responseData?: { translatedText?: string } }
-      const t = data.responseData?.translatedText
-      if (validar(t)) {
+    const clean = await myMemoryBreaker.execute(async () => {
+      const chunks = text.match(/[\s\S]{1,450}(?:\s|$)/g) || [text]
+      let translated = ''
+      for (const chunk of chunks) {
+        const res = await fetch(
+          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|es&de=support@nakama.com`
+        )
+        if (!res.ok) throw new Error(`MyMemory error: status ${res.status}`)
+        const data = (await res.json()) as { responseData?: { translatedText?: string } }
+        const t = data.responseData?.translatedText
+        if (!validar(t)) throw new Error('Respuesta inválida de MyMemory')
         translated += t + ' '
-      } else {
-        success = false
-        break
       }
-    }
-    if (success && translated.trim().length > 0) {
-      const clean = translated
-        .replace(/\r\n/g, '\n')
-        .replace(/([^\n])\n([^\n])/g, '$1 $2')
-        .trim()
-      if (validar(clean)) return clean
-    }
+
+      if (translated.trim().length > 0) {
+        const result = translated
+          .replace(/\r\n/g, '\n')
+          .replace(/([^\n])\n([^\n])/g, '$1 $2')
+          .trim()
+        if (validar(result)) return result
+      }
+      return null
+    })
+    if (clean) return clean
   } catch (err) {
     logger.error({ err }, 'Translation error (MyMemory):')
   }

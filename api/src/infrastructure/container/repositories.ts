@@ -24,7 +24,8 @@ import { PrismaWebhookEventRepository } from '../repositories/PrismaWebhookEvent
 import { JsonRankingRepository } from '../repositories/JsonRankingRepository'
 import { prisma } from '../database/prisma/client'
 
-import { EventEmitterEventBus } from '../events/EventEmitterEventBus'
+import { PrismaOutboxRepository } from '../repositories/PrismaOutboxRepository'
+import { OutboxEventBus } from '../events/OutboxEventBus'
 import { NotificationEventHandler } from '../events/handlers/NotificationEventHandler'
 import {
   ResenaLikeadaEvent,
@@ -33,7 +34,8 @@ import {
   UsuarioSeguidoEvent,
 } from '../../domain/events/DomainEvents'
 
-export const eventBus = new EventEmitterEventBus()
+export const outboxRepo = new PrismaOutboxRepository()
+export const eventBus = new OutboxEventBus(outboxRepo)
 export const notificacionRepo = new PrismaNotificacionRepository()
 export const notificationEventHandler = new NotificationEventHandler(notificacionRepo)
 

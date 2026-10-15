@@ -4,6 +4,7 @@ import { mapKitsuToAnime, mapKitsuToManga, limpiarSinopsis } from './KitsuMapper
 import { Anime } from '../../../domain/entities/Anime'
 import { logger } from '../../../config/logger'
 import { KitsuPaginatedResponse } from '../../../application/types/KitsuTypes'
+import { jikanBreaker } from '../../resilience/CircuitBreaker'
 
 const GENRE_MAP: Record<string, string> = {
   Action: 'Acción',
@@ -292,8 +293,11 @@ export class KitsuAnimeFetcher {
           if (malId) {
             let jikanSuccess = false
             try {
-              logger.info(`[KitsuService] Fetching characters from Jikan for MAL ID: ${malId}`)
-              const jikanRes = await fetch(`https://api.jikan.moe/v4/anime/${malId}/characters`)
+              const jikanRes = await jikanBreaker.execute(async () => {
+                const r = await fetch(`https://api.jikan.moe/v4/anime/${malId}/characters`)
+                if (!r.ok) throw new Error(`Jikan HTTP ${r.status}`)
+                return r
+              })
               if (jikanRes.ok) {
                 const jikanData = (await jikanRes.json()) as {
                   data?: Array<{

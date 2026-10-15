@@ -1,18 +1,22 @@
+import { kitsuBreaker } from '../../resilience/CircuitBreaker'
+
 const KITSU_URL = 'https://kitsu.io/api/edge'
 
 export class KitsuApiClient {
   async fetchKitsu(endpoint: string) {
-    const url = `${KITSU_URL}${endpoint}`
-    const res = await fetch(url, {
-      headers: {
-        Accept: 'application/vnd.api+json',
-        'Content-Type': 'application/vnd.api+json',
-      },
+    return kitsuBreaker.execute(async () => {
+      const url = `${KITSU_URL}${endpoint}`
+      const res = await fetch(url, {
+        headers: {
+          Accept: 'application/vnd.api+json',
+          'Content-Type': 'application/vnd.api+json',
+        },
+      })
+      if (!res.ok) throw new Error(`Kitsu API error: ${res.status} - ${res.statusText}`)
+      return (await res.json()) as
+        | import('../../../application/types/KitsuTypes').KitsuPaginatedResponse
+        | import('../../../application/types/KitsuTypes').KitsuResponse
     })
-    if (!res.ok) throw new Error(`Kitsu API error: ${res.status} - ${res.statusText}`)
-    return (await res.json()) as
-      | import('../../../application/types/KitsuTypes').KitsuPaginatedResponse
-      | import('../../../application/types/KitsuTypes').KitsuResponse
   }
 
   async fetchKitsuPaginated(

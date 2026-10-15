@@ -1,6 +1,7 @@
 import { responseCache } from './KitsuUtils'
 import { logger } from '../../../config/logger'
 import { KitsuResource, KitsuPaginatedResponse } from '../../../application/types/KitsuTypes'
+import { jikanBreaker } from '../../resilience/CircuitBreaker'
 
 export class KitsuCharactersFetcher {
   async buscarPersonajes(
@@ -325,9 +326,13 @@ export class KitsuCharactersFetcher {
       // intentamos buscar directamente en Jikan por nombre.
       if (map.size === 0) {
         try {
-          const jikanSearchRes = await fetch(
-            `https://api.jikan.moe/v4/characters?q=${encodeURIComponent(busqueda)}&order_by=favorites&sort=desc&limit=20`
-          )
+          const jikanSearchRes = await jikanBreaker.execute(async () => {
+            const r = await fetch(
+              `https://api.jikan.moe/v4/characters?q=${encodeURIComponent(busqueda)}&order_by=favorites&sort=desc&limit=20`
+            )
+            if (!r.ok) throw new Error(`Jikan HTTP ${r.status}`)
+            return r
+          })
           if (jikanSearchRes.ok) {
             const jikanData = (await jikanSearchRes.json()) as {
               data?: Array<{
