@@ -1,11 +1,13 @@
 import React from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Home, Compass, MessageSquare, Users, User } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
+import toast from 'react-hot-toast'
 import styles from './BottomNav.module.css'
 
 export const BottomNav: React.FC = () => {
   const location = useLocation()
+  const navigate = useNavigate()
   const { usuario } = useAuth()
   const [, setShowMenu] = React.useState(false)
 
@@ -40,7 +42,22 @@ export const BottomNav: React.FC = () => {
       </Link>
 
       {/* Feed */}
-      <Link to="/feed" className={`${styles.navItem} ${isActive('/feed') ? styles.active : ''}`}>
+      <Link
+        to="/feed"
+        className={`${styles.navItem} ${isActive('/feed') ? styles.active : ''}`}
+        onClick={(e) => {
+          if (!usuario) {
+            e.preventDefault()
+            toast('Debes Iniciar Sesión para acceder a esta función', {
+              icon: '🔒',
+              id: 'auth-required-toast',
+            })
+            navigate('/auth', {
+              state: { message: 'Debes Iniciar Sesión para acceder a esta función', from: '/feed' },
+            })
+          }
+        }}
+      >
         <div className={styles.iconWrap}>
           <MessageSquare size={22} strokeWidth={isActive('/feed') ? 2.5 : 1.8} />
         </div>

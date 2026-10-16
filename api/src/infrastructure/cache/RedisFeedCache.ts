@@ -4,7 +4,8 @@ import type Redis from 'ioredis'
 
 export class RedisFeedCache implements IFeedCache {
   private redis: Redis | null = null
-  private readonly TTL_SECONDS = 300
+  private readonly REDIS_TTL_SECONDS = 45
+  private readonly FALLBACK_TTL_SECONDS = 30 // TTL corto (30s) para fallback si Redis está caído
   private readonly PREFIX = 'nakama:feed:'
   private memoryCache = new Map<string, { data: Record<string, any>[]; expiresAt: number }>()
 
@@ -17,8 +18,11 @@ export class RedisFeedCache implements IFeedCache {
       try {
         const data = await this.redis.get(this.PREFIX + usuarioId)
         if (data) return JSON.parse(data)
+        // Redis-first: si Redis está activo y no tiene la clave (miss o invalidación entre instancias),
+        // no debemos servir una copia obsoleta de la memoria local
+        return null
       } catch {
-        // Fallback a memoria local
+        // Fallback a memoria local únicamente si la conexión a Redis falla
       }
     }
 
@@ -32,18 +36,25 @@ export class RedisFeedCache implements IFeedCache {
   }
 
   async set(usuarioId: string, feed: Record<string, any>[]): Promise<void> {
-    this.memoryCache.set(usuarioId, {
-      data: feed,
-      expiresAt: Date.now() + this.TTL_SECONDS * 1000,
-    })
-
     if (this.redis) {
       try {
-        await this.redis.setex(this.PREFIX + usuarioId, this.TTL_SECONDS, JSON.stringify(feed))
+        await this.redis.setex(this.PREFIX + usuarioId, this.REDIS_TTL_SECONDS, JSON.stringify(feed))
+        return
       } catch {
-        // Ignorar error de redis
+        // Fallback a memoria local si falla la escritura en Redis
+        this.memoryCache.set(usuarioId, {
+          data: feed,
+          expiresAt: Date.now() + this.FALLBACK_TTL_SECONDS * 1000,
+        })
+        return
       }
     }
+
+    // Modo sin Redis (desarrollo local / tests unitarios)
+    this.memoryCache.set(usuarioId, {
+      data: feed,
+      expiresAt: Date.now() + this.FALLBACK_TTL_SECONDS * 1000,
+    })
   }
 
   async invalidate(usuarioId: string): Promise<void> {

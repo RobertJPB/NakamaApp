@@ -227,3 +227,37 @@
     display: none;
   }
 }
+
+.authNoticeBanner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(255, 183, 0, 0.12);
+  color: #ffb700;
+  border: 1px solid rgba(255, 183, 0, 0.35);
+  padding: 12px 18px;
+  border-radius: var(--radius-xl);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(255, 183, 0, 0.08);
+  animation: noticeFadeIn 0.3s ease-out;
+}
+
+.authNoticeIcon {
+  flex-shrink: 0;
+  color: #ffb700;
+}
+
+@keyframes noticeFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

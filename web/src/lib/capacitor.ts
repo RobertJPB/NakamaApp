@@ -2,6 +2,8 @@ import { Capacitor } from '@capacitor/core'
 import { supabase } from './supabase'
 
 export const isNativePlatform = (): boolean => Capacitor.isNativePlatform()
+export const isIOS = (): boolean => Capacitor.getPlatform() === 'ios'
+export const isAndroid = (): boolean => Capacitor.getPlatform() === 'android'
 
 /**
  * Abre la URL de OAuth en el navegador nativo si corre en Capacitor o en la ventana actual en web.

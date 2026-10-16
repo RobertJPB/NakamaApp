@@ -157,7 +157,7 @@ export class PrismaAnimeRepository implements IAnimeRepository {
 
     if (Date.now() > this.ratingsCacheExpiresAt) {
       this.ratingsCache.clear()
-      this.ratingsCacheExpiresAt = Date.now() + 300000
+      this.ratingsCacheExpiresAt = Date.now() + 30000 // 30s TTL
     }
 
     const missingIds = ids.filter((id) => !this.ratingsCache.has(id))

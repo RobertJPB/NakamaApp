@@ -15,12 +15,20 @@ const store = redisClient
     })
   : undefined
 
-const skipRateLimit = (req: Request) =>
-  process.env.RATE_LIMIT_DISABLED === 'true' ||
-  process.env.SKIP_RATE_LIMIT === 'true' ||
-  req.headers['x-load-test-bypass'] === 'true' ||
-  (Boolean(process.env.LOAD_TEST_SECRET) &&
-    req.headers['x-load-test-secret'] === process.env.LOAD_TEST_SECRET)
+const skipRateLimit = (req: Request) => {
+  // En producción NUNCA se permite saltar el rate limiting
+  if (process.env.NODE_ENV === 'production') {
+    return false
+  }
+
+  // Fuera de producción (testing / staging no productivo) solo con secreto o flag explícita
+  return (
+    process.env.RATE_LIMIT_DISABLED === 'true' ||
+    process.env.SKIP_RATE_LIMIT === 'true' ||
+    (Boolean(process.env.LOAD_TEST_SECRET) &&
+      req.headers['x-load-test-secret'] === process.env.LOAD_TEST_SECRET)
+  )
+}
 
 export const limiterGeneral = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos

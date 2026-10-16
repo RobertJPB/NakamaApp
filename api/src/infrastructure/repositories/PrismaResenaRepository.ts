@@ -198,7 +198,7 @@ export class PrismaResenaRepository implements IResenaRepository {
       hasLiked: false,
       totalComentarios: r.totalComentarios || 0,
     }))
-    this.recientesCache.set(limit, { data: result, expiresAt: Date.now() + 300000 })
+    this.recientesCache.set(limit, { data: result, expiresAt: Date.now() + 30000 }) // 30s TTL
     return result
   }
 

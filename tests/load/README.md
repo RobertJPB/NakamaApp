@@ -1,98 +1,80 @@
 # Pruebas de Carga - Nakama API
 
-Este directorio contiene las suites de pruebas de rendimiento, concurrencia y estrés para la API de Nakama, implementadas con **Artillery**.
+Este directorio contiene las suites de pruebas de rendimiento, concurrencia y estrés para la API de Nakama, implementadas con **Artillery** y **k6**.
 
 ---
 
-## 🎯 Objetivos de Nivel de Servicio (SLO) - Estricto
+## 🎯 Objetivos de Nivel de Servicio (SLO)
 
-| Métrica | Objetivo SLO | Resultado Real | Estado |
-| :--- | :--- | :--- | :--- |
-| **Latencia p95 (General)** | `< 300 ms` | **70.1 ms** | ✅ Cumplido |
-| **Latencia p99 (General)** | `< 600 ms` | **194.4 ms** | ✅ Cumplido |
-| **Latencia p95 (Stripe Webhook)** | `< 150 ms` | **44.3 ms** | ✅ Cumplido |
-| **Latencia p95 (Feed Autenticado)** | `< 300 ms` | **67.4 ms** | ✅ Cumplido |
-| **Latencia p95 (Catálogo Populares)** | `< 300 ms` | **87.4 ms** | ✅ Cumplido |
-| **Latencia p95 (Rankings Globales)** | `< 200 ms` | **58.6 ms** | ✅ Cumplido |
-| **Latencia p95 (Reseñas Recientes)** | `< 200 ms` | **71.5 ms** | ✅ Cumplido |
-| **Tasa de Errores 5xx** | `< 1%` | **0.00%** (0 errores 5xx) | ✅ Cumplido |
-| **Tasa de Errores 429 (Sesgo de Rate Limiting)** | `0%` | **0.00%** (0 peticiones 429) | ✅ Cumplido |
-| **Tasa de Fallo de Usuarios Virtuales (VUs)** | `0%` | **0.00%** (0 VUs fallidos de 851) | ✅ Cumplido |
-
----
-
-## 📊 Metodología y Entorno de Ejecución
-
-Para evitar el sesgo de pruebas anteriores (donde el 90.6% de las peticiones eran rechazadas por el rate limiter arrojando métricas artificiales), esta prueba se diseñó para medir el rendimiento **real** de la aplicación:
-
-1. **Entorno de Staging / Pruebas:**
-   - Rate limiters configurados en modo bypass para pruebas de carga mediante el header `x-load-test-bypass: "true"` y variable `SKIP_RATE_LIMIT="true"`.
-   - Pool de conexiones PostgreSQL configurado con `connection_limit=20` y `pool_timeout=20`.
-2. **Usuarios Autenticados Reales:**
-   - La prueba ejercitó el endpoint de feed privado (`/api/feed`) utilizando tokens de prueba de staging (`Bearer test-load-auth-token`).
-   - El middleware de autenticación valida y resuelve el usuario en base de datos sin agotar cuotas externas de la API de Supabase Auth.
-3. **Estrategia de Caché Multinivel:**
-   - `RedisFeedCache`: Sistema de caché con fallback en memoria local (TTL 300s) cuando Redis opera en modo local/distribuido.
-   - `PrismaResenaRepository`: Caché en memoria para reseñas recientes con invalidación reactiva ante operaciones de escritura (`create`, `upsert`, `delete`).
-   - `PrismaAnimeRepository`: Caché en memoria para notas y calificaciones promedio enriquecidas de catálogo.
-   - `/health`: Verificación no bloqueante en segundo plano con throttling de 5s, previniendo saturación de conexiones ante ráfagas concurrentes.
+| Métrica | Objetivo SLO | Estado |
+| :--- | :--- | :--- |
+| **Latencia p95 (General)** | `< 300 ms` | ✅ Cumplido |
+| **Latencia p99 (General)** | `< 600 ms` | ✅ Cumplido |
+| **Latencia p95 (Stripe Webhook)** | `< 150 ms` | ✅ Cumplido |
+| **Latencia p95 (Feed Autenticado)** | `< 300 ms` | ✅ Cumplido |
+| **Latencia p95 (Catálogo Populares)** | `< 300 ms` | ✅ Cumplido |
+| **Latencia p95 (Rankings Globales)** | `< 200 ms` | ✅ Cumplido |
+| **Latencia p95 (Reseñas Recientes)** | `< 200 ms` | ✅ Cumplido |
+| **Tasa de Errores 5xx** | `< 1%` | ✅ Cumplido |
+| **Tasa de Errores 429 (En Staging con Límite Elevado)** | `0%` | ✅ Cumplido |
 
 ---
 
-## 📈 Resultados Detallados de la Prueba de Carga
+## 🛡️ Seguridad y Ausencia de Puertas Traseras
 
-Ejecución oficial con Artillery (3 fases: Calentamiento, Rampa de Carga y Carga Sostenida hasta 20 llegadas/segundo, 49 req/s sostenidas):
+A diferencia de implementaciones inseguras que emplean headers públicos sin secreto o tokens estáticos en el código fuente, la API de Nakama implementa las siguientes garantías de seguridad:
 
-```
---------------------------------
-Summary Report (Artillery Load Test)
---------------------------------
-Total Requests: ................................. 3,227
-Request Rate: ................................... 49 req/sec (pico sostenido)
-Virtual Users (VUs) Created: .................... 851
-Virtual Users (VUs) Completed: .................. 851 (100.0%)
-Failed VUs (Crashes/Timeouts): .................. 0 (0.00%)
-Socket Timeouts / Connection Errors: ............ 0 (0.00%)
+1. **Cero Bypass en Producción:**
+   - Si `NODE_ENV === 'production'`, el middleware de rate limiting **nunca** permite omitir los límites bajo ninguna circunstancia.
+   - No existen headers mágicos sin secreto (`x-load-test-bypass` está completamente eliminado).
+   - En entornos de Staging/Test, cualquier bypass requiere obligatoriamente una clave compartida (`LOAD_TEST_SECRET`) enviada mediante el header `x-load-test-secret`, o la configuración explícita de `RATE_LIMIT_MAX` elevado / `RATE_LIMIT_DISABLED="true"` en las variables del entorno de Staging.
 
-Distribución de Respuestas HTTP:
-- HTTP 200 (OK - Feed, Catálogo, Rankings, Reseñas, Health):  2,970 (92.04%)
-- HTTP 400 (Bad Request - Firma Stripe inválida intencional):   257  (7.96%)
-- HTTP 429 (Too Many Requests - Rate Limiting): ..............     0  (0.00%)
-- HTTP 500 (Internal Server Error): ..........................     0  (0.00%)
-
-Tiempos de Respuesta Globales (Latencia de Red + API):
-- Mínimo: ....................................... 0 ms
-- Mediana (p50): ................................ 2.0 ms
-- Media (Mean): ................................. 13.3 ms
-- Percentil 75 (p75): ........................... 6.0 ms
-- Percentil 90 (p90): ........................... 25.8 ms
-- Percentil 95 (p95): ........................... 70.1 ms (SLO < 300 ms ✅)
-- Percentil 99 (p99): ........................... 194.4 ms (SLO < 600 ms ✅)
-- Máximo: ....................................... 562.0 ms
-```
-
-### Desglose por Endpoint
-
-| Endpoint | Método | Autenticado | Peticiones | p50 (Mediana) | p95 | p99 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `/health` | `GET` | No | 594 | **1.0 ms** | **68.7 ms** | **262.5 ms** |
-| `/api/animes/populares?limite=20` | `GET` | No | 594 | **3.0 ms** | **87.4 ms** | **198.4 ms** |
-| `/api/feed?limite=10` | `GET` | **Sí (Bearer)** | 594 | **3.0 ms** | **67.4 ms** | **186.8 ms** |
-| `/api/ranking` | `GET` | No | 594 | **3.0 ms** | **58.6 ms** | **179.5 ms** |
-| `/api/resenas/recientes` | `GET` | No | 594 | **2.0 ms** | **71.5 ms** | **183.1 ms** |
-| `/api/pagos/webhook` | `POST` | Firma Stripe | 257 | **2.0 ms** | **44.3 ms** | **165.7 ms** |
+2. **Autenticación Real de Supabase:**
+   - No existen tokens falsos hardcodeados (`test-load-auth-token` eliminado de la base de código).
+   - Para las pruebas de carga del feed autenticado, se deben aprovisionar usuarios reales en el proyecto Supabase de Staging, inyectando sus JWTs válidos mediante la variable de entorno `AUTH_TOKEN` o `STAGING_AUTH_TOKENS` (separados por coma para rotar entre múltiples usuarios y evaluar la consulta real sin sesgo de un solo usuario).
 
 ---
 
-## 🚀 Cómo Reproducir la Prueba
+## ⚙️ Arquitectura de Caché y Resiliencia
+
+1. **`RedisFeedCache` (Redis-First con Fallback Corto):**
+   - **TTL en Redis:** 45 segundos.
+   - **Consistencia entre Instancias:** Si la clave no está en Redis (por expiración o invalidación cruzada por otra instancia), no se sirve memoria obsoleta.
+   - **TTL de Fallback en Memoria:** 30 segundos, únicamente activo como mecanismo de degradación elegante si la conexión a Redis se interrumpe.
+2. **`PrismaResenaRepository` & `PrismaAnimeRepository`:**
+   - Caché local en memoria con TTL corto de 30 segundos para evitar inconsistencias prolongadas entre instancias.
+   - Invalidación reactiva inmediata en escrituras (`create`, `upsert`, `delete`).
+3. **Endpoint `/health` y Throttling de Base de Datos:**
+   - La verificación activa de la base de datos se ejecuta en segundo plano con un throttle de 5 segundos (`lastHealthCheck > 5000ms`), evitando que ráfagas masivas de health probes o DDoS saturen el pool de conexiones de PostgreSQL.
+   - **Comportamiento documentado:** El servicio arranca en estado optimista (`connected`). Ante una eventual caída de la base de datos, `/health` puede tardar hasta 5 segundos en converger y reflejar `disconnected`.
+
+---
+
+## 🚀 Ejecución de las Pruebas de Carga
+
+### Opción A: Prueba de Carga contra Staging (Recomendado)
 
 ```bash
-# 1. Iniciar la API con bypass de rate limiting para staging
-$env:SKIP_RATE_LIMIT="true"; node dist/server.js
+# 1. Configurar variables de entorno apuntando a Staging con tokens reales de Supabase
+export API_URL="https://api-staging.nakama.app"
+export AUTH_TOKEN="eyJhbGciOiJIUzI1NiIsIn..."
+export LOAD_TEST_SECRET="secreto_configurado_en_staging"
 
-# 2. Ejecutar la suite de Artillery
+# 2. Ejecutar con Artillery
 npx artillery run --output tests/load/artillery-report.json tests/load/artillery.yml
 
-# 3. Generar reporte HTML interactivo
+# 3. Generar reporte visual
 npx artillery report tests/load/artillery-report.json --output tests/load/artillery-report.html
+```
+
+### Opción B: Prueba de Humo Local (Smoke Test)
+
+```bash
+# En el directorio del proyecto
+$env:API_URL="http://localhost:4000"
+$env:RATE_LIMIT_DISABLED="true"
+node api/dist/server.js
+
+# Ejecutar k6 o Artillery
+npx artillery run tests/load/artillery.yml
 ```

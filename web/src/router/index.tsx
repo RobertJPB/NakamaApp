@@ -36,17 +36,21 @@ const PageSkeleton = () => (
   <div style={{ minHeight: '100vh', background: 'var(--color-bg)' }} />
 )
 
-// Ruta protegida — redirige al login si no está autenticado
+// Ruta protegida — redirige al login con aviso si no está autenticado
 const RutaPrivada: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { estaAutenticado, cargando } = useAuth()
+  const location = useLocation()
+
   if (cargando) return <PageSkeleton />
-  const isLoggingOut = sessionStorage.getItem('isLoggingOut') === 'true'
   
   if (!estaAutenticado) {
-    if (isLoggingOut) {
-      return <Navigate to="/" replace />
-    }
-    return <Navigate to="/auth" state={{ message: 'Debes iniciar sesión para acceder a esta función' }} replace />
+    return (
+      <Navigate
+        to="/auth"
+        state={{ message: 'Debes Iniciar Sesión para acceder a esta función', from: location.pathname }}
+        replace
+      />
+    )
   }
   
   return <>{children}</>

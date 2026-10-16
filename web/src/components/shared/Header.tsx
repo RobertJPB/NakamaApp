@@ -351,7 +351,6 @@ export const Header: React.FC = () => {
                     style={{ color: '#ef4444', width: '100%', border: 'none', background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
                     onClick={async () => {
                       setMenuMovilAbierto(false)
-                      sessionStorage.setItem('isLoggingOut', 'true')
                       await signOut()
                       navigate('/')
                     }}
@@ -419,7 +418,6 @@ export const Header: React.FC = () => {
                 )}
                 <div className={styles.dropdownDivider}></div>
                 <button onClick={async () => {
-                  sessionStorage.setItem('isLoggingOut', 'true')
                   await signOut()
                   navigate('/')
                 }} className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`}>

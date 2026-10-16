@@ -8,6 +8,8 @@ import styles from './HomePage.module.css'
 import { useAnimes } from '../../../hooks/useAnimes'
 import { prefetchAnimeDetalle, usePrefetchAnimeDetalleOnView } from '../../../hooks/useAnime'
 import { useNavigate, Link } from 'react-router-dom'
+import { useAuth } from '../../../hooks/useAuth'
+import toast from 'react-hot-toast'
 import { animeApi } from '../api'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
 const recortarResena = (texto: string, max = 85) => {
@@ -30,6 +32,7 @@ const getTimeAgo = (dateStr: string) => {
 }
 
 export const HomePage: React.FC = () => {
+  const { estaAutenticado } = useAuth()
   const [tabActivo] = useState<'hoy' | 'semana' | 'mes'>('hoy')
   const { animes, cargando, error, pagina, setPagina, totalPaginas } = useAnimes()
   const navigate = useNavigate()
@@ -191,7 +194,24 @@ export const HomePage: React.FC = () => {
               <Sparkles size={18} style={{ marginRight: 8, verticalAlign: 'middle', color: '#ffc107' }} />
               Actividad de la Comunidad
             </h2>
-            <Link to="/feed" className={styles.rankingViewMore}>Ver todas</Link>
+            <Link
+              to="/feed"
+              className={styles.rankingViewMore}
+              onClick={(e) => {
+                if (!estaAutenticado) {
+                  e.preventDefault()
+                  toast('Debes Iniciar Sesión para acceder a esta función', {
+                    icon: '🔒',
+                    id: 'auth-required-toast',
+                  })
+                  navigate('/auth', {
+                    state: { message: 'Debes Iniciar Sesión para acceder a esta función', from: '/feed' },
+                  })
+                }
+              }}
+            >
+              Ver todas
+            </Link>
           </div>
           <div className={styles.resenasGrid}>
             {cargandoResenas ? (

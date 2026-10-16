@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   Home,
   Compass,
@@ -18,6 +18,7 @@ import {
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { useAuth } from '../../hooks/useAuth'
 import { sharedApi } from './api'
+import toast from 'react-hot-toast'
 import styles from './Sidebar.module.css'
 
 // Prefetch data when user hovers over a nav link
@@ -36,10 +37,9 @@ function prefetch(path: string) {
   })
 }
 
-
-
 export const Sidebar: React.FC = () => {
   const location = useLocation()
+  const navigate = useNavigate()
   const { usuario } = useAuth()
   
   const perfilPath = usuario?.username ? `/perfil/${usuario.username}` : (usuario ? '/perfil/editar' : '/auth')
@@ -47,6 +47,19 @@ export const Sidebar: React.FC = () => {
   const isActive = (path: string) => {
     if (path === '/' && location.pathname !== '/') return false
     return location.pathname.startsWith(path)
+  }
+
+  const handleProtectedNavigation = (e: React.MouseEvent, path: string) => {
+    if (!usuario) {
+      e.preventDefault()
+      toast('Debes Iniciar Sesión para acceder a esta función', {
+        icon: '🔒',
+        id: 'auth-required-toast',
+      })
+      navigate('/auth', {
+        state: { message: 'Debes Iniciar Sesión para acceder a esta función', from: path },
+      })
+    }
   }
 
   return (
@@ -59,13 +72,24 @@ export const Sidebar: React.FC = () => {
         <Link to="/" onMouseEnter={() => prefetch('/')} className={`${styles.menuLink} ${isActive('/') ? styles.menuLinkActive : ''}`} aria-label="Inicio">
           <Home className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/feed" onMouseEnter={() => prefetch('/feed')} className={`${styles.menuLink} ${isActive('/feed') ? styles.menuLinkActive : ''}`} aria-label="Feed">
+        <Link
+          to="/feed"
+          onMouseEnter={() => prefetch('/feed')}
+          onClick={(e) => handleProtectedNavigation(e, '/feed')}
+          className={`${styles.menuLink} ${isActive('/feed') ? styles.menuLinkActive : ''}`}
+          aria-label="Feed"
+        >
           <MessageSquare className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/descubrir" onMouseEnter={() => prefetch('/descubrir')} className={`${styles.menuLink} ${isActive('/descubrir') ? styles.menuLinkActive : ''}`} aria-label="Descubrir">
           <Compass className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/mi-lista" className={`${styles.menuLink} ${isActive('/mi-lista') ? styles.menuLinkActive : ''}`} aria-label="Mis Listas">
+        <Link
+          to="/mi-lista"
+          onClick={(e) => handleProtectedNavigation(e, '/mi-lista')}
+          className={`${styles.menuLink} ${isActive('/mi-lista') ? styles.menuLinkActive : ''}`}
+          aria-label="Mis Listas"
+        >
           <Library className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/calendario" className={`${styles.menuLink} ${isActive('/calendario') ? styles.menuLinkActive : ''}`} aria-label="Calendario">
@@ -74,7 +98,12 @@ export const Sidebar: React.FC = () => {
         <Link to="/comunidades" className={`${styles.menuLink} ${isActive('/comunidades') ? styles.menuLinkActive : ''}`} aria-label="Comunidades">
           <Users className={styles.menuIcon} size={16} />
         </Link>
-        <Link to="/ruleta" className={`${styles.menuLink} ${isActive('/ruleta') ? styles.menuLinkActive : ''}`} aria-label="Ruleta">
+        <Link
+          to="/ruleta"
+          onClick={(e) => handleProtectedNavigation(e, '/ruleta')}
+          className={`${styles.menuLink} ${isActive('/ruleta') ? styles.menuLinkActive : ''}`}
+          aria-label="Ruleta"
+        >
           <RuletaIcon className={styles.menuIcon} size={16} />
         </Link>
         <Link to="/tierlist" className={`${styles.menuLink} ${isActive('/tierlist') ? styles.menuLinkActive : ''}`} aria-label="Tier Lists">

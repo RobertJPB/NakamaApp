@@ -66,6 +66,13 @@ app.use(pinoHttp({ logger }))
 import { container } from '../infrastructure/container'
 import { getSharedRedisClient } from '../infrastructure/cache/redisClient'
 
+// Estado y caché de healthcheck:
+// Para proteger el pool de conexiones PostgreSQL frente a avalanchas de peticiones o
+// probes de orquestadores muy frecuentes (ej. k8s/Render cada segundo), la verificación
+// activa de la base de datos se ejecuta de forma asíncrona con un throttle de 5 segundos.
+// - Estado inicial: 'connected' (asume arranque optimista mientras se ejecuta el primer check).
+// - Ventana de convergencia: si la base de datos cae, /health puede tardar hasta 5 segundos
+//   en reflejar 'disconnected' debido a esta caché no bloqueante.
 let lastHealthCheck = 0
 let lastHealthDbStatus = 'connected'
 let isCheckingHealth = false
