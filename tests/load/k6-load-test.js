@@ -79,7 +79,7 @@ export default function () {
   group('03. Feed Global Autenticado', () => {
     const res = http.get(`${BASE_URL}/api/feed?limite=10`, authHeaders)
     check(res, {
-      'feed responde ok o sin autorizacion esperada': (r) => r.status === 200 || r.status === 401,
+      'feed responde 200': (r) => r.status === 200,
       'feed tiempo p95 < 250ms': (r) => r.timings.duration < 250,
     })
   })

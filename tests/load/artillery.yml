@@ -44,9 +44,7 @@ scenarios:
             authorization: "Bearer {{ $processEnvironment.AUTH_TOKEN }}"
             x-load-test-secret: "{{ $processEnvironment.LOAD_TEST_SECRET }}"
           expect:
-            - statusCode:
-                - 200
-                - 401
+            - statusCode: 200
       - think: 1
       - get:
           url: "/api/ranking"
