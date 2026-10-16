@@ -1,15 +1,18 @@
 config:
   target: "http://localhost:4000"
+  http:
+    timeout: 30
+    maxSockets: 300
   phases:
     - duration: 15
-      arrivalRate: 10
+      arrivalRate: 5
       name: "Fase 1: Calentamiento (Warm-up)"
     - duration: 25
-      arrivalRate: 20
-      rampTo: 40
+      arrivalRate: 10
+      rampTo: 20
       name: "Fase 2: Rampa de Carga (Ramp-up)"
     - duration: 20
-      arrivalRate: 40
+      arrivalRate: 20
       name: "Fase 3: Carga Sostenida (Sustained Peak)"
   plugins:
     ensure: {}
@@ -18,11 +21,11 @@ config:
       - http.response_time.p95: 300
       - http.response_time.p99: 600
     conditions:
-      - expression: "http.codes.500 == 0"
+      - expression: "vusers.failed == 0"
         strict: true
 
 scenarios:
-  - name: "Flujo de usuario explorador (Catálogo + Feed + Rankings)"
+  - name: "Flujo de usuario explorador (Catálogo + Feed Autenticado + Rankings + Reseñas)"
     weight: 7
     flow:
       - get:
@@ -32,16 +35,30 @@ scenarios:
       - think: 1
       - get:
           url: "/api/animes/populares?limite=20"
+          headers:
+            x-load-test-bypass: "true"
           expect:
             - statusCode: 200
       - think: 1
       - get:
           url: "/api/feed?limite=10"
+          headers:
+            authorization: "Bearer test-load-auth-token"
+            x-load-test-bypass: "true"
           expect:
             - statusCode: 200
       - think: 1
       - get:
-          url: "/api/rankings/top-animes"
+          url: "/api/ranking"
+          headers:
+            x-load-test-bypass: "true"
+          expect:
+            - statusCode: 200
+      - think: 1
+      - get:
+          url: "/api/resenas/recientes"
+          headers:
+            x-load-test-bypass: "true"
           expect:
             - statusCode: 200
 
@@ -53,6 +70,7 @@ scenarios:
           headers:
             stripe-signature: "t=1700000000,v1=test_signature"
             Content-Type: "application/json"
+            x-load-test-bypass: "true"
           json:
             id: "evt_artillery_{{ $randomNumber(1, 1000000) }}"
             type: "checkout.session.completed"

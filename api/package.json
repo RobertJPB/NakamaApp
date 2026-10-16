@@ -11,7 +11,7 @@
     "sync:ranking": "tsx scripts/sync-mal-ranking.ts",
     "sync:sinopsis": "tsx scripts/retraducir-sinopsis.ts",
     "sync:jikan": "tsx scripts/sync-jikan.ts",
-    "build": "tsc",
+    "build": "node -e \"const fs = require('fs'); fs.rmSync('dist', { recursive: true, force: true });\" && tsc",
     "start": "node dist/server.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

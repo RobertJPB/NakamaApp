@@ -47,7 +47,7 @@ export class KitsuAnimeDiscoverFetcher {
       animes = (data.data || []).map(mapKitsuToAnime)
     }
 
-    if (pagina === 1 && perPage === 18 && !hayFiltros) responseCache.set(cacheKey, animes)
+    if (animes && animes.length > 0) responseCache.set(cacheKey, animes)
 
     return animes
   }

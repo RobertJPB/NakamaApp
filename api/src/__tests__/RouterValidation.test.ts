@@ -1,4 +1,11 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
+
+vi.mock('../infrastructure/database/prisma/client', () => ({
+  prisma: {},
+  getPrismaClient: () => ({}),
+  prismaTxStorage: { getStore: () => null, run: (_t: any, fn: any) => fn() },
+}))
+
 import app from '../presentation/app'
 import listEndpoints from 'express-list-endpoints'
 

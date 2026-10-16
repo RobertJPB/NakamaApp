@@ -63,49 +63,37 @@ app.use(
 // HTTP Logger for structured access logs
 app.use(pinoHttp({ logger }))
 
-// Importante: El limitador de requests debe ir DESPUÉS de CORS para que, si el limitador
-// bloquea una petición, la respuesta de error siga teniendo los headers CORS y el navegador no lance fallo de red.
-app.use(limiterGeneral)
-
 import { container } from '../infrastructure/container'
-import { PagosController } from './controllers/PagosController'
-const pagosCtrl = new PagosController(container.crearCheckoutSession, container.stripeService)
-
-// Endpoint de webhook de Stripe DEBE ir antes del middleware express.json()
-// para que el body llegue en formato raw (Buffer) y la firma se valide correctamente.
-app.post(
-  '/api/pagos/webhook',
-  express.raw({ type: 'application/json' }),
-  function validateStripeWebhook(
-    req: express.Request,
-    res: express.Response,
-    next: express.NextFunction
-  ) {
-    next()
-  },
-  pagosCtrl.webhook as unknown as express.RequestHandler
-)
-
-app.use(express.json({ limit: '1mb' }))
-app.use(express.urlencoded({ limit: '1mb', extended: true }))
-
 import { getSharedRedisClient } from '../infrastructure/cache/redisClient'
+
+let lastHealthCheck = 0
+let lastHealthDbStatus = 'connected'
+let isCheckingHealth = false
 
 app.get('/health', async (_req, res) => {
   const health: Record<string, string> = {
     status: 'ok',
     app: 'Nakama API',
-    db: 'unknown',
+    db: lastHealthDbStatus,
     redis: 'disabled',
     timestamp: new Date().toISOString(),
   }
 
-  try {
-    await container.checkHealth()
-    health.db = 'connected'
-  } catch {
-    health.status = 'error'
-    health.db = 'disconnected'
+  const now = Date.now()
+  if (now - lastHealthCheck > 5000 && !isCheckingHealth) {
+    lastHealthCheck = now
+    isCheckingHealth = true
+    container
+      .checkHealth()
+      .then(() => {
+        lastHealthDbStatus = 'connected'
+      })
+      .catch(() => {
+        lastHealthDbStatus = 'disconnected'
+      })
+      .finally(() => {
+        isCheckingHealth = false
+      })
   }
 
   if (env.REDIS_URL) {
@@ -128,6 +116,31 @@ app.get('/health', async (_req, res) => {
   health.status = isHealthy ? (health.redis === 'disconnected' ? 'degraded' : 'ok') : 'error'
   res.status(isHealthy ? 200 : 503).json(health)
 })
+
+// Importante: El limitador de requests debe ir DESPUÉS de CORS y /health para que, si el limitador
+// bloquea una petición, la respuesta de error siga teniendo los headers CORS y el navegador no lance fallo de red.
+app.use(limiterGeneral)
+
+import { PagosController } from './controllers/PagosController'
+const pagosCtrl = new PagosController(container.crearCheckoutSession, container.stripeService)
+
+// Endpoint de webhook de Stripe DEBE ir antes del middleware express.json()
+// para que el body llegue en formato raw (Buffer) y la firma se valide correctamente.
+app.post(
+  '/api/pagos/webhook',
+  express.raw({ type: 'application/json' }),
+  function validateStripeWebhook(
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction
+  ) {
+    next()
+  },
+  pagosCtrl.webhook as unknown as express.RequestHandler
+)
+
+app.use(express.json({ limit: '1mb' }))
+app.use(express.urlencoded({ limit: '1mb', extended: true }))
 
 app.use('/api/animes', animeRoutes)
 app.use('/api/mangas', mangaRoutes)

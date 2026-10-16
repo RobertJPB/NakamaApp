@@ -147,14 +147,39 @@ export class PrismaAnimeRepository implements IAnimeRepository {
       .filter((r) => r.anime)
   }
 
+  private ratingsCache = new Map<string, number>()
+  private ratingsCacheExpiresAt = 0
+
   async enriquecerConCalificaciones(items: Array<{ externalId: string }>): Promise<void> {
     if (!items || items.length === 0) return
-    const ids = items.map((a) => a.externalId)
-    const dbAnimes = await prisma.anime.findMany({ where: { externalId: { in: ids as string[] } } })
-    const dbMap = new Map(dbAnimes.map((a) => [a.externalId, a.calificacionPromedio]))
+    const ids = items.map((a) => a.externalId).filter((id): id is string => Boolean(id))
+    if (ids.length === 0) return
+
+    if (Date.now() > this.ratingsCacheExpiresAt) {
+      this.ratingsCache.clear()
+      this.ratingsCacheExpiresAt = Date.now() + 300000
+    }
+
+    const missingIds = ids.filter((id) => !this.ratingsCache.has(id))
+    if (missingIds.length > 0) {
+      const dbAnimes = await prisma.anime.findMany({ where: { externalId: { in: missingIds } } })
+      dbAnimes.forEach((a) => {
+        if (a.calificacionPromedio !== null && a.calificacionPromedio !== undefined) {
+          this.ratingsCache.set(a.externalId, Number(a.calificacionPromedio))
+        }
+      })
+      // También registrar los no encontrados para no re-consultar
+      missingIds.forEach((id) => {
+        if (!this.ratingsCache.has(id)) {
+          this.ratingsCache.set(id, 0)
+        }
+      })
+    }
+
     items.forEach((a) => {
-      if (dbMap.has(a.externalId)) {
-        Object.assign(a, { calificacionPromedio: Number(dbMap.get(a.externalId)) })
+      const score = this.ratingsCache.get(a.externalId)
+      if (score !== undefined && score > 0) {
+        Object.assign(a, { calificacionPromedio: score })
       }
     })
   }

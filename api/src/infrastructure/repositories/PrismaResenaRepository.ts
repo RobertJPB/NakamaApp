@@ -7,6 +7,7 @@ import { PrismaResenaFeedFetcher } from './PrismaResenaFeedFetcher'
 
 export class PrismaResenaRepository implements IResenaRepository {
   private feedFetcher = new PrismaResenaFeedFetcher()
+  private recientesCache = new Map<number, { data: ResenaFeedDTO[]; expiresAt: number }>()
 
   constructor() {}
 
@@ -95,6 +96,7 @@ export class PrismaResenaRepository implements IResenaRepository {
         ...payload,
       },
     })
+    this.recientesCache.clear()
     return ResenaMapper.toDTO(raw)
   }
 
@@ -113,11 +115,13 @@ export class PrismaResenaRepository implements IResenaRepository {
       create: { usuarioId: data.usuarioId!, animeId: data.animeId!, ...payload },
       update: payload,
     })
+    this.recientesCache.clear()
     return ResenaMapper.toDTO(raw)
   }
 
   async delete(id: string, usuarioId: string): Promise<void> {
     await prisma.resena.deleteMany({ where: { id, usuarioId } })
+    this.recientesCache.clear()
   }
 
   async toggleLike(usuarioId: string, resenaId: string) {
@@ -164,6 +168,11 @@ export class PrismaResenaRepository implements IResenaRepository {
   }
 
   async findRecientes(limit: number): Promise<ResenaFeedDTO[]> {
+    const cached = this.recientesCache.get(limit)
+    if (cached && Date.now() < cached.expiresAt) {
+      return cached.data
+    }
+
     const rows = await prisma.resena.findMany({
       where: {
         esPublica: true,
@@ -184,11 +193,13 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    return rows.map((r) => ({
+    const result = rows.map((r) => ({
       ...ResenaMapper.toDTO(r),
       hasLiked: false,
       totalComentarios: r.totalComentarios || 0,
     }))
+    this.recientesCache.set(limit, { data: result, expiresAt: Date.now() + 300000 })
+    return result
   }
 
   async buscar(q: string): Promise<ResenaFeedDTO[]> {

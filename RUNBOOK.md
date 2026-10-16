@@ -85,6 +85,28 @@ En caso de migración forzada, base vacía o caída de infraestructura donde se 
   pnpm test
   ```
 
+### 3. Despliegue de Migraciones en Base de Datos Vacía (Clean Database Bootstrap)
+Para aprovisionar una base de datos PostgreSQL completamente limpia (Postgres local en Docker, nueva instancia en Render o nuevo proyecto de Supabase):
+
+1. **Variables Requeridas:**
+   Configurar `DATABASE_URL` y `DIRECT_URL` (puerto directo 5432 para DDL sin pasar por connection poolers en modo transacción).
+2. **Ejecutar Despliegue de Migraciones:**
+   ```bash
+   cd api
+   pnpm db:deploy
+   # Equivalente a: prisma migrate deploy
+   ```
+3. **Secuencia de Migraciones Aplicadas:**
+   - `0_init`: Inicializa los esquemas PostgreSQL (`catalogo`, `comunidad`, `contenido`, `sistema`, `social`), extensiones (`uuid-ossp`, `pgcrypto`) y todas las tablas base con sus claves foráneas.
+   - `20241003160000_bloqueos_y_baneos`: Agrega tablas de bloqueos entre usuarios y moderación.
+   - `20261008120000_suscripciones_y_webhook_events`: Crea la tabla `suscripciones` (con soporte para planes y estado), la tabla de idempotencia `eventos_webhook_procesados`, y realiza un backfill seguro de `stripe_customer_id` antes de cualquier modificación de columnas.
+   - `20261014160000_outbox_events`: Crea la tabla de eventos transaccionales Outbox (`sistema.eventos_outbox`) con índices para publicación asíncrona garantizada.
+4. **Verificación de Estado:**
+   ```bash
+   pnpm --filter @nakama/api exec prisma migrate status
+   # Salida esperada: Database schema is up to date! (4 migrations applied)
+   ```
+
 ## 🔐 Seguridad y Monitoreo
 - Sentry está configurado para _Error Tracking_ y _Profiling_. Revisa los _dashboards_ diarios.
 - Cualquier variable de entorno que falte crasheará el servicio inmediatamente en el inicio (gracias a `env.ts` / Zod). Asegúrate de tener todas las variables antes de desplegar.

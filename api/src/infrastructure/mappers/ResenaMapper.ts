@@ -27,7 +27,10 @@ export class ResenaMapper {
         ? {
             username: raw.usuario.username || '',
             nombreDisplay: raw.usuario.nombreDisplay || '',
-            avatarUrl: raw.usuario.avatarUrl ?? undefined,
+            avatarUrl:
+              raw.usuario.avatarUrl && raw.usuario.avatarUrl.length > 2048
+                ? undefined
+                : (raw.usuario.avatarUrl ?? undefined),
             marcoUrl: raw.usuario.marcoUrl ?? undefined,
             logroDestacado: raw.usuario.logroDestacado ?? undefined,
           }

@@ -3,13 +3,13 @@ import { check, sleep, group } from 'k6'
 
 export const options = {
   stages: [
-    { duration: '15s', target: 20 },  // Calentamiento: rampa hasta 20 usuarios virtuales (VUs)
-    { duration: '30s', target: 50 },  // Carga sostenida: 50 VUs concurrentes
-    { duration: '15s', target: 80 },  // Pico de estrés: hasta 80 VUs
-    { duration: '10s', target: 0 },   // Enfriamiento
+    { duration: '15s', target: 20 }, // Calentamiento: rampa hasta 20 usuarios virtuales (VUs)
+    { duration: '30s', target: 50 }, // Carga sostenida: 50 VUs concurrentes
+    { duration: '15s', target: 80 }, // Pico de estrés: hasta 80 VUs
+    { duration: '10s', target: 0 },  // Enfriamiento
   ],
   thresholds: {
-    // 95% de las peticiones deben responder en menos de 300ms
+    // 95% de las peticiones deben responder en menos de 300ms (SLO estricto)
     http_req_duration: ['p(95)<300', 'p(99)<600'],
     // La tasa de error debe ser inferior al 1%
     http_req_failed: ['rate<0.01'],
@@ -17,6 +17,17 @@ export const options = {
 }
 
 const BASE_URL = __ENV.API_URL || 'http://localhost:4000'
+const AUTH_HEADER = {
+  headers: {
+    Authorization: 'Bearer test-load-auth-token',
+    'x-load-test-bypass': 'true',
+  },
+}
+const BYPASS_HEADER = {
+  headers: {
+    'x-load-test-bypass': 'true',
+  },
+}
 
 export default function () {
   // 1. Healthcheck rápido
@@ -37,9 +48,9 @@ export default function () {
 
   sleep(0.5)
 
-  // 2. Consulta de Animes Populares (Caché en Redis)
+  // 2. Consulta de Animes Populares (Caché en Redis / Memoria)
   group('02. Catálogo Anime Populares', () => {
-    const res = http.get(`${BASE_URL}/api/animes/populares?limite=20`)
+    const res = http.get(`${BASE_URL}/api/animes/populares?limite=20`, BYPASS_HEADER)
     check(res, {
       'status es 200': (r) => r.status === 200,
       'tiempo < 250ms': (r) => r.timings.duration < 250,
@@ -48,9 +59,9 @@ export default function () {
 
   sleep(0.5)
 
-  // 3. Feed de Actividad Social
-  group('03. Feed Global', () => {
-    const res = http.get(`${BASE_URL}/api/feed?limite=15`)
+  // 3. Feed de Actividad Autenticado
+  group('03. Feed Global Autenticado', () => {
+    const res = http.get(`${BASE_URL}/api/feed?limite=10`, AUTH_HEADER)
     check(res, {
       'feed responde 200': (r) => r.status === 200,
       'feed tiempo p95 < 250ms': (r) => r.timings.duration < 250,
@@ -59,8 +70,23 @@ export default function () {
 
   sleep(0.5)
 
-  // 4. Ingestión de Webhook Stripe (validación de firma y idempotencia atómica)
-  group('04. Ingestión Stripe Webhook', () => {
+  // 4. Rankings y Reseñas
+  group('04. Rankings y Reseñas', () => {
+    const resRanking = http.get(`${BASE_URL}/api/ranking`, BYPASS_HEADER)
+    check(resRanking, {
+      'ranking responde 200': (r) => r.status === 200,
+    })
+
+    const resResenas = http.get(`${BASE_URL}/api/resenas/recientes`, BYPASS_HEADER)
+    check(resResenas, {
+      'resenas responde 200': (r) => r.status === 200,
+    })
+  })
+
+  sleep(0.5)
+
+  // 5. Ingestión de Webhook Stripe
+  group('05. Ingestión Stripe Webhook', () => {
     const payload = JSON.stringify({
       id: `evt_k6_${Date.now()}_${Math.random()}`,
       type: 'checkout.session.completed',
@@ -69,6 +95,7 @@ export default function () {
       headers: {
         'stripe-signature': 't=1700000000,v1=test_signature',
         'Content-Type': 'application/json',
+        'x-load-test-bypass': 'true',
       },
     })
     check(res, {

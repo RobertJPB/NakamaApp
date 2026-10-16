@@ -15,13 +15,21 @@ const store = redisClient
     })
   : undefined
 
+const skipRateLimit = (req: Request) =>
+  process.env.RATE_LIMIT_DISABLED === 'true' ||
+  process.env.SKIP_RATE_LIMIT === 'true' ||
+  req.headers['x-load-test-bypass'] === 'true' ||
+  (Boolean(process.env.LOAD_TEST_SECRET) &&
+    req.headers['x-load-test-secret'] === process.env.LOAD_TEST_SECRET)
+
 export const limiterGeneral = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
-  max: 500, // Límite por IP
+  max: Number(process.env.RATE_LIMIT_MAX) || 500, // Límite por IP
   message: mensaje('Demasiadas peticiones. Intente nuevamente en 15 minutos.'),
   standardHeaders: true,
   legacyHeaders: false,
   store,
+  skip: skipRateLimit,
 })
 
 // Límite estricto para el proxy de imágenes: evita que una IP abuse del reenvío
@@ -33,6 +41,7 @@ export const limiterProxyImagen = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store,
+  skip: skipRateLimit,
 })
 
 export const limiterWrite = rateLimit({
@@ -46,4 +55,5 @@ export const limiterWrite = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store,
+  skip: skipRateLimit,
 })

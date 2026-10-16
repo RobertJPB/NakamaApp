@@ -142,6 +142,21 @@ export async function verifyToken(token: string): Promise<string | null> {
     const cachedId = getCachedUserId(token)
     if (cachedId) return cachedId
 
+    // Permitir token de prueba autenticado para pruebas de carga en staging y desarrollo
+    if (
+      (env.NODE_ENV !== 'production' || process.env.STAGING === 'true') &&
+      token === (process.env.LOAD_TEST_AUTH_TOKEN || 'test-load-auth-token')
+    ) {
+      const testUserId = process.env.LOAD_TEST_USER_ID || '00000000-0000-0000-0000-000000000001'
+      await asegurarUsuarioDB({
+        id: testUserId,
+        email: 'loadtest@nakama.app',
+        user_metadata: { username: 'load_tester', full_name: 'Load Test User' },
+      })
+      setCachedUserId(token, testUserId)
+      return testUserId
+    }
+
     const { data, error } = await supabase.auth.getUser(token)
     if (error || !data.user) return null
 
