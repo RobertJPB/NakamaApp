@@ -61,9 +61,15 @@ export class CrearResena implements IUseCase<CrearResenaInput, Resena> {
           animeIdEnDb = anime.id
           externalId = anime.externalId
         } catch (extErr) {
-          this.logger.warn({ err: extErr, animeId: animeIdEnDb }, '[CrearResena] No se pudo obtener anime externo')
+          this.logger.warn(
+            { err: extErr, animeId: animeIdEnDb },
+            '[CrearResena] No se pudo obtener anime externo'
+          )
           if (extErr instanceof DomainError) throw extErr
-          throw new DomainError('El anime no fue encontrado o el servicio externo no está disponible', 404)
+          throw new DomainError(
+            'El anime no fue encontrado o el servicio externo no está disponible',
+            404
+          )
         }
       } else if (!isUuid) {
         throw new DomainError('El anime especificado no fue encontrado', 404)
@@ -89,7 +95,10 @@ export class CrearResena implements IUseCase<CrearResenaInput, Resena> {
       })
     } catch (err: unknown) {
       const errorWithCode = err as { code?: string; message?: string }
-      if (errorWithCode?.code === 'P2002' || errorWithCode?.message?.includes('Unique constraint')) {
+      if (
+        errorWithCode?.code === 'P2002' ||
+        errorWithCode?.message?.includes('Unique constraint')
+      ) {
         throw new DomainError('Ya tienes una reseña para este anime', 409)
       }
       throw err

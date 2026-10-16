@@ -17,9 +17,7 @@ export class ObtenerUsuarioActual {
 }
 
 export class ObtenerPerfilUsuario {
-  constructor(
-    private readonly usuarioRepo: IUsuarioPerfilRepository & IUsuarioSocialRepository
-  ) {}
+  constructor(private readonly usuarioRepo: IUsuarioPerfilRepository & IUsuarioSocialRepository) {}
 
   async execute(username: string) {
     const usuario = await this.usuarioRepo.findPerfilPorUsername(username)
@@ -75,9 +73,7 @@ export class ObtenerUsuariosSugeridos {
 }
 
 export class ObtenerActividadUsuario {
-  constructor(
-    private readonly usuarioRepo: IUsuarioCrudRepository & IUsuarioPerfilRepository
-  ) {}
+  constructor(private readonly usuarioRepo: IUsuarioCrudRepository & IUsuarioPerfilRepository) {}
 
   async execute(username: string, viewerId?: string, cursor?: string | null, limit = 20) {
     const usuario = await this.usuarioRepo.findByUsername(username)
@@ -104,9 +100,14 @@ export class ObtenerActividadUsuario {
       calificacion: r.calificacion,
       contenido: r.contenido,
       etiquetas: r.etiquetas,
-      fechaVisto: r.fechaVisto ? (typeof r.fechaVisto === 'string' ? r.fechaVisto : r.fechaVisto.toISOString()) : null,
+      fechaVisto: r.fechaVisto
+        ? typeof r.fechaVisto === 'string'
+          ? r.fechaVisto
+          : r.fechaVisto.toISOString()
+        : null,
       creadoEn: typeof r.creadoEn === 'string' ? r.creadoEn : r.creadoEn.toISOString(),
-      timestamp: typeof r.creadoEn === 'string' ? new Date(r.creadoEn).getTime() : r.creadoEn.getTime(),
+      timestamp:
+        typeof r.creadoEn === 'string' ? new Date(r.creadoEn).getTime() : r.creadoEn.getTime(),
       totalLikes: r.totalLikes,
       totalComentarios: r.totalComentarios,
       hasLiked: (r.reacciones?.length ?? 0) > 0,
@@ -157,7 +158,8 @@ export class ObtenerActividadUsuario {
           hasVoted: opt.votosUsuarios?.some((v: any) => v.usuarioId === viewerId) ?? false,
         })) || [],
       creadoEn: typeof p.creadoEn === 'string' ? p.creadoEn : p.creadoEn.toISOString(),
-      timestamp: typeof p.creadoEn === 'string' ? new Date(p.creadoEn).getTime() : p.creadoEn.getTime(),
+      timestamp:
+        typeof p.creadoEn === 'string' ? new Date(p.creadoEn).getTime() : p.creadoEn.getTime(),
       totalLikes: p.totalLikes,
       totalComentarios: p.totalComentarios,
       hasLiked: (p.reacciones?.length ?? 0) > 0,

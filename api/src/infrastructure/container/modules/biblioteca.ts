@@ -1,9 +1,4 @@
-import {
-  bibliotecaRepo,
-  listaRepo,
-  listaMangaRepo,
-  animeRepo,
-} from '../repositories'
+import { bibliotecaRepo, listaRepo, listaMangaRepo, animeRepo } from '../repositories'
 import { animeCache } from '../services'
 import { logrosUseCases, evaluadorLogros } from './logros'
 

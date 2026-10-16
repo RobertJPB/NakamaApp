@@ -12,7 +12,9 @@ export class OutboxProcessorJob {
     })
   }
 
-  static async process(eventBus: OutboxEventBus): Promise<{ procesados: number; fallidos: number }> {
+  static async process(
+    eventBus: OutboxEventBus
+  ): Promise<{ procesados: number; fallidos: number }> {
     if (this.isRunning) {
       return { procesados: 0, fallidos: 0 }
     }

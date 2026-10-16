@@ -14,7 +14,19 @@ const ctrl = new NotificacionController(
 )
 
 router.get('/', authMiddleware, ctrl.listar)
-router.put('/leer-todo', authMiddleware, limiterWrite, validate(emptySchema), ctrl.marcarTodasLeidas)
-router.put('/:id/leer', authMiddleware, limiterWrite, validateParams(paramsIdSchema), ctrl.marcarLeida)
+router.put(
+  '/leer-todo',
+  authMiddleware,
+  limiterWrite,
+  validate(emptySchema),
+  ctrl.marcarTodasLeidas
+)
+router.put(
+  '/:id/leer',
+  authMiddleware,
+  limiterWrite,
+  validateParams(paramsIdSchema),
+  ctrl.marcarLeida
+)
 
 export default router

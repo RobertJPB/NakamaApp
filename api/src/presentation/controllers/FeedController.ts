@@ -29,7 +29,6 @@ export class FeedController {
     private eliminarComentario: EliminarComentario
   ) {}
 
-
   getFeed = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)

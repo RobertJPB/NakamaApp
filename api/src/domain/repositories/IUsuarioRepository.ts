@@ -74,7 +74,8 @@ export interface IUsuarioDispositivoRepository {
 }
 
 export interface IUsuarioRepository
-  extends IUsuarioCrudRepository,
+  extends
+    IUsuarioCrudRepository,
     IUsuarioSocialRepository,
     IUsuarioPerfilRepository,
     IUsuarioBloqueosRepository,

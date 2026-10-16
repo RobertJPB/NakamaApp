@@ -71,7 +71,13 @@ router.put(
   validate(editarPubSchema),
   pubCtrl.editarPublicacion
 )
-router.post('/votar-encuesta', authMiddleware, limiterWrite, validate(votarEncuestaSchema), pubCtrl.votarEncuesta)
+router.post(
+  '/votar-encuesta',
+  authMiddleware,
+  limiterWrite,
+  validate(votarEncuestaSchema),
+  pubCtrl.votarEncuesta
+)
 
 // Rutas dinámicas con :id deben ir debajo
 router.get('/:id', validateParams(paramsIdSchema), ctrl.detalle)
@@ -81,7 +87,12 @@ router.get(
   validateParams(paramsIdSchema),
   miembroCtrl.obtenerEstadoMembresia
 )
-router.get('/:id/publicaciones', authOpcional, validateParams(paramsIdSchema), pubCtrl.publicaciones)
+router.get(
+  '/:id/publicaciones',
+  authOpcional,
+  validateParams(paramsIdSchema),
+  pubCtrl.publicaciones
+)
 router.put(
   '/:id',
   authMiddleware,
@@ -99,7 +110,13 @@ router.post(
   validate(unirseComunidadSchema),
   miembroCtrl.unirse
 )
-router.post('/:id/salir', authMiddleware, limiterWrite, validateParams(paramsIdSchema), miembroCtrl.salir)
+router.post(
+  '/:id/salir',
+  authMiddleware,
+  limiterWrite,
+  validateParams(paramsIdSchema),
+  miembroCtrl.salir
+)
 router.get(
   '/:id/solicitudes',
   authMiddleware,

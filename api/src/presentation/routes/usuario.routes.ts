@@ -47,11 +47,35 @@ router.get('/:username/estadisticas', authOpcional, statsCtrl.getEstadisticasUsu
 router.get('/:username/actividad', authOpcional, ctrl.actividad)
 router.put('/me', authMiddleware, limiterWrite, validate(actualizarPerfilSchema), ctrl.actualizar)
 router.delete('/me', authMiddleware, limiterWrite, validate(emptySchema), ctrl.eliminarCuenta)
-router.post('/:id/seguir', authMiddleware, limiterWrite, validateParams(paramsIdSchema), socialCtrl.seguir)
+router.post(
+  '/:id/seguir',
+  authMiddleware,
+  limiterWrite,
+  validateParams(paramsIdSchema),
+  socialCtrl.seguir
+)
 router.get('/:id/seguidores', socialCtrl.seguidores)
 router.get('/:id/siguiendo', socialCtrl.siguiendo)
-router.post('/dispositivos', authMiddleware, limiterWrite, validate(dispositivoSchema), ctrl.registrarDispositivo)
-router.post('/:id/bloquear', authMiddleware, limiterWrite, validateParams(paramsIdSchema), socialCtrl.bloquear)
-router.delete('/:id/bloquear', authMiddleware, limiterWrite, validateParams(paramsIdSchema), socialCtrl.desbloquear)
+router.post(
+  '/dispositivos',
+  authMiddleware,
+  limiterWrite,
+  validate(dispositivoSchema),
+  ctrl.registrarDispositivo
+)
+router.post(
+  '/:id/bloquear',
+  authMiddleware,
+  limiterWrite,
+  validateParams(paramsIdSchema),
+  socialCtrl.bloquear
+)
+router.delete(
+  '/:id/bloquear',
+  authMiddleware,
+  limiterWrite,
+  validateParams(paramsIdSchema),
+  socialCtrl.desbloquear
+)
 
 export default router

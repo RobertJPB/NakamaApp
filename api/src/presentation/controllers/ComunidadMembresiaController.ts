@@ -54,10 +54,7 @@ export class ComunidadMembresiaController {
       if (!this.obtenerEstadoMembresiaUseCase) {
         return res.json({ esMiembro: false, rol: null })
       }
-      const estado = await this.obtenerEstadoMembresiaUseCase.execute(
-        req.userId,
-        req.params.id
-      )
+      const estado = await this.obtenerEstadoMembresiaUseCase.execute(req.userId, req.params.id)
       res.json(estado)
     } catch (err) {
       next(err)

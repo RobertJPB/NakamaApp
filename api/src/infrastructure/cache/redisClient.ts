@@ -61,7 +61,10 @@ export async function withDistributedLock<T>(
     const result = await task()
     return { executed: true, result }
   } catch (err) {
-    logger.warn({ err, lockKey }, '[DistributedLock] Error de Redis al adquirir lock, ejecutando tarea')
+    logger.warn(
+      { err, lockKey },
+      '[DistributedLock] Error de Redis al adquirir lock, ejecutando tarea'
+    )
     const result = await task()
     return { executed: true, result }
   }

@@ -38,7 +38,13 @@ describe('ComunidadPolicy', () => {
     })
 
     it('un moderador no puede expulsar a otro moderador o admin', () => {
-      const res = ComunidadPolicy.puedeExpulsar('creator', 'mod-1', 'mod-2', 'moderador', 'moderador')
+      const res = ComunidadPolicy.puedeExpulsar(
+        'creator',
+        'mod-1',
+        'mod-2',
+        'moderador',
+        'moderador'
+      )
       expect(res.permitido).toBe(false)
       expect(res.motivo).toBe('No puedes expulsar a este usuario')
     })
@@ -51,7 +57,13 @@ describe('ComunidadPolicy', () => {
 
   describe('puedeCambiarRol', () => {
     it('rechaza roles no soportados', () => {
-      const res = ComunidadPolicy.puedeCambiarRol('creator', 'admin', 'user', 'admin', 'super-admin')
+      const res = ComunidadPolicy.puedeCambiarRol(
+        'creator',
+        'admin',
+        'user',
+        'admin',
+        'super-admin'
+      )
       expect(res.permitido).toBe(false)
       expect(res.motivo).toBe('Rol inválido')
     })
@@ -85,7 +97,9 @@ describe('ComunidadPolicy', () => {
     })
 
     it('deniega a otro miembro común eliminar publicaciones ajenas', () => {
-      expect(ComunidadPolicy.puedeModerarPublicacion('author-1', 'regular-user', 'miembro')).toBe(false)
+      expect(ComunidadPolicy.puedeModerarPublicacion('author-1', 'regular-user', 'miembro')).toBe(
+        false
+      )
     })
   })
 })

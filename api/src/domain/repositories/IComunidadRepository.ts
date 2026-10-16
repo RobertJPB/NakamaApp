@@ -116,7 +116,8 @@ export interface IComunidadEncuestasRepository {
 }
 
 export interface IComunidadRepository
-  extends IComunidadCrudRepository,
+  extends
+    IComunidadCrudRepository,
     IComunidadMembresiaRepository,
     IComunidadSolicitudesRepository,
     IComunidadPublicacionesRepository,

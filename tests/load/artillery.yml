@@ -1,0 +1,58 @@
+config:
+  target: "{{ $processEnvironment.API_URL || 'http://localhost:3000' }}"
+  phases:
+    - duration: 20
+      arrivalRate: 5
+      name: "Fase 1: Calentamiento (Warm-up)"
+    - duration: 40
+      arrivalRate: 15
+      rampTo: 35
+      name: "Fase 2: Rampa de Carga (Ramp-up)"
+    - duration: 60
+      arrivalRate: 50
+      name: "Fase 3: Carga Sostenida (Sustained Peak)"
+  plugins:
+    ensure: {}
+  ensure:
+    thresholds:
+      - http.response_time.p95: 300
+      - http.response_time.p99: 600
+      - http.downloaded_bytes: 1000
+    conditions:
+      - expression: "http.codes.500 == 0"
+        strict: true
+
+scenarios:
+  - name: "Flujo de usuario explorador (Catálogo + Feed + Rankings)"
+    flow:
+      - get:
+          url: "/health"
+          expect:
+            - statusCode: 200
+      - think: 1
+      - get:
+          url: "/api/animes/populares?limite=20"
+          expect:
+            - statusCode: 200
+      - think: 2
+      - get:
+          url: "/api/feed?limite=10"
+          expect:
+            - statusCode: 200
+      - think: 1
+      - get:
+          url: "/api/rankings/top-animes"
+          expect:
+            - statusCode: 200
+
+  - name: "Flujo de búsqueda y detalle"
+    flow:
+      - get:
+          url: "/api/animes/buscar?q=attack"
+          expect:
+            - statusCode: 200
+      - think: 2
+      - get:
+          url: "/api/merchandising?categoria=figuras"
+          expect:
+            - statusCode: 200

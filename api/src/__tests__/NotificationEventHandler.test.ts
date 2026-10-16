@@ -52,7 +52,11 @@ describe('NotificationEventHandler', () => {
         leida: false,
       },
     })
-    expect(SocketServer.emitToUserSafe).toHaveBeenCalledWith('author-1', 'nueva_notificacion', expect.any(Object))
+    expect(SocketServer.emitToUserSafe).toHaveBeenCalledWith(
+      'author-1',
+      'nueva_notificacion',
+      expect.any(Object)
+    )
   })
 
   it('handlePublicacionLikeada crea notificación like_publicacion (distinta de like_resena)', async () => {
@@ -74,7 +78,11 @@ describe('NotificationEventHandler', () => {
         leida: false,
       },
     })
-    expect(SocketServer.emitToUserSafe).toHaveBeenCalledWith('author-1', 'nueva_notificacion', expect.any(Object))
+    expect(SocketServer.emitToUserSafe).toHaveBeenCalledWith(
+      'author-1',
+      'nueva_notificacion',
+      expect.any(Object)
+    )
   })
 
   it('ignora likes del propio autor', async () => {

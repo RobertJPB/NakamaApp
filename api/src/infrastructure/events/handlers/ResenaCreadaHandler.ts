@@ -32,7 +32,10 @@ export class ResenaCreadaHandler {
 
     if (this.evaluadorLogros) {
       this.evaluadorLogros.evaluarLogros(event.usuarioId, this.logrosUseCases).catch((err) => {
-        logger.error({ err, usuarioId: event.usuarioId }, '[ResenaCreadaHandler] Error evaluando logros')
+        logger.error(
+          { err, usuarioId: event.usuarioId },
+          '[ResenaCreadaHandler] Error evaluando logros'
+        )
       })
     } else if (this.logrosUseCases) {
       this.logrosUseCases.verificarYOtorgarLogro(event.usuarioId, 'CINCO_RESENAS').catch((e) => {

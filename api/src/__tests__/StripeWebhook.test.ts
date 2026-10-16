@@ -17,6 +17,7 @@ describe('StripeService Webhook', () => {
   let usuarioRepoMock: any
   let suscripcionRepoMock: any
   let webhookRepoMock: any
+  let unitOfWorkMock: any
   let constructEventMock: any
 
   beforeEach(() => {
@@ -34,17 +35,24 @@ describe('StripeService Webhook', () => {
       findByExternalCustomerId: vi.fn(),
       upsert: vi.fn(),
       update: vi.fn(),
-      activarSuscripcionTransaccional: vi.fn(),
-      cancelarSuscripcionTransaccional: vi.fn(),
-      actualizarEstadoTransaccional: vi.fn(),
     }
 
     webhookRepoMock = {
+      findById: vi.fn().mockResolvedValue(null),
       create: vi.fn(),
       delete: vi.fn(),
     }
 
-    stripeService = new StripeService(usuarioRepoMock, suscripcionRepoMock, webhookRepoMock)
+    unitOfWorkMock = {
+      runInTransaction: vi.fn().mockImplementation(async (work: () => Promise<any>) => work()),
+    }
+
+    stripeService = new StripeService(
+      usuarioRepoMock,
+      suscripcionRepoMock,
+      webhookRepoMock,
+      unitOfWorkMock
+    )
 
     // Acceder a la instancia mockeada de stripe
     const stripeInstance = (stripeService as any).stripe
@@ -59,6 +67,26 @@ describe('StripeService Webhook', () => {
     await expect(
       stripeService.procesarWebhook('firma_invalida', Buffer.from('{}'))
     ).rejects.toThrow('Firma de webhook inválida')
+  })
+
+  it('debe ignorar eventos duplicados sin crear duplicados ni procesar de nuevo', async () => {
+    constructEventMock.mockReturnValueOnce({
+      id: 'evt_dup',
+      type: 'checkout.session.completed',
+      data: { object: {} },
+    })
+
+    webhookRepoMock.findById.mockResolvedValueOnce({
+      id: 'evt_dup',
+      tipo: 'checkout.session.completed',
+      creadoEn: new Date(),
+    })
+
+    await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
+
+    expect(unitOfWorkMock.runInTransaction).toHaveBeenCalled()
+    expect(webhookRepoMock.create).not.toHaveBeenCalled()
+    expect(usuarioRepoMock.findById).not.toHaveBeenCalled()
   })
 
   it('debe procesar checkout.session.completed y activar esPremium de forma transaccional', async () => {
@@ -79,9 +107,28 @@ describe('StripeService Webhook', () => {
 
     await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
 
-    expect(webhookRepoMock.create).toHaveBeenCalledWith({ id: 'evt_1', tipo: 'checkout.session.completed' })
+    expect(unitOfWorkMock.runInTransaction).toHaveBeenCalled()
+    expect(webhookRepoMock.create).toHaveBeenCalledWith({
+      id: 'evt_1',
+      tipo: 'checkout.session.completed',
+    })
     expect(usuarioRepoMock.findById).toHaveBeenCalledWith('user_123')
-    expect(suscripcionRepoMock.activarSuscripcionTransaccional).toHaveBeenCalledWith('user_123', 'cus_123', 'sub_123')
+    expect(usuarioRepoMock.update).toHaveBeenCalledWith('user_123', { esPremium: true })
+    expect(suscripcionRepoMock.upsert).toHaveBeenCalledWith('user_123', {
+      update: {
+        estado: 'activa',
+        externalCustomerId: 'cus_123',
+        externalSubscriptionId: 'sub_123',
+      },
+      create: {
+        usuarioId: 'user_123',
+        estado: 'activa',
+        externalCustomerId: 'cus_123',
+        externalSubscriptionId: 'sub_123',
+        proveedor: 'stripe',
+        plan: 'plus',
+      },
+    })
   })
 
   it('debe recuperarse de un fallo parcial: procesar reintento aun cuando esPremium ya era true si la suscripción no estaba activa', async () => {
@@ -103,8 +150,22 @@ describe('StripeService Webhook', () => {
 
     await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
 
-    // Debe ejecutar la activación transaccional para crear la suscripción y vincularla correctamente
-    expect(suscripcionRepoMock.activarSuscripcionTransaccional).toHaveBeenCalledWith('user_123', 'cus_123', 'sub_123')
+    expect(usuarioRepoMock.update).toHaveBeenCalledWith('user_123', { esPremium: true })
+    expect(suscripcionRepoMock.upsert).toHaveBeenCalledWith('user_123', {
+      update: {
+        estado: 'activa',
+        externalCustomerId: 'cus_123',
+        externalSubscriptionId: 'sub_123',
+      },
+      create: {
+        usuarioId: 'user_123',
+        estado: 'activa',
+        externalCustomerId: 'cus_123',
+        externalSubscriptionId: 'sub_123',
+        proveedor: 'stripe',
+        plan: 'plus',
+      },
+    })
   })
 
   it('debe procesar customer.subscription.deleted y desactivar esPremium limpiando externalSubscriptionId', async () => {
@@ -126,10 +187,14 @@ describe('StripeService Webhook', () => {
     await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
 
     expect(suscripcionRepoMock.findByExternalCustomerId).toHaveBeenCalledWith('cus_123')
-    expect(suscripcionRepoMock.cancelarSuscripcionTransaccional).toHaveBeenCalledWith('sub_id_db', 'user_123')
+    expect(usuarioRepoMock.update).toHaveBeenCalledWith('user_123', { esPremium: false })
+    expect(suscripcionRepoMock.update).toHaveBeenCalledWith('sub_id_db', {
+      estado: 'cancelada',
+      externalSubscriptionId: null,
+    })
   })
 
-  it('borra el webhook si falla el procesamiento para permitir reintento', async () => {
+  it('si falla la base de datos dentro de la transacción, se aborta y se propaga el error para reintento', async () => {
     constructEventMock.mockReturnValueOnce({
       id: 'evt_3',
       type: 'checkout.session.completed',
@@ -144,12 +209,14 @@ describe('StripeService Webhook', () => {
 
     usuarioRepoMock.findById.mockRejectedValueOnce(new Error('db down'))
 
-    await expect(stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))).rejects.toThrow('db down')
+    await expect(stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))).rejects.toThrow(
+      'db down'
+    )
 
-    expect(webhookRepoMock.delete).toHaveBeenCalledWith('evt_3')
+    expect(unitOfWorkMock.runInTransaction).toHaveBeenCalled()
   })
 
-  it('procesa customer.subscription.updated llamando a actualizarEstadoTransaccional', async () => {
+  it('procesa customer.subscription.updated desactivando premium si el status es canceled o unpaid', async () => {
     constructEventMock.mockReturnValueOnce({
       id: 'evt_update',
       type: 'customer.subscription.updated',
@@ -168,12 +235,8 @@ describe('StripeService Webhook', () => {
 
     await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
 
-    expect(suscripcionRepoMock.actualizarEstadoTransaccional).toHaveBeenCalledWith(
-      'sub_1',
-      'u_1',
-      'cancelada',
-      false
-    )
+    expect(usuarioRepoMock.update).toHaveBeenCalledWith('u_1', { esPremium: false })
+    expect(suscripcionRepoMock.update).toHaveBeenCalledWith('sub_1', { estado: 'cancelada' })
   })
 
   it('procesa invoice.payment_failed marcando impaga atómicamente', async () => {
@@ -194,15 +257,11 @@ describe('StripeService Webhook', () => {
 
     await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
 
-    expect(suscripcionRepoMock.actualizarEstadoTransaccional).toHaveBeenCalledWith(
-      'sub_1',
-      'u_1',
-      'impaga',
-      true
-    )
+    expect(usuarioRepoMock.update).toHaveBeenCalledWith('u_1', { esPremium: true })
+    expect(suscripcionRepoMock.update).toHaveBeenCalledWith('sub_1', { estado: 'impaga' })
   })
 
-  it('escenario: falla a mitad y Stripe reintenta con éxito', async () => {
+  it('escenario: fallo dentro de la transacción hace rollback completo y el reintento de Stripe se procesa limpiamente', async () => {
     const webhookEvent = {
       id: 'evt_retry_flow',
       type: 'checkout.session.completed',
@@ -215,32 +274,40 @@ describe('StripeService Webhook', () => {
       },
     }
 
-    // Intento 1: falla en activarSuscripcionTransaccional
+    // Intento 1: falla en usuarioRepo.update
     constructEventMock.mockReturnValueOnce(webhookEvent)
     usuarioRepoMock.findById.mockResolvedValueOnce({ id: 'user_999', esPremium: false })
     suscripcionRepoMock.findByUsuarioId.mockResolvedValueOnce(null)
-    suscripcionRepoMock.activarSuscripcionTransaccional.mockRejectedValueOnce(
-      new Error('Transaction timeout')
-    )
+    usuarioRepoMock.update.mockRejectedValueOnce(new Error('Transaction timeout'))
 
     await expect(stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))).rejects.toThrow(
       'Transaction timeout'
     )
-    expect(webhookRepoMock.delete).toHaveBeenCalledWith('evt_retry_flow')
 
     // Intento 2 (Reintento de Stripe): webhook vuelve a llegar y esta vez la base de datos responde
     constructEventMock.mockReturnValueOnce(webhookEvent)
     usuarioRepoMock.findById.mockResolvedValueOnce({ id: 'user_999', esPremium: false })
     suscripcionRepoMock.findByUsuarioId.mockResolvedValueOnce(null)
-    suscripcionRepoMock.activarSuscripcionTransaccional.mockResolvedValueOnce(undefined)
+    usuarioRepoMock.update.mockResolvedValueOnce(undefined)
+    suscripcionRepoMock.upsert.mockResolvedValueOnce(undefined)
 
     await stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
 
-    expect(suscripcionRepoMock.activarSuscripcionTransaccional).toHaveBeenCalledTimes(2)
-    expect(suscripcionRepoMock.activarSuscripcionTransaccional).toHaveBeenLastCalledWith(
-      'user_999',
-      'cus_999',
-      'sub_999'
-    )
+    expect(usuarioRepoMock.update).toHaveBeenCalledTimes(2)
+    expect(suscripcionRepoMock.upsert).toHaveBeenCalledWith('user_999', {
+      update: {
+        estado: 'activa',
+        externalCustomerId: 'cus_999',
+        externalSubscriptionId: 'sub_999',
+      },
+      create: {
+        usuarioId: 'user_999',
+        estado: 'activa',
+        externalCustomerId: 'cus_999',
+        externalSubscriptionId: 'sub_999',
+        proveedor: 'stripe',
+        plan: 'plus',
+      },
+    })
   })
 })

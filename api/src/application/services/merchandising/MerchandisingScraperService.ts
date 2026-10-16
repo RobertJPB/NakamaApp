@@ -9,10 +9,7 @@ export class MerchandisingScraperService {
   private providers: MerchandisingProvider[] = []
   private readonly logger: ILogger
 
-  constructor(
-    merchandisingRepo?: IMerchandisingRepository,
-    logger?: ILogger
-  ) {
+  constructor(merchandisingRepo?: IMerchandisingRepository, logger?: ILogger) {
     this.logger = logger || new NoopLogger()
     // Registrar proveedor de categorías y Apple Music
     this.providers.push(new StaticCategoryProvider(merchandisingRepo, this.logger))

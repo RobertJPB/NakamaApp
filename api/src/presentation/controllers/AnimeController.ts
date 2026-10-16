@@ -124,7 +124,6 @@ export class AnimeController {
     }
   }
 
-
   jikanUpcoming = async (req: Request, res: Response, _next: NextFunction) => {
     try {
       const cached = await this.animeCache.get('upcoming')

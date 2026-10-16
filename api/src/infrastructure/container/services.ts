@@ -22,7 +22,12 @@ import { unitOfWork } from '../database/PrismaUnitOfWork'
 
 export const animeService = new KitsuService()
 export const emailService = new EmailService()
-export const stripeService = new StripeService(usuarioRepo, suscripcionRepo, webhookRepo, unitOfWork)
+export const stripeService = new StripeService(
+  usuarioRepo,
+  suscripcionRepo,
+  webhookRepo,
+  unitOfWork
+)
 export const supabaseAuthService = new SupabaseAuthService()
 
 // Note: RecordatorioController has a circular dep pattern; constructed with empty object

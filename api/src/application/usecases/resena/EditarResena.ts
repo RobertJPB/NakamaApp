@@ -78,4 +78,3 @@ export class EditarResena implements IUseCase<
     return actualizado
   }
 }
-

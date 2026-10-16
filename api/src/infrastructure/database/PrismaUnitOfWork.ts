@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client'
 import { IUnitOfWork } from '../../domain/repositories/IUnitOfWork'
 import { prisma, prismaTxStorage } from './prisma/client'
 
@@ -8,7 +9,7 @@ export class PrismaUnitOfWork implements IUnitOfWork {
       return work()
     }
 
-    return (prisma as any).$transaction(async (tx: any) => {
+    return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       return prismaTxStorage.run(tx, work)
     })
   }

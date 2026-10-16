@@ -66,7 +66,9 @@ export const toggleRecordatorio = new ToggleRecordatorio(recordatorioRepo)
 const merchandisingScraperService = new MerchandisingScraperService(undefined, appLogger)
 const mangaVolumesProvider = new MangaVolumesProvider(appLogger)
 
-export const buscarMerchandisingExterno = new BuscarMerchandisingExterno(merchandisingScraperService)
+export const buscarMerchandisingExterno = new BuscarMerchandisingExterno(
+  merchandisingScraperService
+)
 export const listarMerchandisingTienda = new ListarMerchandisingTienda(
   merchandisingRepo,
   mangaVolumesProvider

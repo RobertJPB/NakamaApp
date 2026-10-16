@@ -294,7 +294,8 @@ export class CrearPublicacionComunidad {
 
 export class EliminarPublicacionComunidad {
   constructor(
-    private readonly comunidadRepo: IComunidadPublicacionesRepository & IComunidadMembresiaRepository
+    private readonly comunidadRepo: IComunidadPublicacionesRepository &
+      IComunidadMembresiaRepository
   ) {}
 
   async execute(pubId: string, usuarioId: string) {
@@ -387,4 +388,3 @@ export class ObtenerEstadoMembresia {
     return this.comunidadRepo.obtenerEstadoMembresia(usuarioId, comunidadId)
   }
 }
-

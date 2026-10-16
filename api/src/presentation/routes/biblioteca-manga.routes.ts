@@ -32,7 +32,13 @@ router.put(
   validate(actualizarBibliotecaMangaSchema),
   ctrl.actualizar
 )
-router.delete('/:mangaId', authMiddleware, limiterWrite, validateParams(paramsMangaIdSchema), ctrl.eliminar)
+router.delete(
+  '/:mangaId',
+  authMiddleware,
+  limiterWrite,
+  validateParams(paramsMangaIdSchema),
+  ctrl.eliminar
+)
 router.post(
   '/:mangaId/favorito',
   authMiddleware,

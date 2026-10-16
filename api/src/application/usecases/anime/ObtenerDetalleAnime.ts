@@ -65,8 +65,7 @@ export class ObtenerDetalleAnime {
     ])
 
     const fechaEstreno =
-      (datos as any)?.fechaEstreno ||
-      (datos.anio ? new Date(datos.anio, 0, 1) : null)
+      (datos as any)?.fechaEstreno || (datos.anio ? new Date(datos.anio, 0, 1) : null)
 
     const anime: AnimeDetalleDTO = {
       id: animeModel.id,

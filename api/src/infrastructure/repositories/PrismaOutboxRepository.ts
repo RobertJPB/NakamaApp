@@ -8,7 +8,10 @@ export class PrismaOutboxRepository implements IOutboxRepository {
     return getPrismaClient()
   }
 
-  async create(data: { eventName: string; payload: Record<string, unknown> }): Promise<OutboxEvent> {
+  async create(data: {
+    eventName: string
+    payload: Record<string, unknown>
+  }): Promise<OutboxEvent> {
     const raw = await this.db.outboxEvent.create({
       data: {
         eventName: data.eventName,

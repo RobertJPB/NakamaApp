@@ -1,7 +1,3 @@
--- AlterTable
-ALTER TABLE "social"."usuarios" DROP COLUMN "stripe_customer_id",
-DROP COLUMN "stripe_subscription_id";
-
 -- CreateTable
 CREATE TABLE "social"."suscripciones" (
     "id" TEXT NOT NULL,
@@ -15,7 +11,7 @@ CREATE TABLE "social"."suscripciones" (
     "external_customer_id" TEXT,
     "external_subscription_id" TEXT,
     "creado_en" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "actualizado_en" TIMESTAMP(3) NOT NULL,
+    "actualizado_en" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "suscripciones_pkey" PRIMARY KEY ("id")
 );
@@ -40,3 +36,37 @@ CREATE UNIQUE INDEX "suscripciones_external_subscription_id_key" ON "social"."su
 
 -- AddForeignKey
 ALTER TABLE "social"."suscripciones" ADD CONSTRAINT "suscripciones_usuario_id_fkey" FOREIGN KEY ("usuario_id") REFERENCES "social"."usuarios"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Backfill: Migrar suscripciones existentes en usuarios hacia la nueva tabla suscripciones antes de borrar columnas
+INSERT INTO "social"."suscripciones" (
+    "id",
+    "usuario_id",
+    "proveedor",
+    "estado",
+    "plan",
+    "renovacion_automatica",
+    "fecha_inicio",
+    "external_customer_id",
+    "external_subscription_id",
+    "creado_en",
+    "actualizado_en"
+)
+SELECT
+    gen_random_uuid()::text,
+    "id",
+    'stripe',
+    'activa',
+    'plus',
+    true,
+    NOW(),
+    "stripe_customer_id",
+    "stripe_subscription_id",
+    NOW(),
+    NOW()
+FROM "social"."usuarios"
+WHERE "stripe_customer_id" IS NOT NULL
+ON CONFLICT ("usuario_id") DO NOTHING;
+
+-- AlterTable
+ALTER TABLE "social"."usuarios" DROP COLUMN "stripe_customer_id",
+DROP COLUMN "stripe_subscription_id";

@@ -31,7 +31,12 @@ describe('EliminarCuenta', () => {
       deleteUser: vi.fn(),
     } as any as Mocked<IAuthService>
 
-    eliminarCuenta = new EliminarCuenta(usuarioRepoMock, suscripcionRepoMock, stripeServiceMock, authServiceMock)
+    eliminarCuenta = new EliminarCuenta(
+      usuarioRepoMock,
+      suscripcionRepoMock,
+      stripeServiceMock,
+      authServiceMock
+    )
   })
 
   it('debería lanzar error si el usuario no existe', async () => {

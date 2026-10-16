@@ -5,9 +5,7 @@ import {
 import { DomainError } from '../../../domain/errors/DomainError'
 
 export class BloquearUsuario {
-  constructor(
-    private readonly usuarioRepo: IUsuarioCrudRepository & IUsuarioBloqueosRepository
-  ) {}
+  constructor(private readonly usuarioRepo: IUsuarioCrudRepository & IUsuarioBloqueosRepository) {}
 
   async execute(bloqueadorId: string, bloqueadoId: string): Promise<void> {
     if (bloqueadorId === bloqueadoId) {

@@ -31,7 +31,8 @@ export class BuscarAnimes {
 
       if (combinados.length > 0) {
         const itemsValidos = combinados.filter(
-          (item): item is typeof item & { externalId: string } => typeof item.externalId === 'string'
+          (item): item is typeof item & { externalId: string } =>
+            typeof item.externalId === 'string'
         )
         if (itemsValidos.length > 0) {
           await this.animeRepo.enriquecerConCalificaciones(itemsValidos)

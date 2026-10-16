@@ -1,6 +1,6 @@
 import { ISuscripcionRepository } from '../../domain/repositories/ISuscripcionRepository'
 import { Suscripcion } from '../../domain/entities/Suscripcion'
-import { prisma, getPrismaClient } from '../database/prisma/client'
+import { getPrismaClient } from '../database/prisma/client'
 import { unitOfWork } from '../database/PrismaUnitOfWork'
 
 export class PrismaSuscripcionRepository implements ISuscripcionRepository {
@@ -108,10 +108,7 @@ export class PrismaSuscripcionRepository implements ISuscripcionRepository {
     })
   }
 
-  async cancelarSuscripcionTransaccional(
-    suscripcionId: string,
-    usuarioId: string
-  ): Promise<void> {
+  async cancelarSuscripcionTransaccional(suscripcionId: string, usuarioId: string): Promise<void> {
     await unitOfWork.runInTransaction(async () => {
       await getPrismaClient().usuario.update({
         where: { id: usuarioId },

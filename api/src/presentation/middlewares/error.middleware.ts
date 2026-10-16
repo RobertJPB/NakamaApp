@@ -10,7 +10,12 @@ export const errorMiddleware = (err: Error, _req: Request, res: Response, _next:
   }
 
   // Error de parseo de JSON en body-parser/express.json()
-  if (err instanceof SyntaxError && 'status' in err && (err as any).status === 400 && 'body' in err) {
+  if (
+    err instanceof SyntaxError &&
+    'status' in err &&
+    (err as any).status === 400 &&
+    'body' in err
+  ) {
     logger.warn({ err }, 'JSON payload inválido')
     return res.status(400).json({ error: 'JSON inválido en el cuerpo de la petición' })
   }

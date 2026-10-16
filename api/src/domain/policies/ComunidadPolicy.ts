@@ -8,11 +8,7 @@ export class ComunidadPolicy {
    * Determina si un usuario puede editar los datos de una comunidad.
    * Permitido si es el creador o si tiene rol de administrador.
    */
-  static puedeEditar(
-    creadorId: string,
-    usuarioId: string,
-    rolMiembro?: string | null
-  ): boolean {
+  static puedeEditar(creadorId: string, usuarioId: string, rolMiembro?: string | null): boolean {
     if (creadorId === usuarioId) return true
     return rolMiembro === 'admin'
   }

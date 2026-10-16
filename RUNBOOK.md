@@ -44,6 +44,48 @@ pnpm sync:jikan
 Si las sesiones o perfiles huérfanos se acumulan:
 Se debe planificar la ejecución de las funciones SQL de Supabase (RLS Audit) para limpiar perfiles inactivos.
 
+## 💾 Política de Backups y Recuperación ante Desastres (Disaster Recovery)
+
+### 1. Backups Automatizados de Base de Datos (Supabase)
+- **Frecuencia:** Copias de seguridad automáticas diarias administradas por Supabase.
+- **Ventana de Retención:** 
+  - Plan Pro de Supabase: Retención de 7 días continuos y Point-In-Time Recovery (PITR).
+  - Alertas de facturación: Si un proyecto entra en periodo de gracia o suspensión por falta de pago, Supabase mantiene los datos durante un plazo limitado (habitualmente hasta fin del ciclo o 30 días antes del borrado físico). Es imperativo no permitir la pausa o purga del proyecto.
+- **Restauración desde el Dashboard de Supabase:**
+  1. Ir a **Project Settings** > **Database** > **Backups**.
+  2. Seleccionar el snapshot o timestamp objetivo.
+  3. Confirmar la restauración (durante el proceso, el servicio web en Render debe colocarse en mantenimiento o pausarse temporalmente para evitar escrituras concurrentes).
+
+### 2. Backups Manuales y Procedimiento de Restauración desde CSV
+En caso de migración forzada, base vacía o caída de infraestructura donde se disponga de volcados en formato CSV (p. ej. carpeta `nakamacsv/` exportada desde el Table Editor o `pg_dump`):
+
+- **Script automatizado de recuperación:** `api/scripts/restore-from-csv.ts`.
+- **Ejecución del restore:**
+  ```bash
+  cd api
+  # Ejecutar pasando la ruta absoluta o relativa de la carpeta CSV
+  npx tsx scripts/restore-from-csv.ts "C:/Users/Administrador/Desktop/nakamacsv"
+  ```
+- **Orden de inserción estricto (integridad referencial):**
+  1. `animes` (catálogo base referenciado por listas y reseñas)
+  2. `usuarios` (cuentas, preferencias, banners y avatares)
+  3. `columnas_biblioteca` (columnas Kanban de usuarios)
+  4. `listas` (animes asociados a estados y columnas de biblioteca)
+  5. `resenas` y votos (opiniones y calificaciones de animes)
+  6. `seguidores` y `bloqueos` (grafo social de usuarios)
+  7. `comunidades` y `comunidades_miembros`
+  8. `publicaciones`, `comentarios`, `encuestas`
+  9. `notificaciones` y `recordatorios`
+  10. `noticias`
+- **Pasos post-restauración:**
+  ```bash
+  # 1. Asegurar esquema actualizado
+  pnpm db:deploy
+  # 2. Ejecutar suite de pruebas de regresión
+  pnpm test
+  ```
+
 ## 🔐 Seguridad y Monitoreo
 - Sentry está configurado para _Error Tracking_ y _Profiling_. Revisa los _dashboards_ diarios.
 - Cualquier variable de entorno que falte crasheará el servicio inmediatamente en el inicio (gracias a `env.ts` / Zod). Asegúrate de tener todas las variables antes de desplegar.
+

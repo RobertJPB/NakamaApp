@@ -18,7 +18,8 @@ export function cronAuth(req: Request, res: Response, next: NextFunction) {
     return res.status(401).json({ error: 'No autorizado para invocar cron' })
   }
   const authHeader = req.headers.authorization
-  const headerSecret = typeof req.headers['x-cron-secret'] === 'string' ? req.headers['x-cron-secret'] : undefined
+  const headerSecret =
+    typeof req.headers['x-cron-secret'] === 'string' ? req.headers['x-cron-secret'] : undefined
   const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : headerSecret
 
   if (!token) {
@@ -63,9 +64,13 @@ router.post('/noticias', validate(emptySchema), async (_req: Request, res: Respo
 /** Disparo externo de limpieza de huérfanos */
 router.post('/limpiar-huerfanos', validate(emptySchema), async (_req: Request, res: Response) => {
   try {
-    const lockResult = await withDistributedLock('nakama:lock:limpiar-huerfanos', 3600, async () => {
-      await LimpiarUsuariosHuerfanosJob.runCleanup()
-    })
+    const lockResult = await withDistributedLock(
+      'nakama:lock:limpiar-huerfanos',
+      3600,
+      async () => {
+        await LimpiarUsuariosHuerfanosJob.runCleanup()
+      }
+    )
     res.json({ ok: true, job: 'limpiar-huerfanos', lockResult })
   } catch (err) {
     logger.error({ err }, '[CronRoute] Error ejecutando limpieza de usuarios huérfanos')

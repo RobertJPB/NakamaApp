@@ -107,7 +107,10 @@ export class JikanSyncService {
       )
       return { agregados, actualizados }
     } catch (error) {
-      this.logger.error({ err: error }, '[JikanSyncService] Error crítico durante la sincronización:')
+      this.logger.error(
+        { err: error },
+        '[JikanSyncService] Error crítico durante la sincronización:'
+      )
       throw error
     }
   }

@@ -18,13 +18,7 @@ const DOMINIOS_PERMITIDOS = [
   'shikimori.me',
 ]
 
-const PERMITTED_IMAGE_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/avif',
-  'image/gif',
-]
+const PERMITTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']
 
 const TAMANO_MAX_IMAGEN = 10 * 1024 * 1024 // 10 MB
 const TIMEOUT_MS = 8000
@@ -109,7 +103,11 @@ function fetchSingleRequest(
     const customLookup = ((
       hostname: string,
       options: unknown,
-      callback: (err: NodeJS.ErrnoException | null, address: string | dns.LookupAddress[], family?: number) => void
+      callback: (
+        err: NodeJS.ErrnoException | null,
+        address: string | dns.LookupAddress[],
+        family?: number
+      ) => void
     ) => {
       dns.lookup(hostname, options as any, (err, address, family) => {
         if (err) return callback(err, address as any, family)
@@ -117,7 +115,9 @@ function fetchSingleRequest(
         if (Array.isArray(address)) {
           if (address.some((item) => esIpPrivada(item.address))) {
             return callback(
-              Object.assign(new Error('La dirección IP resuelta es privada'), { code: 'EADDRNOTAVAIL' }),
+              Object.assign(new Error('La dirección IP resuelta es privada'), {
+                code: 'EADDRNOTAVAIL',
+              }),
               address as any,
               family
             )
@@ -125,7 +125,9 @@ function fetchSingleRequest(
         } else if (typeof address === 'string') {
           if (esIpPrivada(address)) {
             return callback(
-              Object.assign(new Error('La dirección IP resuelta es privada'), { code: 'EADDRNOTAVAIL' }),
+              Object.assign(new Error('La dirección IP resuelta es privada'), {
+                code: 'EADDRNOTAVAIL',
+              }),
               address as any,
               family
             )
@@ -227,7 +229,10 @@ export async function obtenerImagenProtegida(
     }
 
     if (!statusCode || statusCode < 200 || statusCode >= 300) {
-      throw new DomainError(`El servidor remoto respondió con el estado ${statusCode ?? 'desconocido'}`, 502)
+      throw new DomainError(
+        `El servidor remoto respondió con el estado ${statusCode ?? 'desconocido'}`,
+        502
+      )
     }
 
     // Validación estricta de Content-Type

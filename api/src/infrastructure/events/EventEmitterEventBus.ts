@@ -18,7 +18,10 @@ export class EventEmitterEventBus implements IEventBus {
           await res
         }
       } catch (err) {
-        logger.error({ err, eventName: event.eventName }, '[EventBus] Error ejecutando manejador de evento')
+        logger.error(
+          { err, eventName: event.eventName },
+          '[EventBus] Error ejecutando manejador de evento'
+        )
       }
     }
   }

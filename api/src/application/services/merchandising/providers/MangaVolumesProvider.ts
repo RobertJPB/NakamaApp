@@ -42,7 +42,9 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         this.fetchFromOpenLibrary(animeTitle, 'spa'),
       ])
 
-      this.logger.info(`[MangaVolumesProvider] Raw results → EN: ${docsEn.length}, ES: ${docsEs.length}`)
+      this.logger.info(
+        `[MangaVolumesProvider] Raw results → EN: ${docsEn.length}, ES: ${docsEs.length}`
+      )
 
       // ── 2. Filtrar por relevancia — excluir ruido ──
       const titleLower = animeTitle.toLowerCase()

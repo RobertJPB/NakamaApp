@@ -30,7 +30,6 @@ import adminRoutes from './routes/admin.routes'
 import merchandisingRoutes from './routes/merchandising.routes'
 import cronRoutes from './routes/cron.routes'
 
-
 const app = express()
 
 if (env.SENTRY_DSN) {
@@ -151,7 +150,6 @@ app.use('/api/recordatorios', recordatorioRoutes)
 app.use('/api/merchandising', merchandisingRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/cron', cronRoutes)
-
 
 // Sentry Error Handler debe ir antes de otros error handlers
 // (setupExpressErrorHandler configura el handler de errores en Sentry 8+ y debe ir DESPUÉS de las rutas)

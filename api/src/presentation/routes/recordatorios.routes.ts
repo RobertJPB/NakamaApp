@@ -14,6 +14,11 @@ const recordatorioController = new RecordatorioController(
 
 router.use(authMiddleware)
 router.get('/mis-recordatorios', recordatorioController.obtenerMisRecordatorios)
-router.post('/toggle', limiterWrite, validate(toggleRecordatorioSchema), recordatorioController.toggle)
+router.post(
+  '/toggle',
+  limiterWrite,
+  validate(toggleRecordatorioSchema),
+  recordatorioController.toggle
+)
 
 export default router

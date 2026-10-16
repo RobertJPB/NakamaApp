@@ -5,9 +5,8 @@ import { SocketServer } from '../../websocket/SocketServer'
 
 export const logrosUseCases = new LogrosUseCases(logroRepo)
 
-export const evaluadorLogros = new EvaluadorLogrosService(
-  logrosUseCases,
-  (userId, event, data) => SocketServer.emitToUserSafe(userId, event, data)
+export const evaluadorLogros = new EvaluadorLogrosService(logrosUseCases, (userId, event, data) =>
+  SocketServer.emitToUserSafe(userId, event, data)
 )
 
 export const logrosModule = {

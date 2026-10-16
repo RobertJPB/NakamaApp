@@ -28,7 +28,10 @@ export class OutboxEventBus implements IEventBus {
         payload,
       })
     } catch (err) {
-      logger.error({ err, eventName: event.eventName }, '[OutboxEventBus] Error persistiendo evento en outbox')
+      logger.error(
+        { err, eventName: event.eventName },
+        '[OutboxEventBus] Error persistiendo evento en outbox'
+      )
       // Si la persistencia en DB falla, intentamos despacho directo como fallback de emergencia
       await this.dispatchToHandlers(event)
       return

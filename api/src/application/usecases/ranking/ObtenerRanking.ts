@@ -25,4 +25,3 @@ export class ObtenerRanking {
     return this.animeRepo.getRanking(limit)
   }
 }
-

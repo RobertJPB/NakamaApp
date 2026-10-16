@@ -120,7 +120,8 @@ export class UsuarioEntity {
     if (cambios.perfilPrivado !== undefined) this.props.perfilPrivado = cambios.perfilPrivado
     if (cambios.resenasPublicas !== undefined) this.props.resenasPublicas = cambios.resenasPublicas
     if (cambios.listasPublicas !== undefined) this.props.listasPublicas = cambios.listasPublicas
-    if (cambios.logroDestacadoId !== undefined) this.props.logroDestacadoId = cambios.logroDestacadoId
+    if (cambios.logroDestacadoId !== undefined)
+      this.props.logroDestacadoId = cambios.logroDestacadoId
 
     this.props.actualizadoEn = new Date()
   }

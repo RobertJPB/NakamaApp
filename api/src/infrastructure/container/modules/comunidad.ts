@@ -109,12 +109,7 @@ export const crearComentario = new CrearComentario(feedRepo, eventBus)
 export const eliminarComentario = new EliminarComentario(feedRepo)
 
 // Reseñas
-export const crearResena = new CrearResena(
-  resenaRepo,
-  eventBus,
-  animeRepo,
-  obtenerDetalleAnime
-)
+export const crearResena = new CrearResena(resenaRepo, eventBus, animeRepo, obtenerDetalleAnime)
 
 export const resenaCreadaHandler = new ResenaCreadaHandler(
   animeCache,

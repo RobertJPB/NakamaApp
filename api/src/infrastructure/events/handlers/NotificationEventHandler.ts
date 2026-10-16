@@ -26,7 +26,10 @@ export class NotificationEventHandler {
       })
       SocketServer.emitToUserSafe(event.autorId, 'nueva_notificacion', noti)
     } catch (err) {
-      logger.error({ err, event }, '[NotificationEventHandler] Error creando notificacion like_resena')
+      logger.error(
+        { err, event },
+        '[NotificationEventHandler] Error creando notificacion like_resena'
+      )
     }
   }
 
@@ -45,14 +48,18 @@ export class NotificationEventHandler {
       })
       SocketServer.emitToUserSafe(event.autorId, 'nueva_notificacion', noti)
     } catch (err) {
-      logger.error({ err, event }, '[NotificationEventHandler] Error creando notificacion like_publicacion')
+      logger.error(
+        { err, event },
+        '[NotificationEventHandler] Error creando notificacion like_publicacion'
+      )
     }
   }
 
   async handleComentarioCreado(event: ComentarioCreadoEvent): Promise<void> {
     if (event.autorId === event.usuarioId) return
     try {
-      const mensaje = event.tipo === 'resena' ? 'Comentó en tu reseña.' : 'Comentó en tu publicación.'
+      const mensaje =
+        event.tipo === 'resena' ? 'Comentó en tu reseña.' : 'Comentó en tu publicación.'
       const noti = await this.notificacionRepo.create({
         data: {
           usuarioId: event.autorId,
@@ -65,7 +72,10 @@ export class NotificationEventHandler {
       })
       SocketServer.emitToUserSafe(event.autorId, 'nueva_notificacion', noti)
     } catch (err) {
-      logger.error({ err, event }, '[NotificationEventHandler] Error creando notificacion comentario')
+      logger.error(
+        { err, event },
+        '[NotificationEventHandler] Error creando notificacion comentario'
+      )
     }
   }
 
@@ -83,7 +93,10 @@ export class NotificationEventHandler {
       })
       SocketServer.emitToUserSafe(event.seguidoId, 'nueva_notificacion', noti)
     } catch (err) {
-      logger.error({ err, event }, '[NotificationEventHandler] Error creando notificacion nuevo_seguidor')
+      logger.error(
+        { err, event },
+        '[NotificationEventHandler] Error creando notificacion nuevo_seguidor'
+      )
     }
   }
 }

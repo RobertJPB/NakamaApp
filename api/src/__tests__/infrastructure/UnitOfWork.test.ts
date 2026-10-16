@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { PrismaUnitOfWork } from '../../infrastructure/database/PrismaUnitOfWork'
 import { prisma, prismaTxStorage } from '../../infrastructure/database/prisma/client'
 
-vi.mock('../../infrastructure/database/prisma/client', () => {
-  const { AsyncLocalStorage } = require('async_hooks')
+vi.mock('../../infrastructure/database/prisma/client', async () => {
+  const { AsyncLocalStorage } = await import('node:async_hooks')
   const storage = new AsyncLocalStorage()
   return {
     prisma: {

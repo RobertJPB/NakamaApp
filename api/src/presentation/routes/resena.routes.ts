@@ -46,6 +46,12 @@ router.put(
   ctrl.editar
 )
 router.delete('/:id', authMiddleware, limiterWrite, validateParams(paramsIdSchema), ctrl.eliminar)
-router.post('/:id/like', authMiddleware, limiterWrite, validateParams(paramsIdSchema), ctrl.toggleLike)
+router.post(
+  '/:id/like',
+  authMiddleware,
+  limiterWrite,
+  validateParams(paramsIdSchema),
+  ctrl.toggleLike
+)
 
 export default router

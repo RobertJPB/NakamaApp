@@ -8,7 +8,10 @@ export interface ToggleLikeInput {
   resenaId: string
 }
 
-export class ToggleLikeResena implements IUseCase<ToggleLikeInput, { accion: 'liked' | 'unliked' }> {
+export class ToggleLikeResena implements IUseCase<
+  ToggleLikeInput,
+  { accion: 'liked' | 'unliked' }
+> {
   constructor(
     private readonly resenaRepo: IResenaRepository,
     private readonly eventBus: IEventBus
