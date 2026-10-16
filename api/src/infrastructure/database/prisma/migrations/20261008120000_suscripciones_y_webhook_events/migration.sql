@@ -37,7 +37,7 @@ CREATE UNIQUE INDEX "suscripciones_external_subscription_id_key" ON "social"."su
 -- AddForeignKey
 ALTER TABLE "social"."suscripciones" ADD CONSTRAINT "suscripciones_usuario_id_fkey" FOREIGN KEY ("usuario_id") REFERENCES "social"."usuarios"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
--- Backfill: Migrar suscripciones existentes en usuarios hacia la nueva tabla suscripciones antes de borrar columnas
+-- Backfill: Migrar suscripciones existentes deduciendo su estado real (activa si es_premium=true y vigente, cancelada en caso contrario)
 INSERT INTO "social"."suscripciones" (
     "id",
     "usuario_id",
@@ -46,6 +46,7 @@ INSERT INTO "social"."suscripciones" (
     "plan",
     "renovacion_automatica",
     "fecha_inicio",
+    "fecha_fin",
     "external_customer_id",
     "external_subscription_id",
     "creado_en",
@@ -55,10 +56,17 @@ SELECT
     gen_random_uuid()::text,
     "id",
     'stripe',
-    'activa',
+    CASE
+        WHEN "es_premium" = true AND ("premium_hasta" IS NULL OR "premium_hasta" > NOW()) THEN 'activa'
+        ELSE 'cancelada'
+    END,
     'plus',
-    true,
-    NOW(),
+    CASE
+        WHEN "es_premium" = true AND "stripe_subscription_id" IS NOT NULL THEN true
+        ELSE false
+    END,
+    COALESCE("creado_en", NOW()),
+    "premium_hasta",
     "stripe_customer_id",
     "stripe_subscription_id",
     NOW(),

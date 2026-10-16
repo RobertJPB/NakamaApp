@@ -43,8 +43,8 @@ jobs:
       - name: Architecture check
         run: cd api && pnpm arch
 
-      - name: Test API
-        run: cd api && pnpm test
+      - name: Test API & Enforce Coverage
+        run: cd api && pnpm test:coverage
         env:
           # env.ts usa z.string().url() → strings vacíos fallan la validación en el import.
           # Estos valores pasan Zod pero nunca se usan (los repositorios son mocks de vitest).

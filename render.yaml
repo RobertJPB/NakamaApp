@@ -6,6 +6,8 @@ services:
     buildCommand: npm install -g pnpm@10 && pnpm install && pnpm prisma generate && pnpm exec prisma migrate deploy --schema=src/infrastructure/database/prisma/schema.prisma && pnpm build
     startCommand: node dist/server.js
     envVars:
+      - key: NODE_VERSION
+        value: 24.14.0
       - key: NODE_ENV
         value: production
       - key: PORT

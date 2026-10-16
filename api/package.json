@@ -2,7 +2,7 @@
   "name": "@nakama/api",
   "version": "1.0.0",
   "engines": {
-    "node": ">=20.0.0",
+    "node": ">=24.0.0",
     "pnpm": ">=10.0.0"
   },
   "scripts": {
@@ -15,7 +15,9 @@
     "start": "node dist/server.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "pretest": "prisma generate",
     "test": "vitest run",
+    "pretest:coverage": "prisma generate",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "db:generate": "prisma generate",

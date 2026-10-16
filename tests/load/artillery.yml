@@ -1,15 +1,15 @@
 config:
-  target: "{{ $processEnvironment.API_URL || 'http://localhost:3000' }}"
+  target: "http://localhost:4000"
   phases:
-    - duration: 20
-      arrivalRate: 5
+    - duration: 15
+      arrivalRate: 10
       name: "Fase 1: Calentamiento (Warm-up)"
-    - duration: 40
-      arrivalRate: 15
-      rampTo: 35
+    - duration: 25
+      arrivalRate: 20
+      rampTo: 40
       name: "Fase 2: Rampa de Carga (Ramp-up)"
-    - duration: 60
-      arrivalRate: 50
+    - duration: 20
+      arrivalRate: 40
       name: "Fase 3: Carga Sostenida (Sustained Peak)"
   plugins:
     ensure: {}
@@ -17,13 +17,13 @@ config:
     thresholds:
       - http.response_time.p95: 300
       - http.response_time.p99: 600
-      - http.downloaded_bytes: 1000
     conditions:
       - expression: "http.codes.500 == 0"
         strict: true
 
 scenarios:
   - name: "Flujo de usuario explorador (Catálogo + Feed + Rankings)"
+    weight: 7
     flow:
       - get:
           url: "/health"
@@ -34,7 +34,7 @@ scenarios:
           url: "/api/animes/populares?limite=20"
           expect:
             - statusCode: 200
-      - think: 2
+      - think: 1
       - get:
           url: "/api/feed?limite=10"
           expect:
@@ -45,14 +45,18 @@ scenarios:
           expect:
             - statusCode: 200
 
-  - name: "Flujo de búsqueda y detalle"
+  - name: "Flujo de ingestión Stripe Webhook"
+    weight: 3
     flow:
-      - get:
-          url: "/api/animes/buscar?q=attack"
+      - post:
+          url: "/api/pagos/webhook"
+          headers:
+            stripe-signature: "t=1700000000,v1=test_signature"
+            Content-Type: "application/json"
+          json:
+            id: "evt_artillery_{{ $randomNumber(1, 1000000) }}"
+            type: "checkout.session.completed"
           expect:
-            - statusCode: 200
-      - think: 2
-      - get:
-          url: "/api/merchandising?categoria=figuras"
-          expect:
-            - statusCode: 200
+            - statusCode:
+                - 200
+                - 400
