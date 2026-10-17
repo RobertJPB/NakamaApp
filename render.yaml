@@ -32,3 +32,39 @@ services:
         value: info
     healthCheckPath: /health
     plan: free
+
+  - type: web
+    name: nakama-api-staging
+    runtime: node
+    rootDir: api
+    buildCommand: npm install -g pnpm@10 && pnpm install && pnpm prisma generate && pnpm exec prisma migrate deploy --schema=src/infrastructure/database/prisma/schema.prisma && pnpm build
+    startCommand: node dist/server.js
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.0
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: RATE_LIMIT_MAX
+        value: "50000"  # Permite pruebas de carga intensivas sin 429
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: RUN_CRON
+        value: "false"
+      - key: LOG_LEVEL
+        value: info
+    healthCheckPath: /health
+    plan: free
