@@ -8,6 +8,7 @@ import { PrismaResenaFeedFetcher } from './PrismaResenaFeedFetcher'
 export class PrismaResenaRepository implements IResenaRepository {
   private feedFetcher = new PrismaResenaFeedFetcher()
   private recientesCache = new Map<number, { data: ResenaFeedDTO[]; expiresAt: number }>()
+  private inFlightRecientes = new Map<number, Promise<ResenaFeedDTO[]>>()
 
   constructor() {}
 
@@ -173,33 +174,49 @@ export class PrismaResenaRepository implements IResenaRepository {
       return cached.data
     }
 
-    const rows = await prisma.resena.findMany({
-      where: {
-        esPublica: true,
-        usuario: { username: { not: 'materesadls' } },
-      },
-      orderBy: { creadoEn: 'desc' },
-      take: limit,
-      include: {
-        anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
-        usuario: {
-          select: {
-            username: true,
-            nombreDisplay: true,
-            avatarUrl: true,
-            marcoUrl: true,
-            logroDestacado: true,
+    // Single-flight: Si ya hay una consulta en vuelo para este límite, reutilizar la misma promesa
+    const pending = this.inFlightRecientes.get(limit)
+    if (pending) {
+      return pending
+    }
+
+    const fetchPromise = (async () => {
+      try {
+        const rows = await prisma.resena.findMany({
+          where: {
+            esPublica: true,
+            usuario: { username: { not: 'materesadls' } },
           },
-        },
-      },
-    })
-    const result = rows.map((r) => ({
-      ...ResenaMapper.toDTO(r),
-      hasLiked: false,
-      totalComentarios: r.totalComentarios || 0,
-    }))
-    this.recientesCache.set(limit, { data: result, expiresAt: Date.now() + 30000 }) // 30s TTL
-    return result
+          orderBy: { creadoEn: 'desc' },
+          take: limit,
+          include: {
+            anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
+            usuario: {
+              select: {
+                username: true,
+                nombreDisplay: true,
+                avatarUrl: true,
+                marcoUrl: true,
+                logroDestacado: true,
+              },
+            },
+          },
+        })
+        const result = rows.map((r) => ({
+          ...ResenaMapper.toDTO(r),
+          hasLiked: false,
+          totalComentarios: r.totalComentarios || 0,
+        }))
+        this.recientesCache.set(limit, { data: result, expiresAt: Date.now() + 60000 }) // 60s TTL
+
+        return result
+      } finally {
+        this.inFlightRecientes.delete(limit)
+      }
+    })()
+
+    this.inFlightRecientes.set(limit, fetchPromise)
+    return fetchPromise
   }
 
   async buscar(q: string): Promise<ResenaFeedDTO[]> {

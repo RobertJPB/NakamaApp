@@ -58,78 +58,82 @@ export class PrismaResenaFeedFetcher {
       if (!isNaN(fecha.getTime())) cursorWhere.creadoEn = { lt: fecha }
     }
 
-    const resenas = await prisma.resena.findMany({
-      where: {
-        usuarioId: { in: uniqueIds, notIn: blockedIds },
-        esPublica: true,
-        ...cursorWhere,
-      },
-      take: limit,
-      orderBy: { creadoEn: 'desc' },
-      include: {
-        usuario: {
-          select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true },
+    const [resenas, publicaciones] = await Promise.all([
+      prisma.resena.findMany({
+        where: {
+          usuarioId: { in: uniqueIds, notIn: blockedIds },
+          esPublica: true,
+          ...cursorWhere,
         },
-        anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
-        reacciones: { where: { usuarioId } },
-        comentarios: {
-          where: { padreId: null },
-          take: 3,
-          include: {
-            usuario: { select: { id: true, nombreDisplay: true, username: true, avatarUrl: true } },
+        take: limit,
+        orderBy: { creadoEn: 'desc' },
+        include: {
+          usuario: {
+            select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true },
           },
-          orderBy: { creadoEn: 'asc' },
-        },
-      },
-    })
-
-    const publicaciones = await prisma.publicacion.findMany({
-      where: {
-        usuarioId: { notIn: blockedIds },
-        OR: [
-          // Posts personales (sin comunidad) de usuarios seguidos o del propio usuario
-          { comunidadId: null, usuarioId: { in: uniqueIds }, soloAmigos: false },
-          // Posts de comunidades a las que el usuario está unido
-          ...(comunidadIds.length > 0 ? [{ comunidadId: { in: comunidadIds } }] : []),
-        ],
-        ...cursorWhere,
-      },
-      take: limit,
-      orderBy: { creadoEn: 'desc' },
-      include: {
-        usuario: {
-          select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true },
-        },
-        comunidad: { select: { id: true, nombre: true, imagenUrl: true } },
-        opciones: { include: { votosUsuarios: { where: { usuarioId } } } },
-        reacciones: { where: { usuarioId } },
-        resena: {
-          include: { anime: { select: { titulo: true, externalId: true, imagenUrl: true } } },
-        },
-        resenaPersonaje: {
-          include: {
-            anime: { select: { titulo: true, externalId: true } },
-            personaje: { select: { nombre: true, imagenUrl: true } },
-          },
-        },
-        comentarios: {
-          where: { padreId: null },
-          take: 3,
-          include: {
-            usuario: {
-              select: {
-                id: true,
-                nombreDisplay: true,
-                username: true,
-                avatarUrl: true,
-                logroDestacado: true,
+          anime: { select: { titulo: true, externalId: true, imagenUrl: true } },
+          reacciones: { where: { usuarioId } },
+          comentarios: {
+            where: { padreId: null },
+            take: 3,
+            include: {
+              usuario: {
+                select: { id: true, nombreDisplay: true, username: true, avatarUrl: true },
               },
             },
+            orderBy: { creadoEn: 'asc' },
           },
-          orderBy: { creadoEn: 'asc' },
         },
-      },
-    })
+      }),
+
+      prisma.publicacion.findMany({
+        where: {
+          usuarioId: { notIn: blockedIds },
+          OR: [
+            // Posts personales (sin comunidad) de usuarios seguidos o del propio usuario
+            { comunidadId: null, usuarioId: { in: uniqueIds }, soloAmigos: false },
+            // Posts de comunidades a las que el usuario está unido
+            ...(comunidadIds.length > 0 ? [{ comunidadId: { in: comunidadIds } }] : []),
+          ],
+          ...cursorWhere,
+        },
+        take: limit,
+        orderBy: { creadoEn: 'desc' },
+        include: {
+          usuario: {
+            select: { username: true, nombreDisplay: true, avatarUrl: true, marcoUrl: true },
+          },
+          comunidad: { select: { id: true, nombre: true, imagenUrl: true } },
+          opciones: { include: { votosUsuarios: { where: { usuarioId } } } },
+          reacciones: { where: { usuarioId } },
+          resena: {
+            include: { anime: { select: { titulo: true, externalId: true, imagenUrl: true } } },
+          },
+          resenaPersonaje: {
+            include: {
+              anime: { select: { titulo: true, externalId: true } },
+              personaje: { select: { nombre: true, imagenUrl: true } },
+            },
+          },
+          comentarios: {
+            where: { padreId: null },
+            take: 3,
+            include: {
+              usuario: {
+                select: {
+                  id: true,
+                  nombreDisplay: true,
+                  username: true,
+                  avatarUrl: true,
+                  logroDestacado: true,
+                },
+              },
+            },
+            orderBy: { creadoEn: 'asc' },
+          },
+        },
+      }),
+    ])
 
     const mappedResenas = resenas.map((r) => ({
       id: r.id,

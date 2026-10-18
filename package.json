@@ -11,7 +11,7 @@
     "dev": "pnpm --parallel -r dev",
     "build": "pnpm --parallel -r build",
     "lint": "pnpm --parallel -r lint",
-    "test:load": "artillery run tests/load/artillery.yml"
+    "test:load": "node tests/load/run-artillery.js"
   },
   "workspaces": [
     "api",

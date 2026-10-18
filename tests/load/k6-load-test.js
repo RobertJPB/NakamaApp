@@ -101,25 +101,41 @@ export default function () {
 
   sleep(0.5)
 
-  // 5. Ingestión de Webhook Stripe
+  // 5. Ingestión de Webhook Stripe (con firma HMAC-SHA256 válida para probar idempotencia y transacción)
   group('05. Ingestión Stripe Webhook', () => {
+    const timestamp = Math.floor(Date.now() / 1000)
+    const secret = __ENV.STRIPE_WEBHOOK_SECRET || 'whsec_nakama_test_secret_1234567890'
     const payload = JSON.stringify({
-      id: `evt_k6_${Date.now()}_${Math.random()}`,
+      id: `evt_k6_${Date.now()}_${Math.floor(Math.random() * 1000000)}`,
+      object: 'event',
+      api_version: '2023-10-16',
+      created: timestamp,
       type: 'checkout.session.completed',
+      data: {
+        object: {
+          id: `cs_k6_${Date.now()}_${Math.floor(Math.random() * 1000000)}`,
+          object: 'checkout.session',
+          client_reference_id: '5a84a368-0cbd-4d71-92b0-68badeec6034',
+          customer: 'cus_k6_loadtest',
+          subscription: `sub_k6_${Date.now()}`,
+        },
+      },
     })
+    const sig = crypto.hmac('sha256', secret, `${timestamp}.${payload}`, 'hex')
     const webhookHeaders = {
       ...baseHeaders.headers,
-      'stripe-signature': 't=1700000000,v1=test_signature',
+      'stripe-signature': `t=${timestamp},v1=${sig}`,
       'Content-Type': 'application/json',
     }
     const res = http.post(`${BASE_URL}/api/pagos/webhook`, payload, {
       headers: webhookHeaders,
     })
     check(res, {
-      'webhook responde sin 500': (r) => r.status === 200 || r.status === 400,
+      'webhook responde 200 procesado': (r) => r.status === 200,
       'webhook tiempo < 300ms': (r) => r.timings.duration < 300,
     })
   })
+
 
   sleep(1)
 }

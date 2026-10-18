@@ -9,9 +9,15 @@ export class PrismaUnitOfWork implements IUnitOfWork {
       return work()
     }
 
-    return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-      return prismaTxStorage.run(tx, work)
-    })
+    return prisma.$transaction(
+      async (tx: Prisma.TransactionClient) => {
+        return prismaTxStorage.run(tx, work)
+      },
+      {
+        maxWait: 10000,
+        timeout: 15000,
+      }
+    )
   }
 }
 

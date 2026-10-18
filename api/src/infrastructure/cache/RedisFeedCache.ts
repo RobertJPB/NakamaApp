@@ -4,8 +4,9 @@ import type Redis from 'ioredis'
 
 export class RedisFeedCache implements IFeedCache {
   private redis: Redis | null = null
-  private readonly REDIS_TTL_SECONDS = 45
-  private readonly FALLBACK_TTL_SECONDS = 30 // TTL corto (30s) para fallback si Redis está caído
+  private readonly REDIS_TTL_SECONDS = 60
+  private readonly FALLBACK_TTL_SECONDS = 60 // 60s TTL con invalidación reactiva inmediata en escrituras
+
   private readonly PREFIX = 'nakama:feed:'
   private memoryCache = new Map<string, { data: Record<string, any>[]; expiresAt: number }>()
 
@@ -38,7 +39,11 @@ export class RedisFeedCache implements IFeedCache {
   async set(usuarioId: string, feed: Record<string, any>[]): Promise<void> {
     if (this.redis) {
       try {
-        await this.redis.setex(this.PREFIX + usuarioId, this.REDIS_TTL_SECONDS, JSON.stringify(feed))
+        await this.redis.setex(
+          this.PREFIX + usuarioId,
+          this.REDIS_TTL_SECONDS,
+          JSON.stringify(feed)
+        )
         return
       } catch {
         // Fallback a memoria local si falla la escritura en Redis

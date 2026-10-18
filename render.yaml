@@ -28,10 +28,18 @@ services:
         sync: false   # Opcional: activa caché compartida entre instancias
       - key: RUN_CRON
         value: "true"    # Tareas programadas (noticias, recordatorios) habilitadas
+      - key: CRON_SECRET
+        sync: false      # Clave secreta para autorizar endpoints de cron
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_ID
+        sync: false
       - key: LOG_LEVEL
         value: info
     healthCheckPath: /health
-    plan: free
+    plan: starter        # Recomendado starter para evitar arranque en frío en producción
 
   - type: web
     name: nakama-api-staging
@@ -49,7 +57,7 @@ services:
       - key: RATE_LIMIT_MAX
         value: "50000"  # Permite pruebas de carga intensivas sin 429
       - key: DATABASE_URL
-        sync: false
+        sync: false     # CRÍTICO: Debe apuntar a una base de datos PostgreSQL separada (ej. rama staging o proyecto de prueba), NUNCA a producción, ya que buildCommand ejecuta 'prisma migrate deploy'.
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_ANON_KEY
@@ -63,8 +71,17 @@ services:
       - key: REDIS_URL
         sync: false
       - key: RUN_CRON
-        value: "false"
+        value: "false"  # Desactivado en staging para evitar duplicidad de tareas programadas
+      - key: CRON_SECRET
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_ID
+        sync: false
       - key: LOG_LEVEL
         value: info
     healthCheckPath: /health
-    plan: free
+    plan: starter        # Configurar como starter para pruebas de carga representativas sin cold starts de 50s del plan free
+

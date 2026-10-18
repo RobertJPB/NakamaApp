@@ -13,6 +13,8 @@ export interface ObtenerFeedDTO {
 }
 
 export class ObtenerFeed {
+  private inFlight = new Map<string, Promise<Record<string, unknown>[]>>()
+
   constructor(
     private readonly usuarioRepo: IUsuarioCrudRepository & IUsuarioBloqueosRepository,
     private readonly resenaRepo: IResenaRepository,
@@ -26,18 +28,42 @@ export class ObtenerFeed {
     if (!cursor) {
       const cached = await this.feedCache.get(dto.usuarioId)
       if (cached) return cached
+
+      const pending = this.inFlight.get(dto.usuarioId)
+      if (pending) return pending
     }
 
-    const usuario = await this.usuarioRepo.findById(dto.usuarioId)
-    if (!usuario) throw new DomainError('Usuario no encontrado', 404)
+    const fetchPromise = (async () => {
+      try {
+        const [usuario, blockedIds] = await Promise.all([
+          this.usuarioRepo.findById(dto.usuarioId),
+          this.usuarioRepo.getBloqueados(dto.usuarioId),
+        ])
+        if (!usuario) throw new DomainError('Usuario no encontrado', 404)
 
-    const blockedIds = await this.usuarioRepo.getBloqueados(dto.usuarioId)
-    let feed = await this.resenaRepo.findFeedByUsuario(dto.usuarioId, cursor, limit, blockedIds)
+        const feed = await this.resenaRepo.findFeedByUsuario(
+          dto.usuarioId,
+          cursor,
+          limit,
+          blockedIds
+        )
+
+        if (!cursor) {
+          await this.feedCache.set(dto.usuarioId, feed)
+        }
+
+        return feed
+      } finally {
+        if (!cursor) {
+          this.inFlight.delete(dto.usuarioId)
+        }
+      }
+    })()
 
     if (!cursor) {
-      await this.feedCache.set(dto.usuarioId, feed)
+      this.inFlight.set(dto.usuarioId, fetchPromise)
     }
 
-    return feed
+    return fetchPromise
   }
 }

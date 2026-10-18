@@ -106,30 +106,34 @@ export class StripeService implements IStripeService {
         const subscriptionId = session.subscription as string
 
         if (usuarioId && customerId && subscriptionId) {
-          const user = await this.usuarioRepo.findById(usuarioId)
+          const [user, suscripcionActual] = await Promise.all([
+            this.usuarioRepo.findById(usuarioId),
+            this.suscripcionRepo.findByUsuarioId(usuarioId),
+          ])
           if (user) {
-            const suscripcionActual = await this.suscripcionRepo.findByUsuarioId(usuarioId)
             const yaEstaActiva =
               suscripcionActual?.estado === 'activa' &&
               suscripcionActual?.externalSubscriptionId === subscriptionId
 
             if (!yaEstaActiva) {
-              await this.usuarioRepo.update(usuarioId, { esPremium: true })
-              await this.suscripcionRepo.upsert(usuarioId, {
-                update: {
-                  estado: 'activa',
-                  externalCustomerId: customerId,
-                  externalSubscriptionId: subscriptionId,
-                },
-                create: {
-                  usuarioId,
-                  estado: 'activa',
-                  externalCustomerId: customerId,
-                  externalSubscriptionId: subscriptionId,
-                  proveedor: 'stripe',
-                  plan: 'plus',
-                },
-              })
+              await Promise.all([
+                this.usuarioRepo.update(usuarioId, { esPremium: true }),
+                this.suscripcionRepo.upsert(usuarioId, {
+                  update: {
+                    estado: 'activa',
+                    externalCustomerId: customerId,
+                    externalSubscriptionId: subscriptionId,
+                  },
+                  create: {
+                    usuarioId,
+                    estado: 'activa',
+                    externalCustomerId: customerId,
+                    externalSubscriptionId: subscriptionId,
+                    proveedor: 'stripe',
+                    plan: 'plus',
+                  },
+                }),
+              ])
               logger.info(
                 `[Stripe Webhook] Suscripción activada transaccionalmente para el usuario ${usuarioId}`
               )

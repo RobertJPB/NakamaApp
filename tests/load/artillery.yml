@@ -1,5 +1,6 @@
 config:
-  target: "http://localhost:4000"
+  target: "{{ $processEnvironment.API_URL }}"
+  processor: "./artillery-processor.js"
   http:
     timeout: 30
     maxSockets: 300
@@ -26,7 +27,7 @@ config:
 
 scenarios:
   - name: "Flujo de usuario explorador (Catálogo + Feed Autenticado con usuarios reales + Rankings + Reseñas)"
-    weight: 7
+    weight: 9
     flow:
       - get:
           url: "/health"
@@ -61,18 +62,12 @@ scenarios:
             - statusCode: 200
 
   - name: "Flujo de ingestión Stripe Webhook"
-    weight: 3
+    weight: 1
+
     flow:
       - post:
           url: "/api/pagos/webhook"
-          headers:
-            stripe-signature: "t=1700000000,v1=test_signature"
-            Content-Type: "application/json"
-            x-load-test-secret: "{{ $processEnvironment.LOAD_TEST_SECRET }}"
-          json:
-            id: "evt_artillery_{{ $randomNumber(1, 1000000) }}"
-            type: "checkout.session.completed"
+          beforeRequest: "generateStripeSignature"
           expect:
-            - statusCode:
-                - 200
-                - 400
+            - statusCode: 200
+
