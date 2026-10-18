@@ -2,7 +2,7 @@ import React from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Home, Compass, MessageSquare, Users, User } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
-import toast from 'react-hot-toast'
+import { showAuthRequiredToast } from '../../lib/authToast'
 import styles from './BottomNav.module.css'
 
 export const BottomNav: React.FC = () => {
@@ -48,10 +48,7 @@ export const BottomNav: React.FC = () => {
         onClick={(e) => {
           if (!usuario) {
             e.preventDefault()
-            toast('Debes Iniciar Sesión para acceder a esta función', {
-              icon: '🔒',
-              id: 'auth-required-toast',
-            })
+            showAuthRequiredToast()
             navigate('/auth', {
               state: { message: 'Debes Iniciar Sesión para acceder a esta función', from: '/feed' },
             })

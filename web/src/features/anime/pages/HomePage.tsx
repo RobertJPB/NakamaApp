@@ -9,7 +9,7 @@ import { useAnimes } from '../../../hooks/useAnimes'
 import { prefetchAnimeDetalle, usePrefetchAnimeDetalleOnView } from '../../../hooks/useAnime'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
-import toast from 'react-hot-toast'
+import { showAuthRequiredToast } from '../../../lib/authToast'
 import { animeApi } from '../api'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
 const recortarResena = (texto: string, max = 85) => {
@@ -200,10 +200,7 @@ export const HomePage: React.FC = () => {
               onClick={(e) => {
                 if (!estaAutenticado) {
                   e.preventDefault()
-                  toast('Debes Iniciar Sesión para acceder a esta función', {
-                    icon: '🔒',
-                    id: 'auth-required-toast',
-                  })
+                  showAuthRequiredToast()
                   navigate('/auth', {
                     state: { message: 'Debes Iniciar Sesión para acceder a esta función', from: '/feed' },
                   })

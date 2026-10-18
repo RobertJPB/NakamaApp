@@ -5,6 +5,7 @@ import { useAuth }         from '../../../hooks/useAuth'
 import { isIOS }           from '../../../lib/capacitor'
 import styles              from './AuthPage.module.css'
 import toast from 'react-hot-toast'
+import { showAuthRequiredToast } from '../../../lib/authToast'
 
 export const AuthPage: React.FC = () => {
   const { signIn, signUp, signInWithGoogle, signInWithApple, estaAutenticado, usuario } = useAuth()
@@ -29,11 +30,7 @@ export const AuthPage: React.FC = () => {
     sessionStorage.removeItem('isLoggingOut')
     
     if (messageFromState) {
-      toast(messageFromState, {
-        icon: '🔒',
-        id: 'auth-required-toast',
-        duration: 4000,
-      })
+      showAuthRequiredToast(messageFromState, 4000)
     }
 
     if (estaAutenticado && usuario) {

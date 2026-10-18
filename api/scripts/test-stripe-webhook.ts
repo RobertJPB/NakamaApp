@@ -1,4 +1,10 @@
-import { StripeService } from '../src/infrastructure/services/StripeService'
+import {
+  StripeService,
+  STRIPE_WEBHOOK_EVENT,
+  StripeWebhookJob,
+} from '../src/infrastructure/services/StripeService'
+import { OutboxEventBus } from '../src/infrastructure/events/OutboxEventBus'
+import { PrismaOutboxRepository } from '../src/infrastructure/repositories/PrismaOutboxRepository'
 import { PrismaUsuarioRepository } from '../src/infrastructure/repositories/PrismaUsuarioRepository'
 import { PrismaSuscripcionRepository } from '../src/infrastructure/repositories/PrismaSuscripcionRepository'
 import { PrismaWebhookEventRepository } from '../src/infrastructure/repositories/PrismaWebhookEventRepository'
@@ -13,7 +19,11 @@ async function run() {
   const webhookRepo = new PrismaWebhookEventRepository()
   const uow = new PrismaUnitOfWork()
 
-  const service = new StripeService(usuarioRepo, suscripcionRepo, webhookRepo, uow)
+  const eventBus = new OutboxEventBus(new PrismaOutboxRepository())
+  const service = new StripeService(usuarioRepo, suscripcionRepo, webhookRepo, uow, eventBus)
+  eventBus.subscribe<StripeWebhookJob>(STRIPE_WEBHOOK_EVENT, (job) =>
+    service.aplicarEventoStripe(job)
+  )
 
   const testEventId = `evt_test_${Date.now()}`
   const payload = {
@@ -41,8 +51,12 @@ async function run() {
   })
 
   console.log('1. Executing procesarWebhook with valid signature...')
+  const t0 = Date.now()
   await service.procesarWebhook(signature, rawBody)
-  console.log('✅ procesarWebhook succeeded!')
+  console.log(`✅ procesarWebhook respondió en ${Date.now() - t0} ms (ingesta, sin procesar)`)
+
+  console.log('1b. Esperando procesamiento en segundo plano (outbox)...')
+  await new Promise((r) => setTimeout(r, 4000))
 
   console.log('2. Verifying WebhookEvent in DB...')
   const savedEvent = await webhookRepo.findById(testEventId)

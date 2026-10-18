@@ -3,12 +3,12 @@
 
 import { KitsuService } from '../external/kitsu/KitsuService'
 import { EmailService } from '../../application/services/EmailService'
-import { StripeService } from '../services/StripeService'
+import { StripeService, STRIPE_WEBHOOK_EVENT, StripeWebhookJob } from '../services/StripeService'
 import { SupabaseAuthService } from '../auth/SupabaseAuthService'
 import { RedisFeedCache } from '../cache/RedisFeedCache'
 import { crearCacheConRespaldoRedis } from '../services/RedisCache'
 import { RedisJikanCache } from '../cache/RedisJikanCache'
-import { usuarioRepo, suscripcionRepo, webhookRepo } from './repositories'
+import { usuarioRepo, suscripcionRepo, webhookRepo, eventBus } from './repositories'
 import { AnimeDetalleCompletoDTO } from '../../application/dto/anime/AnimeDetalleDTO'
 
 export const feedCache = new RedisFeedCache()
@@ -26,7 +26,11 @@ export const stripeService = new StripeService(
   usuarioRepo,
   suscripcionRepo,
   webhookRepo,
-  unitOfWork
+  unitOfWork,
+  eventBus
+)
+eventBus.subscribe<StripeWebhookJob>(STRIPE_WEBHOOK_EVENT, (job) =>
+  stripeService.aplicarEventoStripe(job)
 )
 export const supabaseAuthService = new SupabaseAuthService()
 

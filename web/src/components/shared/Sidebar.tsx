@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   Home,
@@ -12,13 +12,14 @@ import {
   Table2,
   Calendar,
   Crown,
+  ChevronDown,
   Shield,
   ShoppingBag,
 } from 'lucide-react'
 import { RuletaIcon } from '../icons/RuletaIcon'
 import { useAuth } from '../../hooks/useAuth'
 import { sharedApi } from './api'
-import toast from 'react-hot-toast'
+import { showAuthRequiredToast } from '../../lib/authToast'
 import styles from './Sidebar.module.css'
 
 // Prefetch data when user hovers over a nav link
@@ -41,6 +42,33 @@ export const Sidebar: React.FC = () => {
   const location = useLocation()
   const navigate = useNavigate()
   const { usuario } = useAuth()
+  const asideRef = useRef<HTMLElement>(null)
+  const [hayMasAbajo, setHayMasAbajo] = useState(false)
+
+  const actualizarScroll = useCallback(() => {
+    const el = asideRef.current
+    if (!el) return
+    setHayMasAbajo(el.scrollHeight - el.scrollTop - el.clientHeight > 8)
+  }, [])
+
+  useEffect(() => {
+    const el = asideRef.current
+    if (!el) return
+    actualizarScroll()
+    const ro = new ResizeObserver(actualizarScroll)
+    ro.observe(el)
+    const nav = el.querySelector('nav')
+    if (nav) ro.observe(nav)
+    window.addEventListener('resize', actualizarScroll)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', actualizarScroll)
+    }
+  }, [actualizarScroll, usuario])
+
+  const bajarMenu = () => {
+    asideRef.current?.scrollBy({ top: 160, behavior: 'smooth' })
+  }
   
   const perfilPath = usuario?.username ? `/perfil/${usuario.username}` : (usuario ? '/perfil/editar' : '/auth')
 
@@ -52,10 +80,7 @@ export const Sidebar: React.FC = () => {
   const handleProtectedNavigation = (e: React.MouseEvent, path: string) => {
     if (!usuario) {
       e.preventDefault()
-      toast('Debes Iniciar Sesión para acceder a esta función', {
-        icon: '🔒',
-        id: 'auth-required-toast',
-      })
+      showAuthRequiredToast()
       navigate('/auth', {
         state: { message: 'Debes Iniciar Sesión para acceder a esta función', from: path },
       })
@@ -63,7 +88,11 @@ export const Sidebar: React.FC = () => {
   }
 
   return (
-    <aside className={`${styles.sidebar} ${styles.sidebarCollapsed}`}>
+    <aside
+      ref={asideRef}
+      onScroll={actualizarScroll}
+      className={`${styles.sidebar} ${styles.sidebarCollapsed}`}
+    >
       <Link to="/" className={`${styles.sidebarBrand} ${styles.noTextDecoration}`} aria-label="Inicio">
         <img src="/nakama-cat.png" alt="Nakama Logo" className={styles.logoIconImg} />
       </Link>
@@ -150,7 +179,19 @@ export const Sidebar: React.FC = () => {
         )}
       </nav>
 
-
+      <div className={styles.scrollHintWrap}>
+        {hayMasAbajo && (
+          <button
+            type="button"
+            className={styles.scrollHintBtn}
+            onClick={bajarMenu}
+            aria-label="Ver más opciones del menú"
+            title="Ver más"
+          >
+            <ChevronDown size={16} />
+          </button>
+        )}
+      </div>
     </aside>
   )
 }

@@ -70,5 +70,59 @@ jobs:
           VITE_SUPABASE_ANON_KEY: test-anon-key
           VITE_API_URL: http://localhost:4000
 
+  # ── Migraciones: base limpia + desfase schema.prisma ↔ migraciones ──
+  migrations:
+    name: Migrations drift
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/app
+      SHADOW_URL: postgresql://postgres:postgres@localhost:5432/shadow
+      SCHEMA: src/infrastructure/database/prisma/schema.prisma
+      MIGRATIONS: src/infrastructure/database/prisma/migrations
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Create shadow database
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -c 'CREATE DATABASE shadow;'
+
+      - name: Apply migrations on a clean database
+        run: cd api && pnpm exec prisma migrate deploy --schema=$SCHEMA
+
+      - name: Fail if schema.prisma has changes without a migration
+        # Atrapa índices/columnas/constraints en schema.prisma que ninguna migración crea
+        # (la verificación por conteo de tablas no los detecta).
+        run: >
+          cd api && pnpm exec prisma migrate diff
+          --from-migrations $MIGRATIONS
+          --to-schema-datamodel $SCHEMA
+          --shadow-database-url $SHADOW_URL
+          --exit-code
+
   # ── Vercel se encarga del deploy automáticamente ──────────
   # (integración nativa GitHub → Vercel, no requiere secrets en CI)

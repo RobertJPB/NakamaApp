@@ -97,24 +97,35 @@ async function main() {
     }
 
     if (resTablas.length !== 45) {
-      console.warn(`⚠️ Advertencia: Esperadas 45 tablas de los modelos, encontradas ${resTablas.length}`)
-    } else {
-      console.log(`\n🎉 45 DE 45 TABLAS VERIFICADAS SATISFACTORIAMENTE EN BASE LIMPIA (100% COBERTURA)`)
+      throw new Error(`❌ Esperadas 45 tablas de los modelos, encontradas ${resTablas.length}`)
     }
+    console.log(`\n🎉 45 DE 45 TABLAS VERIFICADAS SATISFACTORIAMENTE EN BASE LIMPIA (100% COBERTURA)`)
+
+    // 7. Verificar que el índice de reseñas recientes lo crea una migración
+    const idx = await prismaTest.$queryRawUnsafe<Array<{ indexdef: string }>>(`
+      SELECT indexdef FROM pg_indexes
+      WHERE schemaname = 'contenido' AND tablename = 'resenas'
+        AND indexname = 'resenas_es_publica_creado_en_idx';
+    `)
+    if (idx.length === 0) {
+      throw new Error('❌ Falta el índice contenido.resenas(es_publica, creado_en) en la base limpia')
+    }
+    console.log(`✅ Índice verificado: ${idx[0].indexdef}`)
   } finally {
     await prismaTest.$disconnect()
-  }
 
-  // 7. Limpieza
-  const prismaCleanup = new PrismaClient({
-    datasources: { db: { url: directUrl } },
-  })
-  try {
-    await prismaCleanup.$executeRawUnsafe(`DROP DATABASE IF EXISTS ${TEST_DB_NAME} WITH (FORCE);`)
-    console.log(`🧹 Base temporal ${TEST_DB_NAME} eliminada correctamente.`)
-
-  } finally {
-    await prismaCleanup.$disconnect()
+    // 8. Limpieza garantizada
+    const prismaCleanup = new PrismaClient({
+      datasources: { db: { url: directUrl } },
+    })
+    try {
+      await prismaCleanup.$executeRawUnsafe(`DROP DATABASE IF EXISTS ${TEST_DB_NAME} WITH (FORCE);`)
+      console.log(`🧹 Base temporal ${TEST_DB_NAME} eliminada correctamente.`)
+    } catch (e) {
+      console.warn(`⚠️ Error durante limpieza de base temporal:`, e)
+    } finally {
+      await prismaCleanup.$disconnect()
+    }
   }
 
   console.log('\n✅ VERIFICACIÓN DE MIGRACIONES EN BASE LIMPIA COMPLETADA CON ÉXITO.')

@@ -523,7 +523,7 @@ model Resena {
   @@index([animeId])
   @@index([animeId, creadoEn])
   @@index([usuarioId, creadoEn])
-  @@index([esPublica, creadoEn])
+  @@index([esPublica, creadoEn(sort: Desc)])
   @@map("resenas")
   @@schema("contenido")
 }

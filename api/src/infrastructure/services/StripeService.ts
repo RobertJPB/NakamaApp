@@ -4,8 +4,18 @@ import { IUsuarioCrudRepository } from '../../domain/repositories/IUsuarioReposi
 import { ISuscripcionRepository } from '../../domain/repositories/ISuscripcionRepository'
 import { IWebhookEventRepository } from '../../domain/repositories/IWebhookEventRepository'
 import { IUnitOfWork } from '../../domain/repositories/IUnitOfWork'
+import { IDeferredEventBus, IDomainEvent } from '../../domain/events/IEventBus'
 import { env } from '../../config/env'
 import { IStripeService } from '../../domain/services/IStripeService'
+
+export const STRIPE_WEBHOOK_EVENT = 'stripe.webhook'
+
+/** Evento encolado en el outbox: contiene lo mínimo del evento de Stripe para procesarlo fuera de la petición. */
+export interface StripeWebhookJob extends IDomainEvent {
+  stripeEventId: string
+  stripeEventType: string
+  data: Record<string, unknown>
+}
 
 export class StripeService implements IStripeService {
   private stripe: Stripe | null = null
@@ -14,7 +24,8 @@ export class StripeService implements IStripeService {
     private readonly usuarioRepo: IUsuarioCrudRepository,
     private readonly suscripcionRepo: ISuscripcionRepository,
     private readonly webhookRepo: IWebhookEventRepository,
-    private readonly unitOfWork: IUnitOfWork
+    private readonly unitOfWork: IUnitOfWork,
+    private readonly eventBus: IDeferredEventBus
   ) {
     if (env.STRIPE_SECRET_KEY) {
       this.stripe = new Stripe(env.STRIPE_SECRET_KEY, {
@@ -73,6 +84,11 @@ export class StripeService implements IStripeService {
     }
   }
 
+  /**
+   * Ingesta rápida del webhook: verifica la firma, registra el evento (idempotencia) y lo encola
+   * en el outbox dentro de UNA transacción corta (2 escrituras). El procesamiento de negocio
+   * ocurre fuera de la petición (ver {@link aplicarEventoStripe}); si falla, el outbox lo reintenta.
+   */
   async procesarWebhook(firma: string, rawBody: Buffer): Promise<void> {
     if (!this.stripe || !env.STRIPE_WEBHOOK_SECRET) {
       throw new Error('Stripe is not configured')
@@ -86,62 +102,78 @@ export class StripeService implements IStripeService {
       throw new Error('Firma de webhook inválida')
     }
 
-    await this.unitOfWork.runInTransaction(async () => {
-      // Idempotencia: Verificar si el evento ya fue procesado
-      const existente = await this.webhookRepo.findById(event.id)
-      if (existente) {
-        logger.info(`[Stripe Webhook] Evento ignorado (ya procesado): ${event.id}`)
+    const job: StripeWebhookJob = {
+      eventName: STRIPE_WEBHOOK_EVENT,
+      occurredOn: new Date(),
+      stripeEventId: event.id,
+      stripeEventType: event.type,
+      data: event.data.object as unknown as Record<string, unknown>,
+    }
+
+    let outboxId: string
+    try {
+      outboxId = await this.unitOfWork.runInTransaction(async () => {
+        // Idempotencia: la PK de webhook_events rechaza reintentos de Stripe del mismo evento
+        await this.webhookRepo.create({ id: event.id, tipo: event.type })
+        return this.eventBus.enqueue(job)
+      })
+    } catch (err: unknown) {
+      if ((err as { code?: string })?.code === 'P2002') {
+        logger.info(`[Stripe Webhook] Evento ignorado (ya recibido): ${event.id}`)
         return
       }
+      throw err
+    }
 
-      await this.webhookRepo.create({
-        id: event.id,
-        tipo: event.type,
-      })
+    // Procesamiento fuera de la petición; el cron del outbox reintenta si falla
+    this.eventBus.dispatchDeferred(outboxId, job)
+  }
 
-      if (event.type === 'checkout.session.completed') {
-        const session = event.data.object as Stripe.Checkout.Session
+  /** Handler del outbox: aplica el efecto de negocio de un evento de Stripe ya encolado (idempotente). */
+  async aplicarEventoStripe(job: StripeWebhookJob): Promise<void> {
+    const { stripeEventType: type, data } = job
+
+    await this.unitOfWork.runInTransaction(async () => {
+      if (type === 'checkout.session.completed') {
+        const session = data as unknown as Stripe.Checkout.Session
         const usuarioId = session.client_reference_id
         const customerId = session.customer as string
         const subscriptionId = session.subscription as string
 
         if (usuarioId && customerId && subscriptionId) {
-          const [user, suscripcionActual] = await Promise.all([
-            this.usuarioRepo.findById(usuarioId),
-            this.suscripcionRepo.findByUsuarioId(usuarioId),
-          ])
+          // Secuencial a propósito: dentro de una transacción todas las consultas comparten una conexión
+          const user = await this.usuarioRepo.findById(usuarioId)
           if (user) {
+            const suscripcionActual = await this.suscripcionRepo.findByUsuarioId(usuarioId)
             const yaEstaActiva =
               suscripcionActual?.estado === 'activa' &&
               suscripcionActual?.externalSubscriptionId === subscriptionId
 
             if (!yaEstaActiva) {
-              await Promise.all([
-                this.usuarioRepo.update(usuarioId, { esPremium: true }),
-                this.suscripcionRepo.upsert(usuarioId, {
-                  update: {
-                    estado: 'activa',
-                    externalCustomerId: customerId,
-                    externalSubscriptionId: subscriptionId,
-                  },
-                  create: {
-                    usuarioId,
-                    estado: 'activa',
-                    externalCustomerId: customerId,
-                    externalSubscriptionId: subscriptionId,
-                    proveedor: 'stripe',
-                    plan: 'plus',
-                  },
-                }),
-              ])
+              await this.usuarioRepo.update(usuarioId, { esPremium: true })
+              await this.suscripcionRepo.upsert(usuarioId, {
+                update: {
+                  estado: 'activa',
+                  externalCustomerId: customerId,
+                  externalSubscriptionId: subscriptionId,
+                },
+                create: {
+                  usuarioId,
+                  estado: 'activa',
+                  externalCustomerId: customerId,
+                  externalSubscriptionId: subscriptionId,
+                  proveedor: 'stripe',
+                  plan: 'plus',
+                },
+              })
               logger.info(
                 `[Stripe Webhook] Suscripción activada transaccionalmente para el usuario ${usuarioId}`
               )
             }
           }
         }
-      } else if (event.type === 'customer.subscription.deleted') {
-        const subscription = event.data.object as Stripe.Subscription
+      } else if (type === 'customer.subscription.deleted') {
+        const subscription = data as unknown as Stripe.Subscription
         const customerId = subscription.customer as string
 
         if (customerId) {
@@ -157,8 +189,8 @@ export class StripeService implements IStripeService {
             )
           }
         }
-      } else if (event.type === 'customer.subscription.updated') {
-        const subscription = event.data.object as Stripe.Subscription
+      } else if (type === 'customer.subscription.updated') {
+        const subscription = data as unknown as Stripe.Subscription
         const customerId = subscription.customer as string
         const status = subscription.status
 
@@ -182,8 +214,8 @@ export class StripeService implements IStripeService {
             )
           }
         }
-      } else if (event.type === 'invoice.payment_failed') {
-        const invoice = event.data.object as Stripe.Invoice
+      } else if (type === 'invoice.payment_failed') {
+        const invoice = data as unknown as Stripe.Invoice
         const customerId = invoice.customer as string
 
         if (customerId) {
