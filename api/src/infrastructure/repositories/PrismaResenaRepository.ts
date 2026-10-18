@@ -169,15 +169,18 @@ export class PrismaResenaRepository implements IResenaRepository {
   }
 
   async findRecientes(limit: number): Promise<ResenaFeedDTO[]> {
-    const cached = this.recientesCache.get(limit)
-    if (cached && Date.now() < cached.expiresAt) {
-      return cached.data
-    }
+    const cacheDisabled = process.env.DISABLE_CACHE === 'true'
+    if (!cacheDisabled) {
+      const cached = this.recientesCache.get(limit)
+      if (cached && Date.now() < cached.expiresAt) {
+        return cached.data
+      }
 
-    // Single-flight: Si ya hay una consulta en vuelo para este límite, reutilizar la misma promesa
-    const pending = this.inFlightRecientes.get(limit)
-    if (pending) {
-      return pending
+      // Single-flight: Si ya hay una consulta en vuelo para este límite, reutilizar la misma promesa
+      const pending = this.inFlightRecientes.get(limit)
+      if (pending) {
+        return pending
+      }
     }
 
     const fetchPromise = (async () => {
@@ -207,7 +210,9 @@ export class PrismaResenaRepository implements IResenaRepository {
           hasLiked: false,
           totalComentarios: r.totalComentarios || 0,
         }))
-        this.recientesCache.set(limit, { data: result, expiresAt: Date.now() + 60000 }) // 60s TTL
+        if (!cacheDisabled) {
+          this.recientesCache.set(limit, { data: result, expiresAt: Date.now() + 60000 }) // 60s TTL
+        }
 
         return result
       } finally {

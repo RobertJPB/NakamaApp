@@ -1,4 +1,4 @@
-export type OutboxEstado = 'PENDIENTE' | 'PROCESADO' | 'FALLIDO'
+export type OutboxEstado = 'PENDIENTE' | 'EN_PROCESO' | 'PROCESADO' | 'FALLIDO'
 
 export interface OutboxEvent {
   id: string

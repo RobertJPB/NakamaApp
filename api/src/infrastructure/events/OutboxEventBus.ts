@@ -26,13 +26,25 @@ export class OutboxEventBus implements IDeferredEventBus {
   }
 
   /**
-   * Despacha a los handlers fuera de la petición actual (no bloquea al llamador). Si falla, el evento
-   * queda FALLIDO en el outbox y OutboxProcessorJob lo reintenta.
+   * Despacha a los handlers fuera de la petición actual (no bloquea al llamador).
+   * Reclama la fila atómicamente con FOR UPDATE SKIP LOCKED (claimById). Si ya fue tomada
+   * por el cron o por otra instancia, se omite para evitar procesamiento duplicado.
    */
   dispatchDeferred<T extends IDomainEvent>(outboxId: string, event: T): void {
     setImmediate(() => {
       void (async () => {
         try {
+          if (this.outboxRepo.claimById) {
+            const claimed = await this.outboxRepo.claimById(outboxId)
+            if (!claimed) {
+              logger.info(
+                { outboxId, eventName: event.eventName },
+                '[OutboxEventBus] Evento ya reclamado o procesado concurrentemente, omitiendo despacho diferido'
+              )
+              return
+            }
+          }
+
           await this.dispatchToHandlers(event)
           await this.outboxRepo.marcarProcesado(outboxId)
         } catch (err: unknown) {
@@ -71,6 +83,11 @@ export class OutboxEventBus implements IDeferredEventBus {
 
     if (this.options.immediateDispatch !== false) {
       try {
+        if (this.outboxRepo.claimById) {
+          const claimed = await this.outboxRepo.claimById(outboxEntry.id)
+          if (!claimed) return
+        }
+
         await this.dispatchToHandlers(event)
         await this.outboxRepo.marcarProcesado(outboxEntry.id)
       } catch (err: unknown) {
@@ -85,7 +102,11 @@ export class OutboxEventBus implements IDeferredEventBus {
   }
 
   async processPendingEvents(batchSize = 25): Promise<{ procesados: number; fallidos: number }> {
-    const pendientes = await this.outboxRepo.findPendientes(batchSize)
+    // Reclamo atómico con FOR UPDATE SKIP LOCKED
+    const pendientes = this.outboxRepo.claimPendientes
+      ? await this.outboxRepo.claimPendientes(batchSize)
+      : await this.outboxRepo.findPendientes(batchSize)
+
     let procesados = 0
     let fallidos = 0
 
@@ -116,6 +137,11 @@ export class OutboxEventBus implements IDeferredEventBus {
 
   private async dispatchToHandlers<T extends IDomainEvent>(event: T): Promise<void> {
     const listeners = this.emitter.rawListeners(event.eventName)
+    if (listeners.length === 0) {
+      throw new Error(
+        `[OutboxEventBus] No hay listeners registrados para el evento '${event.eventName}'`
+      )
+    }
     for (const listener of listeners) {
       const res = (listener as EventHandler<T>)(event)
       if (res instanceof Promise) {

@@ -13,6 +13,7 @@ import {
   Calendar,
   Crown,
   ChevronDown,
+  ChevronUp,
   Shield,
   ShoppingBag,
 } from 'lucide-react'
@@ -42,23 +43,26 @@ export const Sidebar: React.FC = () => {
   const location = useLocation()
   const navigate = useNavigate()
   const { usuario } = useAuth()
-  const asideRef = useRef<HTMLElement>(null)
-  const [hayMasAbajo, setHayMasAbajo] = useState(false)
+  const navRef = useRef<HTMLElement>(null)
+  const [tieneOverflow, setTieneOverflow] = useState(false)
+  const [alFinal, setAlFinal] = useState(false)
 
   const actualizarScroll = useCallback(() => {
-    const el = asideRef.current
+    const el = navRef.current
     if (!el) return
-    setHayMasAbajo(el.scrollHeight - el.scrollTop - el.clientHeight > 8)
+    const hayOverflow = el.scrollHeight > el.clientHeight + 4
+    setTieneOverflow(hayOverflow)
+    const llegoAlFinal = el.scrollHeight - el.scrollTop - el.clientHeight <= 10
+    setAlFinal(llegoAlFinal)
   }, [])
 
   useEffect(() => {
-    const el = asideRef.current
+    const el = navRef.current
     if (!el) return
     actualizarScroll()
     const ro = new ResizeObserver(actualizarScroll)
     ro.observe(el)
-    const nav = el.querySelector('nav')
-    if (nav) ro.observe(nav)
+    if (el.parentElement) ro.observe(el.parentElement)
     window.addEventListener('resize', actualizarScroll)
     return () => {
       ro.disconnect()
@@ -66,8 +70,14 @@ export const Sidebar: React.FC = () => {
     }
   }, [actualizarScroll, usuario])
 
-  const bajarMenu = () => {
-    asideRef.current?.scrollBy({ top: 160, behavior: 'smooth' })
+  const handleToggleScroll = () => {
+    const el = navRef.current
+    if (!el) return
+    if (alFinal) {
+      el.scrollTo({ top: 0, behavior: 'smooth' })
+    } else {
+      el.scrollBy({ top: 180, behavior: 'smooth' })
+    }
   }
   
   const perfilPath = usuario?.username ? `/perfil/${usuario.username}` : (usuario ? '/perfil/editar' : '/auth')
@@ -88,16 +98,16 @@ export const Sidebar: React.FC = () => {
   }
 
   return (
-    <aside
-      ref={asideRef}
-      onScroll={actualizarScroll}
-      className={`${styles.sidebar} ${styles.sidebarCollapsed}`}
-    >
+    <aside className={`${styles.sidebar} ${styles.sidebarCollapsed}`}>
       <Link to="/" className={`${styles.sidebarBrand} ${styles.noTextDecoration}`} aria-label="Inicio">
         <img src="/nakama-cat.png" alt="Nakama Logo" className={styles.logoIconImg} />
       </Link>
 
-      <nav className={styles.sidebarMenu}>
+      <nav
+        ref={navRef}
+        onScroll={actualizarScroll}
+        className={styles.sidebarMenu}
+      >
         <Link to="/" onMouseEnter={() => prefetch('/')} className={`${styles.menuLink} ${isActive('/') ? styles.menuLinkActive : ''}`} aria-label="Inicio">
           <Home className={styles.menuIcon} size={16} />
         </Link>
@@ -179,19 +189,24 @@ export const Sidebar: React.FC = () => {
         )}
       </nav>
 
-      <div className={styles.scrollHintWrap}>
-        {hayMasAbajo && (
+      {tieneOverflow && (
+        <div className={styles.sidebarFooter}>
+          <div className={styles.menuDivider} />
           <button
             type="button"
-            className={styles.scrollHintBtn}
-            onClick={bajarMenu}
-            aria-label="Ver más opciones del menú"
-            title="Ver más"
+            className={styles.expandMenuBtn}
+            onClick={handleToggleScroll}
+            aria-label={alFinal ? 'Subir al inicio del menú' : 'Ver más opciones abajo'}
+            title={alFinal ? 'Subir al inicio' : 'Ver más opciones'}
           >
-            <ChevronDown size={16} />
+            {alFinal ? (
+              <ChevronUp className={styles.menuIcon} size={16} />
+            ) : (
+              <ChevronDown className={styles.menuIcon} size={16} />
+            )}
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </aside>
   )
 }

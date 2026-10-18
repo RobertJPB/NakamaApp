@@ -41,6 +41,7 @@ scenarios:
       - think: 1
       - get:
           url: "/api/feed?limite=10"
+          beforeRequest: "rotateUserToken"
           headers:
             authorization: "Bearer {{ $processEnvironment.AUTH_TOKEN }}"
             x-load-test-secret: "{{ $processEnvironment.LOAD_TEST_SECRET }}"

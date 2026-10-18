@@ -27,6 +27,16 @@ describe('Transactional Outbox Pattern', () => {
       findPendientes: vi.fn().mockImplementation(async () => {
         return store.filter((s) => s.estado === 'PENDIENTE' || s.estado === 'FALLIDO')
       }),
+      claimPendientes: vi.fn().mockImplementation(async () => {
+        const items = store.filter((s) => s.estado === 'PENDIENTE' || s.estado === 'FALLIDO')
+        items.forEach((it) => (it.estado = 'EN_PROCESO'))
+        return items
+      }),
+      claimById: vi.fn().mockImplementation(async (id: string) => {
+        const item = store.find((s) => s.id === id && (s.estado === 'PENDIENTE' || s.estado === 'FALLIDO'))
+        if (item) item.estado = 'EN_PROCESO'
+        return item || null
+      }),
       marcarProcesado: vi.fn().mockImplementation(async (id: string) => {
         const item = store.find((s) => s.id === id)
         if (item) {
@@ -40,7 +50,16 @@ describe('Transactional Outbox Pattern', () => {
           item.estado = 'FALLIDO'
           item.ultimoError = error
           item.intentos++
+          return item
         }
+        return {
+          id,
+          eventName: 'test',
+          payload: {},
+          estado: 'FALLIDO',
+          intentos: 1,
+          creadoEn: new Date(),
+        } as OutboxEvent
       }),
       incrementarIntento: vi.fn().mockImplementation(async (id: string) => {
         const item = store.find((s) => s.id === id)
@@ -132,4 +151,41 @@ describe('Transactional Outbox Pattern', () => {
     expect(res.procesados).toBe(1)
     expect(store[0].estado).toBe('PROCESADO')
   })
+
+  it('falla y marca FALLIDO si un evento en outbox no tiene handlers registrados (evita procesado silencioso)', async () => {
+    store.push({
+      id: 'outbox-sin-handler-1',
+      eventName: 'evento.fantasma',
+      payload: { foo: 'bar' },
+      estado: 'PENDIENTE',
+      intentos: 0,
+      creadoEn: new Date(),
+    })
+
+    const res = await eventBus.processPendingEvents(10)
+    expect(res.fallidos).toBe(1)
+    expect(res.procesados).toBe(0)
+    expect(mockOutboxRepo.marcarFallido).toHaveBeenCalledWith(
+      'outbox-sin-handler-1',
+      expect.stringContaining("No hay listeners registrados para el evento 'evento.fantasma'")
+    )
+    expect(store[0].estado).toBe('FALLIDO')
+  })
+
+  it('despacho diferido omite procesamiento si claimById devuelve null (concurrencia / ya tomado)', async () => {
+    mockOutboxRepo.claimById = vi.fn().mockResolvedValue(null)
+    const handler = vi.fn()
+    eventBus.subscribe('evento.concurrente', handler)
+
+    eventBus.dispatchDeferred('outbox-123', {
+      eventName: 'evento.concurrente',
+      occurredOn: new Date(),
+    })
+
+    await new Promise((r) => setTimeout(r, 20))
+    expect(mockOutboxRepo.claimById).toHaveBeenCalledWith('outbox-123')
+    expect(handler).not.toHaveBeenCalled()
+    expect(mockOutboxRepo.marcarProcesado).not.toHaveBeenCalled()
+  })
 })
+

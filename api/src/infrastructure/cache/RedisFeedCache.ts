@@ -15,6 +15,9 @@ export class RedisFeedCache implements IFeedCache {
   }
 
   async get(usuarioId: string): Promise<Record<string, any>[] | null> {
+    if (process.env.DISABLE_CACHE === 'true') {
+      return null
+    }
     if (this.redis) {
       try {
         const data = await this.redis.get(this.PREFIX + usuarioId)

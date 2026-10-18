@@ -29,9 +29,10 @@ async function run() {
   console.log('Target API_URL:', env.API_URL);
   console.log('Auth Token configured:', !!env.AUTH_TOKEN);
 
-  const child = spawn(
-    'npx',
-    ['--yes', 'artillery', 'run', '--output', 'tests/load/artillery-report.json', 'tests/load/artillery.yml'],
+    const outputFile = process.env.OUTPUT_FILE || 'tests/load/artillery-report.json';
+    const child = spawn(
+      'npx',
+      ['--yes', 'artillery', 'run', '--output', outputFile, 'tests/load/artillery.yml'],
     {
       cwd: path.resolve(__dirname, '../..'),
       env,

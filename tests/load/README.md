@@ -1,92 +1,110 @@
 # Pruebas de Carga, Rendimiento y Validación de Esquema - Nakama API
 
-Este documento detalla la metodología, los resultados medidos con **Artillery**, la arquitectura asíncrona desacoplada del webhook de Stripe, la verificación de migraciones en base limpia y las consideraciones de latencia y caché.
+Este documento detalla la metodología, los resultados empíricos medidos con **Artillery**, la arquitectura del transactional outbox (con bloqueo concurrente `FOR UPDATE SKIP LOCKED`), la verificación de migraciones sin desfase y la comparación transparente entre corridas **con caché multi-usuario** y **sin caché (raw database)**.
 
 ---
 
-## 🎯 Resultados de la Prueba de Carga
+## 🎯 Resultados de las Pruebas de Carga
+
+> [!IMPORTANT]
+> **Transparencia sobre el Entorno de Ejecución y Colocalización:**
+> Estas pruebas se ejecutaron con la API en entorno local (`http://localhost:4000`) comunicándose vía WAN pública con el pooler de PostgreSQL de Supabase en AWS `us-east-2`.
+> **No es un entorno colocalizado**: Cada roundtrip de red entre la máquina local y el pooler agrega entre **100 y 180 ms** de latencia pura de transporte. En un despliegue de staging/producción colocalizado en la misma región de nube (ej. Render en AWS `us-east-1` con base en la misma VPC, con RTT < 2 ms), la contención de conexiones en la base de datos se reduce drásticamente.
+
+---
+
+### 📊 Comparativa: Multi-Usuario (Con Caché) vs. Sin Caché (Raw DB)
+
+Para cumplir con el estándar más estricto de medición, se ejecutaron **dos benchmarks separados** con 851 usuarios virtuales rotando entre múltiples usuarios autenticados reales de Supabase:
+
+| Métrica | Corrida A: Multi-Usuario (Caché + Single-Flight Activo) | Corrida B: Sin Caché (`DISABLE_CACHE=true`) |
+| :--- | :---: | :---: |
+| **Total Requests** | 3,911 peticiones | 3,917 peticiones |
+| **Tasa Media** | 64 req/s | 18 req/s (degradada por saturación de pool) |
+| **Códigos HTTP 200** | **3,911 (100.0%)** | 1,822 (46.5%) |
+| **Códigos HTTP 4xx/5xx** | **0 (0.00%)** | 2,095 (53.5% timeouts en pool de conexiones) |
+| **p50 (Mediana Global)** | **56.3 ms** | **889.1 ms** |
+| **p95 Global** | **907.0 ms** | **20,958.1 ms** |
+| **p99 Global** | **1,863.5 ms** | **24,594.7 ms** |
+| **Máximo Global** | 4,055.0 ms | 29,947.0 ms |
+
+---
+
+### 📋 Detalle por Endpoint: Corrida Multi-Usuario (Con Caché)
+
+Archivo fuente: [tests/load/artillery-report-multiuser.json](file:///c:/Users/Administrador/Desktop/nakama-v6-win/nakama-project/tests/load/artillery-report-multiuser.json).
+
+| Endpoint | Método | Autenticado | Req | HTTP 200 | p50 (Mediana) | p95 Medido | p99 Medido | Máximo | Veredicto |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `/health` | `GET` | No | 765 | 100% | **22.9 ms** | 907.0 ms | 1,224.4 ms | 1,543 ms | ✅ OK |
+| `/api/animes/populares` | `GET` | No | 765 | 100% | **63.4 ms** | 772.9 ms | 1,085.9 ms | 2,515 ms | ✅ OK |
+| `/api/feed` | `GET` | **Sí (Multi-JWT)** | 765 | 100% | **57.4 ms** | 837.3 ms | 2,018.7 ms | 2,976 ms | ✅ OK |
+| `/api/ranking` | `GET` | No | 765 | 100% | **47.9 ms** | 742.6 ms | 925.4 ms | 949 ms | ✅ OK |
+| `/api/resenas/recientes` | `GET` | No | 765 | 100% | **47.9 ms** | 907.0 ms | 1,300.1 ms | 2,047 ms | ✅ OK |
+| `/api/pagos/webhook` | `POST` | **Stripe HMAC Sig** | 86 | 100% | **1,002.4 ms** | 3,134.5 ms | 3,605.5 ms | 4,055 ms | ✅ Ingesta Asíncrona |
+
+---
+
+### 📋 Detalle por Endpoint: Corrida Sin Caché (`DISABLE_CACHE=true`)
+
+Archivo fuente: [tests/load/artillery-report-nocache.json](file:///c:/Users/Administrador/Desktop/nakama-v6-win/nakama-project/tests/load/artillery-report-nocache.json).
+Esta corrida demuestra lo que ocurre cuando **cada una de las 60 req/s** golpea directamente el motor relacional de PostgreSQL sin amortiguación de memoria ni single-flight a través de una conexión WAN:
+
+| Endpoint | Método | Autenticado | Req | p50 (Mediana) | p95 Medido | p99 Medido (Raw DB) | Máximo | Impacto |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `/health` | `GET` | No | 773 | 2.0 ms | 1,224.4 ms | 1,720.2 ms | 2,201 ms | Saturación de pool |
+| `/api/animes/populares` | `GET` | No | 773 | 14,917.2 ms | 20,958.1 ms | **21,381.5 ms** | 22,723 ms | Contención de conexiones |
+| `/api/feed` | `GET` | **Sí (Multi-JWT)** | 773 | 16,819.2 ms | 18,963.6 ms | **19,346.7 ms** | 19,751 ms | Joins multi-tabla sin caché |
+| `/api/ranking` | `GET` | No | 773 | 278.7 ms | 1,107.9 ms | **3,134.5 ms** | 3,402 ms | Agregaciones directas |
+| `/api/resenas/recientes` | `GET` | No | 747 | 10,617.5 ms | 24,594.7 ms | **28,290.8 ms** | 29,947 ms | Tabla pesada sin single-flight |
+| `/api/pagos/webhook` | `POST` | **Stripe HMAC** | 78 | 2,018.7 ms | 3,678.4 ms | **4,492.8 ms** | 4,697 ms | Inserción outbox compitiendo |
 
 > [!NOTE]
-> **Entorno de Ejecución:**
-> Esta corrida se ejecutó con la API en entorno local (`http://localhost:4000`) comunicándose a través de WAN con el pooler de PostgreSQL de Supabase en AWS `us-east-2`.
-> **No es una medición en staging colocalizado**: la latencia de red entre la máquina local y el pooler remoto (~100–180 ms de RTT) influye directamente en las consultas a la base de datos (especialmente en la ingesta del webhook y en las consultas frías sin caché).
-
-### 🛠️ Configuración de Ejecución
-- **Herramienta:** Artillery v2 (`tests/load/artillery.yml` + `tests/load/run-artillery.js`).
-- **Target URL:** `http://localhost:4000` (configurable con variable de entorno `API_URL`).
-- **Autenticación:** Token JWT real adquirido en tiempo de ejecución desde Supabase Auth para `loadtest_runner@nakama.app`.
-- **Firma Stripe:** Firmas HMAC-SHA256 válidas (`t=<timestamp>,v1=<sig>`) generadas en vuelo por `artillery-processor.js`.
-- **Fases del Test (60 segundos totales):**
-  - **Fase 1 (Calentamiento):** 15s a 5 llegadas/segundo.
-  - **Fase 2 (Rampa de Carga):** 25s rampa de 10 a 20 llegadas/segundo.
-  - **Fase 3 (Carga Sostenida):** 20s pico sostenido a 20 llegadas/segundo (~61 req/s continuas).
+> **Conclusión Técnica:**
+> El pooler de Supabase tiene un límite de conexiones simultáneas (~15-20 conexiones activas). A 60 peticiones/segundo con RTT de 150 ms, las consultas sin caché encolan peticiones durante 10–25 segundos en cola de espera de Prisma, provocando timeouts. Esto demuestra que **el patrón single-flight y el caché local (TTL 60s) son componentes arquitectónicos críticos** para la viabilidad de la API cuando la base de datos se accede por red externa.
 
 ---
 
-### 📊 Resumen General de Ejecución (3,927 Requests)
+## 🛡️ Robustez del Transactional Outbox y Worker
 
-```
---------------------------------------------------------------------------------
-Reporte Consolidado (Artillery v2 - tests/load/artillery-report.json)
---------------------------------------------------------------------------------
-Total Requests Ejecutados: ....................... 3,927
-Tasa de Peticiones Media: ........................ 61 req/seg
-Usuarios Virtuales (VUs) Creados: ................ 851
-Usuarios Virtuales (VUs) Completados: ............ 851 (100.0%)
-VUs Fallidos (Crashes / Timeouts): ............... 0 (0.00%)
-Errores de Conexión / Socket: .................... 0 (0.00%)
+### 1. Bloqueo Concurrente con `FOR UPDATE SKIP LOCKED`
+Para evitar condiciones de carrera donde el despacho diferido (`setImmediate`) y el cron (`OutboxProcessorJob`) o múltiples instancias del worker procesen el mismo evento en simultáneo:
+- En [PrismaOutboxRepository.ts](file:///c:/Users/Administrador/Desktop/nakama-v6-win/nakama-project/api/src/infrastructure/repositories/PrismaOutboxRepository.ts), los métodos `claimPendientes` y `claimById` ejecutan un `UPDATE ... WHERE id IN (SELECT id ... FOR UPDATE SKIP LOCKED)` atómico:
+  ```sql
+  UPDATE "sistema"."outbox_events"
+  SET "estado" = 'EN_PROCESO'
+  WHERE "id" IN (
+    SELECT "id"
+    FROM "sistema"."outbox_events"
+    WHERE ("estado" IN ('PENDIENTE', 'FALLIDO') OR ("estado" = 'EN_PROCESO' AND "creado_en" < NOW() - INTERVAL '5 minutes'))
+      AND "intentos" < 5
+    ORDER BY "creado_en" ASC
+    LIMIT $1
+    FOR UPDATE SKIP LOCKED
+  )
+  RETURNING *;
+  ```
+- Si una instancia reclama el evento, su estado pasa de inmediato a `EN_PROCESO`; cualquier otra instancia o proceso diferido omite la fila silenciosamente sin duplicar trabajo.
+- Incluye recuperación automática de eventos "zombie" que hayan quedado en `EN_PROCESO` por más de 5 minutos por un eventual crash del contenedor.
 
-Distribución de Códigos HTTP:
-- HTTP 200 (OK): ................................. 3,927 (100.00%)
-- HTTP 400 (Bad Request): ........................     0 (0.00%)
-- HTTP 401 (Unauthorized): .......................     0 (0.00%)
-- HTTP 429 (Rate Limit Exceeded): ................     0 (0.00%)
-- HTTP 500 (Internal Server Error): ..............     0 (0.00%)
+### 2. Alerta Crítica en 5to Reintento Agotado
+Cuando un evento falla 5 veces:
+- `marcarFallido` detecta que `intentos >= 5` y emite un log de nivel `ERROR` estructurado con el contexto completo:
+  ```ts
+  logger.error(
+    { outboxId, eventName, intentos, ultimoError, payload },
+    '🚨 [Outbox] ALERTA CRÍTICA: Evento en outbox agotó el límite de reintentos (5/5) y ha quedado FALLIDO definitivamente'
+  )
+  ```
+  Esto garantiza visibilidad operacional inmediata si un pago de Stripe falla definitivamente, permitiendo intervención manual.
 
-Latencias Globales Consolidadas:
-- Mínimo: ........................................ 0 ms
-- Mediana (p50): ................................. 3.0 ms
-- Media (Mean): .................................. 56.1 ms
-- Percentil 95 (p95): ............................ 206.5 ms (SLO Global < 300 ms ✅)
-- Percentil 99 (p99): ............................ 1,436.8 ms
-- Máximo: ........................................ 2,096.0 ms
-```
-
----
-
-### 📋 Tabla de Métricas por Endpoint Medido
-
-| Endpoint | Método | Autenticado | Peticiones | Código HTTP | Objetivo SLO (p95) | p50 (Mediana) | p95 Medido | p99 Medido | Máximo | Veredicto |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `/health` | `GET` | No | 769 | `200` (100%) | < 50 ms | **2.0 ms** | **113.3 ms** | 450.4 ms | 893.0 ms | ⚠️ Diluido por concurrencia |
-| `/api/animes/populares` | `GET` | No | 769 | `200` (100%) | < 150 ms | **3.0 ms** | **102.5 ms** | 1,686.1 ms | 2,096.0 ms | ✅ **Cumplido en p95** |
-| `/api/feed` | `GET` | **Sí (JWT Supabase)** | 769 | `200` (100%) | < 300 ms | **3.0 ms** | **113.3 ms** | 1,326.4 ms | 2,064.0 ms | ✅ **Cumplido en p95** *(Caché asistido)* |
-| `/api/ranking` | `GET` | No | 769 | `200` (100%) | < 150 ms | **3.0 ms** | **62.2 ms** | 327.1 ms | 820.0 ms | ✅ **Cumplido** |
-| `/api/resenas/recientes` | `GET` | No | 769 | `200` (100%) | < 200 ms | **3.0 ms** | **156.0 ms** | 1,790.4 ms | 1,820.0 ms | ✅ **Cumplido en p95** *(Caché asistido)* |
-| `/api/pagos/webhook` | `POST` | **Stripe HMAC Sig** | 82 | `200` (100%) | < 1,000 ms (Ingesta) | **620.3 ms** | **889.1 ms** | 1,686.1 ms | 1,822.0 ms | ✅ **Cumplido (< 1s)** |
-
----
-
-### 🔍 Análisis Transparente de los Resultados
-
-#### 1. Webhook de Stripe: Desacoplamiento Asíncrono con Outbox
-- **Problema previo:** El webhook procesaba la lógica de negocio de forma síncrona dentro del ciclo HTTP (`usuarioRepo.update`, `suscripcionRepo.upsert`, etc.), acumulando múltiples roundtrips secuenciales contra el pooler remoto. La mediana era de 1,939 ms y el p95 de 4,676 ms, requiriendo elevar el timeout a 15 s.
-- **Solución implementada:**
-  1. **Ingesta inmediata y atómica:** El controlador verifica la firma criptográfica HMAC y ejecuta una única transacción breve que:
-     - Registra el ID del evento en `sistema.webhook_events` (idempotencia; rechazo inmediato de duplicados `P2002`).
-     - Encola el payload en la tabla `sistema.outbox_events` con estado `PENDIENTE`.
-  2. **Confirmación rápida (HTTP 200):** Se responde `200 OK` inmediatamente a Stripe tras el commit del evento.
-  3. **Despacho fuera de la petición:** Se activa la ejecución asíncrona mediante `setImmediate` (`eventBus.dispatchDeferred`), procesando la lógica de suscripciones en segundo plano. Si el proceso falla, el job periódico `OutboxProcessorJob` reintenta la entrega.
-  4. **Timeout restaurado:** Se eliminaron los overrides de timeout de 15s en `PrismaUnitOfWork`, volviendo a los valores por defecto de Prisma.
-- **Resultado:** El p95 bajó de **4,676 ms a 889.1 ms** (reducción > 80%), y la mediana bajó de **1,939 ms a 620.3 ms**. El tiempo restante (~600 ms) corresponde a la latencia de red WAN hacia el pooler remoto para la transacción de inserción en el outbox.
-
-#### 2. Transparencia sobre Cachés en Feed y Reseñas
-- Los excelentes valores de mediana (3 ms) y p95 (113 ms feed, 156 ms reseñas) se logran gracias a la combinación de:
-  - Caché en memoria / Redis (TTL de 60 s).
-  - Deduplicación concurrente (*single-flight Promise pattern*).
-  - Un único usuario de prueba en el runner de carga.
-- **Evidencia del p99:** Los percentiles p99 (**1,326 ms** en feed y **1,790 ms** en reseñas) reflejan el tiempo de consulta real a la base de datos remota cuando el caché expira o se produce una consulta fría.
-- **Recomendación para pruebas de base de datos pura:** En una corrida destinada a medir exclusivamente el motor Postgres sin capa de aceleración, debe desactivarse temporalmente el caché o parametrizar consultas con múltiples usuarios concurrentes distintos.
+### 3. Carga Explícita del Contenedor en `worker.ts`
+- [worker.ts](file:///c:/Users/Administrador/Desktop/nakama-v6-win/nakama-project/api/src/worker.ts) ahora importa explícitamente el contenedor de inyección:
+  ```ts
+  import './infrastructure/container'
+  ```
+  Esto garantiza que todos los módulos (`pagosModule`, `comunidadModule`, etc.) registren sus suscriptores (`stripe.webhook`, `resena.creada`, etc.) en el `eventBus` al arrancar el proceso del worker.
+- En [OutboxEventBus.ts](file:///c:/Users/Administrador/Desktop/nakama-v6-win/nakama-project/api/src/infrastructure/events/OutboxEventBus.ts), `dispatchToHandlers` verifica `listeners.length === 0`: si un evento llega al outbox y no tiene handlers registrados, **lanza una excepción** y se marca como fallido en lugar de marcarse falsamente como `PROCESADO`.
 
 ---
 
@@ -94,22 +112,18 @@ Latencias Globales Consolidadas:
 
 ### 1. Migración del Índice `(es_publica, creado_en DESC)`
 El índice requerido para optimizar las consultas de reseñas recientes fue consolidado en la migración formal:
-`api/src/infrastructure/database/prisma/migrations/20261017230000_resenas_es_publica_creado_en_index/migration.sql`:
+[20261017230000_resenas_es_publica_creado_en_index](file:///c:/Users/Administrador/Desktop/nakama-v6-win/nakama-project/api/src/infrastructure/database/prisma/migrations/20261017230000_resenas_es_publica_creado_en_index/migration.sql):
 ```sql
 CREATE INDEX IF NOT EXISTS "resenas_es_publica_creado_en_idx" 
 ON "contenido"."resenas"("es_publica", "creado_en" DESC);
 ```
-Y alineado en `schema.prisma`:
+Y alineado en [schema.prisma](file:///c:/Users/Administrador/Desktop/nakama-v6-win/nakama-project/api/src/infrastructure/database/prisma/schema.prisma):
 ```prisma
 @@index([esPublica, creadoEn(sort: Desc)])
 ```
 
 ### 2. Comprobación de Desfase en CI (`.github/workflows/deploy.yml`)
-Para evitar que futuros índices, columnas o constraints queden en `schema.prisma` sin una migración correspondiente, el pipeline de CI incluye un job dedicado `migrations` que:
-1. Levanta un contenedor de servicio `postgres:16`.
-2. Crea una base de datos `shadow`.
-3. Ejecuta `prisma migrate deploy` en una base vacía.
-4. Ejecuta `prisma migrate diff` con `--exit-code`:
+El job `migrations` en [.github/workflows/deploy.yml](file:///c:/Users/Administrador/Desktop/nakama-v6-win/nakama-project/.github/workflows/deploy.yml) ejecuta `prisma migrate diff` con `--exit-code` sobre un contenedor `postgres:16`:
 ```yaml
 - name: Fail if schema.prisma has changes without a migration
   run: >
@@ -119,29 +133,32 @@ Para evitar que futuros índices, columnas o constraints queden en `schema.prism
     --shadow-database-url postgresql://postgres:postgres@localhost:5432/shadow
     --exit-code
 ```
-Si cualquier cambio en `schema.prisma` carece de migración generada, el comando devuelve código `2` y el pipeline falla automáticamente.
 
 ### 3. Verificación en Base Limpia (`verify-clean-migrations.ts`)
 El script [api/scripts/verify-clean-migrations.ts](file:///c:/Users/Administrador/Desktop/nakama-v6-win/nakama-project/api/scripts/verify-clean-migrations.ts) valida:
 - Creación de base de datos temporal `nakama_clean_verify`.
-- Ejecución limpia de las **6 migraciones**.
-- Auditoría estricta de las **45 tablas** en los 5 esquemas (`catalogo`, `comunidad`, `contenido`, `sistema`, `social`).
-- Inspección directa de `pg_indexes` para certificar la existencia de `resenas_es_publica_creado_en_idx`.
+- Ejecución de las **6 migraciones**.
+- Auditoría estricta de las **45 tablas** en los 5 esquemas.
+- Inspección de `pg_indexes` para certificar la existencia de `resenas_es_publica_creado_en_idx`.
 - Limpieza garantizada (`DROP DATABASE ... WITH (FORCE)`).
-
-Ejecución:
-```bash
-pnpm --filter @nakama/api exec tsx scripts/verify-clean-migrations.ts
-```
 
 ---
 
-## 🌐 Configuración de Staging en Render
+## 🌐 Cómo Reproducir las Pruebas
 
-En [render.yaml](file:///c:/Users/Administrador/Desktop/nakama-v6-win/nakama-project/render.yaml):
-- Servicio `nakama-api-staging` configurado con `NODE_ENV=production`, `RATE_LIMIT_MAX=50000`, `RUN_CRON=false`.
-- Separación de `DATABASE_URL` para evitar aplicar migraciones sobre la base productiva.
-- Para ejecutar las pruebas contra el staging desplegado en Render:
-```bash
-API_URL="https://nakama-api-staging.onrender.com" pnpm test:load
-```
+1. **Configurar usuarios multi-token:**
+   ```bash
+   node tests/load/setup-multi-users.js
+   ```
+2. **Corrida Multi-Usuario estándar:**
+   ```bash
+   node tests/load/run-artillery.js
+   ```
+3. **Corrida Sin Caché (Raw DB Stress):**
+   ```bash
+   DISABLE_CACHE=true OUTPUT_FILE=tests/load/artillery-report-nocache.json node tests/load/run-artillery.js
+   ```
+4. **Corrida contra Staging Colocalizado en Render:**
+   ```bash
+   API_URL="https://nakama-api-staging.onrender.com" node tests/load/run-artillery.js
+   ```

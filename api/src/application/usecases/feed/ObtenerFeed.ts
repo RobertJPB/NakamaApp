@@ -25,7 +25,8 @@ export class ObtenerFeed {
     const limit = dto.limit ?? 20
     const cursor = dto.cursor ?? null
 
-    if (!cursor) {
+    const cacheDisabled = process.env.DISABLE_CACHE === 'true'
+    if (!cursor && !cacheDisabled) {
       const cached = await this.feedCache.get(dto.usuarioId)
       if (cached) return cached
 
@@ -48,19 +49,19 @@ export class ObtenerFeed {
           blockedIds
         )
 
-        if (!cursor) {
+        if (!cursor && !cacheDisabled) {
           await this.feedCache.set(dto.usuarioId, feed)
         }
 
         return feed
       } finally {
-        if (!cursor) {
+        if (!cursor && !cacheDisabled) {
           this.inFlight.delete(dto.usuarioId)
         }
       }
     })()
 
-    if (!cursor) {
+    if (!cursor && !cacheDisabled) {
       this.inFlight.set(dto.usuarioId, fetchPromise)
     }
 
