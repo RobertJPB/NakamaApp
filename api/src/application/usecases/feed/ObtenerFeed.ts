@@ -5,6 +5,7 @@ import {
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { IFeedCache } from '../../../domain/cache/IFeedCache'
 import { DomainError } from '../../../domain/errors/DomainError'
+import { env } from '../../../config/env'
 
 export interface ObtenerFeedDTO {
   usuarioId: string
@@ -25,7 +26,7 @@ export class ObtenerFeed {
     const limit = dto.limit ?? 20
     const cursor = dto.cursor ?? null
 
-    const cacheDisabled = process.env.DISABLE_CACHE === 'true'
+    const cacheDisabled = env.DISABLE_CACHE === true
     if (!cursor && !cacheDisabled) {
       const cached = await this.feedCache.get(dto.usuarioId)
       if (cached) return cached

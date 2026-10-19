@@ -137,21 +137,52 @@ async function asegurarUsuarioDB(user: any) {
   }
 }
 
+export class AuthInfraError extends Error {
+  constructor(message: string, public readonly originalError?: unknown) {
+    super(message)
+    this.name = 'AuthInfraError'
+  }
+}
+
 export async function verifyToken(token: string): Promise<string | null> {
+  const cachedId = getCachedUserId(token)
+  if (cachedId) return cachedId
+
+  let authResult: Awaited<ReturnType<typeof supabase.auth.getUser>>
   try {
-    const cachedId = getCachedUserId(token)
-    if (cachedId) return cachedId
+    authResult = await supabase.auth.getUser(token)
+  } catch (netErr: any) {
+    // Error de red, fetch o timeout contactando con Supabase
+    throw new AuthInfraError('Fallo de red contactando proveedor de autenticación', netErr)
+  }
 
-    const { data, error } = await supabase.auth.getUser(token)
-    if (error || !data.user) return null
+  const { data, error } = authResult
 
-    await asegurarUsuarioDB(data.user)
-
-    setCachedUserId(token, data.user.id)
-    return data.user.id
-  } catch {
+  if (error) {
+    // Si Supabase devuelve 5xx o error de red, es fallo de infraestructura
+    const status = (error as any).status
+    if (status && status >= 500) {
+      throw new AuthInfraError(`Proveedor de autenticación no disponible (HTTP ${status})`, error)
+    }
+    // Si es 400/401/etc., el token es efectivamente inválido o expiró
     return null
   }
+
+  if (!data?.user) {
+    return null
+  }
+
+  // Asegurar persistencia del usuario en Postgres
+  try {
+    await asegurarUsuarioDB(data.user)
+  } catch (dbErr: any) {
+    // Timeout en pooler de conexiones de Postgres, caída de base de datos, etc.
+    logger.warn({ err: dbErr, userId: data.user.id }, '[verifyToken] Fallo al asegurar usuario en BD por infraestructura')
+    throw new AuthInfraError('Error de infraestructura de base de datos durante validación de sesión', dbErr)
+  }
+
+  setCachedUserId(token, data.user.id)
+  return data.user.id
 }
 
 export const authMiddleware = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -165,6 +196,15 @@ export const authMiddleware = async (req: AuthRequest, res: Response, next: Next
     req.userId = userId
     next()
   } catch (err) {
+    if (err instanceof AuthInfraError) {
+      logger.warn(
+        { err: err.originalError || err, path: req.path },
+        '[authMiddleware] Fallo de infraestructura en verificación de auth -> Devolviendo HTTP 503'
+      )
+      return res.status(503).json({
+        error: 'Servicio de autenticación no disponible temporalmente. Intente nuevamente en unos instantes.',
+      })
+    }
     next(err)
   }
 }
@@ -179,14 +219,12 @@ export const authOpcional = async (req: AuthRequest, _res: Response, next: NextF
         return next()
       }
 
-      const { data } = await supabase.auth.getUser(token)
-      if (data.user) {
-        await asegurarUsuarioDB(data.user)
-        setCachedUserId(token, data.user.id)
-        req.userId = data.user.id
+      const userId = await verifyToken(token)
+      if (userId) {
+        req.userId = userId
       }
     } catch {
-      // Ignorar errores en auth opcional
+      // Ignorar errores en auth opcional para permitir navegación pública degradada
     }
   }
   next()

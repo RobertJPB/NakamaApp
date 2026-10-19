@@ -790,10 +790,12 @@ model OutboxEvent {
   estado      String    @default("PENDIENTE") @db.VarChar(20)
   intentos    Int       @default(0)
   ultimoError String?   @map("ultimo_error")
+  reclamadoEn DateTime? @map("reclamado_en")
   creadoEn    DateTime  @default(now()) @map("creado_en")
   procesadoEn DateTime? @map("procesado_en")
 
   @@index([estado, creadoEn])
+  @@index([estado, reclamadoEn])
   @@map("outbox_events")
   @@schema("sistema")
 }

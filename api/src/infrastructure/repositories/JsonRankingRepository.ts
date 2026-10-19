@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { IRankingRepository, RankingGlobalItem } from '../../domain/repositories/IRankingRepository'
 import { logger } from '../../config/logger'
+import { env } from '../../config/env'
 
 export class JsonRankingRepository implements IRankingRepository {
   private cache: RankingGlobalItem[] | null = null
@@ -26,7 +27,7 @@ export class JsonRankingRepository implements IRankingRepository {
   }
 
   async getRankingGlobal(limit = 100): Promise<RankingGlobalItem[]> {
-    if (!this.cache) {
+    if (!this.cache || env.DISABLE_CACHE) {
       const filePath = this.resolveFilePath()
       if (!filePath) {
         logger.error(

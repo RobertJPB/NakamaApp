@@ -111,6 +111,17 @@ async function main() {
       throw new Error('❌ Falta el índice contenido.resenas(es_publica, creado_en) en la base limpia')
     }
     console.log(`✅ Índice verificado: ${idx[0].indexdef}`)
+
+    // 8. Verificar que el índice de outbox (estado, reclamado_en) lo crea una migración
+    const idxOutbox = await prismaTest.$queryRawUnsafe<Array<{ indexdef: string }>>(`
+      SELECT indexdef FROM pg_indexes
+      WHERE schemaname = 'sistema' AND tablename = 'outbox_events'
+        AND indexname = 'outbox_events_estado_reclamado_en_idx';
+    `)
+    if (idxOutbox.length === 0) {
+      throw new Error('❌ Falta el índice sistema.outbox_events(estado, reclamado_en) en la base limpia')
+    }
+    console.log(`✅ Índice verificado: ${idxOutbox[0].indexdef}`)
   } finally {
     await prismaTest.$disconnect()
 

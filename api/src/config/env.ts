@@ -27,6 +27,15 @@ const envSchema = z
     STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
     STRIPE_PRICE_ID: z.string().min(1).optional(),
     FIREBASE_SERVICE_ACCOUNT: z.string().min(1).optional(),
+    ALERT_WEBHOOK_URL: z.string().url().optional(),
+    DISABLE_CACHE: z
+      .string()
+      .optional()
+      .transform((val) => val === 'true'),
+  })
+  .refine((data) => !(data.NODE_ENV === 'production' && data.DISABLE_CACHE), {
+    message: 'DISABLE_CACHE no puede habilitarse en producción (NODE_ENV=production)',
+    path: ['DISABLE_CACHE'],
   })
   .refine((data) => data.NODE_ENV !== 'production' || !!data.SUPABASE_SERVICE_ROLE_KEY, {
     message: 'SUPABASE_SERVICE_ROLE_KEY is required in production',

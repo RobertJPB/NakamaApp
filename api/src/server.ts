@@ -10,6 +10,7 @@ import { createServer } from 'http'
 import { SocketServer } from './infrastructure/websocket/SocketServer'
 import { prisma } from './infrastructure/database/prisma/client'
 import { getSharedRedisClient } from './infrastructure/cache/redisClient'
+import { calentarCaches } from './infrastructure/cache/warmup'
 
 const PORT = env.PORT || 4000
 const httpServer = createServer(app)
@@ -24,6 +25,10 @@ if (env.RUN_CRON === 'true') {
 
 httpServer.listen(PORT, () => {
   logger.info(`🚀 Nakama API corriendo en http://localhost:${PORT}`)
+  // Calentar cachés críticas en segundo plano (arranque en frío seguro)
+  calentarCaches().catch((err) => {
+    logger.warn({ err }, '[Warmup] Error durante el precalentamiento inicial de cachés')
+  })
 })
 
 // ─── Apagado Ordenado (Graceful Shutdown) ───────────────────────────

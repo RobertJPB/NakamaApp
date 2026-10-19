@@ -7,6 +7,7 @@ import {
 import { Anime } from '../../domain/entities/Anime'
 import { Prisma, Anime as PrismaAnime } from '@prisma/client'
 import { AnimeMapper } from '../mappers/AnimeMapper'
+import { env } from '../../config/env'
 
 export class PrismaAnimeRepository implements IAnimeRepository {
   async findById(id: string): Promise<Anime | null> {
@@ -155,12 +156,14 @@ export class PrismaAnimeRepository implements IAnimeRepository {
     const ids = items.map((a) => a.externalId).filter((id): id is string => Boolean(id))
     if (ids.length === 0) return
 
-    if (Date.now() > this.ratingsCacheExpiresAt) {
+    if (env.DISABLE_CACHE) {
+      this.ratingsCache.clear()
+    } else if (Date.now() > this.ratingsCacheExpiresAt) {
       this.ratingsCache.clear()
       this.ratingsCacheExpiresAt = Date.now() + 30000 // 30s TTL
     }
 
-    const missingIds = ids.filter((id) => !this.ratingsCache.has(id))
+    const missingIds = env.DISABLE_CACHE ? ids : ids.filter((id) => !this.ratingsCache.has(id))
     if (missingIds.length > 0) {
       const dbAnimes = await prisma.anime.findMany({ where: { externalId: { in: missingIds } } })
       dbAnimes.forEach((a) => {
@@ -169,11 +172,13 @@ export class PrismaAnimeRepository implements IAnimeRepository {
         }
       })
       // También registrar los no encontrados para no re-consultar
-      missingIds.forEach((id) => {
-        if (!this.ratingsCache.has(id)) {
-          this.ratingsCache.set(id, 0)
-        }
-      })
+      if (!env.DISABLE_CACHE) {
+        missingIds.forEach((id) => {
+          if (!this.ratingsCache.has(id)) {
+            this.ratingsCache.set(id, 0)
+          }
+        })
+      }
     }
 
     items.forEach((a) => {

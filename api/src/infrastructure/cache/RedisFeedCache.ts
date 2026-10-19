@@ -1,5 +1,6 @@
 import { IFeedCache } from '../../domain/cache/IFeedCache'
 import { getSharedRedisClient } from './redisClient'
+import { env } from '../../config/env'
 import type Redis from 'ioredis'
 
 export class RedisFeedCache implements IFeedCache {
@@ -15,7 +16,7 @@ export class RedisFeedCache implements IFeedCache {
   }
 
   async get(usuarioId: string): Promise<Record<string, any>[] | null> {
-    if (process.env.DISABLE_CACHE === 'true') {
+    if (env.DISABLE_CACHE) {
       return null
     }
     if (this.redis) {

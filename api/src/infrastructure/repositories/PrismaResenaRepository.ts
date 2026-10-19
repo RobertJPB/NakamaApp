@@ -2,6 +2,7 @@ import { prisma } from '../database/prisma/client'
 import { IResenaRepository } from '../../domain/repositories/IResenaRepository'
 import { Resena, ResenaFeedDTO } from '../../domain/entities/Resena'
 import { ResenaMapper } from '../mappers/ResenaMapper'
+import { env } from '../../config/env'
 
 import { PrismaResenaFeedFetcher } from './PrismaResenaFeedFetcher'
 
@@ -169,7 +170,7 @@ export class PrismaResenaRepository implements IResenaRepository {
   }
 
   async findRecientes(limit: number): Promise<ResenaFeedDTO[]> {
-    const cacheDisabled = process.env.DISABLE_CACHE === 'true'
+    const cacheDisabled = env.DISABLE_CACHE === true
     if (!cacheDisabled) {
       const cached = this.recientesCache.get(limit)
       if (cached && Date.now() < cached.expiresAt) {

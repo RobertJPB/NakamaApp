@@ -7,6 +7,7 @@ export interface OutboxEvent {
   estado: OutboxEstado
   intentos: number
   ultimoError?: string | null
+  reclamadoEn?: Date | null
   creadoEn: Date
   procesadoEn?: Date | null
 }

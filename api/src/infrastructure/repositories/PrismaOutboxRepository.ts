@@ -3,6 +3,8 @@ import { IOutboxRepository } from '../../domain/repositories/IOutboxRepository'
 import { OutboxEvent, OutboxEstado } from '../../domain/entities/OutboxEvent'
 import { Prisma } from '@prisma/client'
 import { logger } from '../../config/logger'
+import { env } from '../../config/env'
+import * as Sentry from '@sentry/node'
 
 export class PrismaOutboxRepository implements IOutboxRepository {
   private get db() {
@@ -38,22 +40,23 @@ export class PrismaOutboxRepository implements IOutboxRepository {
 
   /**
    * Bloquea y reclama atómicamente filas pendientes con FOR UPDATE SKIP LOCKED.
-   * Evita que múltiples instancias o el despacho diferido procesen el mismo evento a la vez.
+   * La expiración de reclamos se basa en `reclamado_en`, evitando que reintentos
+   * de eventos creados hace más de 5 minutos sean tomados concurrentemente.
    */
   async claimPendientes(limite = 50): Promise<OutboxEvent[]> {
     const rows = await this.db.$queryRawUnsafe<any[]>(
       `UPDATE "sistema"."outbox_events"
-       SET "estado" = 'EN_PROCESO'
+       SET "estado" = 'EN_PROCESO', "reclamado_en" = NOW()
        WHERE "id" IN (
          SELECT "id"
          FROM "sistema"."outbox_events"
-         WHERE ("estado" IN ('PENDIENTE', 'FALLIDO') OR ("estado" = 'EN_PROCESO' AND "creado_en" < NOW() - INTERVAL '5 minutes'))
+         WHERE ("estado" IN ('PENDIENTE', 'FALLIDO') OR ("estado" = 'EN_PROCESO' AND "reclamado_en" < NOW() - INTERVAL '5 minutes'))
            AND "intentos" < 5
          ORDER BY "creado_en" ASC
          LIMIT $1
          FOR UPDATE SKIP LOCKED
        )
-       RETURNING "id", "event_name", "payload", "estado", "intentos", "ultimo_error", "creado_en", "procesado_en";`,
+       RETURNING "id", "event_name", "payload", "estado", "intentos", "ultimo_error", "reclamado_en", "creado_en", "procesado_en";`,
       limite
     )
     return rows.map((r) => this.mapearRaw(r))
@@ -66,16 +69,16 @@ export class PrismaOutboxRepository implements IOutboxRepository {
   async claimById(id: string): Promise<OutboxEvent | null> {
     const rows = await this.db.$queryRawUnsafe<any[]>(
       `UPDATE "sistema"."outbox_events"
-       SET "estado" = 'EN_PROCESO'
+       SET "estado" = 'EN_PROCESO', "reclamado_en" = NOW()
        WHERE "id" IN (
          SELECT "id"
          FROM "sistema"."outbox_events"
          WHERE "id" = $1
-           AND ("estado" IN ('PENDIENTE', 'FALLIDO') OR ("estado" = 'EN_PROCESO' AND "creado_en" < NOW() - INTERVAL '5 minutes'))
+           AND ("estado" IN ('PENDIENTE', 'FALLIDO') OR ("estado" = 'EN_PROCESO' AND "reclamado_en" < NOW() - INTERVAL '5 minutes'))
            AND "intentos" < 5
          FOR UPDATE SKIP LOCKED
        )
-       RETURNING "id", "event_name", "payload", "estado", "intentos", "ultimo_error", "creado_en", "procesado_en";`,
+       RETURNING "id", "event_name", "payload", "estado", "intentos", "ultimo_error", "reclamado_en", "creado_en", "procesado_en";`,
       id
     )
     if (rows.length === 0) return null
@@ -103,6 +106,7 @@ export class PrismaOutboxRepository implements IOutboxRepository {
     })
     const event = this.mapear(raw)
     if (event.intentos >= 5) {
+      // 1. Log estructurado crítico
       logger.error(
         {
           outboxId: event.id,
@@ -113,6 +117,38 @@ export class PrismaOutboxRepository implements IOutboxRepository {
         },
         '🚨 [Outbox] ALERTA CRÍTICA: Evento en outbox agotó el límite de reintentos (5/5) y ha quedado FALLIDO definitivamente'
       )
+
+      // 2. Notificación en canal real (Sentry)
+      if (env.SENTRY_DSN) {
+        Sentry.captureMessage(
+          `[Outbox Alert] Evento "${event.eventName}" agotó 5 reintentos y ha fallado definitivamente`,
+          {
+            level: 'fatal',
+            tags: {
+              outboxId: event.id,
+              eventName: event.eventName,
+            },
+            extra: {
+              intentos: event.intentos,
+              ultimoError: event.ultimoError,
+              payload: event.payload,
+            },
+          }
+        )
+      }
+
+      // 3. Notificación a webhook externo (Slack/Discord/PagerDuty) si está configurado
+      if (env.ALERT_WEBHOOK_URL) {
+        fetch(env.ALERT_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: `🚨 *[Nakama Outbox Alert]* Evento \`${event.eventName}\` (${event.id}) agotó 5 intentos y quedó FALLIDO definitivamente.\n*Error:* ${event.ultimoError}\n*Detalles:* \`\`\`json\n${JSON.stringify(event.payload, null, 2).slice(0, 500)}\n\`\`\``,
+          }),
+        }).catch((webhookErr) => {
+          logger.warn({ err: webhookErr }, '[Outbox] Error enviando notificación al webhook de alertas')
+        })
+      }
     }
     return event
   }
@@ -134,6 +170,7 @@ export class PrismaOutboxRepository implements IOutboxRepository {
       estado: raw.estado as OutboxEstado,
       intentos: raw.intentos,
       ultimoError: raw.ultimoError,
+      reclamadoEn: raw.reclamadoEn,
       creadoEn: raw.creadoEn,
       procesadoEn: raw.procesadoEn,
     }
@@ -147,6 +184,7 @@ export class PrismaOutboxRepository implements IOutboxRepository {
       estado: raw.estado as OutboxEstado,
       intentos: raw.intentos,
       ultimoError: raw.ultimo_error ?? raw.ultimoError,
+      reclamadoEn: raw.reclamado_en ? new Date(raw.reclamado_en) : raw.reclamadoEn,
       creadoEn: raw.creado_en ? new Date(raw.creado_en) : raw.creadoEn,
       procesadoEn: raw.procesado_en ? new Date(raw.procesado_en) : raw.procesadoEn,
     }
