@@ -2,11 +2,25 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ObtenerDetalleAnime } from '../application/usecases/anime/ObtenerDetalleAnime'
 
 describe('ObtenerDetalleAnime', () => {
-  let mockAnimeRepo: any
-  let mockAnimeService: any
-  let mockResenaRepo: any
-  let mockListaRepo: any
-  let mockCache: any
+  let mockAnimeRepo: {
+    findByExternalId: ReturnType<typeof vi.fn>
+    upsert: ReturnType<typeof vi.fn>
+  }
+  let mockAnimeService: {
+    obtenerDetalle: ReturnType<typeof vi.fn>
+    obtenerPopulares: ReturnType<typeof vi.fn>
+    buscar: ReturnType<typeof vi.fn>
+  }
+  let mockResenaRepo: {
+    findByAnime: ReturnType<typeof vi.fn>
+  }
+  let mockListaRepo: {
+    countByAnimeAndState: ReturnType<typeof vi.fn>
+  }
+  let mockCache: {
+    get: ReturnType<typeof vi.fn>
+    set: ReturnType<typeof vi.fn>
+  }
   let useCase: ObtenerDetalleAnime
 
   beforeEach(() => {
@@ -31,16 +45,16 @@ describe('ObtenerDetalleAnime', () => {
     }
 
     useCase = new ObtenerDetalleAnime(
-      mockAnimeRepo,
-      mockAnimeService,
-      mockResenaRepo,
-      mockListaRepo,
-      mockCache
+      mockAnimeRepo as never,
+      mockAnimeService as never,
+      mockResenaRepo as never,
+      mockListaRepo as never,
+      mockCache as never
     )
   })
 
   it('devuelve el anime desde la caché si está disponible', async () => {
-    const cachedData: any = { anime: { id: 'a1', titulo: 'Cached Anime' }, personajes: [] }
+    const cachedData = { anime: { id: 'a1', titulo: 'Cached Anime' }, personajes: [] }
     mockCache.get.mockResolvedValueOnce(cachedData)
 
     const result = await useCase.execute('ext-1')
@@ -57,7 +71,7 @@ describe('ObtenerDetalleAnime', () => {
 
   it('obtiene el detalle, hace upsert si no existe localmente, cuenta estados y guarda en caché', async () => {
     mockAnimeRepo.findByExternalId.mockResolvedValueOnce(null)
-    const datosAnime: any = {
+    const datosAnime = {
       id: 'local-1',
       externalId: 'ext-1',
       titulo: 'Naruto',
@@ -98,7 +112,7 @@ describe('ObtenerDetalleAnime', () => {
   })
 
   it('mantiene la sinopsis local válida si la sinopsis externa está corrupta o vacía', async () => {
-    const localAnime: any = {
+    const localAnime = {
       id: 'local-1',
       externalId: 'ext-1',
       titulo: 'Bleach',

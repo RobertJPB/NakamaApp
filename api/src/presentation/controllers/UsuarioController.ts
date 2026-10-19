@@ -90,7 +90,7 @@ export class UsuarioController {
   actividad = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const username = req.params.username
-      const { limit } = parsePagination(req.query as any, 20, 50)
+      const { limit } = parsePagination(req.query, 20, 50)
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
 
       const feed = await this.obtenerActividadUsuario.execute(username, req.userId, cursor, limit)

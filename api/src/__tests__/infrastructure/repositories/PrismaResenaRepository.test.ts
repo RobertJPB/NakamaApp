@@ -76,7 +76,7 @@ describe('PrismaResenaRepository', () => {
         fechaVisto: null,
         etiquetas: [],
         anime: { id: 'a1', titulo: 'Test Anime' },
-      } as any
+      } as never
       vi.mocked(prisma.resena.findUnique).mockResolvedValue(mockRaw)
 
       const result = await repository.findById('123')

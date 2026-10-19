@@ -3,7 +3,7 @@ import { Prisma, PrismaClient } from '@prisma/client'
 import { env } from '../../../config/env'
 
 // Singleton para evitar múltiples conexiones en desarrollo (hot reload)
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient }
+const globalForPrisma = globalThis as typeof globalThis & { prisma?: PrismaClient }
 
 export const prisma =
   globalForPrisma.prisma ??

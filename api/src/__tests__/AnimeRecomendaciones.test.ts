@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ObtenerRecomendaciones } from '../application/usecases/anime/ObtenerRecomendaciones'
 
 describe('ObtenerRecomendaciones', () => {
-  let mockResenaRepo: any
-  let mockAnimeService: any
+  let mockResenaRepo: { findByUsuario: ReturnType<typeof vi.fn> }
+  let mockAnimeService: { obtenerPopulares: ReturnType<typeof vi.fn> }
   let useCase: ObtenerRecomendaciones
 
   beforeEach(() => {
@@ -13,7 +13,7 @@ describe('ObtenerRecomendaciones', () => {
     mockAnimeService = {
       obtenerPopulares: vi.fn(),
     }
-    useCase = new ObtenerRecomendaciones(mockResenaRepo, mockAnimeService)
+    useCase = new ObtenerRecomendaciones(mockResenaRepo as never, mockAnimeService as never)
   })
 
   it('devuelve populares si el usuario no tiene reseñas con calificación >= 7', async () => {
@@ -41,7 +41,7 @@ describe('ObtenerRecomendaciones', () => {
 
     const result = await useCase.execute('u1')
     expect(result).toHaveLength(10)
-    expect(result.some((a: any) => a.id === 'seen-1')).toBe(false)
-    expect(result.some((a: any) => a.externalId === 'seen-2')).toBe(false)
+    expect(result.some((a: { id?: string }) => a.id === 'seen-1')).toBe(false)
+    expect(result.some((a: { externalId?: string }) => a.externalId === 'seen-2')).toBe(false)
   })
 })

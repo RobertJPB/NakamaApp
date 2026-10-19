@@ -92,7 +92,8 @@ export class CrearComentario {
     padreId?: string
   }) {
     const res = await this.feedRepo.crearComentario(dto)
-    const autorId = (res as any)?.autorObjetivoId
+    const resObj = res as Record<string, unknown> | null | undefined
+    const autorId = resObj?.autorObjetivoId as string | undefined
     if (autorId && autorId !== dto.usuarioId) {
       await this.eventBus.publish({
         eventName: 'comentario.creado',
@@ -104,7 +105,7 @@ export class CrearComentario {
         contenido: dto.contenido,
       })
     }
-    const { autorObjetivoId: _, ...comentario } = (res as any) || {}
+    const { autorObjetivoId: _, ...comentario } = resObj || {}
     return comentario
   }
 }

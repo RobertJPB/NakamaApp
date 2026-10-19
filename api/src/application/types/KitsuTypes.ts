@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export interface KitsuResource<TAttributes = any, TRelationships = any> {
   id: string
   type: string

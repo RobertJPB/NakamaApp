@@ -5,6 +5,8 @@ import {
   SeguidorRaw,
   UsuarioSugerido,
   UsuarioBloqueadoResumen,
+  ActividadPublicacionItem,
+  ActividadResenaItem,
 } from '../../domain/repositories/IUsuarioRepository'
 import { Usuario } from '../../domain/entities/Usuario'
 import { DomainError } from '../../domain/errors/DomainError'
@@ -138,14 +140,15 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
   }
 
   async findByIdRaw(id: string): Promise<UsuarioPerfilRaw | null> {
-    return prisma.usuario.findUnique({
+    const raw = await prisma.usuario.findUnique({
       where: { id },
       include: { logroDestacado: true },
-    }) as unknown as Promise<UsuarioPerfilRaw | null>
+    })
+    return raw as UsuarioPerfilRaw | null
   }
 
   async findPerfilPorUsername(username: string): Promise<UsuarioPerfilRaw | null> {
-    return prisma.usuario.findUnique({
+    const raw = await prisma.usuario.findUnique({
       where: { username },
       include: {
         logroDestacado: true,
@@ -158,7 +161,8 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
           },
         },
       },
-    }) as unknown as Promise<UsuarioPerfilRaw | null>
+    })
+    return raw as UsuarioPerfilRaw | null
   }
 
   async obtenerEstadoSeguimiento(
@@ -177,29 +181,31 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
   }
 
   async findSeguidores(id: string): Promise<SeguidorRaw[]> {
-    return prisma.seguidor.findMany({
+    const raw = await prisma.seguidor.findMany({
       where: { seguidoId: id },
       include: {
         seguidor: {
           select: { id: true, username: true, nombreDisplay: true, avatarUrl: true, bio: true },
         },
       },
-    }) as unknown as Promise<SeguidorRaw[]>
+    })
+    return raw as SeguidorRaw[]
   }
 
   async findSiguiendo(id: string): Promise<SeguidorRaw[]> {
-    return prisma.seguidor.findMany({
+    const raw = await prisma.seguidor.findMany({
       where: { seguidorId: id },
       include: {
         seguido: {
           select: { id: true, username: true, nombreDisplay: true, avatarUrl: true, bio: true },
         },
       },
-    }) as unknown as Promise<SeguidorRaw[]>
+    })
+    return raw as SeguidorRaw[]
   }
 
   async buscarUsuarios(q: string): Promise<Partial<Usuario>[]> {
-    return prisma.usuario.findMany({
+    const raw = await prisma.usuario.findMany({
       where: {
         OR: [
           { username: { contains: q, mode: 'insensitive' } },
@@ -216,7 +222,8 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
         _count: { select: { seguidores: true } },
       },
       orderBy: { creadoEn: 'desc' },
-    }) as unknown as Promise<Partial<Usuario>[]>
+    })
+    return raw as Partial<Usuario>[]
   }
 
   async findSeguidoIds(seguidorId: string): Promise<string[]> {
@@ -228,7 +235,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
   }
 
   async findSugeridos(excludedIds: string[], take: number): Promise<UsuarioSugerido[]> {
-    return prisma.usuario.findMany({
+    const raw = await prisma.usuario.findMany({
       where: { id: { notIn: excludedIds } },
       take,
       select: {
@@ -242,7 +249,8 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       orderBy: {
         creadoEn: 'desc',
       },
-    }) as unknown as Promise<UsuarioSugerido[]>
+    })
+    return raw as UsuarioSugerido[]
   }
 
   async findActividad(
@@ -250,7 +258,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     viewerId: string | undefined,
     cursor: string | null,
     limit: number
-  ): Promise<{ publicaciones: Record<string, unknown>[]; resenas: Record<string, unknown>[] }> {
+  ): Promise<{ publicaciones: ActividadPublicacionItem[]; resenas: ActividadResenaItem[] }> {
     const cursorWhere: Record<string, unknown> = {}
     if (cursor) {
       const fecha = new Date(cursor)
@@ -347,7 +355,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       },
     })
 
-    return { publicaciones, resenas }
+    return { publicaciones: publicaciones as never, resenas: resenas as never }
   }
 
   async upsertDispositivo(

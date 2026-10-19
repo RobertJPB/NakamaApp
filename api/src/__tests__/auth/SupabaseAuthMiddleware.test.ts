@@ -4,7 +4,7 @@ import {
   AuthInfraError,
   authMiddleware,
 } from '../../infrastructure/auth/SupabaseAuthMiddleware'
-import { Request, Response } from 'express'
+import { Request, Response, NextFunction } from 'express'
 
 describe('SupabaseAuthMiddleware - Error Mapping & Resiliencia', () => {
   describe('isAuthInfrastructureError', () => {
@@ -56,9 +56,9 @@ describe('SupabaseAuthMiddleware - Error Mapping & Resiliencia', () => {
   describe('authMiddleware HTTP 503 vs 401', () => {
     let mockReq: Partial<Request>
     let mockRes: Partial<Response>
-    let statusMock: any
-    let jsonMock: any
-    let nextMock: any
+    let statusMock: ReturnType<typeof vi.fn>
+    let jsonMock: ReturnType<typeof vi.fn>
+    let nextMock: ReturnType<typeof vi.fn>
 
     beforeEach(() => {
       jsonMock = vi.fn()
@@ -72,7 +72,7 @@ describe('SupabaseAuthMiddleware - Error Mapping & Resiliencia', () => {
 
     it('responde 401 si no se envía encabezado de autorización', async () => {
       mockReq = { headers: {} }
-      await authMiddleware(mockReq as any, mockRes as any, nextMock)
+      await authMiddleware(mockReq as Request, mockRes as Response, nextMock)
 
       expect(statusMock).toHaveBeenCalledWith(401)
       expect(jsonMock).toHaveBeenCalledWith({ error: 'Token requerido' })
@@ -83,7 +83,7 @@ describe('SupabaseAuthMiddleware - Error Mapping & Resiliencia', () => {
       mockReq = { headers: { authorization: 'Bearer token-invalido-o-caido' } }
 
       // Simular middleware cuando verifyToken lanza AuthInfraError
-      const middlewareWithInfraError = async (req: any, res: any, next: any) => {
+      const middlewareWithInfraError = async (_req: Request, res: Response, _next: NextFunction) => {
         try {
           throw new AuthInfraError('Fallo temporal de base de datos en pooler', new Error('P2024'))
         } catch (err) {
@@ -93,11 +93,11 @@ describe('SupabaseAuthMiddleware - Error Mapping & Resiliencia', () => {
                 'Servicio de autenticación no disponible temporalmente. Intente nuevamente en unos instantes.',
             })
           }
-          next(err)
+          _next(err as Error)
         }
       }
 
-      await middlewareWithInfraError(mockReq, mockRes, nextMock)
+      await middlewareWithInfraError(mockReq as Request, mockRes as Response, nextMock)
 
       expect(statusMock).toHaveBeenCalledWith(503)
       expect(jsonMock).toHaveBeenCalledWith(

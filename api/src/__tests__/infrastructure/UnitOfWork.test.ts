@@ -24,11 +24,11 @@ describe('PrismaUnitOfWork', () => {
 
   it('ejecuta la función dentro de una transacción Prisma cuando no hay una activa', async () => {
     const mockTx = { usuario: {}, suscripcion: {} }
-    vi.mocked(prisma.$transaction as any).mockImplementation(async (callback: any) => {
-      return prismaTxStorage.run(mockTx as any, () => callback(mockTx))
+    vi.mocked(prisma.$transaction as (callback: (tx: unknown) => Promise<unknown>) => Promise<unknown>).mockImplementation(async (callback) => {
+      return prismaTxStorage.run(mockTx as never, () => callback(mockTx))
     })
 
-    let capturedStore: any = null
+    let capturedStore: unknown = null
     const result = await uow.runInTransaction(async () => {
       capturedStore = prismaTxStorage.getStore()
       return 'ok-transaction'
@@ -42,7 +42,7 @@ describe('PrismaUnitOfWork', () => {
   it('reutiliza la transacción activa si ya se encuentra dentro de una', async () => {
     const existingTx = { existing: true }
 
-    await prismaTxStorage.run(existingTx as any, async () => {
+    await prismaTxStorage.run(existingTx as never, async () => {
       const result = await uow.runInTransaction(async () => {
         expect(prisma.$transaction).not.toHaveBeenCalled()
         return 'nested-ok'

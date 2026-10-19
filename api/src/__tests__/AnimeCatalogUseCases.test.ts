@@ -6,9 +6,17 @@ import {
 } from '../application/usecases/anime/AnimeCatalogUseCases'
 
 describe('AnimeCatalogUseCases', () => {
-  let animeServiceMock: any
-  let animeRepoMock: any
-  let animeCacheMock: any
+  let animeServiceMock: {
+    obtenerPopulares: ReturnType<typeof vi.fn>
+    obtenerEnEmision: ReturnType<typeof vi.fn>
+  }
+  let animeRepoMock: {
+    enriquecerConCalificaciones: ReturnType<typeof vi.fn>
+    limpiarSinopsisTodas: ReturnType<typeof vi.fn>
+  }
+  let animeCacheMock: {
+    delete: ReturnType<typeof vi.fn>
+  }
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -27,7 +35,7 @@ describe('AnimeCatalogUseCases', () => {
 
   describe('ObtenerAnimesPopulares', () => {
     it('obtiene populares con objeto de opciones y enriquece calificaciones', async () => {
-      const useCase = new ObtenerAnimesPopulares(animeServiceMock, animeRepoMock)
+      const useCase = new ObtenerAnimesPopulares(animeServiceMock as never, animeRepoMock as never)
       const mockResult = [{ externalId: '10', titulo: 'Naruto' }]
       animeServiceMock.obtenerPopulares.mockResolvedValueOnce(mockResult)
 
@@ -52,7 +60,7 @@ describe('AnimeCatalogUseCases', () => {
     })
 
     it('obtiene populares pasando número de página directamente', async () => {
-      const useCase = new ObtenerAnimesPopulares(animeServiceMock, animeRepoMock)
+      const useCase = new ObtenerAnimesPopulares(animeServiceMock as never, animeRepoMock as never)
       animeServiceMock.obtenerPopulares.mockResolvedValueOnce([])
 
       const res = await useCase.execute(3, 15)
@@ -73,7 +81,7 @@ describe('AnimeCatalogUseCases', () => {
 
   describe('ObtenerAnimesEnEmision', () => {
     it('obtiene animes en emisión y enriquece calificaciones', async () => {
-      const useCase = new ObtenerAnimesEnEmision(animeServiceMock, animeRepoMock)
+      const useCase = new ObtenerAnimesEnEmision(animeServiceMock as never, animeRepoMock as never)
       const mockResult = [{ externalId: '20', titulo: 'One Piece' }]
       animeServiceMock.obtenerEnEmision.mockResolvedValueOnce(mockResult)
 
@@ -87,7 +95,7 @@ describe('AnimeCatalogUseCases', () => {
 
   describe('LimpiarSinopsisAnimes', () => {
     it('limpia sinopsis en repo e invalida caché', async () => {
-      const useCase = new LimpiarSinopsisAnimes(animeRepoMock, animeCacheMock)
+      const useCase = new LimpiarSinopsisAnimes(animeRepoMock as never, animeCacheMock as never)
       animeRepoMock.limpiarSinopsisTodas.mockResolvedValueOnce(['10', '20'])
 
       const res = await useCase.execute()

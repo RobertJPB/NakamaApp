@@ -47,7 +47,7 @@ export const validateQuery = (schema: ZodSchema) => {
         detalles: result.error.flatten().fieldErrors,
       })
     }
-    req.query = result.data as unknown as Request['query']
+    req.query = result.data as Request['query']
     next()
   }
 }

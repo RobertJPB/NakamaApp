@@ -56,7 +56,7 @@ export class AnimeController {
 
   populares = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { page, limit } = parsePagination(req.query as any, 22, 50)
+      const { page, limit } = parsePagination(req.query, 22, 50)
       const { genero, anio, tipo, demografia, temporada } = req.query
       const resultado = await this.obtenerAnimesPopulares.execute({
         page,
@@ -76,7 +76,7 @@ export class AnimeController {
 
   emision = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { page, limit } = parsePagination(req.query as any, 22, 50)
+      const { page, limit } = parsePagination(req.query, 22, 50)
       const resultado = await this.obtenerAnimesEnEmision.execute({
         page,
         perPage: limit,
@@ -140,7 +140,7 @@ export class AnimeController {
         return r
       })
 
-      const json = (await resp.json()) as { data?: any[] }
+      const json = (await resp.json()) as { data?: unknown[] }
       if (json && json.data) {
         await this.animeCache.set('upcoming', json)
       }
@@ -165,7 +165,7 @@ export class AnimeController {
         return r
       })
 
-      const json = (await resp.json()) as { data?: any[] }
+      const json = (await resp.json()) as { data?: unknown[] }
       if (json && json.data) {
         await this.animeCache.set('schedules', json)
       }

@@ -3,11 +3,12 @@ import { StripeService, STRIPE_WEBHOOK_EVENT } from '../infrastructure/services/
 import type { StripeWebhookJob } from '../infrastructure/services/StripeService'
 import { env } from '../config/env'
 
+const mockConstructEvent = vi.fn()
 vi.mock('stripe', () => {
   return {
     default: vi.fn().mockImplementation(() => ({
       webhooks: {
-        constructEvent: vi.fn(),
+        constructEvent: mockConstructEvent,
       },
     })),
   }
@@ -20,17 +21,31 @@ function job(id: string, type: string, object: Record<string, unknown>): StripeW
     stripeEventId: id,
     stripeEventType: type,
     data: object,
-  } as unknown as StripeWebhookJob
+  }
 }
 
 describe('StripeService Webhook', () => {
   let stripeService: StripeService
-  let usuarioRepoMock: any
-  let suscripcionRepoMock: any
-  let webhookRepoMock: any
-  let unitOfWorkMock: any
-  let eventBusMock: any
-  let constructEventMock: any
+  let usuarioRepoMock: { findById: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> }
+  let suscripcionRepoMock: {
+    findByUsuarioId: ReturnType<typeof vi.fn>
+    findByExternalCustomerId: ReturnType<typeof vi.fn>
+    upsert: ReturnType<typeof vi.fn>
+    update: ReturnType<typeof vi.fn>
+  }
+  let webhookRepoMock: {
+    findById: ReturnType<typeof vi.fn>
+    create: ReturnType<typeof vi.fn>
+    delete: ReturnType<typeof vi.fn>
+  }
+  let unitOfWorkMock: { runInTransaction: ReturnType<typeof vi.fn> }
+  let eventBusMock: {
+    publish: ReturnType<typeof vi.fn>
+    subscribe: ReturnType<typeof vi.fn>
+    enqueue: ReturnType<typeof vi.fn>
+    dispatchDeferred: ReturnType<typeof vi.fn>
+  }
+  let constructEventMock: ReturnType<typeof vi.fn>
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -50,7 +65,7 @@ describe('StripeService Webhook', () => {
       delete: vi.fn(),
     }
     unitOfWorkMock = {
-      runInTransaction: vi.fn().mockImplementation(async (work: () => Promise<any>) => work()),
+      runInTransaction: vi.fn().mockImplementation(async <T>(work: () => Promise<T>) => work()),
     }
     eventBusMock = {
       publish: vi.fn(),
@@ -60,15 +75,14 @@ describe('StripeService Webhook', () => {
     }
 
     stripeService = new StripeService(
-      usuarioRepoMock,
-      suscripcionRepoMock,
-      webhookRepoMock,
-      unitOfWorkMock,
-      eventBusMock
+      usuarioRepoMock as never,
+      suscripcionRepoMock as never,
+      webhookRepoMock as never,
+      unitOfWorkMock as never,
+      eventBusMock as never
     )
 
-    const stripeInstance = (stripeService as any).stripe
-    constructEventMock = stripeInstance.webhooks.constructEvent
+    constructEventMock = mockConstructEvent
   })
 
   describe('ingesta (procesarWebhook)', () => {
@@ -266,6 +280,42 @@ describe('StripeService Webhook', () => {
           update: expect.objectContaining({ estado: 'activa', externalSubscriptionId: 'sub_999' }),
         })
       )
+    })
+
+    it('customer.subscription.updated con status past_due actualiza a impaga y mantiene esPremium en gracia', async () => {
+      suscripcionRepoMock.findByExternalCustomerId.mockResolvedValueOnce({
+        id: 'sub_1',
+        usuarioId: 'u_1',
+      })
+
+      await stripeService.aplicarEventoStripe(
+        job('evt_past_due', 'customer.subscription.updated', {
+          customer: 'cus_123',
+          status: 'past_due',
+        })
+      )
+
+      expect(usuarioRepoMock.update).toHaveBeenCalledWith('u_1', { esPremium: true })
+      expect(suscripcionRepoMock.update).toHaveBeenCalledWith('sub_1', { estado: 'impaga' })
+    })
+
+    it('checkout.session.completed es no-op si la suscripción ya está activa con el mismo subscriptionId', async () => {
+      usuarioRepoMock.findById.mockResolvedValueOnce({ id: 'u_1', esPremium: true })
+      suscripcionRepoMock.findByUsuarioId.mockResolvedValueOnce({
+        estado: 'activa',
+        externalSubscriptionId: 'sub_active_123',
+      })
+
+      await stripeService.aplicarEventoStripe(
+        job('evt_active_noop', 'checkout.session.completed', {
+          client_reference_id: 'u_1',
+          customer: 'cus_active_123',
+          subscription: 'sub_active_123',
+        })
+      )
+
+      expect(usuarioRepoMock.update).not.toHaveBeenCalled()
+      expect(suscripcionRepoMock.upsert).not.toHaveBeenCalled()
     })
   })
 })

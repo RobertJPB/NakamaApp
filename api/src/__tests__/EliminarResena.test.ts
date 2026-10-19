@@ -64,4 +64,45 @@ describe('EliminarResena', () => {
     await expect(uc.execute({ resenaId: 'r1', usuarioId: 'u1' })).rejects.toThrow()
     expect(del).not.toHaveBeenCalled()
   })
+
+  it('procesa correctamente fechas en formato string', async () => {
+    const resenaConFechasString = {
+      ...RESENA_MOCK,
+      fechaVisto: '2025-01-01T00:00:00.000Z',
+      creadoEn: '2025-01-01T00:00:00.000Z',
+      editadoEn: '2025-01-02T00:00:00.000Z',
+    }
+    const del = vi.fn().mockResolvedValue(undefined)
+    const repo = makeRepo({ findById: vi.fn().mockResolvedValue(resenaConFechasString), delete: del })
+    const uc = new EliminarResena(repo)
+
+    await uc.execute({ resenaId: 'r1', usuarioId: 'u1' })
+    expect(del).toHaveBeenCalledWith('r1', 'u1')
+  })
+
+  it('invalida la caché del anime si se provee repo y caché', async () => {
+    const repo = makeRepo()
+    const animeRepo = {
+      findById: vi.fn().mockResolvedValue({ id: 'a1', externalId: 'ext-elim' }),
+      buscarPorIdOExternalId: vi.fn(),
+      buscarPorTitulo: vi.fn(),
+      findPopulares: vi.fn(),
+      findTopValorados: vi.fn(),
+      upsert: vi.fn(),
+      upsertBatch: vi.fn(),
+      count: vi.fn(),
+    }
+    const animeCache = {
+      get: vi.fn(),
+      set: vi.fn(),
+      delete: vi.fn(),
+      clear: vi.fn(),
+    }
+    const uc = new EliminarResena(repo, animeRepo as never, animeCache as never)
+
+    await uc.execute({ resenaId: 'r1', usuarioId: 'u1' })
+
+    expect(animeRepo.findById).toHaveBeenCalledWith('a1')
+    expect(animeCache.delete).toHaveBeenCalledWith('detalle_exec_ext-elim')
+  })
 })

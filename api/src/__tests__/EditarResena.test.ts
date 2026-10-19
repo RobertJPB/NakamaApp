@@ -96,4 +96,44 @@ describe('EditarResena', () => {
     expect(llamada.calificacion).toBe(RESENA_MOCK.calificacion) // sin cambio
     expect(llamada.contenido).toBe(RESENA_MOCK.contenido) // sin cambio
   })
+
+  it('procesa correctamente fechas en formato string', async () => {
+    const resenaConFechasString = {
+      ...RESENA_MOCK,
+      fechaVisto: '2025-01-01T00:00:00.000Z',
+      creadoEn: '2025-01-01T00:00:00.000Z',
+      editadoEn: '2025-01-02T00:00:00.000Z',
+    }
+    const repo = makeRepo({ findById: vi.fn().mockResolvedValue(resenaConFechasString) })
+    const uc = new EditarResena(repo)
+
+    const result = await uc.execute({ resenaId: 'r1', usuarioId: 'u1', calificacion: 10 })
+    expect(result).toBeDefined()
+  })
+
+  it('invalida la caché del anime si se provee repo y caché', async () => {
+    const repo = makeRepo()
+    const animeRepo = {
+      findById: vi.fn().mockResolvedValue({ id: 'a1', externalId: 'ext-999' }),
+      buscarPorIdOExternalId: vi.fn(),
+      buscarPorTitulo: vi.fn(),
+      findPopulares: vi.fn(),
+      findTopValorados: vi.fn(),
+      upsert: vi.fn(),
+      upsertBatch: vi.fn(),
+      count: vi.fn(),
+    }
+    const animeCache = {
+      get: vi.fn(),
+      set: vi.fn(),
+      delete: vi.fn(),
+      clear: vi.fn(),
+    }
+    const uc = new EditarResena(repo, animeRepo as never, animeCache as never)
+
+    await uc.execute({ resenaId: 'r1', usuarioId: 'u1', calificacion: 8 })
+
+    expect(animeRepo.findById).toHaveBeenCalledWith('a1')
+    expect(animeCache.delete).toHaveBeenCalledWith('detalle_exec_ext-999')
+  })
 })

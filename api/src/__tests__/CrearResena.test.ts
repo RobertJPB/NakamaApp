@@ -101,7 +101,7 @@ describe('CrearResena', () => {
     const mockDetalle = {
       execute: vi.fn().mockRejectedValue(new Error('Kitsu network error')),
     }
-    const uc = new CrearResena(repo, makeEventBus(), animeRepo as any, mockDetalle as any)
+    const uc = new CrearResena(repo, makeEventBus(), animeRepo as never, mockDetalle as never)
 
     await expect(uc.execute({ ...baseInput, animeId: '12345' })).rejects.toMatchObject({
       statusCode: 404,

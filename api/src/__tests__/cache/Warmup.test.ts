@@ -9,13 +9,13 @@ describe('Warmup - Plan de Calentamiento de Caché en Frío', () => {
   })
 
   it('ejecuta el precalentamiento llamando a ranking, populares y reseñas recientes', async () => {
-    const spyRanking = vi.spyOn(container.obtenerRanking, 'execute').mockResolvedValue([] as any)
+    const spyRanking = vi.spyOn(container.obtenerRanking, 'execute').mockResolvedValue([] as never)
     const spyPopulares = vi
       .spyOn(container.obtenerAnimesPopulares, 'execute')
-      .mockResolvedValue([] as any)
+      .mockResolvedValue([] as never)
     const spyRecientes = vi
       .spyOn(container.obtenerResenasRecientes, 'execute')
-      .mockResolvedValue([] as any)
+      .mockResolvedValue([] as never)
 
     await calentarCaches()
 
@@ -28,8 +28,8 @@ describe('Warmup - Plan de Calentamiento de Caché en Frío', () => {
     vi.spyOn(container.obtenerRanking, 'execute').mockRejectedValue(
       new Error('Fallo simulado ranking')
     )
-    vi.spyOn(container.obtenerAnimesPopulares, 'execute').mockResolvedValue([] as any)
-    vi.spyOn(container.obtenerResenasRecientes, 'execute').mockResolvedValue([] as any)
+    vi.spyOn(container.obtenerAnimesPopulares, 'execute').mockResolvedValue([] as never)
+    vi.spyOn(container.obtenerResenasRecientes, 'execute').mockResolvedValue([] as never)
 
     // No debe lanzar excepción
     await expect(calentarCaches()).resolves.toBeUndefined()
@@ -38,14 +38,14 @@ describe('Warmup - Plan de Calentamiento de Caché en Frío', () => {
   it('omite el calentamiento si DISABLE_CACHE está activo', async () => {
     const originalDisableCache = env.DISABLE_CACHE
     try {
-      ;(env as any).DISABLE_CACHE = true
+      Object.assign(env, { DISABLE_CACHE: true })
 
       const spyRanking = vi.spyOn(container.obtenerRanking, 'execute')
       await calentarCaches()
 
       expect(spyRanking).not.toHaveBeenCalled()
     } finally {
-      ;(env as any).DISABLE_CACHE = originalDisableCache
+      Object.assign(env, { DISABLE_CACHE: originalDisableCache })
     }
   })
 })

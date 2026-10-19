@@ -100,7 +100,7 @@ function fetchSingleRequest(
     const client = urlValida.protocol === 'https:' ? https : http
 
     // Validar IP resuelta en DNS ANTES de iniciar la conexión TCP (previene GET ciegos a IPs privadas)
-    const customLookup = ((
+    const customLookup: http.RequestOptions['lookup'] = (
       hostname: string,
       options: unknown,
       callback: (
@@ -109,8 +109,8 @@ function fetchSingleRequest(
         family?: number
       ) => void
     ) => {
-      dns.lookup(hostname, options as any, (err, address, family) => {
-        if (err) return callback(err, address as any, family)
+      dns.lookup(hostname, options as dns.LookupOptions, (err, address, family) => {
+        if (err) return callback(err, address, family)
 
         if (Array.isArray(address)) {
           if (address.some((item) => esIpPrivada(item.address))) {
@@ -118,7 +118,7 @@ function fetchSingleRequest(
               Object.assign(new Error('La dirección IP resuelta es privada'), {
                 code: 'EADDRNOTAVAIL',
               }),
-              address as any,
+              address,
               family
             )
           }
@@ -128,15 +128,15 @@ function fetchSingleRequest(
               Object.assign(new Error('La dirección IP resuelta es privada'), {
                 code: 'EADDRNOTAVAIL',
               }),
-              address as any,
+              address,
               family
             )
           }
         }
 
-        callback(null, address as any, family)
+        callback(null, address, family)
       })
-    }) as unknown as typeof dns.lookup
+    }
 
     const req = client.get(
       urlValida.toString(),

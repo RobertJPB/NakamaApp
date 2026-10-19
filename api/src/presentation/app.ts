@@ -153,7 +153,9 @@ app.post(
   ) {
     next()
   },
-  pagosCtrl.webhook as unknown as express.RequestHandler
+  (req, res, next) => {
+    void pagosCtrl.webhook(req, res, next)
+  }
 )
 
 app.use(express.json({ limit: '1mb' }))

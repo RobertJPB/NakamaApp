@@ -3,25 +3,25 @@ export interface Usuario {
   email: string
   username: string
   nombreDisplay: string
-  avatarUrl?: string
-  bannerUrl?: string
-  marcoUrl?: string
-  bio?: string
-  sitioWeb?: string
+  avatarUrl?: string | null
+  bannerUrl?: string | null
+  marcoUrl?: string | null
+  bio?: string | null
+  sitioWeb?: string | null
   perfilPrivado: boolean
   resenasPublicas: boolean
   listasPublicas: boolean
   creadoEn: Date
   actualizadoEn: Date
   ultimoAcceso?: Date
-  logroDestacadoId?: string
+  logroDestacadoId?: string | null
   logroDestacado?: {
     id: string
     nombre: string
     descripcion: string
     icono: string
     rareza: 'COMUN' | 'RARO' | 'EPICO' | 'LEGENDARIO'
-  }
+  } | null
   role: 'USER' | 'MOD' | 'ADMIN'
   esPremium: boolean
   plusExpiresAt?: Date
@@ -29,35 +29,35 @@ export interface Usuario {
     color?: string
     gradient?: string
     animation?: string
-  }
-    }
+  } | null
+}
 
 export interface UsuarioPerfil {
   id:            string
   username:      string
   nombreDisplay: string
-  avatarUrl?:    string
-  bannerUrl?:    string
-  bio?:          string
-  sitioWeb?:     string
+  avatarUrl?:    string | null
+  bannerUrl?:    string | null
+  bio?:          string | null
+  sitioWeb?:     string | null
   creadoEn:      string
   totalSeguidores: number
   totalSiguiendo:  number
   totalAnimesLista: number
   totalResenas:    number
-  marcoUrl?: string
+  marcoUrl?: string | null
   logroDestacado?: {
     id: string
     nombre: string
     icono: string
-  }
+  } | null
   role?: 'USER' | 'MOD' | 'ADMIN'
   esPremium?: boolean
   nameStyleConfig?: {
     color?: string
     gradient?: string
     animation?: string
-  }
+  } | null
   // Privacy settings (populated when user views their own profile/settings)
   perfilPrivado?:   boolean
   resenasPublicas?: boolean

@@ -4,8 +4,14 @@ import { ListarReportes } from '../application/usecases/reporte/ListarReportes'
 import { ResolverReporte } from '../application/usecases/reporte/ResolverReporte'
 
 describe('ToggleLikeResena', () => {
-  let mockResenaRepo: any
-  let mockEventBus: any
+  let mockResenaRepo: {
+    findById: ReturnType<typeof vi.fn>
+    toggleLike: ReturnType<typeof vi.fn>
+  }
+  let mockEventBus: {
+    publish: ReturnType<typeof vi.fn>
+    subscribe: ReturnType<typeof vi.fn>
+  }
   let useCase: ToggleLikeResena
 
   beforeEach(() => {
@@ -17,7 +23,7 @@ describe('ToggleLikeResena', () => {
       publish: vi.fn().mockResolvedValue(undefined),
       subscribe: vi.fn(),
     }
-    useCase = new ToggleLikeResena(mockResenaRepo, mockEventBus)
+    useCase = new ToggleLikeResena(mockResenaRepo as never, mockEventBus as never)
   })
 
   it('lanza DomainError 404 si la reseña no existe', async () => {
@@ -53,8 +59,12 @@ describe('ToggleLikeResena', () => {
 })
 
 describe('ListarReportes', () => {
-  let mockReporteRepo: any
-  let mockUsuarioRepo: any
+  let mockReporteRepo: {
+    findAll: ReturnType<typeof vi.fn>
+  }
+  let mockUsuarioRepo: {
+    findById: ReturnType<typeof vi.fn>
+  }
 
   beforeEach(() => {
     mockReporteRepo = {
@@ -67,7 +77,7 @@ describe('ListarReportes', () => {
 
   it('rechaza con 403 si adminId no tiene rol ADMIN o MOD', async () => {
     mockUsuarioRepo.findById.mockResolvedValueOnce({ id: 'u1', role: 'USER' })
-    const useCase = new ListarReportes(mockReporteRepo, mockUsuarioRepo)
+    const useCase = new ListarReportes(mockReporteRepo as never, mockUsuarioRepo as never)
 
     await expect(useCase.execute({ adminId: 'u1' })).rejects.toMatchObject({ statusCode: 403 })
   })
@@ -75,7 +85,7 @@ describe('ListarReportes', () => {
   it('devuelve reportes filtrados por estado para administradores', async () => {
     mockUsuarioRepo.findById.mockResolvedValueOnce({ id: 'admin-1', role: 'ADMIN' })
     mockReporteRepo.findAll.mockResolvedValueOnce([{ id: 'rep-1', estado: 'PENDIENTE' }])
-    const useCase = new ListarReportes(mockReporteRepo, mockUsuarioRepo)
+    const useCase = new ListarReportes(mockReporteRepo as never, mockUsuarioRepo as never)
 
     const result = await useCase.execute({ adminId: 'admin-1', estado: 'PENDIENTE' })
     expect(result).toHaveLength(1)
@@ -84,8 +94,13 @@ describe('ListarReportes', () => {
 })
 
 describe('ResolverReporte', () => {
-  let mockReporteRepo: any
-  let mockUsuarioRepo: any
+  let mockReporteRepo: {
+    findById: ReturnType<typeof vi.fn>
+    update: ReturnType<typeof vi.fn>
+  }
+  let mockUsuarioRepo: {
+    findById: ReturnType<typeof vi.fn>
+  }
   let useCase: ResolverReporte
 
   beforeEach(() => {
@@ -96,7 +111,7 @@ describe('ResolverReporte', () => {
     mockUsuarioRepo = {
       findById: vi.fn(),
     }
-    useCase = new ResolverReporte(mockReporteRepo, mockUsuarioRepo)
+    useCase = new ResolverReporte(mockReporteRepo as never, mockUsuarioRepo as never)
   })
 
   it('rechaza con 403 si el usuario no es admin/mod', async () => {

@@ -173,9 +173,7 @@ export function isAuthInfrastructureError(error: unknown): boolean {
   }
 
   // 4. Helper oficial de Supabase Auth si existe en el runtime
-  const authHelper = supabase.auth as unknown as {
-    isAuthRetryableFetchError?: (err: unknown) => boolean
-  }
+  const authHelper = supabase.auth as { isAuthRetryableFetchError?: (err: unknown) => boolean }
   if (typeof authHelper.isAuthRetryableFetchError === 'function') {
     return authHelper.isAuthRetryableFetchError(error)
   }

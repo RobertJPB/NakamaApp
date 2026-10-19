@@ -5,9 +5,14 @@ export type UsuarioPerfilRaw = Usuario & {
   _count?: { seguidores: number; siguiendo: number; lista: number; resenas: number }
 }
 
+export type SeguidorResumen = Pick<
+  Usuario,
+  'id' | 'username' | 'nombreDisplay' | 'avatarUrl' | 'bio'
+>
+
 export type SeguidorRaw = {
-  seguidor?: Usuario
-  seguido?: Usuario
+  seguidor?: SeguidorResumen
+  seguido?: SeguidorResumen
 }
 
 export type UsuarioSugerido = Pick<
@@ -19,6 +24,66 @@ export type UsuarioBloqueadoResumen = Pick<
   Usuario,
   'id' | 'username' | 'nombreDisplay' | 'avatarUrl'
 >
+
+export type ActividadResenaItem = {
+  id: string
+  usuarioId: string
+  usuario: {
+    id: string
+    username: string
+    nombreDisplay: string
+    avatarUrl?: string | null
+    marcoUrl?: string | null
+  }
+  anime: { titulo: string; externalId: string; imagenUrl?: string | null }
+  calificacion: number
+  contenido?: string | null
+  etiquetas?: string[]
+  fechaVisto?: string | Date | null
+  creadoEn: string | Date
+  totalLikes: number
+  totalComentarios: number
+  reacciones?: { id: string }[]
+  comentarios?: unknown[]
+}
+
+export type ActividadPublicacionItem = {
+  id: string
+  tipo: string
+  usuarioId: string
+  usuario: {
+    id: string
+    username: string
+    nombreDisplay: string
+    avatarUrl?: string | null
+    marcoUrl?: string | null
+  }
+  comunidadId?: string | null
+  comunidad?: { id?: string; nombre: string; imagenUrl?: string | null } | null
+  titulo?: string | null
+  contenido?: string | null
+  imagenUrl?: string | null
+  seccion?: string | null
+  resena?: {
+    id: string
+    calificacion: number
+    anime: { id?: string; titulo: string; externalId: string; imagenUrl?: string | null }
+  } | null
+  resenaPersonaje?: {
+    id: string
+    personaje: { nombre?: string; imagenUrl?: string | null }
+    anime: { titulo: string; externalId: string }
+    calificacion: number
+    contenido?: string | null
+    contieneSpoiler?: boolean
+  } | null
+  opciones?: { id: string; texto: string; votos: number; votosUsuarios?: { usuarioId: string }[] }[]
+  creadoEn: string | Date
+  totalLikes: number
+  totalComentarios: number
+  reacciones?: { id: string }[]
+  comentarios?: unknown[]
+}
 
 // ─── Interfaces Segregadas (ISP) ──────────────────────────────────────────
 
@@ -54,7 +119,7 @@ export interface IUsuarioPerfilRepository {
     viewerId: string | undefined,
     cursor: string | null,
     limit: number
-  ): Promise<{ publicaciones: Record<string, unknown>[]; resenas: Record<string, unknown>[] }>
+  ): Promise<{ publicaciones: ActividadPublicacionItem[]; resenas: ActividadResenaItem[] }>
 }
 
 export interface IUsuarioBloqueosRepository {

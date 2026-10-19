@@ -290,12 +290,11 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    const enriquecidas = resenas.map(
-      (r) =>
-        ({
-          ...r,
-          hasLiked: r.reacciones.length > 0,
-        }) as unknown as ResenaFeedDTO
+    const enriquecidas = resenas.map((r) =>
+      ResenaMapper.toDTO({
+        ...r,
+        hasLiked: r.reacciones.length > 0,
+      })
     )
     return { animeId, page, limit, resenas: enriquecidas }
   }
@@ -340,12 +339,11 @@ export class PrismaResenaRepository implements IResenaRepository {
         },
       },
     })
-    const enriquecidas = resenas.map(
-      (r) =>
-        ({
-          ...r,
-          hasLiked: r.reacciones.length > 0,
-        }) as unknown as ResenaFeedDTO
+    const enriquecidas = resenas.map((r) =>
+      ResenaMapper.toDTO({
+        ...r,
+        hasLiked: r.reacciones.length > 0,
+      })
     )
     return { usuarioId, resenas: enriquecidas }
   }

@@ -5,7 +5,10 @@ import {
 } from '../application/usecases/noticias/NoticiasUseCases'
 
 describe('NoticiasUseCases', () => {
-  let mockNoticiaRepo: any
+  let mockNoticiaRepo: {
+    getRecientes: ReturnType<typeof vi.fn>
+    getPopulares: ReturnType<typeof vi.fn>
+  }
 
   beforeEach(() => {
     mockNoticiaRepo = {
@@ -16,7 +19,7 @@ describe('NoticiasUseCases', () => {
 
   it('ObtenerNoticiasRecientes llama al repositorio con el límite dado o por defecto', async () => {
     mockNoticiaRepo.getRecientes.mockResolvedValueOnce([{ id: 'n1', titulo: 'Noticia 1' }])
-    const useCase = new ObtenerNoticiasRecientes(mockNoticiaRepo)
+    const useCase = new ObtenerNoticiasRecientes(mockNoticiaRepo as never)
 
     const result = await useCase.execute(5)
     expect(result).toHaveLength(1)
@@ -25,7 +28,7 @@ describe('NoticiasUseCases', () => {
 
   it('ObtenerNoticiasPopulares devuelve noticias del repo si existen', async () => {
     mockNoticiaRepo.getPopulares.mockResolvedValueOnce([{ id: 'pop-custom', titulo: 'Custom' }])
-    const useCase = new ObtenerNoticiasPopulares(mockNoticiaRepo)
+    const useCase = new ObtenerNoticiasPopulares(mockNoticiaRepo as never)
 
     const result = await useCase.execute()
     expect(result).toHaveLength(1)
@@ -34,7 +37,7 @@ describe('NoticiasUseCases', () => {
 
   it('ObtenerNoticiasPopulares devuelve fallback por defecto si el repo está vacío', async () => {
     mockNoticiaRepo.getPopulares.mockResolvedValueOnce([])
-    const useCase = new ObtenerNoticiasPopulares(mockNoticiaRepo)
+    const useCase = new ObtenerNoticiasPopulares(mockNoticiaRepo as never)
 
     const result = await useCase.execute()
     expect(result.length).toBeGreaterThanOrEqual(3)

@@ -14,7 +14,7 @@ export const STRIPE_WEBHOOK_EVENT = 'stripe.webhook'
 export interface StripeWebhookJob extends IDomainEvent {
   stripeEventId: string
   stripeEventType: string
-  data: Record<string, unknown>
+  data: Stripe.Event.Data.Object | Record<string, unknown>
 }
 
 export class StripeService implements IStripeService {
@@ -107,7 +107,7 @@ export class StripeService implements IStripeService {
       occurredOn: new Date(),
       stripeEventId: event.id,
       stripeEventType: event.type,
-      data: event.data.object as unknown as Record<string, unknown>,
+      data: event.data.object,
     }
 
     let outboxId: string
@@ -135,7 +135,7 @@ export class StripeService implements IStripeService {
 
     await this.unitOfWork.runInTransaction(async () => {
       if (type === 'checkout.session.completed') {
-        const session = data as unknown as Stripe.Checkout.Session
+        const session = data as Stripe.Checkout.Session
         const usuarioId = session.client_reference_id
         const customerId = session.customer as string
         const subscriptionId = session.subscription as string
@@ -173,7 +173,7 @@ export class StripeService implements IStripeService {
           }
         }
       } else if (type === 'customer.subscription.deleted') {
-        const subscription = data as unknown as Stripe.Subscription
+        const subscription = data as Stripe.Subscription
         const customerId = subscription.customer as string
 
         if (customerId) {
@@ -190,7 +190,7 @@ export class StripeService implements IStripeService {
           }
         }
       } else if (type === 'customer.subscription.updated') {
-        const subscription = data as unknown as Stripe.Subscription
+        const subscription = data as Stripe.Subscription
         const customerId = subscription.customer as string
         const status = subscription.status
 
@@ -215,7 +215,7 @@ export class StripeService implements IStripeService {
           }
         }
       } else if (type === 'invoice.payment_failed') {
-        const invoice = data as unknown as Stripe.Invoice
+        const invoice = data as Stripe.Invoice
         const customerId = invoice.customer as string
 
         if (customerId) {

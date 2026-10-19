@@ -13,7 +13,7 @@ export const errorMiddleware = (err: Error, _req: Request, res: Response, _next:
   if (
     err instanceof SyntaxError &&
     'status' in err &&
-    (err as any).status === 400 &&
+    (err as { status?: number }).status === 400 &&
     'body' in err
   ) {
     logger.warn({ err }, 'JSON payload inválido')
@@ -21,7 +21,7 @@ export const errorMiddleware = (err: Error, _req: Request, res: Response, _next:
   }
 
   // Errores de Prisma de clave duplicada (P2002) y registro no encontrado (P2025)
-  const prismaCode = (err as any)?.code
+  const prismaCode = (err as { code?: string })?.code
   if (prismaCode === 'P2002') {
     logger.warn({ err }, 'Conflicto de unicidad en base de datos (P2002)')
     return res.status(409).json({ error: 'Conflicto: ya existe un registro con esos datos' })

@@ -32,7 +32,7 @@ export class FeedController {
   getFeed = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const { limit } = parsePagination(req.query as any, 20, 50)
+      const { limit } = parsePagination(req.query, 20, 50)
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
       let resultado = await this.obtenerFeed.execute({
         usuarioId: req.userId,
@@ -116,7 +116,7 @@ export class FeedController {
     try {
       const { tipo, id } = req.params
       const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null
-      const { limit } = parsePagination(req.query as any, 20, 50)
+      const { limit } = parsePagination(req.query, 20, 50)
       const resultado = await this.obtenerComentariosPaginados.execute(
         tipo,
         id,

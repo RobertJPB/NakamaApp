@@ -29,7 +29,7 @@ export class ColeccionController {
 
   editoriales = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { page, limit } = parsePagination(req.query as any, 20, 50)
+      const { page, limit } = parsePagination(req.query, 20, 50)
       const resultado = await this.obtenerColeccionesEditoriales.execute(page, limit)
       res.json(resultado)
     } catch (err) {

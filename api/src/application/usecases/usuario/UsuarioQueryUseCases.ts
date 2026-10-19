@@ -86,7 +86,7 @@ export class ObtenerActividadUsuario {
       limit
     )
 
-    const mappedResenas = (resenas as any[]).map((r) => ({
+    const mappedResenas = resenas.map((r) => ({
       id: r.id,
       tipo: 'resena',
       actorId: r.usuario.id,
@@ -115,7 +115,7 @@ export class ObtenerActividadUsuario {
       comentarios: r.comentarios,
     }))
 
-    const mappedPublicaciones = (publicaciones as any[]).map((p) => ({
+    const mappedPublicaciones = publicaciones.map((p) => ({
       id: p.id,
       tipo: p.tipo,
       actorId: p.usuario.id,
@@ -151,11 +151,11 @@ export class ObtenerActividadUsuario {
           }
         : null,
       opciones:
-        p.opciones?.map((opt: any) => ({
+        p.opciones?.map((opt: { id: string; texto: string; votos: number; votosUsuarios?: { usuarioId: string }[] }) => ({
           id: opt.id,
           texto: opt.texto,
           votos: opt.votos,
-          hasVoted: opt.votosUsuarios?.some((v: any) => v.usuarioId === viewerId) ?? false,
+          hasVoted: opt.votosUsuarios?.some((v) => v.usuarioId === viewerId) ?? false,
         })) || [],
       creadoEn: typeof p.creadoEn === 'string' ? p.creadoEn : p.creadoEn.toISOString(),
       timestamp:

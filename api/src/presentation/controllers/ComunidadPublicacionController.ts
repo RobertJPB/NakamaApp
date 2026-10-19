@@ -23,7 +23,7 @@ export class ComunidadPublicacionController {
 
   publicaciones = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const { page, limit } = parsePagination(req.query as any, 20, 50)
+      const { page, limit } = parsePagination(req.query, 20, 50)
       const seccion = req.query.seccion as string | undefined
       const posts = await this.listarPublicacionesComunidadDirecto.execute(
         req.params.id,

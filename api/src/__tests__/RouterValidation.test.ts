@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 vi.mock('../infrastructure/database/prisma/client', () => ({
   prisma: {},
   getPrismaClient: () => ({}),
-  prismaTxStorage: { getStore: () => null, run: (_t: any, fn: any) => fn() },
+  prismaTxStorage: { getStore: () => null, run: (_t: unknown, fn: () => unknown) => fn() },
 }))
 
 import app from '../presentation/app'

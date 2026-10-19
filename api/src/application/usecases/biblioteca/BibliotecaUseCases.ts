@@ -57,7 +57,7 @@ export class ActualizarColumnaBiblioteca {
   async execute(
     columnaId: string,
     usuarioId: string,
-    dto: import('../../../domain/types/ListaItemDTO').ListaItemDTO
+    dto: Partial<{ nombre: string; descripcion?: string; imagenUrl?: string }>
   ) {
     return this.bibliotecaRepo.actualizarColumna(columnaId, usuarioId, dto)
   }

@@ -34,7 +34,7 @@ export class ResenaController {
 
   recientes = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const { limit } = parsePagination(req.query as any, 8, 50)
+      const { limit } = parsePagination(req.query, 8, 50)
       const resenas = await this.obtenerResenasRecientes.execute(limit)
       res.json(resenas)
     } catch (error) {
@@ -55,7 +55,7 @@ export class ResenaController {
   porAnime = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const { animeId } = req.params
-      const { page, limit } = parsePagination(req.query as any, 20, 50)
+      const { page, limit } = parsePagination(req.query, 20, 50)
 
       const result = await this.obtenerResenasPorAnime.execute(animeId, page, limit)
       res.json(result)

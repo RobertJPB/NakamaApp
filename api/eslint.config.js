@@ -5,12 +5,7 @@ const prettierPlugin = require('eslint-plugin-prettier')
 
 // Línea base de archivos legacy con ocurrencias existentes de 'any' para evitar que crezca
 const anyBaselineFiles = [
-  'src/__tests__/**',
   'src/application/services/**',
-  'src/application/types/**',
-  'src/application/usecases/comunidad/ComunidadUseCases.ts',
-  'src/application/usecases/feed/FeedUseCases.ts',
-  'src/application/usecases/usuario/UsuarioQueryUseCases.ts',
   'src/infrastructure/auth/**',
   'src/infrastructure/cache/**',
   'src/infrastructure/external/**',
@@ -19,8 +14,6 @@ const anyBaselineFiles = [
   'src/infrastructure/scripts/**',
   'src/infrastructure/services/**',
   'src/infrastructure/websocket/**',
-  'src/presentation/controllers/**',
-  'src/presentation/middlewares/**',
 ]
 
 module.exports = [
@@ -57,6 +50,6 @@ module.exports = [
     },
   },
   {
-    ignores: ['dist/**', 'node_modules/**', 'scripts/**', 'src/infrastructure/database/prisma/**'],
+    ignores: ['dist/**', 'node_modules/**', 'scripts/**', 'coverage/**', 'src/infrastructure/database/prisma/**'],
   },
 ]

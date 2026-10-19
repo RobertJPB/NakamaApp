@@ -2,10 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { Response } from 'express'
 import { ResenaController } from '../ResenaController'
 import { AuthRequest } from '../../../infrastructure/auth/SupabaseAuthMiddleware'
-import {
-  ObtenerResenasRecientes,
-  BuscarResenas,
-} from '../../../application/usecases/resena/ResenaQueryUseCases'
 
 describe('ResenaController', () => {
   let controller: ResenaController
@@ -20,8 +16,8 @@ describe('ResenaController', () => {
     mockBuscarResenas = { execute: vi.fn() }
 
     controller = new ResenaController(
-      mockObtenerRecientes as unknown as ObtenerResenasRecientes,
-      mockBuscarResenas as unknown as BuscarResenas,
+      mockObtenerRecientes as never,
+      mockBuscarResenas as never,
       {} as never, // obtenerResenasPorAnime
       {} as never, // obtenerResenasPorUsuario
       {} as never, // crearResena

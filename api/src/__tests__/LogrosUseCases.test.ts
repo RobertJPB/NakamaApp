@@ -2,7 +2,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { LogrosUseCases } from '../application/usecases/logros/LogrosUseCases'
 
 describe('LogrosUseCases', () => {
-  let mockLogroRepo: any
+  let mockLogroRepo: {
+    obtenerLogrosUsuario: ReturnType<typeof vi.fn>
+    obtenerTodosLosLogros: ReturnType<typeof vi.fn>
+    obtenerLogroPorCondicion: ReturnType<typeof vi.fn>
+    obtenerLogrosAsignados: ReturnType<typeof vi.fn>
+    obtenerMetricasUsuario: ReturnType<typeof vi.fn>
+    otorgarLogro: ReturnType<typeof vi.fn>
+  }
   let useCase: LogrosUseCases
 
   beforeEach(() => {
@@ -14,7 +21,7 @@ describe('LogrosUseCases', () => {
       obtenerMetricasUsuario: vi.fn(),
       otorgarLogro: vi.fn(),
     }
-    useCase = new LogrosUseCases(mockLogroRepo)
+    useCase = new LogrosUseCases(mockLogroRepo as never)
   })
 
   it('obtiene logros de un usuario', async () => {

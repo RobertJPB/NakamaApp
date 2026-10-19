@@ -17,7 +17,10 @@ describe('Username Value Object', () => {
 })
 
 describe('RegistrarUsuario UseCase', () => {
-  let mockUsuarioRepo: any
+  let mockUsuarioRepo: {
+    findByUsername: ReturnType<typeof vi.fn>
+    create: ReturnType<typeof vi.fn>
+  }
   let useCase: RegistrarUsuario
 
   beforeEach(() => {
@@ -25,7 +28,7 @@ describe('RegistrarUsuario UseCase', () => {
       findByUsername: vi.fn(),
       create: vi.fn(),
     }
-    useCase = new RegistrarUsuario(mockUsuarioRepo)
+    useCase = new RegistrarUsuario(mockUsuarioRepo as never)
   })
 
   it('registra un usuario nuevo con éxito', async () => {
@@ -68,8 +71,12 @@ describe('RegistrarUsuario UseCase', () => {
 })
 
 describe('ObtenerEstadisticasUsuario UseCase', () => {
-  let mockEstadisticasRepo: any
-  let mockUsuarioRepo: any
+  let mockEstadisticasRepo: {
+    obtenerPorUsuarioYAnio: ReturnType<typeof vi.fn>
+  }
+  let mockUsuarioRepo: {
+    findByUsername: ReturnType<typeof vi.fn>
+  }
   let useCase: ObtenerEstadisticasUsuario
 
   beforeEach(() => {
@@ -79,7 +86,7 @@ describe('ObtenerEstadisticasUsuario UseCase', () => {
     mockUsuarioRepo = {
       findByUsername: vi.fn(),
     }
-    useCase = new ObtenerEstadisticasUsuario(mockEstadisticasRepo, mockUsuarioRepo)
+    useCase = new ObtenerEstadisticasUsuario(mockEstadisticasRepo as never, mockUsuarioRepo as never)
   })
 
   it('lanza DomainError 404 si el usuario no existe', async () => {

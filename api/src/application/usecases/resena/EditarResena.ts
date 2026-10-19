@@ -5,6 +5,8 @@ import { ICache } from '../../../domain/cache/ICache'
 import { ResenaEntity } from '../../../domain/entities/ResenaEntity'
 import { DomainError } from '../../../domain/errors/DomainError'
 
+import { Resena } from '../../../domain/entities/Resena'
+
 export interface EditarResenaInput {
   resenaId: string
   usuarioId: string
@@ -15,10 +17,7 @@ export interface EditarResenaInput {
   etiquetas?: string[]
 }
 
-export class EditarResena implements IUseCase<
-  EditarResenaInput,
-  import('../../../domain/entities/ResenaEntity').ResenaEntityProps
-> {
+export class EditarResena implements IUseCase<EditarResenaInput, Resena> {
   constructor(
     private readonly resenaRepo: IResenaRepository,
     private readonly animeRepo?: IAnimeRepository,

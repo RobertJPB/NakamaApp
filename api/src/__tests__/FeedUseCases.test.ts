@@ -10,10 +10,25 @@ import {
 import { DomainError } from '../domain/errors/DomainError'
 
 describe('FeedUseCases', () => {
-  let feedRepoMock: any
-  let feedCacheMock: any
-  let eventBusMock: any
-  let usuarioRepoMock: any
+  let feedRepoMock: {
+    crearPublicacion: ReturnType<typeof vi.fn>
+    eliminarPublicacion: ReturnType<typeof vi.fn>
+    eliminarFeedResena: ReturnType<typeof vi.fn>
+    toggleLike: ReturnType<typeof vi.fn>
+    obtenerComentarios: ReturnType<typeof vi.fn>
+    crearComentario: ReturnType<typeof vi.fn>
+    eliminarComentario: ReturnType<typeof vi.fn>
+    obtenerComentariosPaginados: ReturnType<typeof vi.fn>
+  }
+  let feedCacheMock: {
+    invalidate: ReturnType<typeof vi.fn>
+  }
+  let eventBusMock: {
+    publish: ReturnType<typeof vi.fn>
+  }
+  let usuarioRepoMock: {
+    getBloqueados: ReturnType<typeof vi.fn>
+  }
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -40,7 +55,7 @@ describe('FeedUseCases', () => {
 
   describe('CrearPublicacionFeed', () => {
     it('rechaza una encuesta con menos de 2 opciones', async () => {
-      const useCase = new CrearPublicacionFeed(feedRepoMock, feedCacheMock)
+      const useCase = new CrearPublicacionFeed(feedRepoMock as never, feedCacheMock as never)
       await expect(
         useCase.execute({
           usuarioId: 'u1',
@@ -51,7 +66,7 @@ describe('FeedUseCases', () => {
     })
 
     it('crea publicacion e invalida la cache del usuario', async () => {
-      const useCase = new CrearPublicacionFeed(feedRepoMock, feedCacheMock)
+      const useCase = new CrearPublicacionFeed(feedRepoMock as never, feedCacheMock as never)
       const mockPub = { id: 'p1', usuarioId: 'u1', contenido: 'Hola mundo' }
       feedRepoMock.crearPublicacion.mockResolvedValueOnce(mockPub)
 
@@ -68,7 +83,7 @@ describe('FeedUseCases', () => {
 
   describe('EliminarPublicacionFeed', () => {
     it('llama a eliminarPublicacion en el repositorio', async () => {
-      const useCase = new EliminarPublicacionFeed(feedRepoMock)
+      const useCase = new EliminarPublicacionFeed(feedRepoMock as never)
       await useCase.execute('p1', 'u1')
       expect(feedRepoMock.eliminarPublicacion).toHaveBeenCalledWith('p1', 'u1')
     })
@@ -76,7 +91,7 @@ describe('FeedUseCases', () => {
 
   describe('ToggleLikePublicacion', () => {
     it('emite evento publicacion.likeada si la accion fue liked y el autor no es el mismo', async () => {
-      const useCase = new ToggleLikePublicacion(feedRepoMock, eventBusMock)
+      const useCase = new ToggleLikePublicacion(feedRepoMock as never, eventBusMock as never)
       feedRepoMock.toggleLike.mockResolvedValueOnce({
         accion: 'liked',
         autorId: 'autor-99',
@@ -96,7 +111,7 @@ describe('FeedUseCases', () => {
     })
 
     it('no emite evento si el autor da like a su propia publicacion', async () => {
-      const useCase = new ToggleLikePublicacion(feedRepoMock, eventBusMock)
+      const useCase = new ToggleLikePublicacion(feedRepoMock as never, eventBusMock as never)
       feedRepoMock.toggleLike.mockResolvedValueOnce({
         accion: 'liked',
         autorId: 'u1',
@@ -111,7 +126,7 @@ describe('FeedUseCases', () => {
 
   describe('CrearComentario', () => {
     it('crea comentario y publica evento comentario.creado para el autor', async () => {
-      const useCase = new CrearComentario(feedRepoMock, eventBusMock)
+      const useCase = new CrearComentario(feedRepoMock as never, eventBusMock as never)
       feedRepoMock.crearComentario.mockResolvedValueOnce({
         id: 'c1',
         autorObjetivoId: 'autor-123',
@@ -138,7 +153,7 @@ describe('FeedUseCases', () => {
 
   describe('EliminarComentario', () => {
     it('elimina comentario en repositorio', async () => {
-      const useCase = new EliminarComentario(feedRepoMock)
+      const useCase = new EliminarComentario(feedRepoMock as never)
       await useCase.execute('publicacion', 'p1', 'c1', 'u1')
       expect(feedRepoMock.eliminarComentario).toHaveBeenCalledWith('publicacion', 'p1', 'c1', 'u1')
     })
@@ -146,7 +161,7 @@ describe('FeedUseCases', () => {
 
   describe('ObtenerComentarios', () => {
     it('obtiene comentarios filtrando usuarios bloqueados', async () => {
-      const useCase = new ObtenerComentarios(feedRepoMock, usuarioRepoMock)
+      const useCase = new ObtenerComentarios(feedRepoMock as never, usuarioRepoMock as never)
       usuarioRepoMock.getBloqueados.mockResolvedValueOnce(['bloqueado-1'])
       feedRepoMock.obtenerComentarios.mockResolvedValueOnce([{ id: 'c1' }])
 

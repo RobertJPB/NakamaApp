@@ -24,7 +24,7 @@ export class ComunidadController {
   listar = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const tipo = req.query.tipo as string | undefined
-      const { page, limit } = parsePagination(req.query as any, 20, 50)
+      const { page, limit } = parsePagination(req.query, 20, 50)
       const resultado = await this.listarComunidadesUseCase.execute(tipo, page, limit)
       res.json(resultado)
     } catch (err) {

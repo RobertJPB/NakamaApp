@@ -286,9 +286,9 @@ export class CrearPublicacionComunidad {
     contenido?: string
     imagenUrl?: string
     resenaId?: string
-    opciones?: any
+    opciones?: unknown
   }) {
-    return this.comunidadRepo.crearPublicacion(dto as Record<string, any>)
+    return this.comunidadRepo.crearPublicacion(dto as Record<string, unknown>)
   }
 }
 
