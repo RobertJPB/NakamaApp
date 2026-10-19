@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ObtenerDetalleAnime } from '../application/usecases/anime/ObtenerDetalleAnime'
+import { createMock } from './testHelpers'
+import type { IAnimeRepository } from '../domain/repositories/IAnimeRepository'
+import type { IAnimeExternalService } from '../application/interfaces/IAnimeExternalService'
+import type { IResenaRepository } from '../domain/repositories/IResenaRepository'
+import type { IListaRepository } from '../domain/repositories/IListaRepository'
+import type { ICache } from '../domain/cache/ICache'
+import type { AnimeDetalleCompletoDTO } from '../application/dto/anime/AnimeDetalleDTO'
 
 describe('ObtenerDetalleAnime', () => {
   let mockAnimeRepo: {
@@ -45,11 +52,11 @@ describe('ObtenerDetalleAnime', () => {
     }
 
     useCase = new ObtenerDetalleAnime(
-      mockAnimeRepo as never,
-      mockAnimeService as never,
-      mockResenaRepo as never,
-      mockListaRepo as never,
-      mockCache as never
+      createMock<IAnimeRepository>(mockAnimeRepo),
+      createMock<IAnimeExternalService>(mockAnimeService),
+      createMock<IResenaRepository>(mockResenaRepo),
+      createMock<IListaRepository>(mockListaRepo),
+      createMock<ICache<string, AnimeDetalleCompletoDTO>>(mockCache)
     )
   })
 

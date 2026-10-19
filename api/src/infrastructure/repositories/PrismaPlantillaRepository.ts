@@ -19,7 +19,11 @@ export class PrismaPlantillaRepository implements IPlantillaRepository {
     })
   }
 
-  async crear(dto: { nombre: string; datos: any; usuarioId: string }): Promise<PlantillaTierList> {
+  async crear(dto: {
+    nombre: string
+    datos: unknown
+    usuarioId: string
+  }): Promise<PlantillaTierList> {
     return prisma.plantillaTierList.create({
       data: {
         nombre: dto.nombre,

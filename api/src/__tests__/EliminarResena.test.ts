@@ -1,6 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
 import { EliminarResena } from '../application/usecases/resena/EliminarResena'
 import { IResenaRepository } from '../domain/repositories/IResenaRepository'
+import { createMock } from './testHelpers'
+import type { IAnimeRepository } from '../domain/repositories/IAnimeRepository'
+import type { ICache } from '../domain/cache/ICache'
 
 const RESENA_MOCK = {
   id: 'r1',
@@ -73,7 +76,10 @@ describe('EliminarResena', () => {
       editadoEn: '2025-01-02T00:00:00.000Z',
     }
     const del = vi.fn().mockResolvedValue(undefined)
-    const repo = makeRepo({ findById: vi.fn().mockResolvedValue(resenaConFechasString), delete: del })
+    const repo = makeRepo({
+      findById: vi.fn().mockResolvedValue(resenaConFechasString),
+      delete: del,
+    })
     const uc = new EliminarResena(repo)
 
     await uc.execute({ resenaId: 'r1', usuarioId: 'u1' })
@@ -98,7 +104,11 @@ describe('EliminarResena', () => {
       delete: vi.fn(),
       clear: vi.fn(),
     }
-    const uc = new EliminarResena(repo, animeRepo as never, animeCache as never)
+    const uc = new EliminarResena(
+      repo,
+      createMock<IAnimeRepository>(animeRepo),
+      createMock<ICache<string, unknown>>(animeCache)
+    )
 
     await uc.execute({ resenaId: 'r1', usuarioId: 'u1' })
 

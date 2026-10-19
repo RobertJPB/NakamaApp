@@ -1,41 +1,52 @@
-import { describe, it, expect, vi, beforeEach, Mocked } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { EliminarCuenta } from '../application/usecases/usuario/EliminarCuenta'
-import { IUsuarioRepository } from '../domain/repositories/IUsuarioRepository'
+import { IUsuarioRepository, UsuarioPerfilRaw } from '../domain/repositories/IUsuarioRepository'
 import { ISuscripcionRepository } from '../domain/repositories/ISuscripcionRepository'
+import { Suscripcion } from '../domain/entities/Suscripcion'
 import { IStripeService } from '../domain/services/IStripeService'
 import { IAuthService } from '../domain/services/IAuthService'
 import { DomainError } from '../domain/errors/DomainError'
+import { createMock, mockEntity } from './testHelpers'
 
 describe('EliminarCuenta', () => {
-  let usuarioRepoMock: Mocked<IUsuarioRepository>
-  let suscripcionRepoMock: Mocked<ISuscripcionRepository>
-  let stripeServiceMock: Mocked<IStripeService>
-  let authServiceMock: Mocked<IAuthService>
+  let usuarioRepoMock: {
+    findByIdRaw: ReturnType<typeof vi.fn>
+    delete: ReturnType<typeof vi.fn>
+  }
+  let suscripcionRepoMock: {
+    findByUsuarioId: ReturnType<typeof vi.fn>
+  }
+  let stripeServiceMock: {
+    cancelarSuscripcion: ReturnType<typeof vi.fn>
+  }
+  let authServiceMock: {
+    deleteUser: ReturnType<typeof vi.fn>
+  }
   let eliminarCuenta: EliminarCuenta
 
   beforeEach(() => {
     usuarioRepoMock = {
       findByIdRaw: vi.fn(),
       delete: vi.fn(),
-    } as never
+    }
 
     suscripcionRepoMock = {
       findByUsuarioId: vi.fn(),
-    } as never
+    }
 
     stripeServiceMock = {
       cancelarSuscripcion: vi.fn(),
-    } as never
+    }
 
     authServiceMock = {
       deleteUser: vi.fn(),
-    } as never
+    }
 
     eliminarCuenta = new EliminarCuenta(
-      usuarioRepoMock,
-      suscripcionRepoMock,
-      stripeServiceMock,
-      authServiceMock
+      createMock<IUsuarioRepository>(usuarioRepoMock),
+      createMock<ISuscripcionRepository>(suscripcionRepoMock),
+      createMock<IStripeService>(stripeServiceMock),
+      createMock<IAuthService>(authServiceMock)
     )
   })
 
@@ -46,7 +57,7 @@ describe('EliminarCuenta', () => {
   })
 
   it('debería eliminar el usuario sin suscripción de Stripe', async () => {
-    usuarioRepoMock.findByIdRaw.mockResolvedValue({ id: 'user123' } as never)
+    usuarioRepoMock.findByIdRaw.mockResolvedValue(mockEntity<UsuarioPerfilRaw>({ id: 'user123' }))
     suscripcionRepoMock.findByUsuarioId.mockResolvedValue(null)
 
     await eliminarCuenta.execute('user123')
@@ -57,12 +68,10 @@ describe('EliminarCuenta', () => {
   })
 
   it('debería cancelar suscripción de Stripe y luego eliminar el usuario', async () => {
-    usuarioRepoMock.findByIdRaw.mockResolvedValue({
-      id: 'user123',
-    } as never)
-    suscripcionRepoMock.findByUsuarioId.mockResolvedValue({
-      externalSubscriptionId: 'sub_123',
-    } as never)
+    usuarioRepoMock.findByIdRaw.mockResolvedValue(mockEntity<UsuarioPerfilRaw>({ id: 'user123' }))
+    suscripcionRepoMock.findByUsuarioId.mockResolvedValue(
+      mockEntity<Suscripcion>({ externalSubscriptionId: 'sub_123' })
+    )
 
     await eliminarCuenta.execute('user123')
 
@@ -72,12 +81,10 @@ describe('EliminarCuenta', () => {
   })
 
   it('no borra Auth ni BD si Stripe falla al cancelar', async () => {
-    usuarioRepoMock.findByIdRaw.mockResolvedValue({
-      id: 'user123',
-    } as never)
-    suscripcionRepoMock.findByUsuarioId.mockResolvedValue({
-      externalSubscriptionId: 'sub_123',
-    } as never)
+    usuarioRepoMock.findByIdRaw.mockResolvedValue(mockEntity<UsuarioPerfilRaw>({ id: 'user123' }))
+    suscripcionRepoMock.findByUsuarioId.mockResolvedValue(
+      mockEntity<Suscripcion>({ externalSubscriptionId: 'sub_123' })
+    )
     stripeServiceMock.cancelarSuscripcion.mockRejectedValue(new Error('stripe down'))
 
     await expect(eliminarCuenta.execute('user123')).rejects.toThrow('stripe down')
@@ -86,7 +93,7 @@ describe('EliminarCuenta', () => {
   })
 
   it('no borra la BD si falla Supabase Auth (el usuario podría reaparecer)', async () => {
-    usuarioRepoMock.findByIdRaw.mockResolvedValue({ id: 'user123' } as never)
+    usuarioRepoMock.findByIdRaw.mockResolvedValue(mockEntity<UsuarioPerfilRaw>({ id: 'user123' }))
     suscripcionRepoMock.findByUsuarioId.mockResolvedValue(null)
     authServiceMock.deleteUser.mockRejectedValue(new Error('auth down'))
 
@@ -95,7 +102,7 @@ describe('EliminarCuenta', () => {
   })
 
   it('lanza error reintentable si falla la BD tras borrar Auth', async () => {
-    usuarioRepoMock.findByIdRaw.mockResolvedValue({ id: 'user123' } as never)
+    usuarioRepoMock.findByIdRaw.mockResolvedValue(mockEntity<UsuarioPerfilRaw>({ id: 'user123' }))
     suscripcionRepoMock.findByUsuarioId.mockResolvedValue(null)
     usuarioRepoMock.delete.mockRejectedValueOnce(new Error('db down'))
 

@@ -151,12 +151,19 @@ export class ObtenerActividadUsuario {
           }
         : null,
       opciones:
-        p.opciones?.map((opt: { id: string; texto: string; votos: number; votosUsuarios?: { usuarioId: string }[] }) => ({
-          id: opt.id,
-          texto: opt.texto,
-          votos: opt.votos,
-          hasVoted: opt.votosUsuarios?.some((v) => v.usuarioId === viewerId) ?? false,
-        })) || [],
+        p.opciones?.map(
+          (opt: {
+            id: string
+            texto: string
+            votos: number
+            votosUsuarios?: { usuarioId: string }[]
+          }) => ({
+            id: opt.id,
+            texto: opt.texto,
+            votos: opt.votos,
+            hasVoted: opt.votosUsuarios?.some((v) => v.usuarioId === viewerId) ?? false,
+          })
+        ) || [],
       creadoEn: typeof p.creadoEn === 'string' ? p.creadoEn : p.creadoEn.toISOString(),
       timestamp:
         typeof p.creadoEn === 'string' ? new Date(p.creadoEn).getTime() : p.creadoEn.getTime(),

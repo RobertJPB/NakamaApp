@@ -1,6 +1,14 @@
 import { ILogger, NoopLogger } from '../../../ports/ILogger'
 import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvider'
 
+interface ItunesAlbum {
+  collectionName?: string
+  artistName?: string
+  collectionPrice?: number
+  artworkUrl100?: string
+  collectionViewUrl?: string
+}
+
 export class ItunesProvider implements MerchandisingProvider {
   readonly name = 'Apple Music (OST)'
   private readonly logger: ILogger
@@ -31,7 +39,7 @@ export class ItunesProvider implements MerchandisingProvider {
       const response = await fetch(url)
       if (!response.ok) throw new Error(`iTunes responded with status ${response.status}`)
 
-      const data = (await response.json()) as { results: any[] }
+      const data = (await response.json()) as { results?: ItunesAlbum[] }
       const items: MerchandisingItem[] = []
 
       if (data && data.results) {
@@ -53,15 +61,15 @@ export class ItunesProvider implements MerchandisingProvider {
           if (price <= 0) continue
 
           items.push({
-            titulo: album.collectionName,
+            titulo: album.collectionName || 'Soundtrack',
             precio: `$${price.toFixed(2)}`,
             imagen: album.artworkUrl100
               ? album.artworkUrl100.replace('100x100bb', '600x600bb')
               : '',
-            url: album.collectionViewUrl,
+            url: album.collectionViewUrl || '',
             tienda: this.name,
             tipoCss: 'itemCD',
-            categoria: 'musica' as any,
+            categoria: 'musica',
           })
         }
       }

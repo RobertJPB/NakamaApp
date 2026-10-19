@@ -91,12 +91,15 @@ export class SocketServer {
     return SocketServer.instance
   }
 
-  public static emitToUserSafe(userId: string, event: string, data: any): void {
+  public static emitToUserSafe(userId: string, event: string, data: unknown): void {
     if (SocketServer.instance) {
       SocketServer.instance.emitToUser(userId, event, data)
     } else {
       if (event === 'nueva_notificacion') {
-        SocketServer.sendPushDirect(userId, data).catch(() => {})
+        SocketServer.sendPushDirect(
+          userId,
+          (data ?? {}) as { mensaje?: string; contenido?: string }
+        ).catch(() => {})
       }
     }
   }
@@ -108,16 +111,22 @@ export class SocketServer {
   /**
    * Emite un evento a una sala específica (ej. un usuario)
    */
-  public emitToUser(userId: string, event: string, data: any) {
+  public emitToUser(userId: string, event: string, data: unknown) {
     this.io.to(`user_${userId}`).emit(event, data)
 
     // Si es una notificación, disparamos también Push a sus dispositivos
     if (event === 'nueva_notificacion') {
-      SocketServer.sendPushDirect(userId, data).catch(() => {})
+      SocketServer.sendPushDirect(
+        userId,
+        (data ?? {}) as { mensaje?: string; contenido?: string }
+      ).catch(() => {})
     }
   }
 
-  public static async sendPushDirect(userId: string, noti: any) {
+  public static async sendPushDirect(
+    userId: string,
+    noti: { mensaje?: string; contenido?: string }
+  ) {
     try {
       // Importamos dinámicamente para evitar dependencias circulares tempranas
       const { prisma } = await import('../database/prisma/client')

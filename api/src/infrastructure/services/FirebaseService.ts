@@ -62,7 +62,7 @@ class FirebaseService {
       const response = await getMessaging().sendEachForMulticast(message)
       if (response.failureCount > 0) {
         logger.warn(`Push: Fallaron ${response.failureCount} notificaciones`)
-        response.responses.forEach((res: any, idx: number) => {
+        response.responses.forEach((res, idx: number) => {
           if (!res.success) {
             logger.error(
               { error: res.error, token: fcmTokens[idx] },

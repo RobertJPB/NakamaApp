@@ -11,18 +11,18 @@ export class RedisJikanCache {
     this.redis = getSharedRedisClient()
   }
 
-  async get(key: string): Promise<any | null> {
+  async get<T = unknown>(key: string): Promise<T | null> {
     if (!this.redis) return null
     try {
       const data = await this.redis.get(this.PREFIX + key)
       if (!data) return null
-      return JSON.parse(data)
+      return JSON.parse(data) as T
     } catch {
       return null
     }
   }
 
-  async set(key: string, data: any): Promise<void> {
+  async set(key: string, data: unknown): Promise<void> {
     if (!this.redis) return
     try {
       await this.redis.setex(this.PREFIX + key, this.TTL_SECONDS, JSON.stringify(data))

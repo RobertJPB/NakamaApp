@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { LimpiarUsuariosHuerfanosJob } from '../infrastructure/jobs/LimpiarUsuariosHuerfanosJob'
 import { prisma } from '../infrastructure/database/prisma/client'
+import { Usuario } from '@prisma/client'
+import { mockEntity } from './testHelpers'
 
 vi.mock('../infrastructure/database/prisma/client', () => ({
   prisma: {
@@ -36,8 +38,8 @@ describe('LimpiarUsuariosHuerfanosJob', () => {
 
   it('elimina usuario cuando Auth responde 404 / user_not_found', async () => {
     vi.mocked(prisma.usuario.findMany).mockResolvedValue([
-      { id: 'user-huerfano', email: 'huerfano@test.com' },
-    ] as never)
+      mockEntity<Usuario>({ id: 'user-huerfano', email: 'huerfano@test.com' }),
+    ])
 
     mockGetUserById.mockResolvedValue({
       data: { user: null },
@@ -51,8 +53,8 @@ describe('LimpiarUsuariosHuerfanosJob', () => {
 
   it('NO elimina usuario si Auth responde con error 500 o 429', async () => {
     vi.mocked(prisma.usuario.findMany).mockResolvedValue([
-      { id: 'user-real', email: 'real@test.com' },
-    ] as never)
+      mockEntity<Usuario>({ id: 'user-real', email: 'real@test.com' }),
+    ])
 
     mockGetUserById.mockResolvedValue({
       data: { user: null },
@@ -66,8 +68,8 @@ describe('LimpiarUsuariosHuerfanosJob', () => {
 
   it('NO elimina usuario si ocurre un fallo de red o excepción inesperada', async () => {
     vi.mocked(prisma.usuario.findMany).mockResolvedValue([
-      { id: 'user-real', email: 'real@test.com' },
-    ] as never)
+      mockEntity<Usuario>({ id: 'user-real', email: 'real@test.com' }),
+    ])
 
     mockGetUserById.mockRejectedValue(new Error('Network Timeout'))
 
@@ -78,10 +80,10 @@ describe('LimpiarUsuariosHuerfanosJob', () => {
 
   it('respeta el límite de borrados por corrida (maxDeletions)', async () => {
     vi.mocked(prisma.usuario.findMany).mockResolvedValue([
-      { id: 'u1', email: 'u1@test.com' },
-      { id: 'u2', email: 'u2@test.com' },
-      { id: 'u3', email: 'u3@test.com' },
-    ] as never)
+      mockEntity<Usuario>({ id: 'u1', email: 'u1@test.com' }),
+      mockEntity<Usuario>({ id: 'u2', email: 'u2@test.com' }),
+      mockEntity<Usuario>({ id: 'u3', email: 'u3@test.com' }),
+    ])
 
     mockGetUserById.mockResolvedValue({
       data: { user: null },

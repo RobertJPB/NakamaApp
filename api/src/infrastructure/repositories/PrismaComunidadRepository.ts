@@ -251,7 +251,7 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     blockedIds: string[] = []
   ): Promise<PublicacionDTO[]> {
     const skip = (page - 1) * limit
-    const whereClause: Record<string, any> = { comunidadId }
+    const whereClause: Record<string, unknown> = { comunidadId }
     if (seccion) whereClause.tema = seccion
     if (blockedIds.length > 0) whereClause.usuarioId = { notIn: blockedIds }
 
@@ -277,7 +277,10 @@ export class PrismaComunidadRepository implements IComunidadRepository {
 
     return posts.map((p) => ({
       ...p,
-      hasLiked: usuarioId ? ((p as any).reacciones?.length ?? 0) > 0 : false,
+      hasLiked:
+        usuarioId && 'reacciones' in p && Array.isArray(p.reacciones)
+          ? p.reacciones.length > 0
+          : false,
       reacciones: undefined,
     })) as PublicacionDTO[]
   }

@@ -3,7 +3,7 @@ import { getMalScoreForKitsuId, translateText, responseCache, KITSU_URL } from '
 import { mapKitsuToAnime, mapKitsuToManga, limpiarSinopsis } from './KitsuMapper'
 import { Anime } from '../../../domain/entities/Anime'
 import { logger } from '../../../config/logger'
-import { KitsuPaginatedResponse } from '../../../application/types/KitsuTypes'
+import { KitsuPaginatedResponse, KitsuResource } from '../../../application/types/KitsuTypes'
 import { jikanBreaker } from '../../resilience/CircuitBreaker'
 
 const GENRE_MAP: Record<string, string> = {
@@ -58,17 +58,17 @@ export class KitsuAnimeFetcher {
     }
 
     const results = await Promise.all(promises)
-    const combinedData = results.reduce(
-      (acc: any[], curr: any) => acc.concat(curr.data || []),
-      [] as any[]
+    const combinedData = results.reduce<KitsuResource[]>(
+      (acc, curr) => acc.concat((curr.data as KitsuResource[]) || []),
+      []
     )
-    const combinedIncluded = results.reduce(
-      (acc: any[], curr: any) => acc.concat(curr.included || []),
-      [] as any[]
+    const combinedIncluded = results.reduce<KitsuResource[]>(
+      (acc, curr) => acc.concat((curr.included as KitsuResource[]) || []),
+      []
     )
-    const count = results[0]?.meta?.count || 0
+    const count = (results[0]?.meta?.count as number) || 0
 
-    return { data: combinedData as any[], included: combinedIncluded as any[], meta: { count } }
+    return { data: combinedData, included: combinedIncluded, meta: { count } }
   }
 
   async buscarAnimes(
@@ -103,17 +103,20 @@ export class KitsuAnimeFetcher {
       })),
     ])
 
-    const animes: any[] = (dataAnime.data || []).map(mapKitsuToAnime)
-    const mangas = (dataManga.data || []).map(mapKitsuToManga).map(
-      (manga: Partial<import('../../../domain/entities/Anime').Anime> & Record<string, any>) =>
-        ({
-          ...manga,
-          externalId: `manga-${manga.externalId}`,
-          estadoEmision: manga.estadoPublicacion as string,
-          episodios: manga.capitulos as number,
-          tipo: (manga as any).tipo ? ((manga as any).tipo as string).toUpperCase() : 'MANGA',
-        }) as Partial<Anime>
-    )
+    const animes: Partial<Anime>[] = (dataAnime.data || []).map(mapKitsuToAnime)
+    const mangas = (dataManga.data || []).map(mapKitsuToManga).map((manga) => {
+      const mangaExt = manga as Partial<Anime> & {
+        estadoPublicacion?: string
+        capitulos?: number
+      }
+      return {
+        ...manga,
+        externalId: `manga-${manga.externalId}`,
+        estadoEmision: mangaExt.estadoPublicacion,
+        episodios: mangaExt.capitulos,
+        tipo: manga.tipo ? manga.tipo.toUpperCase() : 'MANGA',
+      } as Partial<Anime>
+    })
 
     const combined = [...animes, ...mangas]
     const q = busqueda.toLowerCase().trim()
@@ -154,29 +157,19 @@ export class KitsuAnimeFetcher {
       const realId = externalId.replace('manga-', '')
       const mangaData = await this.mangaFetcher.obtenerDetalleManga(realId)
       return {
-        anime: {
-          ...mangaData.anime,
-          externalId: `manga-${mangaData.anime.externalId}`,
-          estadoEmision: (
-            mangaData.anime as Partial<import('../../../domain/entities/Anime').Anime> &
-              Record<string, any>
-          ).estadoPublicacion as string,
-          episodios: (
-            mangaData.anime as Partial<import('../../../domain/entities/Anime').Anime> &
-              Record<string, any>
-          ).capitulos as number,
-          tipo: (
-            mangaData.anime as Partial<import('../../../domain/entities/Anime').Anime> &
-              Record<string, any>
-          ).tipo
-            ? (
-                (
-                  mangaData.anime as Partial<import('../../../domain/entities/Anime').Anime> &
-                    Record<string, any>
-                ).tipo as string
-              ).toUpperCase()
-            : 'MANGA',
-        },
+        anime: (() => {
+          const mangaExt = mangaData.anime as Partial<Anime> & {
+            estadoPublicacion?: string
+            capitulos?: number
+          }
+          return {
+            ...mangaData.anime,
+            externalId: `manga-${mangaData.anime.externalId}`,
+            estadoEmision: mangaExt.estadoPublicacion,
+            episodios: mangaExt.capitulos,
+            tipo: mangaData.anime.tipo ? mangaData.anime.tipo.toUpperCase() : 'MANGA',
+          }
+        })(),
         generos: mangaData.generos || [],
         personajes: mangaData.personajes || [],
       }
@@ -197,7 +190,7 @@ export class KitsuAnimeFetcher {
     const animeData = data.data
     const included = data.included || []
 
-    const rawCategories = included
+    const rawCategories: string[] = included
       .filter(
         (inc: import('../../../application/types/KitsuTypes').KitsuResource) =>
           inc.type === 'categories'
@@ -206,6 +199,7 @@ export class KitsuAnimeFetcher {
         (cat: import('../../../application/types/KitsuTypes').KitsuResource) =>
           cat.attributes?.title
       )
+      .filter((title): title is string => typeof title === 'string')
 
     let generos: string[] = []
     let anyGenres: string[] = []
@@ -264,9 +258,9 @@ export class KitsuAnimeFetcher {
           'Desconocido',
         imagenUrl: char.attributes?.image?.original || char.attributes?.image?.large || null,
       }))
-      .filter((p: any) => p.imagenUrl)
+      .filter((p): p is { externalId: string; nombre: string; imagenUrl: string } => !!p.imagenUrl)
 
-    personajes.forEach((p: any) => {
+    personajes.forEach((p) => {
       if (p.nombre.includes(',')) {
         p.nombre = p.nombre
           .split(',')
@@ -334,7 +328,8 @@ export class KitsuAnimeFetcher {
                         nombre,
                         imagenUrl:
                           entry.character.images?.webp?.image_url ||
-                          entry.character.images?.jpg?.image_url,
+                          entry.character.images?.jpg?.image_url ||
+                          '',
                       })
                     }
                   )
@@ -366,7 +361,7 @@ export class KitsuAnimeFetcher {
                         personajes.push({
                           externalId: entry.character.id.toString(),
                           nombre: entry.character.name || 'Desconocido',
-                          imagenUrl: img ? `https://shikimori.one${img}` : null,
+                          imagenUrl: img ? `https://shikimori.one${img}` : '',
                         })
                       }
                     )
@@ -446,7 +441,7 @@ export class KitsuAnimeFetcher {
       )
     }
 
-    const result = { anime: animeMapping as any, generos, personajes }
+    const result = { anime: animeMapping, generos, personajes }
     if (
       (
         animeMapping as Partial<import('../../../domain/entities/Anime').Anime> & {

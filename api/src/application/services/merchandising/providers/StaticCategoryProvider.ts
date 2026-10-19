@@ -49,7 +49,7 @@ export class StaticCategoryProvider implements MerchandisingProvider {
         imagen: item.imagenUrl || '',
         url: item.url,
         tienda: item.tienda || '',
-        categoria: item.categoria as any,
+        categoria: item.categoria as MerchandisingItem['categoria'],
       }))
     } catch (error) {
       this.logger.error({ err: error }, '[StaticCategoryProvider] DB fetch error:')

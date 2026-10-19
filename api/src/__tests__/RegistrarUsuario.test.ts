@@ -3,6 +3,9 @@ import { RegistrarUsuario } from '../application/usecases/usuario/RegistrarUsuar
 import { ObtenerEstadisticasUsuario } from '../application/usecases/usuario/ObtenerEstadisticasUsuario'
 import { Username } from '../domain/value-objects/Username'
 import { DomainError } from '../domain/errors/DomainError'
+import { createMock } from './testHelpers'
+import type { IUsuarioRepository } from '../domain/repositories/IUsuarioRepository'
+import type { IEstadisticasRepository } from '../domain/repositories/IEstadisticasRepository'
 
 describe('Username Value Object', () => {
   it('permite usernames válidos de 3 a 50 caracteres alfanuméricos y guiones bajos', () => {
@@ -28,7 +31,7 @@ describe('RegistrarUsuario UseCase', () => {
       findByUsername: vi.fn(),
       create: vi.fn(),
     }
-    useCase = new RegistrarUsuario(mockUsuarioRepo as never)
+    useCase = new RegistrarUsuario(createMock<IUsuarioRepository>(mockUsuarioRepo))
   })
 
   it('registra un usuario nuevo con éxito', async () => {
@@ -86,7 +89,10 @@ describe('ObtenerEstadisticasUsuario UseCase', () => {
     mockUsuarioRepo = {
       findByUsername: vi.fn(),
     }
-    useCase = new ObtenerEstadisticasUsuario(mockEstadisticasRepo as never, mockUsuarioRepo as never)
+    useCase = new ObtenerEstadisticasUsuario(
+      createMock<IEstadisticasRepository>(mockEstadisticasRepo),
+      createMock<IUsuarioRepository>(mockUsuarioRepo)
+    )
   })
 
   it('lanza DomainError 404 si el usuario no existe', async () => {

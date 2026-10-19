@@ -4,6 +4,10 @@ import {
   ObtenerAnimesEnEmision,
   LimpiarSinopsisAnimes,
 } from '../application/usecases/anime/AnimeCatalogUseCases'
+import { createMock } from './testHelpers'
+import type { IAnimeExternalService } from '../application/interfaces/IAnimeExternalService'
+import type { IAnimeRepository } from '../domain/repositories/IAnimeRepository'
+import type { ICache } from '../domain/cache/ICache'
 
 describe('AnimeCatalogUseCases', () => {
   let animeServiceMock: {
@@ -35,7 +39,10 @@ describe('AnimeCatalogUseCases', () => {
 
   describe('ObtenerAnimesPopulares', () => {
     it('obtiene populares con objeto de opciones y enriquece calificaciones', async () => {
-      const useCase = new ObtenerAnimesPopulares(animeServiceMock as never, animeRepoMock as never)
+      const useCase = new ObtenerAnimesPopulares(
+        createMock<IAnimeExternalService>(animeServiceMock),
+        createMock<IAnimeRepository>(animeRepoMock)
+      )
       const mockResult = [{ externalId: '10', titulo: 'Naruto' }]
       animeServiceMock.obtenerPopulares.mockResolvedValueOnce(mockResult)
 
@@ -60,7 +67,10 @@ describe('AnimeCatalogUseCases', () => {
     })
 
     it('obtiene populares pasando número de página directamente', async () => {
-      const useCase = new ObtenerAnimesPopulares(animeServiceMock as never, animeRepoMock as never)
+      const useCase = new ObtenerAnimesPopulares(
+        createMock<IAnimeExternalService>(animeServiceMock),
+        createMock<IAnimeRepository>(animeRepoMock)
+      )
       animeServiceMock.obtenerPopulares.mockResolvedValueOnce([])
 
       const res = await useCase.execute(3, 15)
@@ -81,7 +91,10 @@ describe('AnimeCatalogUseCases', () => {
 
   describe('ObtenerAnimesEnEmision', () => {
     it('obtiene animes en emisión y enriquece calificaciones', async () => {
-      const useCase = new ObtenerAnimesEnEmision(animeServiceMock as never, animeRepoMock as never)
+      const useCase = new ObtenerAnimesEnEmision(
+        createMock<IAnimeExternalService>(animeServiceMock),
+        createMock<IAnimeRepository>(animeRepoMock)
+      )
       const mockResult = [{ externalId: '20', titulo: 'One Piece' }]
       animeServiceMock.obtenerEnEmision.mockResolvedValueOnce(mockResult)
 
@@ -95,7 +108,10 @@ describe('AnimeCatalogUseCases', () => {
 
   describe('LimpiarSinopsisAnimes', () => {
     it('limpia sinopsis en repo e invalida caché', async () => {
-      const useCase = new LimpiarSinopsisAnimes(animeRepoMock as never, animeCacheMock as never)
+      const useCase = new LimpiarSinopsisAnimes(
+        createMock<IAnimeRepository>(animeRepoMock),
+        createMock<ICache>(animeCacheMock)
+      )
       animeRepoMock.limpiarSinopsisTodas.mockResolvedValueOnce(['10', '20'])
 
       const res = await useCase.execute()

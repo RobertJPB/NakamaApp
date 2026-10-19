@@ -3,6 +3,15 @@ import { logger } from '../../../config/logger'
 import { KitsuResource, KitsuPaginatedResponse } from '../../../application/types/KitsuTypes'
 import { jikanBreaker } from '../../resilience/CircuitBreaker'
 
+interface ShikimoriRole {
+  roles?: string[]
+  character?: {
+    id: number
+    name?: string
+    image?: { original?: string }
+  }
+}
+
 export class KitsuCharactersFetcher {
   async buscarPersonajes(
     busqueda: string
@@ -63,7 +72,7 @@ export class KitsuCharactersFetcher {
 
       // Detectar el anime más relevante: priorizamos el que matchea la subquery más larga
       // y que no coincide con el nombre completo de la query (ej: "hinata naruto" → naruto, no hinata)
-      let topAnimeId: any = null
+      let topAnimeId: string | null = null
       let topAnimeTitles: string = ''
       for (let i = 0; i < subqueries.length; i++) {
         const animeData = animeResults[i]?.data?.[0]
@@ -101,7 +110,7 @@ export class KitsuCharactersFetcher {
       logger.info({ busquedaEsAnime }, 'DEBUG: busquedaEsAnime =')
 
       // Obtener personajes del anime detectado (principales primero)
-      let animeChars: Record<string, any>[] = []
+      let animeChars: KitsuResource[] = []
       if (topAnimeId) {
         try {
           const fetchPageAnimeChars = (offset: number): Promise<KitsuPaginatedResponse | null> =>
@@ -190,6 +199,7 @@ export class KitsuCharactersFetcher {
               }
               return {
                 id: c?.id,
+                type: 'characters',
                 attributes: {
                   canonicalName: name,
                   image: c.attributes?.image,
@@ -222,27 +232,18 @@ export class KitsuCharactersFetcher {
                   if (shikiRes.ok) {
                     const shikiData = await shikiRes.json()
                     if (Array.isArray(shikiData)) {
-                      const shikiChars = shikiData
+                      const shikiChars = (shikiData as ShikimoriRole[])
                         .filter(
-                          (r: Record<string, any>) =>
+                          (r: ShikimoriRole) =>
                             ((r.roles as string[])?.includes('Main') ||
                               (r.roles as string[])?.includes('Supporting')) &&
-                            (
-                              r.character as {
-                                id: number
-                                name?: string
-                                image?: { original?: string }
-                              }
-                            )?.image?.original
+                            r.character?.image?.original
                         )
                         .slice(0, 300)
 
-                      shikiChars.forEach((r: Record<string, any>) => {
-                        const charData = r.character as {
-                          id: number
-                          name?: string
-                          image?: { original?: string }
-                        }
+                      shikiChars.forEach((r: ShikimoriRole) => {
+                        if (!r.character) return
+                        const charData = r.character
                         const rawName: string = charData.name || 'Desconocido'
                         const nombre = rawName.includes(',')
                           ? rawName
@@ -253,6 +254,7 @@ export class KitsuCharactersFetcher {
                           : rawName
                         animeChars.push({
                           id: `char_shiki_${charData.id}`,
+                          type: 'characters',
                           attributes: {
                             canonicalName: nombre,
                             image: {
@@ -262,7 +264,7 @@ export class KitsuCharactersFetcher {
                                   : undefined,
                             },
                           },
-                        } as import('../../../application/types/KitsuTypes').KitsuResource)
+                        })
                       })
                     }
                   }

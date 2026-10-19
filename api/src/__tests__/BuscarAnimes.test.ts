@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { BuscarAnimes } from '../application/usecases/anime/BuscarAnimes'
 
+import { IAnimeRepository } from '../domain/repositories/IAnimeRepository'
+import { IAnimeExternalService } from '../application/interfaces/IAnimeExternalService'
+import { createMock } from './testHelpers'
+
 describe('BuscarAnimes', () => {
   let animeRepoMock: {
     enriquecerConCalificaciones: ReturnType<typeof vi.fn>
@@ -24,7 +28,10 @@ describe('BuscarAnimes', () => {
   })
 
   it('busca e intercala animes y mangas cuando hay filtro de busqueda', async () => {
-    const useCase = new BuscarAnimes(animeRepoMock as never, animeServiceMock as never)
+    const useCase = new BuscarAnimes(
+      createMock<IAnimeRepository>(animeRepoMock),
+      createMock<IAnimeExternalService>(animeServiceMock)
+    )
     animeServiceMock.buscarAnimes.mockResolvedValueOnce({
       animes: [{ externalId: 'a1', titulo: 'Anime 1' }],
       pageInfo: { total: 1 },
@@ -45,7 +52,10 @@ describe('BuscarAnimes', () => {
   })
 
   it('busca directamente en repo cuando no hay filtro de busqueda por texto', async () => {
-    const useCase = new BuscarAnimes(animeRepoMock as never, animeServiceMock as never)
+    const useCase = new BuscarAnimes(
+      createMock<IAnimeRepository>(animeRepoMock),
+      createMock<IAnimeExternalService>(animeServiceMock)
+    )
     animeRepoMock.findMany.mockResolvedValueOnce([{ externalId: 'a2', titulo: 'Anime 2' }])
 
     const result = await useCase.execute({ genero: 'Action' }, 1, 20)

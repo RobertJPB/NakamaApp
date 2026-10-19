@@ -6,7 +6,7 @@ export interface MerchandisingItem {
   url: string
   tienda: string
   tipoCss?: string
-  categoria?: 'mangas' | 'posters' | 'figuras' | 'ropa'
+  categoria?: 'mangas' | 'posters' | 'figuras' | 'ropa' | 'musica'
   lang?: 'en' | 'es' // Idioma de la edición (solo manga volúmenes auto)
 }
 

@@ -15,6 +15,15 @@ import { MerchandisingItem, MerchandisingProvider } from '../MerchandisingProvid
  * API docs: https://openlibrary.org/dev/docs/api
  * No requiere API key, es completamente gratuita y pública.
  */
+interface OpenLibraryDoc {
+  key: string
+  title?: string
+  isbn?: string[]
+  cover_i?: number
+  language?: string[]
+  _lang?: 'en' | 'es'
+}
+
 export class MangaVolumesProvider implements MerchandisingProvider {
   readonly name = 'Amazon'
   private readonly logger: ILogger
@@ -80,7 +89,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         'planner',
       ]
 
-      const filter = (doc: any) => {
+      const filter = (doc: OpenLibraryDoc) => {
         const dt: string = (doc.title || '').toLowerCase()
 
         // Descartar si contiene palabras de ruido
@@ -100,11 +109,11 @@ export class MangaVolumesProvider implements MerchandisingProvider {
       const relevantEs = docsEs.filter(filter)
 
       // ── 3. Etiquetar cada doc con su idioma ──
-      const taggedEn = relevantEn.map((d: any) => ({ ...d, _lang: 'en' }))
-      const taggedEs = relevantEs.map((d: any) => ({ ...d, _lang: 'es' }))
+      const taggedEn = relevantEn.map((d: OpenLibraryDoc) => ({ ...d, _lang: 'en' as const }))
+      const taggedEs = relevantEs.map((d: OpenLibraryDoc) => ({ ...d, _lang: 'es' as const }))
 
       // ── 4. Intercalar: en, es, en, es… para mezclar ambos idiomas ──
-      const interleaved: any[] = []
+      const interleaved: OpenLibraryDoc[] = []
       const maxLen = Math.max(taggedEn.length, taggedEs.length)
       for (let i = 0; i < maxLen; i++) {
         if (taggedEn[i]) interleaved.push(taggedEn[i])
@@ -118,7 +127,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
         return match ? parseInt(match[1], 10) : null
       }
 
-      const sorted = interleaved.sort((a: any, b: any) => {
+      const sorted = interleaved.sort((a: OpenLibraryDoc, b: OpenLibraryDoc) => {
         const aTitle: string = (a.title || '').toLowerCase()
         const bTitle: string = (b.title || '').toLowerCase()
 
@@ -147,9 +156,10 @@ export class MangaVolumesProvider implements MerchandisingProvider {
 
       for (const doc of sorted) {
         if (items.length >= limit) break
+        if (!doc.title) continue
 
         const isbn = this.getBestIsbn(doc.isbn)
-        const normalizedTitle = (doc.title || '').toLowerCase().trim()
+        const normalizedTitle = doc.title.toLowerCase().trim()
         const titleKey = `${normalizedTitle}-${doc._lang}`
         const isbnKey = isbn ? `${isbn}-${doc._lang}` : null
 
@@ -194,7 +204,10 @@ export class MangaVolumesProvider implements MerchandisingProvider {
    * @param title  Título del anime/manga
    * @param lang   Código ISO 639-2: 'eng' (inglés) o 'spa' (español)
    */
-  private async fetchFromOpenLibrary(title: string, lang: 'eng' | 'spa'): Promise<any[]> {
+  private async fetchFromOpenLibrary(
+    title: string,
+    lang: 'eng' | 'spa'
+  ): Promise<OpenLibraryDoc[]> {
     const url =
       `https://openlibrary.org/search.json` +
       `?q=${encodeURIComponent(title + ' manga')}` +
@@ -218,7 +231,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
       return []
     }
 
-    const data = (await response.json()) as { docs: any[] }
+    const data = (await response.json()) as { docs?: OpenLibraryDoc[] }
     return data?.docs ?? []
   }
 
@@ -231,7 +244,7 @@ export class MangaVolumesProvider implements MerchandisingProvider {
    *                 para que devuelva 404 si no hay portada en lugar de
    *                 la imagen "en blanco" genérica de Open Library.
    */
-  private buildCoverUrl(doc: any): string | null {
+  private buildCoverUrl(doc: OpenLibraryDoc): string | null {
     if (doc.cover_i) {
       return `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`
     }

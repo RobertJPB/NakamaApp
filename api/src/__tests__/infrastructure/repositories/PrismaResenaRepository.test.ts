@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { PrismaResenaRepository } from '../../../infrastructure/repositories/PrismaResenaRepository'
 import { prisma } from '../../../infrastructure/database/prisma/client'
+import { mockEntity } from '../../testHelpers'
 
 vi.mock('../../../infrastructure/database/prisma/client', () => ({
   prisma: {
@@ -76,8 +77,8 @@ describe('PrismaResenaRepository', () => {
         fechaVisto: null,
         etiquetas: [],
         anime: { id: 'a1', titulo: 'Test Anime' },
-      } as never
-      vi.mocked(prisma.resena.findUnique).mockResolvedValue(mockRaw)
+      }
+      vi.mocked(prisma.resena.findUnique).mockResolvedValue(mockEntity(mockRaw))
 
       const result = await repository.findById('123')
 

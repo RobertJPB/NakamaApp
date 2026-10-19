@@ -8,7 +8,7 @@ export class EvaluadorLogrosService {
 
   constructor(
     private readonly logrosUseCases: LogrosUseCases,
-    private readonly notificationEmitter?: NotificationEmitter | (() => any),
+    private readonly notificationEmitter?: NotificationEmitter | (() => unknown),
     logger?: ILogger
   ) {
     this.logger = logger || new NoopLogger()
@@ -19,9 +19,13 @@ export class EvaluadorLogrosService {
     try {
       if (typeof this.notificationEmitter === 'function') {
         const res = this.notificationEmitter(userId, event, data)
-        // Soporte de compatibilidad si el provider devuelve una instancia de SocketServer/IO
-        if (res && typeof res.to === 'function') {
-          res.to(`user_${userId}`).emit(event, data)
+        if (res && typeof res === 'object' && 'to' in res) {
+          const socketEmitter = res as {
+            to: (room: string) => { emit: (ev: string, d: unknown) => void }
+          }
+          if (typeof socketEmitter.to === 'function') {
+            socketEmitter.to(`user_${userId}`).emit(event, data)
+          }
         }
       }
     } catch {

@@ -2,6 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { StripeService, STRIPE_WEBHOOK_EVENT } from '../infrastructure/services/StripeService'
 import type { StripeWebhookJob } from '../infrastructure/services/StripeService'
 import { env } from '../config/env'
+import { createMock } from './testHelpers'
+import type { IUsuarioCrudRepository } from '../domain/repositories/IUsuarioRepository'
+import type { ISuscripcionRepository } from '../domain/repositories/ISuscripcionRepository'
+import type { IWebhookEventRepository } from '../domain/repositories/IWebhookEventRepository'
+import type { IUnitOfWork } from '../domain/repositories/IUnitOfWork'
+import type { IDeferredEventBus } from '../domain/events/IEventBus'
 
 const mockConstructEvent = vi.fn()
 vi.mock('stripe', () => {
@@ -75,11 +81,11 @@ describe('StripeService Webhook', () => {
     }
 
     stripeService = new StripeService(
-      usuarioRepoMock as never,
-      suscripcionRepoMock as never,
-      webhookRepoMock as never,
-      unitOfWorkMock as never,
-      eventBusMock as never
+      createMock<IUsuarioCrudRepository>(usuarioRepoMock),
+      createMock<ISuscripcionRepository>(suscripcionRepoMock),
+      createMock<IWebhookEventRepository>(webhookRepoMock),
+      createMock<IUnitOfWork>(unitOfWorkMock),
+      createMock<IDeferredEventBus>(eventBusMock)
     )
 
     constructEventMock = mockConstructEvent

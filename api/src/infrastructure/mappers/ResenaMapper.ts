@@ -4,7 +4,7 @@ import { ResenaCardDTO } from '../../domain/entities/Resena'
 export class ResenaMapper {
   static toDTO(
     raw: PrismaResena & {
-      usuario?: (Partial<Usuario> & { logroDestacado?: any }) | null
+      usuario?: (Partial<Usuario> & { logroDestacado?: unknown }) | null
       anime?: Partial<Anime> | null
       hasLiked?: boolean
       totalComentarios?: number

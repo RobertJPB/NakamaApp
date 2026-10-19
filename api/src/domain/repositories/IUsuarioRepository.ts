@@ -81,7 +81,7 @@ export type ActividadPublicacionItem = {
   creadoEn: string | Date
   totalLikes: number
   totalComentarios: number
-  reacciones?: { id: string }[]
+  reacciones?: unknown[]
   comentarios?: unknown[]
 }
 

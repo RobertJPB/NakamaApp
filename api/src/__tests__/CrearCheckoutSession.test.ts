@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CrearCheckoutSession } from '../application/usecases/pagos/CrearCheckoutSession'
 import { DomainError } from '../domain/errors/DomainError'
+import { IUsuarioCrudRepository } from '../domain/repositories/IUsuarioRepository'
+import { IStripeService } from '../domain/services/IStripeService'
+import { createMock } from './testHelpers'
 
 describe('CrearCheckoutSession', () => {
   let usuarioRepoMock: { findById: ReturnType<typeof vi.fn> }
@@ -17,14 +20,20 @@ describe('CrearCheckoutSession', () => {
   })
 
   it('lanza 404 si el usuario no existe o no tiene email', async () => {
-    const useCase = new CrearCheckoutSession(usuarioRepoMock as never, stripeServiceMock as never)
+    const useCase = new CrearCheckoutSession(
+      createMock<IUsuarioCrudRepository>(usuarioRepoMock),
+      createMock<IStripeService>(stripeServiceMock)
+    )
     usuarioRepoMock.findById.mockResolvedValueOnce(null)
 
     await expect(useCase.execute('u1')).rejects.toThrow(DomainError)
   })
 
   it('lanza 500 si stripeService falla al generar url', async () => {
-    const useCase = new CrearCheckoutSession(usuarioRepoMock as never, stripeServiceMock as never)
+    const useCase = new CrearCheckoutSession(
+      createMock<IUsuarioCrudRepository>(usuarioRepoMock),
+      createMock<IStripeService>(stripeServiceMock)
+    )
     usuarioRepoMock.findById.mockResolvedValueOnce({ id: 'u1', email: 'test@nakama.com' })
     stripeServiceMock.crearCheckoutSession.mockResolvedValueOnce(null)
 
@@ -32,7 +41,10 @@ describe('CrearCheckoutSession', () => {
   })
 
   it('retorna url de checkout si todo es exitoso', async () => {
-    const useCase = new CrearCheckoutSession(usuarioRepoMock as never, stripeServiceMock as never)
+    const useCase = new CrearCheckoutSession(
+      createMock<IUsuarioCrudRepository>(usuarioRepoMock),
+      createMock<IStripeService>(stripeServiceMock)
+    )
     usuarioRepoMock.findById.mockResolvedValueOnce({ id: 'u1', email: 'test@nakama.com' })
     stripeServiceMock.crearCheckoutSession.mockResolvedValueOnce(
       'https://checkout.stripe.com/pay/123'

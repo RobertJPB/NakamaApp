@@ -41,8 +41,9 @@ export class KitsuApiClient {
     }
     const results = await Promise.all(promises)
     const data = results.flatMap((r) => r.data)
+    const firstMeta = results[0]?.meta as { count?: unknown } | undefined
+    const count = typeof firstMeta?.count === 'number' ? firstMeta.count : 0
     const included = results.flatMap((r) => r.included || [])
-    const count = results.length > 0 ? results[0].meta?.count || 0 : 0
     return { data, meta: { count }, included }
   }
 }

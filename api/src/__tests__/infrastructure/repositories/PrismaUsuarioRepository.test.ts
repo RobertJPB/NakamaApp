@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { PrismaUsuarioRepository } from '../../../infrastructure/repositories/PrismaUsuarioRepository'
 import { prisma } from '../../../infrastructure/database/prisma/client'
+import { Usuario, Seguidor } from '@prisma/client'
+import { mockEntity } from '../../testHelpers'
 
 vi.mock('../../../infrastructure/database/prisma/client', () => ({
   prisma: {
@@ -55,14 +57,14 @@ describe('PrismaUsuarioRepository', () => {
     })
 
     it('debe mapear y retornar el usuario si existe', async () => {
-      const mockRaw = {
+      const mockRaw = mockEntity<Usuario>({
         id: '123',
         email: 'test@test.com',
         username: 'testuser',
         nombreDisplay: 'Test',
         creadoEn: new Date(),
         actualizadoEn: new Date(),
-      } as never
+      })
       vi.mocked(prisma.usuario.findUnique).mockResolvedValue(mockRaw)
 
       const result = await repository.findById('123')
@@ -76,8 +78,10 @@ describe('PrismaUsuarioRepository', () => {
   describe('toggleSeguir', () => {
     it('debe seguir si no lo sigue', async () => {
       vi.mocked(prisma.seguidor.findUnique).mockResolvedValue(null) // no lo sigue
-      vi.mocked(prisma.$transaction).mockResolvedValue([null, null] as never) // trampa simple
-      vi.mocked(prisma.usuario.findUnique).mockResolvedValue({ id: 'u2', username: 'u2' } as never) // target
+      vi.mocked(prisma.$transaction).mockResolvedValue(mockEntity([null, null]))
+      vi.mocked(prisma.usuario.findUnique).mockResolvedValue(
+        mockEntity<Usuario>({ id: 'u2', username: 'u2' })
+      ) // target
 
       const result = await repository.toggleSeguir('u1', 'u2')
 
@@ -85,11 +89,13 @@ describe('PrismaUsuarioRepository', () => {
     })
 
     it('debe dejar de seguir si ya lo sigue', async () => {
-      vi.mocked(prisma.seguidor.findUnique).mockResolvedValue({
-        seguidorId: 'u1',
-        seguidoId: 'u2',
-      } as never) // lo sigue
-      vi.mocked(prisma.$transaction).mockResolvedValue([null, null])
+      vi.mocked(prisma.seguidor.findUnique).mockResolvedValue(
+        mockEntity<Seguidor>({
+          seguidorId: 'u1',
+          seguidoId: 'u2',
+        })
+      ) // lo sigue
+      vi.mocked(prisma.$transaction).mockResolvedValue(mockEntity([null, null]))
 
       const result = await repository.toggleSeguir('u1', 'u2')
 

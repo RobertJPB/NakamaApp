@@ -9,13 +9,11 @@ describe('Warmup - Plan de Calentamiento de Caché en Frío', () => {
   })
 
   it('ejecuta el precalentamiento llamando a ranking, populares y reseñas recientes', async () => {
-    const spyRanking = vi.spyOn(container.obtenerRanking, 'execute').mockResolvedValue([] as never)
-    const spyPopulares = vi
-      .spyOn(container.obtenerAnimesPopulares, 'execute')
-      .mockResolvedValue([] as never)
+    const spyRanking = vi.spyOn(container.obtenerRanking, 'execute').mockResolvedValue([])
+    const spyPopulares = vi.spyOn(container.obtenerAnimesPopulares, 'execute').mockResolvedValue([])
     const spyRecientes = vi
       .spyOn(container.obtenerResenasRecientes, 'execute')
-      .mockResolvedValue([] as never)
+      .mockResolvedValue([])
 
     await calentarCaches()
 
@@ -28,8 +26,8 @@ describe('Warmup - Plan de Calentamiento de Caché en Frío', () => {
     vi.spyOn(container.obtenerRanking, 'execute').mockRejectedValue(
       new Error('Fallo simulado ranking')
     )
-    vi.spyOn(container.obtenerAnimesPopulares, 'execute').mockResolvedValue([] as never)
-    vi.spyOn(container.obtenerResenasRecientes, 'execute').mockResolvedValue([] as never)
+    vi.spyOn(container.obtenerAnimesPopulares, 'execute').mockResolvedValue([])
+    vi.spyOn(container.obtenerResenasRecientes, 'execute').mockResolvedValue([])
 
     // No debe lanzar excepción
     await expect(calentarCaches()).resolves.toBeUndefined()

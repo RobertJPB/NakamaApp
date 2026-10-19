@@ -105,7 +105,8 @@ export class KitsuAnimeDiscoverFetcher {
     const titleById = new Map<string, string>()
     if (genre) {
       for (const inc of data.included || []) {
-        if (inc.type === 'categories') titleById.set(inc.id, inc.attributes?.title)
+        if (inc.type === 'categories' && inc.attributes?.title)
+          titleById.set(inc.id, inc.attributes.title)
       }
     }
 
@@ -121,7 +122,7 @@ export class KitsuAnimeDiscoverFetcher {
         const total = cats.length || 1
         const coincide = cats.some((c: string) => c.toLowerCase() === target)
         return {
-          anime: mapKitsuToAnime(anime as any),
+          anime: mapKitsuToAnime(anime),
           score: coincide ? 1 / total : 0,
           rank: index,
         }

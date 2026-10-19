@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ObtenerRecomendaciones } from '../application/usecases/anime/ObtenerRecomendaciones'
+import { createMock } from './testHelpers'
+import type { IResenaRepository } from '../domain/repositories/IResenaRepository'
+import type { IAnimeExternalService } from '../application/interfaces/IAnimeExternalService'
 
 describe('ObtenerRecomendaciones', () => {
   let mockResenaRepo: { findByUsuario: ReturnType<typeof vi.fn> }
@@ -13,7 +16,10 @@ describe('ObtenerRecomendaciones', () => {
     mockAnimeService = {
       obtenerPopulares: vi.fn(),
     }
-    useCase = new ObtenerRecomendaciones(mockResenaRepo as never, mockAnimeService as never)
+    useCase = new ObtenerRecomendaciones(
+      createMock<IResenaRepository>(mockResenaRepo),
+      createMock<IAnimeExternalService>(mockAnimeService)
+    )
   })
 
   it('devuelve populares si el usuario no tiene reseñas con calificación >= 7', async () => {

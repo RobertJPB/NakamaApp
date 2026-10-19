@@ -142,10 +142,13 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
       include: { anime: { select: { id: true, titulo: true, imagenUrl: true, externalId: true } } },
     })
 
-    const mapToDTO = (
-      item: any
-    ): import('../../domain/repositories/IEstadisticasRepository').AnimeEstadisticaDTO => ({
-      id: item.anime?.id || item.animeId,
+    const mapToDTO = (item: {
+      anime?: { id?: string; titulo?: string; imagenUrl?: string | null } | null
+      animeId?: string
+      calificacion?: number
+      episodiosVistos?: number
+    }): import('../../domain/repositories/IEstadisticasRepository').AnimeEstadisticaDTO => ({
+      id: item.anime?.id || item.animeId || '',
       titulo: item.anime?.titulo || 'Desconocido',
       imagenUrl: item.anime?.imagenUrl,
       calificacion: item.calificacion,

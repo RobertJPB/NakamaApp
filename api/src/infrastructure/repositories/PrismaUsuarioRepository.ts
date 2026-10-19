@@ -355,7 +355,43 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       },
     })
 
-    return { publicaciones: publicaciones as never, resenas: resenas as never }
+    return {
+      publicaciones: publicaciones.map((p) => ({
+        id: p.id,
+        tipo: p.tipo,
+        usuarioId: p.usuarioId,
+        usuario: p.usuario,
+        comunidadId: p.comunidadId,
+        comunidad: p.comunidad,
+        titulo: p.titulo,
+        contenido: p.contenido,
+        imagenUrl: p.imagenUrl,
+        seccion: 'seccion' in p ? (p.seccion as string | null) : undefined,
+        resena: p.resena,
+        resenaPersonaje: p.resenaPersonaje,
+        opciones: p.opciones,
+        creadoEn: p.creadoEn,
+        totalLikes: p.totalLikes,
+        totalComentarios: p.totalComentarios,
+        reacciones: 'reacciones' in p && Array.isArray(p.reacciones) ? p.reacciones : undefined,
+        comentarios: p.comentarios,
+      })),
+      resenas: resenas.map((r) => ({
+        id: r.id,
+        usuarioId: r.usuarioId,
+        usuario: r.usuario,
+        anime: r.anime,
+        calificacion: r.calificacion,
+        contenido: r.contenido,
+        etiquetas: r.etiquetas,
+        fechaVisto: r.fechaVisto,
+        creadoEn: r.creadoEn,
+        totalLikes: r.totalLikes,
+        totalComentarios: r.totalComentarios,
+        reacciones: 'reacciones' in r && Array.isArray(r.reacciones) ? r.reacciones : undefined,
+        comentarios: r.comentarios,
+      })),
+    }
   }
 
   async upsertDispositivo(

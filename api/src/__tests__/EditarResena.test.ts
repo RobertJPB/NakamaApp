@@ -1,6 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
 import { EditarResena } from '../application/usecases/resena/EditarResena'
 import { IResenaRepository } from '../domain/repositories/IResenaRepository'
+import { createMock } from './testHelpers'
+import type { IAnimeRepository } from '../domain/repositories/IAnimeRepository'
+import type { ICache } from '../domain/cache/ICache'
 
 const RESENA_MOCK = {
   id: 'r1',
@@ -129,7 +132,11 @@ describe('EditarResena', () => {
       delete: vi.fn(),
       clear: vi.fn(),
     }
-    const uc = new EditarResena(repo, animeRepo as never, animeCache as never)
+    const uc = new EditarResena(
+      repo,
+      createMock<IAnimeRepository>(animeRepo),
+      createMock<ICache<string, unknown>>(animeCache)
+    )
 
     await uc.execute({ resenaId: 'r1', usuarioId: 'u1', calificacion: 8 })
 

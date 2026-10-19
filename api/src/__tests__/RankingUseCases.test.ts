@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ObtenerRanking } from '../application/usecases/ranking/ObtenerRanking'
+import { createMock } from './testHelpers'
+import type { IAnimeRepository } from '../domain/repositories/IAnimeRepository'
+import type { IRankingRepository } from '../domain/repositories/IRankingRepository'
 
 describe('ObtenerRanking', () => {
   let animeRepoMock: {
@@ -26,7 +29,10 @@ describe('ObtenerRanking', () => {
   })
 
   it('obtiene ranking global delegando a rankingRepo', async () => {
-    const useCase = new ObtenerRanking(animeRepoMock as never, rankingRepoMock as never)
+    const useCase = new ObtenerRanking(
+      createMock<IAnimeRepository>(animeRepoMock),
+      createMock<IRankingRepository>(rankingRepoMock)
+    )
     rankingRepoMock.getRankingGlobal.mockResolvedValueOnce([{ id: '1', titulo: 'FMA' }])
 
     const res = await useCase.execute({ tipo: 'global', limit: 25 })
@@ -36,7 +42,10 @@ describe('ObtenerRanking', () => {
   })
 
   it('obtiene ranking de temporada delegando a animeRepo', async () => {
-    const useCase = new ObtenerRanking(animeRepoMock as never, rankingRepoMock as never)
+    const useCase = new ObtenerRanking(
+      createMock<IAnimeRepository>(animeRepoMock),
+      createMock<IRankingRepository>(rankingRepoMock)
+    )
     animeRepoMock.getRankingTemporada.mockResolvedValueOnce([{ id: '2' }])
 
     const res = await useCase.execute({ tipo: 'temporada' })
@@ -46,7 +55,10 @@ describe('ObtenerRanking', () => {
   })
 
   it('obtiene ranking mas vistos y mas gustados', async () => {
-    const useCase = new ObtenerRanking(animeRepoMock as never, rankingRepoMock as never)
+    const useCase = new ObtenerRanking(
+      createMock<IAnimeRepository>(animeRepoMock),
+      createMock<IRankingRepository>(rankingRepoMock)
+    )
     animeRepoMock.getRankingMasVistos.mockResolvedValueOnce(['visto'])
     animeRepoMock.getRankingMasGustados.mockResolvedValueOnce(['gustado'])
 

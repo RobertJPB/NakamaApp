@@ -191,7 +191,7 @@ function fetchSingleRequest(
       })
     })
 
-    req.on('error', (err: any) => {
+    req.on('error', (err: Error & { code?: string }) => {
       if (err instanceof DomainError) {
         return reject(err)
       }

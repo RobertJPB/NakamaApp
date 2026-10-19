@@ -3,18 +3,6 @@ const tsParser = require('@typescript-eslint/parser')
 const prettier = require('eslint-config-prettier')
 const prettierPlugin = require('eslint-plugin-prettier')
 
-// Línea base de archivos legacy con ocurrencias existentes de 'any' para evitar que crezca
-const anyBaselineFiles = [
-  'src/application/services/**',
-  'src/infrastructure/auth/**',
-  'src/infrastructure/cache/**',
-  'src/infrastructure/external/**',
-  'src/infrastructure/mappers/**',
-  'src/infrastructure/repositories/**',
-  'src/infrastructure/scripts/**',
-  'src/infrastructure/services/**',
-  'src/infrastructure/websocket/**',
-]
 
 module.exports = [
   {
@@ -41,12 +29,6 @@ module.exports = [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
-    },
-  },
-  {
-    files: anyBaselineFiles,
-    rules: {
-      '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
   {

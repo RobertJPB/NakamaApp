@@ -83,7 +83,11 @@ describe('SupabaseAuthMiddleware - Error Mapping & Resiliencia', () => {
       mockReq = { headers: { authorization: 'Bearer token-invalido-o-caido' } }
 
       // Simular middleware cuando verifyToken lanza AuthInfraError
-      const middlewareWithInfraError = async (_req: Request, res: Response, _next: NextFunction) => {
+      const middlewareWithInfraError = async (
+        _req: Request,
+        res: Response,
+        _next: NextFunction
+      ) => {
         try {
           throw new AuthInfraError('Fallo temporal de base de datos en pooler', new Error('P2024'))
         } catch (err) {

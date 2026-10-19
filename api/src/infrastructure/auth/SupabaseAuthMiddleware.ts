@@ -52,7 +52,16 @@ function setCachedUserId(token: string, userId: string) {
 
 const pendingUserCreations = new Map<string, Promise<void>>()
 
-async function asegurarUsuarioDB(user: any) {
+async function asegurarUsuarioDB(
+  user:
+    | {
+        id: string
+        email?: string
+        user_metadata?: Record<string, unknown>
+      }
+    | null
+    | undefined
+) {
   if (!user) return
 
   if (pendingUserCreations.has(user.id)) {
@@ -66,11 +75,12 @@ async function asegurarUsuarioDB(user: any) {
 
     if (!usuarioExistente) {
       // Generar un username limpio y único
-      let baseUsername =
-        user.user_metadata?.username ||
-        user.user_metadata?.name ||
-        user.email?.split('@')[0] ||
-        'user'
+      const meta = user.user_metadata || {}
+      const metaUsername = typeof meta.username === 'string' ? meta.username : undefined
+      const metaName = typeof meta.name === 'string' ? meta.name : undefined
+      const metaFullName = typeof meta.full_name === 'string' ? meta.full_name : undefined
+
+      let baseUsername = metaUsername || metaName || user.email?.split('@')[0] || 'user'
       baseUsername = baseUsername.toLowerCase().replace(/[^a-z0-9_]/g, '')
       if (baseUsername.length < 3) {
         baseUsername = 'user_' + baseUsername
@@ -91,7 +101,7 @@ async function asegurarUsuarioDB(user: any) {
           counter++
         }
 
-        const nombreDisplay = user.user_metadata?.full_name || user.user_metadata?.name || username
+        const nombreDisplay = metaFullName || metaName || username
 
         try {
           await prisma.usuario.create({

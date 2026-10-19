@@ -159,7 +159,9 @@ export class AdminListarMerch {
 
 export class AdminCrearMerch {
   constructor(private readonly repo: IMerchandisingRepository) {}
-  async execute(dto: import('../../../domain/repositories/IMerchandisingRepository').MerchandisingCreateDTO) {
+  async execute(
+    dto: import('../../../domain/repositories/IMerchandisingRepository').MerchandisingCreateDTO
+  ) {
     return this.repo.create(dto)
   }
 }

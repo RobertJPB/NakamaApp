@@ -99,7 +99,7 @@ export class KitsuMangaFetcher {
       const manga = mapKitsuToManga(data.data)
 
       const includes = data.included || []
-      const categorias = includes
+      const categorias: string[] = includes
         .filter(
           (inc: import('../../../application/types/KitsuTypes').KitsuResource) =>
             inc.type === 'categories'
@@ -107,6 +107,7 @@ export class KitsuMangaFetcher {
         .map(
           (c: import('../../../application/types/KitsuTypes').KitsuResource) => c.attributes.title
         )
+        .filter((t): t is string => typeof t === 'string')
 
       const chars = includes
         .filter(
@@ -118,7 +119,7 @@ export class KitsuMangaFetcher {
             c: import('../../../application/types/KitsuTypes').KitsuResource
           ): import('../../../application/types/KitsuTypes').PersonajeAnimeType => ({
             externalId: c.id,
-            nombre: c.attributes?.canonicalName || c.attributes?.name,
+            nombre: c.attributes?.canonicalName || c.attributes?.name || 'Desconocido',
             imagenUrl: c.attributes?.image?.original || undefined,
             rol: undefined,
           })

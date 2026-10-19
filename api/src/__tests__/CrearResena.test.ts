@@ -2,6 +2,9 @@ import { describe, it, expect, vi } from 'vitest'
 import { CrearResena } from '../application/usecases/resena/CrearResena'
 import { IResenaRepository } from '../domain/repositories/IResenaRepository'
 import { IEventBus } from '../domain/events/IEventBus'
+import { createMock } from './testHelpers'
+import type { IAnimeRepository } from '../domain/repositories/IAnimeRepository'
+import type { ObtenerDetalleAnime } from '../application/usecases/anime/ObtenerDetalleAnime'
 
 const makeRepo = (overrides: Partial<IResenaRepository> = {}): IResenaRepository => ({
   findById: vi.fn().mockResolvedValue(null),
@@ -101,7 +104,12 @@ describe('CrearResena', () => {
     const mockDetalle = {
       execute: vi.fn().mockRejectedValue(new Error('Kitsu network error')),
     }
-    const uc = new CrearResena(repo, makeEventBus(), animeRepo as never, mockDetalle as never)
+    const uc = new CrearResena(
+      repo,
+      makeEventBus(),
+      createMock<IAnimeRepository>(animeRepo),
+      createMock<ObtenerDetalleAnime>(mockDetalle)
+    )
 
     await expect(uc.execute({ ...baseInput, animeId: '12345' })).rejects.toMatchObject({
       statusCode: 404,

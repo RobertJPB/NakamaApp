@@ -28,9 +28,7 @@ export class StripeService implements IStripeService {
     private readonly eventBus: IDeferredEventBus
   ) {
     if (env.STRIPE_SECRET_KEY) {
-      this.stripe = new Stripe(env.STRIPE_SECRET_KEY, {
-        apiVersion: '2023-10-16' as any,
-      })
+      this.stripe = new Stripe(env.STRIPE_SECRET_KEY)
     }
   }
 

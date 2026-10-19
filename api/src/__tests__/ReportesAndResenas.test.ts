@@ -2,6 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ToggleLikeResena } from '../application/usecases/resena/ToggleLikeResena'
 import { ListarReportes } from '../application/usecases/reporte/ListarReportes'
 import { ResolverReporte } from '../application/usecases/reporte/ResolverReporte'
+import { createMock } from './testHelpers'
+import type { IResenaRepository } from '../domain/repositories/IResenaRepository'
+import type { IEventBus } from '../domain/events/IEventBus'
+import type { IReporteRepository } from '../domain/repositories/IReporteRepository'
+import type { IUsuarioRepository } from '../domain/repositories/IUsuarioRepository'
 
 describe('ToggleLikeResena', () => {
   let mockResenaRepo: {
@@ -23,7 +28,10 @@ describe('ToggleLikeResena', () => {
       publish: vi.fn().mockResolvedValue(undefined),
       subscribe: vi.fn(),
     }
-    useCase = new ToggleLikeResena(mockResenaRepo as never, mockEventBus as never)
+    useCase = new ToggleLikeResena(
+      createMock<IResenaRepository>(mockResenaRepo),
+      createMock<IEventBus>(mockEventBus)
+    )
   })
 
   it('lanza DomainError 404 si la reseña no existe', async () => {
@@ -77,7 +85,10 @@ describe('ListarReportes', () => {
 
   it('rechaza con 403 si adminId no tiene rol ADMIN o MOD', async () => {
     mockUsuarioRepo.findById.mockResolvedValueOnce({ id: 'u1', role: 'USER' })
-    const useCase = new ListarReportes(mockReporteRepo as never, mockUsuarioRepo as never)
+    const useCase = new ListarReportes(
+      createMock<IReporteRepository>(mockReporteRepo),
+      createMock<IUsuarioRepository>(mockUsuarioRepo)
+    )
 
     await expect(useCase.execute({ adminId: 'u1' })).rejects.toMatchObject({ statusCode: 403 })
   })
@@ -85,7 +96,10 @@ describe('ListarReportes', () => {
   it('devuelve reportes filtrados por estado para administradores', async () => {
     mockUsuarioRepo.findById.mockResolvedValueOnce({ id: 'admin-1', role: 'ADMIN' })
     mockReporteRepo.findAll.mockResolvedValueOnce([{ id: 'rep-1', estado: 'PENDIENTE' }])
-    const useCase = new ListarReportes(mockReporteRepo as never, mockUsuarioRepo as never)
+    const useCase = new ListarReportes(
+      createMock<IReporteRepository>(mockReporteRepo),
+      createMock<IUsuarioRepository>(mockUsuarioRepo)
+    )
 
     const result = await useCase.execute({ adminId: 'admin-1', estado: 'PENDIENTE' })
     expect(result).toHaveLength(1)
@@ -111,7 +125,10 @@ describe('ResolverReporte', () => {
     mockUsuarioRepo = {
       findById: vi.fn(),
     }
-    useCase = new ResolverReporte(mockReporteRepo as never, mockUsuarioRepo as never)
+    useCase = new ResolverReporte(
+      createMock<IReporteRepository>(mockReporteRepo),
+      createMock<IUsuarioRepository>(mockUsuarioRepo)
+    )
   })
 
   it('rechaza con 403 si el usuario no es admin/mod', async () => {

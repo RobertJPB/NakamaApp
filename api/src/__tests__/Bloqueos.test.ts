@@ -6,16 +6,17 @@ import {
   ComprobarBloqueo,
 } from '../application/usecases/usuario/Bloqueos'
 import { IUsuarioRepository } from '../domain/repositories/IUsuarioRepository'
+import { createMock } from './testHelpers'
 
 const makeRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioRepository =>
-  ({
+  createMock<IUsuarioRepository>({
     findById: vi.fn().mockResolvedValue({ id: 'u2' }),
     bloquearUsuario: vi.fn().mockResolvedValue(undefined),
     desbloquearUsuario: vi.fn().mockResolvedValue(undefined),
     getBloqueados: vi.fn().mockResolvedValue([]),
     listarBloqueados: vi.fn().mockResolvedValue([]),
     ...overrides,
-  }) as never
+  })
 
 describe('BloquearUsuario', () => {
   it('rechaza bloquearse a uno mismo con 400', async () => {

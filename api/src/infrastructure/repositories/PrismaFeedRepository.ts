@@ -2,6 +2,7 @@ import { prisma } from '../database/prisma/client'
 import { IFeedRepository } from '../../domain/repositories/IFeedRepository'
 import { DomainError } from '../../domain/errors/DomainError'
 import { asegurarSinBloqueo } from './bloqueoUtil'
+import { TipoPublicacion } from '@prisma/client'
 
 export class PrismaFeedRepository implements IFeedRepository {
   constructor() {}
@@ -13,14 +14,14 @@ export class PrismaFeedRepository implements IFeedRepository {
     tipo?: string
     opciones?: string[]
     imagenUrl?: string
-  }): Promise<Record<string, any>> {
+  }): Promise<Record<string, unknown>> {
     const nuevaPub = await prisma.publicacion.create({
       data: {
         usuarioId: dto.usuarioId,
         contenido: dto.contenido,
         tema: dto.tema,
         soloAmigos: Boolean(dto.soloAmigos),
-        tipo: (dto.tipo || 'texto') as any,
+        tipo: (dto.tipo || 'texto') as TipoPublicacion,
         imagenUrl: dto.imagenUrl,
         opciones:
           dto.tipo === 'encuesta' && dto.opciones && dto.opciones.length > 0
@@ -95,7 +96,7 @@ export class PrismaFeedRepository implements IFeedRepository {
     tipo: string,
     id: string,
     blockedIds: string[] = []
-  ): Promise<Record<string, any>[]> {
+  ): Promise<Record<string, unknown>[]> {
     const filter =
       tipo === 'resena'
         ? { resenaId: id, usuarioId: { notIn: blockedIds } }
@@ -115,7 +116,7 @@ export class PrismaFeedRepository implements IFeedRepository {
     usuarioId: string
     contenido: string
     padreId?: string
-  }): Promise<Record<string, any>> {
+  }): Promise<Record<string, unknown>> {
     const objetivo =
       dto.tipo === 'resena'
         ? await prisma.resena.findUnique({ where: { id: dto.id }, select: { usuarioId: true } })
@@ -195,7 +196,12 @@ export class PrismaFeedRepository implements IFeedRepository {
     cursor: string | null,
     limit: number,
     blockedIds: string[] = []
-  ): Promise<{ comentarios: any[]; total: number; hasMore: boolean; nextCursor: string | null }> {
+  ): Promise<{
+    comentarios: unknown[]
+    total: number
+    hasMore: boolean
+    nextCursor: string | null
+  }> {
     const filter =
       tipo === 'resena'
         ? { resenaId: id, usuarioId: { notIn: blockedIds } }

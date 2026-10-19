@@ -108,7 +108,7 @@ async function run() {
 
     try {
       const items = await mangaProvider.searchProducts(anime, 30)
-      const mangaItems = items.filter((it: any) => it.categoria === 'mangas')
+      const mangaItems = items.filter((it) => it.categoria === 'mangas')
       console.log(`   → Encontrados: ${mangaItems.length} volúmenes`)
 
       let agregados = 0

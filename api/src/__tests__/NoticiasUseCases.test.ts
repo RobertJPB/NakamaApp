@@ -3,6 +3,8 @@ import {
   ObtenerNoticiasRecientes,
   ObtenerNoticiasPopulares,
 } from '../application/usecases/noticias/NoticiasUseCases'
+import { createMock } from './testHelpers'
+import type { INoticiaRepository } from '../domain/repositories/INoticiaRepository'
 
 describe('NoticiasUseCases', () => {
   let mockNoticiaRepo: {
@@ -19,7 +21,7 @@ describe('NoticiasUseCases', () => {
 
   it('ObtenerNoticiasRecientes llama al repositorio con el límite dado o por defecto', async () => {
     mockNoticiaRepo.getRecientes.mockResolvedValueOnce([{ id: 'n1', titulo: 'Noticia 1' }])
-    const useCase = new ObtenerNoticiasRecientes(mockNoticiaRepo as never)
+    const useCase = new ObtenerNoticiasRecientes(createMock<INoticiaRepository>(mockNoticiaRepo))
 
     const result = await useCase.execute(5)
     expect(result).toHaveLength(1)
@@ -28,7 +30,7 @@ describe('NoticiasUseCases', () => {
 
   it('ObtenerNoticiasPopulares devuelve noticias del repo si existen', async () => {
     mockNoticiaRepo.getPopulares.mockResolvedValueOnce([{ id: 'pop-custom', titulo: 'Custom' }])
-    const useCase = new ObtenerNoticiasPopulares(mockNoticiaRepo as never)
+    const useCase = new ObtenerNoticiasPopulares(createMock<INoticiaRepository>(mockNoticiaRepo))
 
     const result = await useCase.execute()
     expect(result).toHaveLength(1)
@@ -37,7 +39,7 @@ describe('NoticiasUseCases', () => {
 
   it('ObtenerNoticiasPopulares devuelve fallback por defecto si el repo está vacío', async () => {
     mockNoticiaRepo.getPopulares.mockResolvedValueOnce([])
-    const useCase = new ObtenerNoticiasPopulares(mockNoticiaRepo as never)
+    const useCase = new ObtenerNoticiasPopulares(createMock<INoticiaRepository>(mockNoticiaRepo))
 
     const result = await useCase.execute()
     expect(result.length).toBeGreaterThanOrEqual(3)

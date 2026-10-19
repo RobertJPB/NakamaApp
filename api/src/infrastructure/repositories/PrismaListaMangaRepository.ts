@@ -3,9 +3,12 @@ import {
   IListaMangaRepository,
   EntradaListaManga,
 } from '../../domain/repositories/IListaMangaRepository'
+import { ListaUsuarioManga } from '@prisma/client'
 
 export class PrismaListaMangaRepository implements IListaMangaRepository {
-  private mapear(raw: any): EntradaListaManga {
+  private mapear(
+    raw: ListaUsuarioManga & { manga?: EntradaListaManga['manga'] }
+  ): EntradaListaManga {
     return {
       id: raw.id,
       usuarioId: raw.usuarioId,

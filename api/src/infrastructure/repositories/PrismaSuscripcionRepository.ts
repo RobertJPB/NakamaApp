@@ -2,6 +2,7 @@ import { ISuscripcionRepository } from '../../domain/repositories/ISuscripcionRe
 import { Suscripcion } from '../../domain/entities/Suscripcion'
 import { getPrismaClient } from '../database/prisma/client'
 import { unitOfWork } from '../database/PrismaUnitOfWork'
+import { Suscripcion as PrismaSuscripcion } from '@prisma/client'
 
 export class PrismaSuscripcionRepository implements ISuscripcionRepository {
   private get db() {
@@ -116,7 +117,7 @@ export class PrismaSuscripcionRepository implements ISuscripcionRepository {
       })
       await this.update(suscripcionId, {
         estado: 'cancelada',
-        externalSubscriptionId: null as any,
+        externalSubscriptionId: null,
       })
     })
   }
@@ -136,7 +137,7 @@ export class PrismaSuscripcionRepository implements ISuscripcionRepository {
     })
   }
 
-  private mapear(raw: any): Suscripcion {
+  private mapear(raw: PrismaSuscripcion): Suscripcion {
     return {
       id: raw.id,
       usuarioId: raw.usuarioId,

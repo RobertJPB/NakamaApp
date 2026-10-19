@@ -1,10 +1,27 @@
 import { getPrismaClient } from '../database/prisma/client'
 import { IOutboxRepository } from '../../domain/repositories/IOutboxRepository'
 import { OutboxEvent, OutboxEstado } from '../../domain/entities/OutboxEvent'
-import { Prisma } from '@prisma/client'
+import { Prisma, OutboxEvent as PrismaOutboxModel } from '@prisma/client'
 import { logger } from '../../config/logger'
 import { env } from '../../config/env'
 import * as Sentry from '@sentry/node'
+
+interface OutboxRawRow {
+  id: string
+  event_name?: string
+  eventName?: string
+  payload?: unknown
+  estado: string
+  intentos: number
+  ultimo_error?: string | null
+  ultimoError?: string | null
+  reclamado_en?: string | Date | null
+  reclamadoEn?: Date | null
+  creado_en?: string | Date
+  creadoEn?: Date
+  procesado_en?: string | Date | null
+  procesadoEn?: Date | null
+}
 
 export class PrismaOutboxRepository implements IOutboxRepository {
   private get db() {
@@ -46,7 +63,7 @@ export class PrismaOutboxRepository implements IOutboxRepository {
    * 'intentos' atómicamente para evitar bucles infinitos de reprocesamiento zombie.
    */
   async claimPendientes(limite = 50): Promise<OutboxEvent[]> {
-    const rows = await this.db.$queryRawUnsafe<any[]>(
+    const rows = await this.db.$queryRawUnsafe<OutboxRawRow[]>(
       `UPDATE "sistema"."outbox_events"
        SET "estado" = 'EN_PROCESO',
            "reclamado_en" = NOW(),
@@ -73,7 +90,7 @@ export class PrismaOutboxRepository implements IOutboxRepository {
    * Si estaba EN_PROCESO vencido, incrementa intentos atómicamente.
    */
   async claimById(id: string): Promise<OutboxEvent | null> {
-    const rows = await this.db.$queryRawUnsafe<any[]>(
+    const rows = await this.db.$queryRawUnsafe<OutboxRawRow[]>(
       `UPDATE "sistema"."outbox_events"
        SET "estado" = 'EN_PROCESO',
            "reclamado_en" = NOW(),
@@ -170,7 +187,7 @@ export class PrismaOutboxRepository implements IOutboxRepository {
     })
   }
 
-  private mapear(raw: any): OutboxEvent {
+  private mapear(raw: PrismaOutboxModel): OutboxEvent {
     return {
       id: raw.id,
       eventName: raw.eventName,
@@ -184,17 +201,17 @@ export class PrismaOutboxRepository implements IOutboxRepository {
     }
   }
 
-  private mapearRaw(raw: any): OutboxEvent {
+  private mapearRaw(raw: OutboxRawRow): OutboxEvent {
     return {
       id: raw.id,
-      eventName: raw.event_name ?? raw.eventName,
+      eventName: raw.event_name ?? raw.eventName ?? '',
       payload: (raw.payload ?? {}) as Record<string, unknown>,
       estado: raw.estado as OutboxEstado,
       intentos: raw.intentos,
-      ultimoError: raw.ultimo_error ?? raw.ultimoError,
-      reclamadoEn: raw.reclamado_en ? new Date(raw.reclamado_en) : raw.reclamadoEn,
-      creadoEn: raw.creado_en ? new Date(raw.creado_en) : raw.creadoEn,
-      procesadoEn: raw.procesado_en ? new Date(raw.procesado_en) : raw.procesadoEn,
+      ultimoError: raw.ultimo_error ?? raw.ultimoError ?? null,
+      reclamadoEn: raw.reclamado_en ? new Date(raw.reclamado_en) : (raw.reclamadoEn ?? null),
+      creadoEn: raw.creado_en ? new Date(raw.creado_en) : (raw.creadoEn ?? new Date()),
+      procesadoEn: raw.procesado_en ? new Date(raw.procesado_en) : (raw.procesadoEn ?? null),
     }
   }
 }

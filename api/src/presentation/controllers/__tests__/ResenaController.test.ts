@@ -2,6 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { Response } from 'express'
 import { ResenaController } from '../ResenaController'
 import { AuthRequest } from '../../../infrastructure/auth/SupabaseAuthMiddleware'
+import { createMock, mockEntity } from '../../../__tests__/testHelpers'
+import { Resena } from '../../../domain/entities/Resena'
+import {
+  ObtenerResenasRecientes,
+  BuscarResenas,
+} from '../../../application/usecases/resena/ResenaQueryUseCases'
 
 describe('ResenaController', () => {
   let controller: ResenaController
@@ -16,15 +22,15 @@ describe('ResenaController', () => {
     mockBuscarResenas = { execute: vi.fn() }
 
     controller = new ResenaController(
-      mockObtenerRecientes as never,
-      mockBuscarResenas as never,
-      {} as never, // obtenerResenasPorAnime
-      {} as never, // obtenerResenasPorUsuario
-      {} as never, // crearResena
-      {} as never, // crearResenaPersonaje
-      {} as never, // editarResena
-      {} as never, // eliminarResena
-      {} as never // toggleLikeResena
+      createMock<ObtenerResenasRecientes>(mockObtenerRecientes),
+      createMock<BuscarResenas>(mockBuscarResenas),
+      createMock(),
+      createMock(),
+      createMock(),
+      createMock(),
+      createMock(),
+      createMock(),
+      createMock()
     )
 
     req = {}
@@ -37,7 +43,7 @@ describe('ResenaController', () => {
 
   it('recientes - debe llamar a obtenerResenasRecientes.execute', async () => {
     req.query = { limit: '5' }
-    const resenasFake = [{ id: '1' }] as never
+    const resenasFake = [mockEntity<Resena>({ id: '1' })]
     mockObtenerRecientes.execute.mockResolvedValue(resenasFake)
 
     await controller.recientes(req as AuthRequest, res as Response, next)
@@ -49,7 +55,7 @@ describe('ResenaController', () => {
 
   it('buscar - debe llamar a buscarResenas.execute', async () => {
     req.query = { q: 'naruto' }
-    const resenasFake = [{ id: '1' }] as never
+    const resenasFake = [mockEntity<Resena>({ id: '1' })]
     mockBuscarResenas.execute.mockResolvedValue(resenasFake)
 
     await controller.buscar(req as AuthRequest, res as Response, next)

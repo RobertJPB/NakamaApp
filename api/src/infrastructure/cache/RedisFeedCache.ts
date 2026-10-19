@@ -9,13 +9,13 @@ export class RedisFeedCache implements IFeedCache {
   private readonly FALLBACK_TTL_SECONDS = 60 // 60s TTL con invalidación reactiva inmediata en escrituras
 
   private readonly PREFIX = 'nakama:feed:'
-  private memoryCache = new Map<string, { data: Record<string, any>[]; expiresAt: number }>()
+  private memoryCache = new Map<string, { data: Record<string, unknown>[]; expiresAt: number }>()
 
   constructor() {
     this.redis = getSharedRedisClient()
   }
 
-  async get(usuarioId: string): Promise<Record<string, any>[] | null> {
+  async get(usuarioId: string): Promise<Record<string, unknown>[] | null> {
     if (env.DISABLE_CACHE) {
       return null
     }
@@ -40,7 +40,7 @@ export class RedisFeedCache implements IFeedCache {
     return null
   }
 
-  async set(usuarioId: string, feed: Record<string, any>[]): Promise<void> {
+  async set(usuarioId: string, feed: Record<string, unknown>[]): Promise<void> {
     if (this.redis) {
       try {
         await this.redis.setex(

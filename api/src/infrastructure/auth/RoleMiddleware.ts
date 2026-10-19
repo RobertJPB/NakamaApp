@@ -15,7 +15,7 @@ export const requireRole = (allowedRoles: ('ADMIN' | 'MOD' | 'USER')[]) => {
         throw new DomainError('Usuario no encontrado', 404)
       }
 
-      if (!allowedRoles.includes(usuario.role as any)) {
+      if (!allowedRoles.includes(usuario.role as 'ADMIN' | 'MOD' | 'USER')) {
         throw new DomainError('No tienes permisos suficientes para realizar esta acción', 403)
       }
 

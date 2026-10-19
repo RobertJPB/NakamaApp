@@ -181,7 +181,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
   async actualizarColumna(
     columnaId: string,
     usuarioId: string,
-    dto: Record<string, any>
+    dto: Record<string, unknown>
   ): Promise<import('../../domain/repositories/IBibliotecaRepository').ColumnaDTO> {
     const columna = await prisma.columnaKanban.findFirst({ where: { id: columnaId, usuarioId } })
     if (!columna) throw new DomainError('Lista no encontrada o no tienes permisos', 404)
