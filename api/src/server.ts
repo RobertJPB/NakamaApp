@@ -11,9 +11,13 @@ import { SocketServer } from './infrastructure/websocket/SocketServer'
 import { prisma } from './infrastructure/database/prisma/client'
 import { getSharedRedisClient } from './infrastructure/cache/redisClient'
 import { calentarCaches } from './infrastructure/cache/warmup'
+import { iniciarMonitoreoEventLoop } from './infrastructure/monitoring/eventLoopMonitor'
 
 const PORT = env.PORT || 4000
 const httpServer = createServer(app)
+
+// Activar monitoreo continuo de retraso del event loop (perf_hooks)
+iniciarMonitoreoEventLoop()
 
 // Inicializar WebSocket Server
 SocketServer.initialize(httpServer)

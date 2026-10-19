@@ -4,6 +4,7 @@ import { FeedController } from '../controllers/FeedController'
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
 import { limiterWrite } from '../middlewares/rateLimit'
+import { feedConcurrencyLimiter } from '../middlewares/concurrencyLimiter'
 import {
   postFeedSchema,
   comentarioSchema,
@@ -26,7 +27,7 @@ const ctrl = new FeedController(
   container.eliminarComentario
 )
 
-router.get('/', authMiddleware, ctrl.getFeed)
+router.get('/', authMiddleware, feedConcurrencyLimiter, ctrl.getFeed)
 router.post('/', authMiddleware, limiterWrite, validate(postFeedSchema), ctrl.postFeed)
 router.delete(
   '/:tipo/:id',

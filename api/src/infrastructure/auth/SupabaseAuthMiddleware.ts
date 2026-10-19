@@ -144,6 +144,38 @@ export class AuthInfraError extends Error {
   }
 }
 
+export function isAuthInfrastructureError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  const err = error as Record<string, unknown>
+  const status = typeof err.status === 'number' ? err.status : undefined
+  const name = typeof err.name === 'string' ? err.name : ''
+  const message = typeof err.message === 'string' ? err.message.toLowerCase() : ''
+
+  // 1. Supabase AuthRetryableFetchError o status 0 (fallo de red / fetch / timeout)
+  if (name === 'AuthRetryableFetchError' || status === 0) return true
+
+  // 2. Errores HTTP 5xx del servidor de Supabase
+  if (status !== undefined && status >= 500) return true
+
+  // 3. Errores de socket/red comunes en fetch/node
+  if (
+    message.includes('fetch failed') ||
+    message.includes('network') ||
+    message.includes('timeout') ||
+    message.includes('econnrefused') ||
+    message.includes('econnreset')
+  ) {
+    return true
+  }
+
+  // 4. Helper oficial de Supabase Auth si existe en el runtime
+  if (typeof (supabase.auth as any).isAuthRetryableFetchError === 'function') {
+    return (supabase.auth as any).isAuthRetryableFetchError(error)
+  }
+
+  return false
+}
+
 export async function verifyToken(token: string): Promise<string | null> {
   const cachedId = getCachedUserId(token)
   if (cachedId) return cachedId
@@ -159,10 +191,11 @@ export async function verifyToken(token: string): Promise<string | null> {
   const { data, error } = authResult
 
   if (error) {
-    // Si Supabase devuelve 5xx o error de red, es fallo de infraestructura
-    const status = (error as any).status
-    if (status && status >= 500) {
-      throw new AuthInfraError(`Proveedor de autenticación no disponible (HTTP ${status})`, error)
+    // Si Supabase devuelve AuthRetryableFetchError (status 0), 5xx o fallo de red -> infra error
+    if (isAuthInfrastructureError(error)) {
+      const status = (error as any).status ?? 0
+      const name = (error as any).name || 'AuthRetryableFetchError'
+      throw new AuthInfraError(`Fallo de infraestructura en proveedor de auth (${name} status: ${status})`, error)
     }
     // Si es 400/401/etc., el token es efectivamente inválido o expiró
     return null

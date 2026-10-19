@@ -40,17 +40,22 @@ export class PrismaOutboxRepository implements IOutboxRepository {
 
   /**
    * Bloquea y reclama atómicamente filas pendientes con FOR UPDATE SKIP LOCKED.
-   * La expiración de reclamos se basa en `reclamado_en`, evitando que reintentos
-   * de eventos creados hace más de 5 minutos sean tomados concurrentemente.
+   * La expiración de reclamos se basa en `COALESCE(reclamado_en, creado_en)`,
+   * asegurando compatibilidad con filas históricas donde reclamado_en era NULL.
+   * Si un reclamo venció en 'EN_PROCESO' (el worker murió o fue abortado), se incrementa
+   * 'intentos' atómicamente para evitar bucles infinitos de reprocesamiento zombie.
    */
   async claimPendientes(limite = 50): Promise<OutboxEvent[]> {
     const rows = await this.db.$queryRawUnsafe<any[]>(
       `UPDATE "sistema"."outbox_events"
-       SET "estado" = 'EN_PROCESO', "reclamado_en" = NOW()
+       SET "estado" = 'EN_PROCESO',
+           "reclamado_en" = NOW(),
+           "intentos" = CASE WHEN "estado" = 'EN_PROCESO' THEN "intentos" + 1 ELSE "intentos" END
        WHERE "id" IN (
          SELECT "id"
          FROM "sistema"."outbox_events"
-         WHERE ("estado" IN ('PENDIENTE', 'FALLIDO') OR ("estado" = 'EN_PROCESO' AND "reclamado_en" < NOW() - INTERVAL '5 minutes'))
+         WHERE ("estado" IN ('PENDIENTE', 'FALLIDO') 
+            OR ("estado" = 'EN_PROCESO' AND COALESCE("reclamado_en", "creado_en") < NOW() - INTERVAL '5 minutes'))
            AND "intentos" < 5
          ORDER BY "creado_en" ASC
          LIMIT $1
@@ -65,19 +70,19 @@ export class PrismaOutboxRepository implements IOutboxRepository {
   /**
    * Reclama atómicamente un evento específico por ID usando FOR UPDATE SKIP LOCKED.
    * Si ya fue tomado por el cron u otro worker, devuelve null para evitar duplicidad.
+   * Si estaba EN_PROCESO vencido, incrementa intentos atómicamente.
    */
   async claimById(id: string): Promise<OutboxEvent | null> {
     const rows = await this.db.$queryRawUnsafe<any[]>(
       `UPDATE "sistema"."outbox_events"
-       SET "estado" = 'EN_PROCESO', "reclamado_en" = NOW()
-       WHERE "id" IN (
-         SELECT "id"
-         FROM "sistema"."outbox_events"
-         WHERE "id" = $1
-           AND ("estado" IN ('PENDIENTE', 'FALLIDO') OR ("estado" = 'EN_PROCESO' AND "reclamado_en" < NOW() - INTERVAL '5 minutes'))
-           AND "intentos" < 5
-         FOR UPDATE SKIP LOCKED
-       )
+       SET "estado" = 'EN_PROCESO',
+           "reclamado_en" = NOW(),
+           "intentos" = CASE WHEN "estado" = 'EN_PROCESO' THEN "intentos" + 1 ELSE "intentos" END
+       WHERE "id" = $1
+         AND ("estado" IN ('PENDIENTE', 'FALLIDO') 
+          OR ("estado" = 'EN_PROCESO' AND COALESCE("reclamado_en", "creado_en") < NOW() - INTERVAL '5 minutes'))
+         AND "intentos" < 5
+       FOR UPDATE SKIP LOCKED
        RETURNING "id", "event_name", "payload", "estado", "intentos", "ultimo_error", "reclamado_en", "creado_en", "procesado_en";`,
       id
     )

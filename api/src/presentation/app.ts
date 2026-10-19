@@ -65,6 +65,7 @@ app.use(pinoHttp({ logger }))
 
 import { container } from '../infrastructure/container'
 import { getSharedRedisClient } from '../infrastructure/cache/redisClient'
+import { obtenerMetricasEventLoop } from '../infrastructure/monitoring/eventLoopMonitor'
 
 // Estado y caché de healthcheck:
 // Para proteger el pool de conexiones PostgreSQL frente a avalanchas de peticiones o
@@ -78,11 +79,13 @@ let lastHealthDbStatus = 'connected'
 let isCheckingHealth = false
 
 app.get('/health', async (_req, res) => {
-  const health: Record<string, string> = {
+  const eventLoop = obtenerMetricasEventLoop()
+  const health: Record<string, any> = {
     status: 'ok',
     app: 'Nakama API',
     db: lastHealthDbStatus,
     redis: 'disabled',
+    eventLoop: eventLoop || undefined,
     timestamp: new Date().toISOString(),
   }
 
@@ -122,6 +125,13 @@ app.get('/health', async (_req, res) => {
   const isHealthy = health.db === 'connected'
   health.status = isHealthy ? (health.redis === 'disconnected' ? 'degraded' : 'ok') : 'error'
   res.status(isHealthy ? 200 : 503).json(health)
+})
+
+app.get('/api/metrics/event-loop', (_req, res) => {
+  res.json({
+    metrics: obtenerMetricasEventLoop(),
+    timestamp: new Date().toISOString(),
+  })
 })
 
 // Importante: El limitador de requests debe ir DESPUÉS de CORS y /health para que, si el limitador

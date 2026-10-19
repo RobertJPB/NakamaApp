@@ -28,14 +28,45 @@ describe('Transactional Outbox Pattern', () => {
         return store.filter((s) => s.estado === 'PENDIENTE' || s.estado === 'FALLIDO')
       }),
       claimPendientes: vi.fn().mockImplementation(async () => {
-        const items = store.filter((s) => s.estado === 'PENDIENTE' || s.estado === 'FALLIDO')
-        items.forEach((it) => (it.estado = 'EN_PROCESO'))
+        const now = Date.now()
+        const items = store.filter((s) => {
+          if (s.intentos >= 5) return false
+          if (s.estado === 'PENDIENTE' || s.estado === 'FALLIDO') return true
+          if (s.estado === 'EN_PROCESO') {
+            const timeToCheck = (s.reclamadoEn ?? s.creadoEn).getTime()
+            return now - timeToCheck > 5 * 60 * 1000
+          }
+          return false
+        })
+        items.forEach((it) => {
+          if (it.estado === 'EN_PROCESO') {
+            it.intentos++
+          }
+          it.estado = 'EN_PROCESO'
+          it.reclamadoEn = new Date()
+        })
         return items
       }),
       claimById: vi.fn().mockImplementation(async (id: string) => {
-        const item = store.find((s) => s.id === id && (s.estado === 'PENDIENTE' || s.estado === 'FALLIDO'))
-        if (item) item.estado = 'EN_PROCESO'
-        return item || null
+        const now = Date.now()
+        const item = store.find((s) => {
+          if (s.id !== id || s.intentos >= 5) return false
+          if (s.estado === 'PENDIENTE' || s.estado === 'FALLIDO') return true
+          if (s.estado === 'EN_PROCESO') {
+            const timeToCheck = (s.reclamadoEn ?? s.creadoEn).getTime()
+            return now - timeToCheck > 5 * 60 * 1000
+          }
+          return false
+        })
+        if (item) {
+          if (item.estado === 'EN_PROCESO') {
+            item.intentos++
+          }
+          item.estado = 'EN_PROCESO'
+          item.reclamadoEn = new Date()
+          return item
+        }
+        return null
       }),
       marcarProcesado: vi.fn().mockImplementation(async (id: string) => {
         const item = store.find((s) => s.id === id)
@@ -186,6 +217,60 @@ describe('Transactional Outbox Pattern', () => {
     expect(mockOutboxRepo.claimById).toHaveBeenCalledWith('outbox-123')
     expect(handler).not.toHaveBeenCalled()
     expect(mockOutboxRepo.marcarProcesado).not.toHaveBeenCalled()
+  })
+
+  it('NO reclama un evento EN_PROCESO cuyo reclamadoEn es reciente (< 5 minutos)', async () => {
+    store.push({
+      id: 'outbox-activo',
+      eventName: 'pago.procesando',
+      payload: { id: 1 },
+      estado: 'EN_PROCESO',
+      intentos: 0,
+      reclamadoEn: new Date(Date.now() - 60 * 1000), // Hace 1 minuto
+      creadoEn: new Date(Date.now() - 10 * 60 * 1000), // Creado hace 10m
+    })
+
+    const reclamados = await mockOutboxRepo.claimPendientes(10)
+    expect(reclamados).toHaveLength(0)
+    expect(store[0].estado).toBe('EN_PROCESO')
+    expect(store[0].intentos).toBe(0)
+  })
+
+  it('re-reclama un evento EN_PROCESO expirado (> 5 min) e incrementa intentos atómicamente', async () => {
+    store.push({
+      id: 'outbox-zombie',
+      eventName: 'pago.colgado',
+      payload: { id: 2 },
+      estado: 'EN_PROCESO',
+      intentos: 1,
+      reclamadoEn: new Date(Date.now() - 6 * 60 * 1000), // Hace 6 minutos (vencido)
+      creadoEn: new Date(Date.now() - 20 * 60 * 1000),
+    })
+
+    const reclamados = await mockOutboxRepo.claimPendientes(10)
+    expect(reclamados).toHaveLength(1)
+    expect(reclamados[0].id).toBe('outbox-zombie')
+    expect(reclamados[0].intentos).toBe(2) // Incrementó intento por claim vencido
+    expect(store[0].intentos).toBe(2)
+    expect(store[0].reclamadoEn?.getTime()).toBeGreaterThan(Date.now() - 1000)
+  })
+
+  it('evalúa COALESCE(reclamado_en, creado_en) para filas históricas donde reclamado_en era NULL', async () => {
+    store.push({
+      id: 'outbox-legacy-zombie',
+      eventName: 'pago.antiguo',
+      payload: { id: 3 },
+      estado: 'EN_PROCESO',
+      intentos: 0,
+      reclamadoEn: undefined, // Legacy row pre-migración
+      creadoEn: new Date(Date.now() - 10 * 60 * 1000), // Creado hace 10m (vencido)
+    })
+
+    const reclamados = await mockOutboxRepo.claimPendientes(10)
+    expect(reclamados).toHaveLength(1)
+    expect(reclamados[0].id).toBe('outbox-legacy-zombie')
+    expect(reclamados[0].intentos).toBe(1)
+    expect(store[0].reclamadoEn).toBeDefined()
   })
 })
 
