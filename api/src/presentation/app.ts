@@ -80,7 +80,7 @@ let isCheckingHealth = false
 
 app.get('/health', async (_req, res) => {
   const eventLoop = obtenerMetricasEventLoop()
-  const health: Record<string, any> = {
+  const health: Record<string, unknown> = {
     status: 'ok',
     app: 'Nakama API',
     db: lastHealthDbStatus,

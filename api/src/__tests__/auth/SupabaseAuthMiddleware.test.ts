@@ -89,7 +89,8 @@ describe('SupabaseAuthMiddleware - Error Mapping & Resiliencia', () => {
         } catch (err) {
           if (err instanceof AuthInfraError) {
             return res.status(503).json({
-              error: 'Servicio de autenticación no disponible temporalmente. Intente nuevamente en unos instantes.',
+              error:
+                'Servicio de autenticación no disponible temporalmente. Intente nuevamente en unos instantes.',
             })
           }
           next(err)

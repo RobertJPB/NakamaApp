@@ -4,7 +4,7 @@ import { env } from '../../config/env'
 
 /**
  * Plan de Calentamiento de Caché en Arranque en Frío (Cold Start Warmup).
- * 
+ *
  * Evita la avalancha de consultas (cache stampede / thundering herd)
  * tras un despliegue, reinicio de la instancia o flush de Redis.
  * Precalienta en memoria los recursos de mayor tráfico y mayor costo de cómputo:
@@ -14,7 +14,9 @@ import { env } from '../../config/env'
  */
 export async function calentarCaches(): Promise<void> {
   if (env.DISABLE_CACHE) {
-    logger.info('[Warmup] Caché deshabilitada por configuración (DISABLE_CACHE=true), omitiendo precalentamiento')
+    logger.info(
+      '[Warmup] Caché deshabilitada por configuración (DISABLE_CACHE=true), omitiendo precalentamiento'
+    )
     return
   }
 
@@ -55,5 +57,8 @@ export async function calentarCaches(): Promise<void> {
 
   await Promise.allSettled(tareas)
   const duracion = Date.now() - inicio
-  logger.info({ duracionMs: duracion }, `[Warmup] Precalentamiento de caché completado en ${duracion}ms`)
+  logger.info(
+    { duracionMs: duracion },
+    `[Warmup] Precalentamiento de caché completado en ${duracion}ms`
+  )
 }

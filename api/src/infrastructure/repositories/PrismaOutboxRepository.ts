@@ -151,7 +151,10 @@ export class PrismaOutboxRepository implements IOutboxRepository {
             text: `🚨 *[Nakama Outbox Alert]* Evento \`${event.eventName}\` (${event.id}) agotó 5 intentos y quedó FALLIDO definitivamente.\n*Error:* ${event.ultimoError}\n*Detalles:* \`\`\`json\n${JSON.stringify(event.payload, null, 2).slice(0, 500)}\n\`\`\``,
           }),
         }).catch((webhookErr) => {
-          logger.warn({ err: webhookErr }, '[Outbox] Error enviando notificación al webhook de alertas')
+          logger.warn(
+            { err: webhookErr },
+            '[Outbox] Error enviando notificación al webhook de alertas'
+          )
         })
       }
     }

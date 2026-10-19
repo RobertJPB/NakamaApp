@@ -61,12 +61,12 @@ export class EditarResena implements IUseCase<
     })
 
     const data = resenaEntity.toData()
-    const actualizado = (await this.resenaRepo.upsert({
+    const actualizado = await this.resenaRepo.upsert({
       ...data,
       contenido: data.contenido || undefined,
       fechaVisto: data.fechaVisto || undefined,
       editadoEn: data.editadoEn || undefined,
-    })) as any
+    })
 
     if (this.animeRepo && this.animeCache && resenaData.animeId) {
       const anime = await this.animeRepo.findById(resenaData.animeId)

@@ -27,7 +27,7 @@ services:
       - key: REDIS_URL
         sync: false   # Opcional: activa caché compartida entre instancias
       - key: RUN_CRON
-        value: "true"    # Tareas programadas (noticias, recordatorios) habilitadas
+        value: "false"   # Desactivado en la API si se utiliza nakama-worker para evitar duplicidad de cron jobs al escalar horizontalmente. Solo poner en "true" si corre una única instancia web sin worker independiente.
       - key: CRON_SECRET
         sync: false      # Clave secreta para autorizar endpoints de cron
       - key: STRIPE_SECRET_KEY
@@ -84,4 +84,43 @@ services:
         value: info
     healthCheckPath: /health
     plan: starter        # Configurar como starter para pruebas de carga representativas sin cold starts de 50s del plan free
+
+  # ─── Worker de Tareas Programadas y Outbox (Arquitectura Desacoplada) ─────────────
+  # Ejecuta los cron jobs (noticias, recordatorios) y el procesamiento diferido de Outbox
+  # fuera del proceso web para permitir el escalado horizontal de la API sin duplicidad de tareas.
+  - type: worker
+    name: nakama-worker
+    runtime: node
+    rootDir: api
+    buildCommand: npm install -g pnpm@10 && pnpm install && pnpm prisma generate && pnpm build
+    startCommand: node dist/worker.js
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.0
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_ID
+        sync: false
+      - key: ALERT_WEBHOOK_URL
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: LOG_LEVEL
+        value: info
+    plan: starter
+
 

@@ -34,3 +34,20 @@ export const validateParams = (schema: ZodSchema) => {
     next()
   }
 }
+
+export const validateQuery = (schema: ZodSchema) => {
+  if (schema instanceof z.ZodAny) {
+    throw new Error('RouterValidation: z.any() is strictly forbidden.')
+  }
+  return function validator(req: Request, res: Response, next: NextFunction) {
+    const result = schema.safeParse(req.query)
+    if (!result.success) {
+      return res.status(400).json({
+        error: 'Parámetros de consulta inválidos',
+        detalles: result.error.flatten().fieldErrors,
+      })
+    }
+    req.query = result.data as unknown as Request['query']
+    next()
+  }
+}

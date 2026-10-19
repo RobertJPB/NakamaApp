@@ -21,14 +21,15 @@ export class MerchandisingController {
   search = async (req: Request, res: Response): Promise<void> => {
     try {
       const q = req.query.q as string
-      const { limit } = parsePagination(req.query as any, 8, 24)
+      const { limit } = parsePagination(req.query, 8, 24)
       const img = req.query.img as string
 
       const results = await this.buscarMerchandisingExterno.execute(q, limit, img)
       res.status(200).json({ data: results })
-    } catch (error: any) {
-      if (error?.status === 400 || error?.statusCode === 400) {
-        res.status(400).json({ error: error.message })
+    } catch (error: unknown) {
+      const err = error as { status?: number; statusCode?: number; message?: string }
+      if (err?.status === 400 || err?.statusCode === 400) {
+        res.status(400).json({ error: err.message || 'Error en la solicitud' })
         return
       }
       logger.error({ err: error }, '[MerchandisingController] Search error:')
@@ -42,7 +43,7 @@ export class MerchandisingController {
       const q = (req.query.q as string) || ''
       const categoria = (req.query.categoria as string) || ''
       const anime = (req.query.anime as string) || ''
-      const { page, limit } = parsePagination(req.query as any, 48, 96)
+      const { page, limit } = parsePagination(req.query, 48, 96)
 
       const result = await this.listarMerchandisingTienda.execute({
         q,
@@ -63,13 +64,14 @@ export class MerchandisingController {
   mangasPorAnime = async (req: Request, res: Response): Promise<void> => {
     try {
       const anime = (req.query.anime as string)?.trim()
-      const { limit } = parsePagination(req.query as any, 20, 50)
+      const { limit } = parsePagination(req.query, 20, 50)
 
       const result = await this.obtenerMangasPorAnime.execute(anime, limit)
       res.json(result)
-    } catch (error: any) {
-      if (error?.status === 400 || error?.statusCode === 400) {
-        res.status(400).json({ error: error.message })
+    } catch (error: unknown) {
+      const err = error as { status?: number; statusCode?: number; message?: string }
+      if (err?.status === 400 || err?.statusCode === 400) {
+        res.status(400).json({ error: err.message || 'Error en la solicitud' })
         return
       }
       logger.error({ err: error }, '[MerchandisingController] MangasPorAnime error:')

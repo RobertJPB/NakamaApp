@@ -15,11 +15,12 @@ export const Footer: React.FC = () => {
           </div>
           <div className={styles.linksSection}>
             <div className={styles.linkGroup}>
-              <h4>Legal</h4>
+              <h4>Legal y Soporte</h4>
               <Link to="/terminos">Términos y Condiciones</Link>
               <Link to="/privacidad">Política de Privacidad</Link>
               <Link to="/cookies">Política de Cookies</Link>
               <Link to="/reembolso">Política de Reembolso</Link>
+              <Link to="/soporte">Centro de Ayuda y Soporte</Link>
             </div>
             <div className={styles.linkGroup}>
               <h4>Comunidad</h4>

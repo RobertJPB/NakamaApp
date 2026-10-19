@@ -33,7 +33,7 @@ export interface IBibliotecaRepository {
   actualizarColumna(
     columnaId: string,
     usuarioId: string,
-    dto: Record<string, any>
+    dto: Record<string, unknown>
   ): Promise<ColumnaDTO>
   eliminarColumna(columnaId: string, usuarioId: string): Promise<void>
   verificarColaborador(usuarioId: string, propietarioId: string, estado?: string): Promise<void>

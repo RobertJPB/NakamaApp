@@ -129,9 +129,9 @@ describe('StripeService Webhook', () => {
       })
       webhookRepoMock.create.mockRejectedValueOnce(new Error('db down'))
 
-      await expect(stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))).rejects.toThrow(
-        'db down'
-      )
+      await expect(
+        stripeService.procesarWebhook('firma_valida', Buffer.from('{}'))
+      ).rejects.toThrow('db down')
       expect(eventBusMock.dispatchDeferred).not.toHaveBeenCalled()
     })
   })

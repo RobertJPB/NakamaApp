@@ -31,6 +31,7 @@ const TerminosPage     = lazy(() => import('../features/legal/pages/TerminosPage
 const PrivacidadPage   = lazy(() => import('../features/legal/pages/PrivacidadPage').then(m => ({ default: m.PrivacidadPage })))
 const CookiesPage      = lazy(() => import('../features/legal/pages/CookiesPage').then(m => ({ default: m.CookiesPage })))
 const ReembolsoPage    = lazy(() => import('../features/legal/pages/ReembolsoPage').then(m => ({ default: m.ReembolsoPage })))
+const SoportePage      = lazy(() => import('../features/legal/pages/SoportePage').then(m => ({ default: m.SoportePage })))
 
 const PageSkeleton = () => (
   <div style={{ minHeight: '100vh', background: 'var(--color-bg)' }} />
@@ -116,6 +117,7 @@ export const AppRouter: React.FC = () => (
           <Route path="/privacidad"          element={<PrivacidadPage />} />
           <Route path="/cookies"             element={<CookiesPage />} />
           <Route path="/reembolso"           element={<ReembolsoPage />} />
+          <Route path="/soporte"             element={<SoportePage />} />
 
           {/* Privadas */}
           <Route path="/feed"           element={<RutaPrivada><FeedPage /></RutaPrivada>} />

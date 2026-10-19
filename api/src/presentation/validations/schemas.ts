@@ -237,3 +237,56 @@ export const toggleRecordatorioSchema = z.object({
   animeId: z.string().min(1),
   episodio: z.number().min(1).optional(),
 })
+
+// ── Logros ──
+export const paramsLogroUsuarioSchema = z.object({
+  id: z.string().min(1, 'El ID de usuario es requerido'),
+})
+
+// ── Mangas ──
+export const buscarMangaQuerySchema = z.object({
+  busqueda: z.string().max(100).optional(),
+  page: z.coerce.number().int().min(1).optional(),
+})
+export const paramsMangaDetalleSchema = z.object({
+  externalId: z.string().min(1, 'El externalId es requerido'),
+})
+
+// ── Merchandising ──
+export const searchMerchandisingQuerySchema = z.object({
+  q: z.string().max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  img: safeUrl.optional().or(z.literal('')),
+})
+export const allMerchandisingQuerySchema = z.object({
+  q: z.string().max(200).optional(),
+  categoria: z.string().max(100).optional(),
+  anime: z.string().max(200).optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+})
+export const mangasPorAnimeQuerySchema = z.object({
+  anime: z.string().min(1, 'El parámetro anime es requerido').max(200),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+})
+export const tendenciasMerchandisingQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+})
+
+// ── Noticias ──
+export const noticiasQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(50).optional(),
+})
+export const noticiasProxyImageQuerySchema = z.object({
+  url: safeUrl,
+})
+
+// ── Ranking ──
+export const rankingQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+})
+
+// ── Recomendación ──
+export const paramsRecomendacionUsuarioSchema = z.object({
+  usuarioId: z.string().min(1, 'El ID de usuario es requerido'),
+})

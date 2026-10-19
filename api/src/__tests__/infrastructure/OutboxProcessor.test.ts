@@ -273,4 +273,3 @@ describe('Transactional Outbox Pattern', () => {
     expect(store[0].reclamadoEn).toBeDefined()
   })
 })
-

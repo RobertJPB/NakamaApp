@@ -10,18 +10,13 @@ interface ConcurrencyLimiterOptions {
 
 /**
  * Limitador de concurrencia y cola de espera para endpoints de alta carga en BD.
- * 
+ *
  * Protege el pooler de conexiones de PostgreSQL (Supabase) evitando que una avalancha
  * de consultas concurrentes durante un arranque en frío o un pico de tráfico sature
  * el pool de conexiones de Prisma y cause timeouts en cascada.
  */
 export function createConcurrencyLimiter(options: ConcurrencyLimiterOptions) {
-  const {
-    maxConcurrent,
-    maxQueue = 100,
-    timeoutMs = 5000,
-    resourceName = 'recurso',
-  } = options
+  const { maxConcurrent, maxQueue = 100, timeoutMs = 5000, resourceName = 'recurso' } = options
 
   let activeCount = 0
   const queue: Array<() => void> = []

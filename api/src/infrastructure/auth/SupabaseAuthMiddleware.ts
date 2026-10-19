@@ -104,9 +104,10 @@ async function asegurarUsuarioDB(user: any) {
             },
           })
           success = true
-        } catch (e: any) {
-          if (e.code === 'P2002') {
-            const target = e.meta?.target as string[] | string | undefined
+        } catch (e: unknown) {
+          const prismaErr = e as { code?: string; meta?: { target?: string[] | string } }
+          if (prismaErr.code === 'P2002') {
+            const target = prismaErr.meta?.target
             const targetStr = Array.isArray(target) ? target.join(',') : target || ''
 
             if (targetStr.includes('id')) {
@@ -138,7 +139,10 @@ async function asegurarUsuarioDB(user: any) {
 }
 
 export class AuthInfraError extends Error {
-  constructor(message: string, public readonly originalError?: unknown) {
+  constructor(
+    message: string,
+    public readonly originalError?: unknown
+  ) {
     super(message)
     this.name = 'AuthInfraError'
   }
@@ -169,8 +173,11 @@ export function isAuthInfrastructureError(error: unknown): boolean {
   }
 
   // 4. Helper oficial de Supabase Auth si existe en el runtime
-  if (typeof (supabase.auth as any).isAuthRetryableFetchError === 'function') {
-    return (supabase.auth as any).isAuthRetryableFetchError(error)
+  const authHelper = supabase.auth as unknown as {
+    isAuthRetryableFetchError?: (err: unknown) => boolean
+  }
+  if (typeof authHelper.isAuthRetryableFetchError === 'function') {
+    return authHelper.isAuthRetryableFetchError(error)
   }
 
   return false
@@ -183,7 +190,7 @@ export async function verifyToken(token: string): Promise<string | null> {
   let authResult: Awaited<ReturnType<typeof supabase.auth.getUser>>
   try {
     authResult = await supabase.auth.getUser(token)
-  } catch (netErr: any) {
+  } catch (netErr: unknown) {
     // Error de red, fetch o timeout contactando con Supabase
     throw new AuthInfraError('Fallo de red contactando proveedor de autenticación', netErr)
   }
@@ -193,9 +200,13 @@ export async function verifyToken(token: string): Promise<string | null> {
   if (error) {
     // Si Supabase devuelve AuthRetryableFetchError (status 0), 5xx o fallo de red -> infra error
     if (isAuthInfrastructureError(error)) {
-      const status = (error as any).status ?? 0
-      const name = (error as any).name || 'AuthRetryableFetchError'
-      throw new AuthInfraError(`Fallo de infraestructura en proveedor de auth (${name} status: ${status})`, error)
+      const errObj = error as { status?: number; name?: string }
+      const status = errObj.status ?? 0
+      const name = errObj.name || 'AuthRetryableFetchError'
+      throw new AuthInfraError(
+        `Fallo de infraestructura en proveedor de auth (${name} status: ${status})`,
+        error
+      )
     }
     // Si es 400/401/etc., el token es efectivamente inválido o expiró
     return null
@@ -208,10 +219,16 @@ export async function verifyToken(token: string): Promise<string | null> {
   // Asegurar persistencia del usuario en Postgres
   try {
     await asegurarUsuarioDB(data.user)
-  } catch (dbErr: any) {
+  } catch (dbErr: unknown) {
     // Timeout en pooler de conexiones de Postgres, caída de base de datos, etc.
-    logger.warn({ err: dbErr, userId: data.user.id }, '[verifyToken] Fallo al asegurar usuario en BD por infraestructura')
-    throw new AuthInfraError('Error de infraestructura de base de datos durante validación de sesión', dbErr)
+    logger.warn(
+      { err: dbErr, userId: data.user.id },
+      '[verifyToken] Fallo al asegurar usuario en BD por infraestructura'
+    )
+    throw new AuthInfraError(
+      'Error de infraestructura de base de datos durante validación de sesión',
+      dbErr
+    )
   }
 
   setCachedUserId(token, data.user.id)
@@ -235,7 +252,8 @@ export const authMiddleware = async (req: AuthRequest, res: Response, next: Next
         '[authMiddleware] Fallo de infraestructura en verificación de auth -> Devolviendo HTTP 503'
       )
       return res.status(503).json({
-        error: 'Servicio de autenticación no disponible temporalmente. Intente nuevamente en unos instantes.',
+        error:
+          'Servicio de autenticación no disponible temporalmente. Intente nuevamente en unos instantes.',
       })
     }
     next(err)

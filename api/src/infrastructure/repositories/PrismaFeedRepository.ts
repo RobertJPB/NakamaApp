@@ -68,8 +68,9 @@ export class PrismaFeedRepository implements IFeedRepository {
         }),
       ])
       return { accion: 'liked', autorId: pub.usuarioId }
-    } catch (e: any) {
-      if (e.code === 'P2002') {
+    } catch (e: unknown) {
+      const errorWithCode = e as { code?: string }
+      if (errorWithCode.code === 'P2002') {
         try {
           await prisma.$transaction([
             prisma.reaccionPublicacion.delete({
@@ -81,8 +82,8 @@ export class PrismaFeedRepository implements IFeedRepository {
             }),
           ])
           return { accion: 'unliked' }
-        } catch (err: any) {
-          if (err.code === 'P2025') return { accion: 'unliked' }
+        } catch (err: unknown) {
+          if ((err as { code?: string }).code === 'P2025') return { accion: 'unliked' }
           throw err
         }
       }

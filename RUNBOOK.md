@@ -63,8 +63,8 @@ En caso de migración forzada, base vacía o caída de infraestructura donde se 
 - **Ejecución del restore:**
   ```bash
   cd api
-  # Ejecutar pasando la ruta absoluta o relativa de la carpeta CSV
-  npx tsx scripts/restore-from-csv.ts "C:/Users/Administrador/Desktop/nakamacsv"
+  # Ejecutar pasando la ruta absoluta o relativa de la carpeta CSV (ej. ./backups/nakamacsv)
+  npx tsx scripts/restore-from-csv.ts "/ruta/hacia/backups/nakamacsv"
   ```
 - **Orden de inserción estricto (integridad referencial):**
   1. `animes` (catálogo base referenciado por listas y reseñas)

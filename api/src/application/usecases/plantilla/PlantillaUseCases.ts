@@ -10,7 +10,7 @@ export class ListarPlantillas {
 
 export class CrearPlantilla {
   constructor(private readonly plantillaRepo: IPlantillaRepository) {}
-  async execute(dto: { nombre: string; datos: any; usuarioId: string }) {
+  async execute(dto: { nombre: string; datos: unknown; usuarioId: string }) {
     if (!dto.nombre || !dto.datos) {
       throw new DomainError('Nombre y datos son requeridos', 400)
     }

@@ -13,7 +13,11 @@ const prisma = new PrismaClient({
     },
   },
 })
-const CSV_DIR = 'C:\\Users\\Administrador\\Desktop\\nakamacsv'
+
+const CSV_DIR =
+  process.argv[2] ||
+  process.env.CSV_BACKUP_DIR ||
+  path.resolve(__dirname, '../../backups/nakamacsv')
 
 // Parser RFC 4180
 function parseCSV(content: string): Array<Record<string, string | null>> {

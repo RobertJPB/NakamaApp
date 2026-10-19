@@ -55,7 +55,9 @@ export class OutboxEventBus implements IDeferredEventBus {
           )
           await this.outboxRepo
             .marcarFallido(outboxId, errorMsg)
-            .catch((e) => logger.error({ err: e, outboxId }, '[OutboxEventBus] No se pudo marcar fallido'))
+            .catch((e) =>
+              logger.error({ err: e, outboxId }, '[OutboxEventBus] No se pudo marcar fallido')
+            )
         }
       })()
     })

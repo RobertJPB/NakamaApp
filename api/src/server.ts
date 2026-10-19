@@ -23,8 +23,16 @@ iniciarMonitoreoEventLoop()
 SocketServer.initialize(httpServer)
 
 // Las tareas programadas (recolección de noticias y recordatorios) corren cuando RUN_CRON=true
+// En producción escalada (>1 instancia), RUN_CRON se desactiva en la API y corre en el worker independiente (worker.ts)
 if (env.RUN_CRON === 'true') {
+  logger.info(
+    '[Server] RUN_CRON=true: Inicializando tareas programadas dentro del proceso de la API'
+  )
   initCronJobs()
+} else {
+  logger.info(
+    '[Server] RUN_CRON=false: Tareas programadas delegadas al worker independiente (worker.ts)'
+  )
 }
 
 httpServer.listen(PORT, () => {

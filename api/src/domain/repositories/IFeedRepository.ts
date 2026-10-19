@@ -25,7 +25,7 @@ export interface IFeedRepository {
     usuarioId: string
     contenido: string
     padreId?: string
-  }): Promise<Record<string, any>>
+  }): Promise<Record<string, unknown>>
   eliminarComentario(
     tipo: string,
     id: string,

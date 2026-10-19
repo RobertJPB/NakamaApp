@@ -116,7 +116,61 @@ describe('Router Validation', () => {
       calificacion: 8,
       contenido: 'OK',
       extraField: 'hacker',
-    }) as any
+    }) as Record<string, unknown>
     expect(parsed.extraField).toBeUndefined()
+  })
+
+  it('los esquemas de consulta y parámetros para logro, manga, merchandising, noticias, ranking y recomendacion deben validar estrictamente', async () => {
+    const {
+      paramsLogroUsuarioSchema,
+      buscarMangaQuerySchema,
+      paramsMangaDetalleSchema,
+      searchMerchandisingQuerySchema,
+      allMerchandisingQuerySchema,
+      mangasPorAnimeQuerySchema,
+      noticiasQuerySchema,
+      noticiasProxyImageQuerySchema,
+      rankingQuerySchema,
+      paramsRecomendacionUsuarioSchema,
+    } = await import('../presentation/validations/schemas')
+
+    // logro
+    expect(paramsLogroUsuarioSchema.safeParse({ id: '' }).success).toBe(false)
+    expect(paramsLogroUsuarioSchema.safeParse({ id: 'user-123' }).success).toBe(true)
+
+    // manga
+    expect(buscarMangaQuerySchema.safeParse({ page: 0 }).success).toBe(false)
+    expect(buscarMangaQuerySchema.safeParse({ busqueda: 'naruto', page: 2 }).success).toBe(true)
+    expect(paramsMangaDetalleSchema.safeParse({ externalId: '' }).success).toBe(false)
+    expect(paramsMangaDetalleSchema.safeParse({ externalId: '123' }).success).toBe(true)
+
+    // merchandising
+    expect(searchMerchandisingQuerySchema.safeParse({ limit: 0 }).success).toBe(false)
+    expect(searchMerchandisingQuerySchema.safeParse({ limit: 150 }).success).toBe(false)
+    expect(searchMerchandisingQuerySchema.safeParse({ q: 'one piece', limit: 20 }).success).toBe(
+      true
+    )
+    expect(allMerchandisingQuerySchema.safeParse({ page: -1 }).success).toBe(false)
+    expect(allMerchandisingQuerySchema.safeParse({ limit: 50 }).success).toBe(true)
+    expect(mangasPorAnimeQuerySchema.safeParse({ anime: '' }).success).toBe(false)
+    expect(mangasPorAnimeQuerySchema.safeParse({ anime: 'Bleach' }).success).toBe(true)
+
+    // noticias
+    expect(noticiasQuerySchema.safeParse({ limit: 100 }).success).toBe(false)
+    expect(noticiasQuerySchema.safeParse({ limit: 10 }).success).toBe(true)
+    expect(noticiasProxyImageQuerySchema.safeParse({ url: 'javascript:alert(1)' }).success).toBe(
+      false
+    )
+    expect(
+      noticiasProxyImageQuerySchema.safeParse({ url: 'https://example.com/img.png' }).success
+    ).toBe(true)
+
+    // ranking
+    expect(rankingQuerySchema.safeParse({ limit: 200 }).success).toBe(false)
+    expect(rankingQuerySchema.safeParse({ limit: 50 }).success).toBe(true)
+
+    // recomendacion
+    expect(paramsRecomendacionUsuarioSchema.safeParse({ usuarioId: '' }).success).toBe(false)
+    expect(paramsRecomendacionUsuarioSchema.safeParse({ usuarioId: 'usr-456' }).success).toBe(true)
   })
 })

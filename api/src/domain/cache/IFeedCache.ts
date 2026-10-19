@@ -1,5 +1,5 @@
 export interface IFeedCache {
-  get(usuarioId: string): Promise<Record<string, any>[] | null>
-  set(usuarioId: string, feed: Record<string, any>[]): Promise<void>
+  get(usuarioId: string): Promise<Record<string, unknown>[] | null>
+  set(usuarioId: string, feed: Record<string, unknown>[]): Promise<void>
   invalidate(usuarioId: string): Promise<void>
 }
