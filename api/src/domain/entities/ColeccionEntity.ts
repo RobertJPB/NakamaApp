@@ -14,8 +14,18 @@ const MAX_COLECCIONES_FREE = 10
 export class ColeccionEntity {
   private props: Coleccion
 
-  constructor(props: Coleccion) {
-    this.props = { ...props }
+  constructor(props: Partial<Coleccion> & { titulo: string }) {
+    this.validarTitulo(props.titulo)
+    this.props = {
+      id: '',
+      esEditorial: false,
+      esPublica: true,
+      totalAnimes: 0,
+      creadoEn: new Date(),
+      actualizadoEn: new Date(),
+      ...props,
+      titulo: props.titulo.trim(),
+    } as Coleccion
   }
 
   // ─── Getters ──────────────────────────────────────────────────────────────

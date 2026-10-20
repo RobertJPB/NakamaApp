@@ -13,8 +13,16 @@ type EstadoReporte = 'PENDIENTE' | 'RESUELTO' | 'RECHAZADO'
 export class ReporteEntity {
   private props: Reporte
 
-  constructor(props: Reporte) {
-    this.props = { ...props }
+  constructor(props: Partial<Reporte> & { id: string }) {
+    this.props = {
+      reportadorId: '',
+      tipoContenido: 'OTRO',
+      motivo: '',
+      estado: 'PENDIENTE',
+      creadoEn: new Date(),
+      actualizadoEn: new Date(),
+      ...props,
+    } as Reporte
   }
 
   // ─── Getters ──────────────────────────────────────────────────────────────
@@ -78,8 +86,12 @@ export class ReporteEntity {
    * Valida que un usuario pueda accionar sobre el reporte.
    * Solo usuarios con rol ADMIN o MOD pueden gestionar reportes.
    */
-  puedeGestionarLo(rolUsuario: string): boolean {
+  static puedeGestionar(rolUsuario: string): boolean {
     return rolUsuario === 'ADMIN' || rolUsuario === 'MOD'
+  }
+
+  puedeGestionarLo(rolUsuario: string): boolean {
+    return ReporteEntity.puedeGestionar(rolUsuario)
   }
 
   // ─── Comandos ─────────────────────────────────────────────────────────────
@@ -116,10 +128,7 @@ export class ReporteEntity {
 
   private assertPuedeGestionar(adminId: string, rolAdmin: string): void {
     if (!this.puedeGestionarLo(rolAdmin)) {
-      throw new DomainError(
-        `El usuario ${adminId} no tiene permisos para gestionar reportes`,
-        403
-      )
+      throw new DomainError(`El usuario ${adminId} no tiene permisos para gestionar reportes`, 403)
     }
   }
 

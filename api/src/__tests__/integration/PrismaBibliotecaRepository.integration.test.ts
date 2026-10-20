@@ -45,9 +45,11 @@ describe.skipIf(skip)('Integración: PrismaBibliotecaRepository (Listas Colabora
       where: { columna: { usuarioId: PROPIETARIO_ID } },
     })
     await prisma.columnaKanban.deleteMany({ where: { usuarioId: PROPIETARIO_ID } })
-    await prisma.usuario.deleteMany({
-      where: { id: { in: [PROPIETARIO_ID, COLABORADOR_ID] } },
-    }).catch(() => {})
+    await prisma.usuario
+      .deleteMany({
+        where: { id: { in: [PROPIETARIO_ID, COLABORADOR_ID] } },
+      })
+      .catch(() => {})
   })
 
   // ── obtenerColumnas → columnas por defecto ──────────────────────────────
@@ -117,9 +119,7 @@ describe.skipIf(skip)('Integración: PrismaBibliotecaRepository (Listas Colabora
   // ── verificarColaborador ──────────────────────────────────────────────────
 
   it('verificarColaborador → no lanza si el usuario es colaborador', async () => {
-    await expect(
-      repo.verificarColaborador(COLABORADOR_ID, PROPIETARIO_ID)
-    ).resolves.not.toThrow()
+    await expect(repo.verificarColaborador(COLABORADOR_ID, PROPIETARIO_ID)).resolves.not.toThrow()
   })
 
   it('verificarColaborador → lanza DomainError si el usuario NO es colaborador', async () => {
@@ -135,9 +135,7 @@ describe.skipIf(skip)('Integración: PrismaBibliotecaRepository (Listas Colabora
     })
 
     try {
-      await expect(
-        repo.verificarColaborador(TERCERO_ID, PROPIETARIO_ID)
-      ).rejects.toThrow()
+      await expect(repo.verificarColaborador(TERCERO_ID, PROPIETARIO_ID)).rejects.toThrow()
     } finally {
       await prisma.usuario.delete({ where: { id: TERCERO_ID } }).catch(() => {})
     }

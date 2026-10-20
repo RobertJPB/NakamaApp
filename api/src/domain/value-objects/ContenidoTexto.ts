@@ -66,11 +66,19 @@ export class ContenidoTexto {
 
 /** Valida el contenido de una reseña (10–5000 caracteres). */
 export const ContenidoResena = (valor: string) =>
-  new ContenidoTexto(valor, { minLength: 10, maxLength: 5_000, nombre: 'El contenido de la reseña' })
+  new ContenidoTexto(valor, {
+    minLength: 10,
+    maxLength: 5_000,
+    nombre: 'El contenido de la reseña',
+  })
 
 /** Valida el contenido de una publicación de feed (1–2000 caracteres). */
 export const ContenidoPublicacion = (valor: string) =>
-  new ContenidoTexto(valor, { minLength: 1, maxLength: 2_000, nombre: 'El contenido de la publicación' })
+  new ContenidoTexto(valor, {
+    minLength: 1,
+    maxLength: 2_000,
+    nombre: 'El contenido de la publicación',
+  })
 
 /** Valida un comentario (1–500 caracteres). */
 export const ContenidoComentario = (valor: string) =>

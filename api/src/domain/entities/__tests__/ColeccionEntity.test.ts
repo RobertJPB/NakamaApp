@@ -78,17 +78,13 @@ describe('ColeccionEntity', () => {
 
   it('actualizarDetalles → lanza DomainError para usuario sin permisos', () => {
     const c = new ColeccionEntity(COLECCION_BASE)
-    expect(() =>
-      c.actualizarDetalles('u-2', false, { titulo: 'Hack' })
-    ).toThrow(DomainError)
+    expect(() => c.actualizarDetalles('u-2', false, { titulo: 'Hack' })).toThrow(DomainError)
   })
 
   it('actualizarDetalles → lanza DomainError si el título supera 100 chars', () => {
     const c = new ColeccionEntity(COLECCION_BASE)
     const titulo = 'A'.repeat(101)
-    expect(() =>
-      c.actualizarDetalles('u-1', false, { titulo })
-    ).toThrow(DomainError)
+    expect(() => c.actualizarDetalles('u-1', false, { titulo })).toThrow(DomainError)
   })
 
   // ── incrementar / decrementar ────────────────────────────────────────────

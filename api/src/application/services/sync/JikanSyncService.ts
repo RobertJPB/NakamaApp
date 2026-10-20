@@ -3,9 +3,32 @@ import { ILogger, NoopLogger } from '../../ports/ILogger'
 import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
 import { ICircuitBreaker } from '../../../domain/resilience/ICircuitBreaker'
 
+const JikanAnimeItemSchema = z
+  .object({
+    mal_id: z.number(),
+    title: z.string().optional(),
+    title_english: z.string().nullable().optional(),
+    title_japanese: z.string().nullable().optional(),
+    images: z
+      .object({
+        webp: z.object({ large_image_url: z.string().nullable().optional() }).optional(),
+        jpg: z.object({ large_image_url: z.string().nullable().optional() }).optional(),
+      })
+      .optional(),
+    synopsis: z.string().nullable().optional(),
+    status: z.string().nullable().optional(),
+    episodes: z.number().nullable().optional(),
+    duration: z.string().nullable().optional(),
+    season: z.string().nullable().optional(),
+    year: z.number().nullable().optional(),
+    type: z.string().nullable().optional(),
+    studios: z.array(z.object({ name: z.string() })).optional(),
+  })
+  .passthrough()
+
 const JikanResponseSchema = z
   .object({
-    data: z.any(),
+    data: z.array(JikanAnimeItemSchema),
     pagination: z.object({ has_next_page: z.boolean().optional() }).optional(),
   })
   .passthrough()
@@ -84,15 +107,15 @@ export class JikanSyncService {
           const { operacion } = await activeRepo.upsertFromJikan(externalId, {
             titulo,
             tituloJapones,
-            imagenUrl,
-            sinopsis,
+            imagenUrl: imagenUrl || undefined,
+            sinopsis: sinopsis || undefined,
             estadoEmision,
-            episodios,
+            episodios: episodios ?? undefined,
             duracionMin: item.duration ? parseInt(item.duration) || undefined : undefined,
-            temporada,
-            anio,
+            temporada: temporada || undefined,
+            anio: anio ?? undefined,
             tipo,
-            estudio,
+            estudio: estudio || undefined,
           })
           if (operacion === 'agregado') agregados++
           if (operacion === 'actualizado') actualizados++

@@ -10,8 +10,17 @@ import { Suscripcion } from './Suscripcion'
 export class SuscripcionEntity {
   private props: Suscripcion
 
-  constructor(props: Suscripcion) {
-    this.props = { ...props }
+  constructor(props: Partial<Suscripcion> & { usuarioId: string }) {
+    this.props = {
+      id: '',
+      estado: 'inactiva',
+      plan: 'plus',
+      proveedor: 'stripe',
+      renovacionAutomatica: false,
+      creadoEn: new Date(),
+      actualizadoEn: new Date(),
+      ...props,
+    } as Suscripcion
   }
 
   // ─── Getters ──────────────────────────────────────────────────────────────
@@ -112,6 +121,23 @@ export class SuscripcionEntity {
     }
     this.props.estado = 'cancelada'
     this.props.renovacionAutomatica = false
+    this.props.actualizadoEn = new Date()
+  }
+
+  /**
+   * Forzado de cancelación por parte de un proveedor externo (ej. Stripe webhook).
+   */
+  forzarCancelacion(): void {
+    this.props.estado = 'cancelada'
+    this.props.renovacionAutomatica = false
+    this.props.actualizadoEn = new Date()
+  }
+
+  /**
+   * Marca la suscripción como impaga (ej. tras intento fallido de cobro).
+   */
+  marcarImpaga(): void {
+    this.props.estado = 'impaga'
     this.props.actualizadoEn = new Date()
   }
 

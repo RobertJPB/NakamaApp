@@ -84,7 +84,11 @@ export class ColeccionController {
   editar = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const resultado = await this.editarColeccionUseCase.execute(req.params.id, req.body)
+      const resultado = await this.editarColeccionUseCase.execute(
+        req.params.id,
+        req.body,
+        req.userId
+      )
       res.json(resultado)
     } catch (err) {
       next(err)

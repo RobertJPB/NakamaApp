@@ -7,6 +7,8 @@ import { IUnitOfWork } from '../../domain/repositories/IUnitOfWork'
 import { IDeferredEventBus, IDomainEvent } from '../../domain/events/IEventBus'
 import { env } from '../../config/env'
 import { IStripeService } from '../../domain/services/IStripeService'
+import { SuscripcionEntity } from '../../domain/entities/SuscripcionEntity'
+import { Suscripcion } from '../../domain/entities/Suscripcion'
 
 export const STRIPE_WEBHOOK_EVENT = 'stripe.webhook'
 
@@ -143,21 +145,30 @@ export class StripeService implements IStripeService {
           const user = await this.usuarioRepo.findById(usuarioId)
           if (user) {
             const suscripcionActual = await this.suscripcionRepo.findByUsuarioId(usuarioId)
+            const entidad = suscripcionActual
+              ? new SuscripcionEntity(suscripcionActual)
+              : new SuscripcionEntity({
+                  usuarioId,
+                  estado: 'inactiva',
+                  plan: 'plus',
+                  proveedor: 'stripe',
+                })
+
             const yaEstaActiva =
-              suscripcionActual?.estado === 'activa' &&
-              suscripcionActual?.externalSubscriptionId === subscriptionId
+              entidad.estaActiva() && entidad.externalSubscriptionId === subscriptionId
 
             if (!yaEstaActiva) {
-              await this.usuarioRepo.update(usuarioId, { esPremium: true })
+              entidad.activar()
+              await this.usuarioRepo.update(usuarioId, { esPremium: entidad.tieneAccesoPremium() })
               await this.suscripcionRepo.upsert(usuarioId, {
                 update: {
-                  estado: 'activa',
+                  estado: entidad.estado,
                   externalCustomerId: customerId,
                   externalSubscriptionId: subscriptionId,
                 },
                 create: {
                   usuarioId,
-                  estado: 'activa',
+                  estado: entidad.estado,
                   externalCustomerId: customerId,
                   externalSubscriptionId: subscriptionId,
                   proveedor: 'stripe',
@@ -177,9 +188,15 @@ export class StripeService implements IStripeService {
         if (customerId) {
           const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
           if (suscripcion) {
+            const entidad = new SuscripcionEntity(suscripcion as Suscripcion)
+            if (entidad.estaActiva()) {
+              entidad.cancelar()
+            } else {
+              entidad.forzarCancelacion()
+            }
             await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: false })
             await this.suscripcionRepo.update(suscripcion.id, {
-              estado: 'cancelada',
+              estado: entidad.estado,
               externalSubscriptionId: null,
             })
             logger.info(
@@ -195,20 +212,27 @@ export class StripeService implements IStripeService {
         if (customerId) {
           const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
           if (suscripcion) {
-            let estado = 'activa'
+            const entidad = new SuscripcionEntity(suscripcion as Suscripcion)
             let esPremium = true
             if (status === 'canceled' || status === 'unpaid') {
-              estado = 'cancelada'
+              if (entidad.estaActiva()) {
+                entidad.cancelar()
+              } else {
+                entidad.forzarCancelacion()
+              }
               esPremium = false
             } else if (status === 'past_due') {
-              estado = 'impaga'
+              entidad.marcarImpaga()
               // Gracia temporal: no quitamos el esPremium de inmediato
+              esPremium = true
+            } else if (status === 'active') {
+              entidad.activar()
               esPremium = true
             }
             await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium })
-            await this.suscripcionRepo.update(suscripcion.id, { estado })
+            await this.suscripcionRepo.update(suscripcion.id, { estado: entidad.estado })
             logger.info(
-              `[Stripe Webhook] Suscripción actualizada a ${estado} para el usuario ${suscripcion.usuarioId}`
+              `[Stripe Webhook] Suscripción actualizada a ${entidad.estado} para el usuario ${suscripcion.usuarioId}`
             )
           }
         }
@@ -219,9 +243,11 @@ export class StripeService implements IStripeService {
         if (customerId) {
           const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
           if (suscripcion) {
+            const entidad = new SuscripcionEntity(suscripcion as Suscripcion)
+            entidad.marcarImpaga()
             // Periodo de gracia: dejamos esPremium igual, pero marcamos suscripcion impaga transaccionalmente
             await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: true })
-            await this.suscripcionRepo.update(suscripcion.id, { estado: 'impaga' })
+            await this.suscripcionRepo.update(suscripcion.id, { estado: entidad.estado })
             logger.info(
               `[Stripe Webhook] Pago fallido, suscripción impaga para el usuario ${suscripcion.usuarioId}`
             )

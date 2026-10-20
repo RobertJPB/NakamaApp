@@ -2,6 +2,8 @@ import { IUseCase } from '../../interfaces/IUseCase'
 import { IUsuarioCrudRepository } from '../../../domain/repositories/IUsuarioRepository'
 import { Usuario } from '../../../domain/entities/Usuario'
 import { UsuarioEntity } from '../../../domain/entities/UsuarioEntity'
+import { Url } from '../../../domain/value-objects/Url'
+import { Bio } from '../../../domain/value-objects/ContenidoTexto'
 import { DomainError } from '../../../domain/errors/DomainError'
 
 export interface ActualizarPerfilDTO {
@@ -40,6 +42,12 @@ export class ActualizarPerfil implements IUseCase<ActualizarPerfilDTO, Usuario> 
         throw new DomainError('El username ya está en uso', 400)
       }
     }
+
+    if (input.sitioWeb) new Url(input.sitioWeb)
+    if (input.avatarUrl) new Url(input.avatarUrl)
+    if (input.bannerUrl) new Url(input.bannerUrl)
+    if (input.marcoUrl) new Url(input.marcoUrl)
+    if (input.bio !== undefined) Bio(input.bio)
 
     const { usuarioId, ...campos } = input
     usuario.actualizarPerfil(campos)

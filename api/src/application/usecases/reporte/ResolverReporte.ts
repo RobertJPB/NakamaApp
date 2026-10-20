@@ -1,6 +1,7 @@
 import { IUseCase } from '../../interfaces/IUseCase'
 import { IReporteRepository } from '../../../domain/repositories/IReporteRepository'
 import { Reporte } from '../../../domain/entities/Reporte'
+import { ReporteEntity } from '../../../domain/entities/ReporteEntity'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { IUsuarioCrudRepository } from '../../../domain/repositories/IUsuarioRepository'
 
@@ -19,17 +20,27 @@ export class ResolverReporte implements IUseCase<ResolverReporteDTO, Reporte> {
 
   async execute(input: ResolverReporteDTO) {
     const admin = await this.usuarioRepo.findById(input.adminId)
-    if (!admin || (admin.role !== 'ADMIN' && admin.role !== 'MOD')) {
+    if (!admin || !ReporteEntity.puedeGestionar(admin.role)) {
       throw new DomainError('No tienes permisos para resolver reportes', 403)
     }
 
-    const reporte = await this.reporteRepo.findById(input.reporteId)
-    if (!reporte) throw new DomainError('Reporte no encontrado', 404)
+    const reporteData = await this.reporteRepo.findById(input.reporteId)
+    if (!reporteData) {
+      throw new DomainError('Reporte no encontrado', 404)
+    }
+
+    const entidad = new ReporteEntity(reporteData)
+
+    if (input.estado === 'RESUELTO') {
+      entidad.resolver(input.adminId, admin.role, input.notasAdmin)
+    } else if (input.estado === 'RECHAZADO') {
+      entidad.rechazar(input.adminId, admin.role, input.notasAdmin)
+    }
 
     return this.reporteRepo.update(input.reporteId, {
-      estado: input.estado,
-      resueltoPorId: input.adminId,
-      notasAdmin: input.notasAdmin,
+      estado: entidad.estado,
+      resueltoPorId: entidad.resueltoPorId,
+      notasAdmin: entidad.notasAdmin,
     })
   }
 }

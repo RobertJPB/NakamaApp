@@ -2,6 +2,7 @@ import { IUseCase } from '../../interfaces/IUseCase'
 import { IResenaRepository } from '../../../domain/repositories/IResenaRepository'
 import { Resena } from '../../../domain/entities/Resena'
 import { Calificacion } from '../../../domain/value-objects/Calificacion'
+import { ContenidoTexto } from '../../../domain/value-objects/ContenidoTexto'
 import { DomainError } from '../../../domain/errors/DomainError'
 import { IAnimeRepository } from '../../../domain/repositories/IAnimeRepository'
 import { ObtenerDetalleAnime } from '../anime/ObtenerDetalleAnime'
@@ -80,6 +81,14 @@ export class CrearResena implements IUseCase<CrearResenaInput, Resena> {
     const existente = await this.resenaRepo.findByUsuarioYAnime(input.usuarioId, animeIdEnDb)
     if (existente) throw new DomainError('Ya tienes una reseña para este anime', 409)
 
+    const contenidoValido = input.contenido
+      ? new ContenidoTexto(input.contenido, {
+          minLength: 1,
+          maxLength: 5_000,
+          nombre: 'El contenido de la reseña',
+        }).value
+      : input.contenido
+
     // 3. Inserción atómica con resenaRepo.create (previene condición de carrera check-then-upsert)
     let resenaGuardada: Resena
     try {
@@ -87,7 +96,7 @@ export class CrearResena implements IUseCase<CrearResenaInput, Resena> {
         usuarioId: input.usuarioId,
         animeId: animeIdEnDb,
         calificacion: calificacion.value,
-        contenido: input.contenido,
+        contenido: contenidoValido,
         contieneSpoiler: input.contieneSpoiler,
         esPublica: input.esPublica,
         fechaVisto: input.fechaVisto ? new Date(input.fechaVisto) : undefined,
