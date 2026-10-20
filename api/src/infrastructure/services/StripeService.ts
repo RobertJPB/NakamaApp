@@ -7,8 +7,7 @@ import { IUnitOfWork } from '../../domain/repositories/IUnitOfWork'
 import { IDeferredEventBus, IDomainEvent } from '../../domain/events/IEventBus'
 import { env } from '../../config/env'
 import { IStripeService } from '../../domain/services/IStripeService'
-import { SuscripcionEntity } from '../../domain/entities/SuscripcionEntity'
-import { Suscripcion } from '../../domain/entities/Suscripcion'
+import { ProcesarEventoStripe } from '../../application/usecases/pagos/ProcesarEventoStripe'
 
 export const STRIPE_WEBHOOK_EVENT = 'stripe.webhook'
 
@@ -21,14 +20,18 @@ export interface StripeWebhookJob extends IDomainEvent {
 
 export class StripeService implements IStripeService {
   private stripe: Stripe | null = null
+  private readonly procesarEventoStripe: ProcesarEventoStripe
 
   constructor(
     private readonly usuarioRepo: IUsuarioCrudRepository,
     private readonly suscripcionRepo: ISuscripcionRepository,
     private readonly webhookRepo: IWebhookEventRepository,
     private readonly unitOfWork: IUnitOfWork,
-    private readonly eventBus: IDeferredEventBus
+    private readonly eventBus: IDeferredEventBus,
+    procesarEventoStripe?: ProcesarEventoStripe
   ) {
+    this.procesarEventoStripe =
+      procesarEventoStripe || new ProcesarEventoStripe(usuarioRepo, suscripcionRepo)
     if (env.STRIPE_SECRET_KEY) {
       this.stripe = new Stripe(env.STRIPE_SECRET_KEY)
     }
@@ -134,126 +137,35 @@ export class StripeService implements IStripeService {
     const { stripeEventType: type, data } = job
 
     await this.unitOfWork.runInTransaction(async () => {
+      let usuarioId: string | undefined
+      let customerId: string | undefined
+      let subscriptionId: string | undefined
+      let status: string | undefined
+
       if (type === 'checkout.session.completed') {
         const session = data as Stripe.Checkout.Session
-        const usuarioId = session.client_reference_id
-        const customerId = session.customer as string
-        const subscriptionId = session.subscription as string
-
-        if (usuarioId && customerId && subscriptionId) {
-          // Secuencial a propósito: dentro de una transacción todas las consultas comparten una conexión
-          const user = await this.usuarioRepo.findById(usuarioId)
-          if (user) {
-            const suscripcionActual = await this.suscripcionRepo.findByUsuarioId(usuarioId)
-            const entidad = suscripcionActual
-              ? new SuscripcionEntity(suscripcionActual)
-              : new SuscripcionEntity({
-                  usuarioId,
-                  estado: 'inactiva',
-                  plan: 'plus',
-                  proveedor: 'stripe',
-                })
-
-            const yaEstaActiva =
-              entidad.estaActiva() && entidad.externalSubscriptionId === subscriptionId
-
-            if (!yaEstaActiva) {
-              entidad.activar()
-              await this.usuarioRepo.update(usuarioId, { esPremium: entidad.tieneAccesoPremium() })
-              await this.suscripcionRepo.upsert(usuarioId, {
-                update: {
-                  estado: entidad.estado,
-                  externalCustomerId: customerId,
-                  externalSubscriptionId: subscriptionId,
-                },
-                create: {
-                  usuarioId,
-                  estado: entidad.estado,
-                  externalCustomerId: customerId,
-                  externalSubscriptionId: subscriptionId,
-                  proveedor: 'stripe',
-                  plan: 'plus',
-                },
-              })
-              logger.info(
-                `[Stripe Webhook] Suscripción activada transaccionalmente para el usuario ${usuarioId}`
-              )
-            }
-          }
-        }
-      } else if (type === 'customer.subscription.deleted') {
+        usuarioId = session.client_reference_id ?? undefined
+        customerId = (session.customer as string) ?? undefined
+        subscriptionId = (session.subscription as string) ?? undefined
+      } else if (
+        type === 'customer.subscription.deleted' ||
+        type === 'customer.subscription.updated'
+      ) {
         const subscription = data as Stripe.Subscription
-        const customerId = subscription.customer as string
-
-        if (customerId) {
-          const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
-          if (suscripcion) {
-            const entidad = new SuscripcionEntity(suscripcion as Suscripcion)
-            if (entidad.estaActiva()) {
-              entidad.cancelar()
-            } else {
-              entidad.forzarCancelacion()
-            }
-            await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: false })
-            await this.suscripcionRepo.update(suscripcion.id, {
-              estado: entidad.estado,
-              externalSubscriptionId: null,
-            })
-            logger.info(
-              `[Stripe Webhook] Suscripción cancelada para el usuario ${suscripcion.usuarioId}`
-            )
-          }
-        }
-      } else if (type === 'customer.subscription.updated') {
-        const subscription = data as Stripe.Subscription
-        const customerId = subscription.customer as string
-        const status = subscription.status
-
-        if (customerId) {
-          const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
-          if (suscripcion) {
-            const entidad = new SuscripcionEntity(suscripcion as Suscripcion)
-            let esPremium = true
-            if (status === 'canceled' || status === 'unpaid') {
-              if (entidad.estaActiva()) {
-                entidad.cancelar()
-              } else {
-                entidad.forzarCancelacion()
-              }
-              esPremium = false
-            } else if (status === 'past_due') {
-              entidad.marcarImpaga()
-              // Gracia temporal: no quitamos el esPremium de inmediato
-              esPremium = true
-            } else if (status === 'active') {
-              entidad.activar()
-              esPremium = true
-            }
-            await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium })
-            await this.suscripcionRepo.update(suscripcion.id, { estado: entidad.estado })
-            logger.info(
-              `[Stripe Webhook] Suscripción actualizada a ${entidad.estado} para el usuario ${suscripcion.usuarioId}`
-            )
-          }
-        }
+        customerId = (subscription.customer as string) ?? undefined
+        status = subscription.status
       } else if (type === 'invoice.payment_failed') {
         const invoice = data as Stripe.Invoice
-        const customerId = invoice.customer as string
-
-        if (customerId) {
-          const suscripcion = await this.suscripcionRepo.findByExternalCustomerId(customerId)
-          if (suscripcion) {
-            const entidad = new SuscripcionEntity(suscripcion as Suscripcion)
-            entidad.marcarImpaga()
-            // Periodo de gracia: dejamos esPremium igual, pero marcamos suscripcion impaga transaccionalmente
-            await this.usuarioRepo.update(suscripcion.usuarioId, { esPremium: true })
-            await this.suscripcionRepo.update(suscripcion.id, { estado: entidad.estado })
-            logger.info(
-              `[Stripe Webhook] Pago fallido, suscripción impaga para el usuario ${suscripcion.usuarioId}`
-            )
-          }
-        }
+        customerId = (invoice.customer as string) ?? undefined
       }
+
+      await this.procesarEventoStripe.execute({
+        tipo: type,
+        usuarioId,
+        customerId,
+        subscriptionId,
+        status,
+      })
     })
   }
 }

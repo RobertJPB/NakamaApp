@@ -174,5 +174,38 @@ jobs:
           SUPABASE_URL: https://test.supabase.co
           SUPABASE_ANON_KEY: test-anon-key
 
-  # ── Vercel se encarga del deploy automáticamente ──────────
-  # (integración nativa GitHub → Vercel, no requiere secrets en CI)
+  # ── Despliegue a Producción (Gated by CI) ─────────────────
+  # Solo se dispara si pasaron TODOS los checks (check, migrations, integration)
+  # y se trata de un push a la rama main.
+  deploy-production:
+    name: Deploy to Production Gate
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [check, migrations, integration]
+    steps:
+      - name: Trigger Render API Deploy Hook
+        run: |
+          if [ -n "${{ secrets.RENDER_DEPLOY_HOOK_URL }}" ]; then
+            echo "Disparando despliegue de nakama-api en Render..."
+            curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+          else
+            echo "RENDER_DEPLOY_HOOK_URL no configurado; omitiendo webhook directo."
+          fi
+
+      - name: Trigger Render Worker Deploy Hook
+        run: |
+          if [ -n "${{ secrets.RENDER_WORKER_DEPLOY_HOOK_URL }}" ]; then
+            echo "Disparando despliegue de nakama-worker en Render..."
+            curl -fsS -X POST "${{ secrets.RENDER_WORKER_DEPLOY_HOOK_URL }}"
+          fi
+
+      - name: Trigger Vercel Deploy Hook
+        run: |
+          if [ -n "${{ secrets.VERCEL_DEPLOY_HOOK_URL }}" ]; then
+            echo "Disparando despliegue de Frontend en Vercel..."
+            curl -fsS -X POST "${{ secrets.VERCEL_DEPLOY_HOOK_URL }}"
+          fi
+
+      - name: Report Deployment Pipeline Success
+        run: |
+          echo "Todos los checks de CI (Typecheck/Lint, Migraciones e Integración en BD real) pasaron exitosamente. Despliegue autorizado."

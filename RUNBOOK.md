@@ -107,7 +107,99 @@ Para aprovisionar una base de datos PostgreSQL completamente limpia (Postgres lo
    # Salida esperada: Database schema is up to date! (4 migrations applied)
    ```
 
+## 🛡️ CI Gates, Protección de Rama y Despliegue Controlado
+
+Para garantizar que ningún código defectuoso o regresión de base de datos se despliegue a producción, el flujo de entrega continua está estrictamente protegido:
+
+### 1. Protección de la Rama `main` en GitHub
+En la configuración del repositorio (**Settings > Branches > Branch protection rules**):
+- **Rama objetivo:** `main`
+- **Opciones obligatorias:**
+  1. ☑️ **Require a pull request before merging** (mínimo 1 aprobación).
+  2. ☑️ **Require status checks to pass before merging**:
+     - `Type check` (Job: `check`)
+     - `Migrations drift` (Job: `migrations`)
+     - `Integration Tests (Real DB)` (Job: `integration`)
+  3. ☑️ **Require branches to be up to date before merging**.
+  4. ☑️ **Do not allow bypassing the above settings**.
+
+### 2. Configuración en Render y Vercel
+- **Render (`render.yaml`):**
+  - Los servicios `nakama-api` y `nakama-worker` tienen `autoDeploy: false`.
+  - El despliegue a producción se realiza exclusivamente vía Deploy Hooks (`RENDER_DEPLOY_HOOK_URL` y `RENDER_WORKER_DEPLOY_HOOK_URL`) invocados desde el job `deploy-production` en GitHub Actions, el cual depende de que los 3 jobs anteriores hayan sido exitosos (`needs: [check, migrations, integration]`).
+  - Alternativa en Dashboard: en **Service Settings > Build & Deploy**, marcar **"Wait for commit status checks to pass"**.
+- **Vercel (Frontend):**
+  - En **Project Settings > Git > Deployment Protection**, habilitar **"Wait for status checks to complete before deploying"** o configurar `VERCEL_DEPLOY_HOOK_URL` en los secretos de GitHub Actions.
+
+---
+
+## ⚙️ Worker Desacoplado en Render (`nakama-worker`)
+
+- **Rol operativo:** Ejecuta de forma aislada las tareas de fondo para que la API web pueda escalar horizontalmente sin duplicar crons ni competir por recursos de CPU/I/O:
+  1. **Procesador Outbox (`OutboxProcessorJob`):** Reclama lotes de eventos pendientes (`sistema.eventos_outbox`), despacha notificaciones y reintenta con backoff exponencial.
+  2. **Cron Jobs programados:**
+     - Limpieza de usuarios huérfanos / cuentas pendientes de borrado.
+     - Sincronización de catálogos y ranking de temporadas.
+- **Comprobación de salud del worker:**
+  - En Render Dashboard, filtrar logs por: `[OutboxProcessorJob]` y `[Cron]`.
+  - Verificar que no existan eventos atascados en estado de error prolongado.
+
+---
+
+## 🔔 Monitoreo y Alertas sobre `/health`
+
+- **Endpoint de diagnóstico:** `https://nakamaapp.onrender.com/health`
+  - Responde `200 OK` si el proceso Node.js y la conexión a PostgreSQL (`SELECT 1`) están saludables.
+- **Configuración de Uptime Monitor (BetterStack / UptimeRobot / Cronitor):**
+  1. **URL a monitorear:** `https://nakamaapp.onrender.com/health` (y réplica para staging).
+  2. **Frecuencia:** Cada 60 segundos.
+  3. **Timeout de alerta:** 5000 ms.
+  4. **Condición de incidente:** Cualquier respuesta HTTP != 200 o fallo de conexión consecutivo durante 2 verificaciones.
+  5. **Canales de escalado:**
+     - Webhook directo a canal `#alertas-produccion` en Discord / Slack.
+     - Notificación PagerDuty / SMS al desarrollador de guardia.
+
+---
+
+## 🧪 Simulacro Periódico de Restauración (Disaster Recovery Drill)
+
+Se debe ejecutar un simulacro de recuperación cada 3 a 6 meses:
+
+1. **Aprovisionar base de datos efímera:**
+   ```bash
+   docker run --name nakama-dr-drill -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=drill -p 5439:5432 -d postgres:16
+   ```
+2. **Aplicar migraciones completas:**
+   ```bash
+   cd api
+   DATABASE_URL="postgresql://postgres:postgres@localhost:5439/drill" pnpm exec prisma migrate deploy
+   ```
+3. **Restaurar el último backup:**
+   ```bash
+   npx tsx scripts/restore-from-csv.ts "./backups/ultimo-snapshot"
+   ```
+4. **Validar consistencia con la suite de integración:**
+   ```bash
+   TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:5439/drill" pnpm test:integration
+   ```
+5. **Verificar que 100% de los tests de integración pasen contra la base restaurada.**
+
+---
+
+## ⚖️ Aspectos Legales y Cumplimiento Normativo (Compliance)
+
+1. **Derecho al Olvido (RGPD / GDPR):**
+   - Implementado en el caso de uso `EliminarCuenta`: borra en cascada referencias de usuario, desvincula reseñas, anonimiza relaciones y ejecuta la eliminación definitiva de la cuenta en Supabase Auth (`auth.admin.deleteUser`).
+2. **Términos de Servicio y Privacidad:**
+   - Publicados y accesibles en el pie de página de la aplicación web.
+   - Las cookies de sesión y tokens JWT se almacenan en almacenamiento local/cookies seguras con directivas `SameSite=Strict; Secure`.
+3. **Uso de Metadatos de Terceros:**
+   - La sincronización con Jikan y Kitsu respeta los encabezados de Rate Limit (1 segundo entre peticiones) y se utiliza con fines informativos comunitarios no comerciales.
+
+---
+
 ## 🔐 Seguridad y Monitoreo
 - Sentry está configurado para _Error Tracking_ y _Profiling_. Revisa los _dashboards_ diarios.
 - Cualquier variable de entorno que falte crasheará el servicio inmediatamente en el inicio (gracias a `env.ts` / Zod). Asegúrate de tener todas las variables antes de desplegar.
+
 

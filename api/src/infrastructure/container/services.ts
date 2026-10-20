@@ -19,15 +19,18 @@ export const animeCache = crearCacheConRespaldoRedis<string, AnimeDetalleComplet
 export const jikanCache = new RedisJikanCache()
 
 import { unitOfWork } from '../database/PrismaUnitOfWork'
+import { ProcesarEventoStripe } from '../../application/usecases/pagos/ProcesarEventoStripe'
 
 export const animeService = new KitsuService()
 export const emailService = new EmailService()
+export const procesarEventoStripe = new ProcesarEventoStripe(usuarioRepo, suscripcionRepo)
 export const stripeService = new StripeService(
   usuarioRepo,
   suscripcionRepo,
   webhookRepo,
   unitOfWork,
-  eventBus
+  eventBus,
+  procesarEventoStripe
 )
 eventBus.subscribe<StripeWebhookJob>(STRIPE_WEBHOOK_EVENT, (job) =>
   stripeService.aplicarEventoStripe(job)

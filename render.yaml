@@ -40,6 +40,7 @@ services:
         value: info
     healthCheckPath: /health
     plan: starter        # Recomendado starter para evitar arranque en frío en producción
+    autoDeploy: false    # Desactivado para garantizar que CI (check, migrations, integration) apruebe antes del deploy
 
   - type: web
     name: nakama-api-staging
@@ -122,5 +123,6 @@ services:
       - key: LOG_LEVEL
         value: info
     plan: starter
+    autoDeploy: false    # Desactivado para sincronizar despliegue con la API tras aprobación del CI
 
 
