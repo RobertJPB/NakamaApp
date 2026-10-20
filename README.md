@@ -23,11 +23,14 @@ graph TD
     API --> External[Kitsu / Jikan / Stripe]
 ```
 
-### Decisiones Clave
-1. **Clean Architecture**: Separación estricta de las capas de negocio, presentación, y repositorios. Los controladores no interactúan directamente con Prisma, sino con casos de uso o repositorios abstractos inyectados.
-2. **Atomicity**: Las operaciones concurrentes (como dar "Like" o seguir a un usuario) se resuelven delegando a los errores de unicidad de la DB (`P2002`) en lugar de bloqueos, para maximizar rendimiento y evitar "race conditions".
-3. **Manejo de Caché**: Las respuestas críticas de la API (como detalles de anime y el feed) están respaldadas por Redis para aliviar a la base de datos. En frontend, React Query maneja las invalidaciones y persistencia en cliente.
-4. **Seguridad**: Zod se utiliza para la validación estricta de variables de entorno y esquemas de petición. CORS está restringido explícitamente a dominios permitidos.
+### Decisiones Clave y ADRs
+Para un desglose detallado de las decisiones de diseño arquitectónico y sus compensaciones (trade-offs), consulta los [Architecture Decision Records (ADRs)](./docs/adr/README.md):
+- [ADR-0001: Lectura directa desde repositorios en controladores de consulta (Pragmatic CQRS)](./docs/adr/0001-direct-repository-read-queries.md)
+- [ADR-0002: Modelado de Dominio Rico y Value Objects frente al Modelo Anémico](./docs/adr/0002-rich-domain-entities-and-value-objects.md)
+- [ADR-0003: Concurrencia e idempotencia en acciones sociales](./docs/adr/0003-concurrency-idempotency-social-actions.md)
+- [ADR-0004: Patrón Transactional Outbox y Circuit Breakers](./docs/adr/0004-transactional-outbox-and-circuit-breakers.md)
+- [ADR-0005: Estrategia de testing multicapa (unitario vs integración con BD real)](./docs/adr/0005-multi-tier-testing-strategy.md)
+
 
 
 
