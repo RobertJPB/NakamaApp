@@ -12,6 +12,9 @@ import {
   RegistrarDispositivoUsuario,
 } from '../../application/usecases/usuario/UsuarioQueryUseCases'
 
+import { CURRENT_TERMS_VERSION } from '../../config/legal'
+import { prisma } from '../../infrastructure/database/prisma/client'
+
 export class UsuarioController {
   constructor(
     private obtenerUsuarioActual: ObtenerUsuarioActual,
@@ -27,7 +30,45 @@ export class UsuarioController {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const usuario = await this.obtenerUsuarioActual.execute(req.userId)
-      res.json(usuario)
+      const rawUser = usuario as unknown as Record<string, unknown>
+      const necesitaReaceptarTerminos =
+        !rawUser.terminosVersion ||
+        rawUser.terminosVersion !== CURRENT_TERMS_VERSION ||
+        rawUser.edadConfirmada !== true
+
+      res.json({
+        ...usuario,
+        necesitaReaceptarTerminos,
+      })
+    } catch (err) {
+      next(err)
+    }
+  }
+
+  aceptarTerminos = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.userId) throw new DomainError('No autenticado', 401)
+      const { edadConfirmada } = req.body as { terminosVersion: string; edadConfirmada: boolean }
+      if (edadConfirmada !== true) {
+        throw new DomainError('Debes confirmar que cumples con la edad mínima requerida', 400)
+      }
+
+      const actualizado = await prisma.usuario.update({
+        where: { id: req.userId },
+        data: {
+          terminosVersion: CURRENT_TERMS_VERSION,
+          terminosAceptadosEn: new Date(),
+          edadConfirmada: true,
+        },
+      })
+
+      res.json({
+        message: 'Términos y condiciones aceptados correctamente',
+        terminosVersion: actualizado.terminosVersion,
+        terminosAceptadosEn: actualizado.terminosAceptadosEn,
+        edadConfirmada: actualizado.edadConfirmada,
+        necesitaReaceptarTerminos: false,
+      })
     } catch (err) {
       next(err)
     }

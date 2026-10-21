@@ -5,6 +5,7 @@ import { useAuthStore }   from './store/authStore'
 import { supabase }       from './lib/supabase'
 import { configuracionApi } from './features/configuracion/api'
 import { CookieConsent }    from './components/shared/CookieConsent'
+import { ReaceptarTerminosModal } from './components/shared/ReaceptarTerminosModal'
 import './styles/variables.css'
 
 
@@ -98,6 +99,7 @@ const App: React.FC = () => {
   return (
     <>
       <CookieConsent />
+      <ReaceptarTerminosModal />
       <Toaster />
       <AppRouter />
     </>

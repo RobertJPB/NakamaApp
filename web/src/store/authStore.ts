@@ -7,6 +7,7 @@ export interface UsuarioAutenticado extends UsuarioPerfil {
   email?: string
   rol?: 'USER' | 'MOD' | 'ADMIN'
   plan?: string
+  necesitaReaceptarTerminos?: boolean
 }
 
 interface AuthState {

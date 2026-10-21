@@ -8,9 +8,17 @@ export class TurnstileService {
   }
 
   async verifyToken(token?: string, remoteIp?: string): Promise<boolean> {
-    // Si no está configurada la clave secreta (ej. en entornos locales de desarrollo o test sin Cloudflare),
-    // se permite el paso para no bloquear el flujo de desarrollo.
+    // En producción es obligatorio tener la clave configurada para evitar bypass silencioso de bots
     if (!this.secretKey) {
+      if (process.env.NODE_ENV === 'production') {
+        logger.error(
+          '[Turnstile] ¡ALERTA CRÍTICA DE SEGURIDAD! TURNSTILE_SECRET_KEY no está configurada en producción. Bloqueando verificación de bot.'
+        )
+        return false
+      }
+      logger.warn(
+        '[Turnstile] TURNSTILE_SECRET_KEY no configurada. Permitiendo bypass únicamente en entorno de desarrollo/test.'
+      )
       return true
     }
 

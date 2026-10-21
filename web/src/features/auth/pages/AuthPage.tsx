@@ -6,6 +6,7 @@ import { isIOS }           from '../../../lib/capacitor'
 import styles              from './AuthPage.module.css'
 import toast from 'react-hot-toast'
 import { showAuthRequiredToast } from '../../../lib/authToast'
+import { TurnstileWidget } from '../../../components/shared/TurnstileWidget'
 
 export const AuthPage: React.FC = () => {
   const { signIn, signUp, signInWithGoogle, signInWithApple, estaAutenticado, usuario } = useAuth()
@@ -52,6 +53,7 @@ export const AuthPage: React.FC = () => {
   const [cargando, setCargando]      = useState(false)
   const [aceptaTerminos, setAceptaTerminos] = useState(false)
   const [edadConfirmada, setEdadConfirmada] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
 
   const enviar = async () => {
     setError(''); setCargando(true)
@@ -73,7 +75,12 @@ export const AuthPage: React.FC = () => {
           setCargando(false)
           return
         }
-        await signUp(email, password, username, nombre, edadConfirmada)
+        if (import.meta.env.VITE_TURNSTILE_SITE_KEY && !captchaToken) {
+          setError('Por favor completa la verificación de seguridad antibot')
+          setCargando(false)
+          return
+        }
+        await signUp(email, password, username, nombre, edadConfirmada, captchaToken || undefined)
         toast.success('¡Cuenta creada! Por favor revisa tu correo electrónico para verificar tu cuenta y luego inicia sesión.', { duration: 6000 })
         setModo('login')
         exitoso = true
@@ -231,6 +238,7 @@ export const AuthPage: React.FC = () => {
                     Confirmo que tengo 13 años o más.
                   </label>
                 </div>
+                <TurnstileWidget onVerify={(t) => setCaptchaToken(t)} onExpire={() => setCaptchaToken(null)} />
               </>
             )}
           </div>

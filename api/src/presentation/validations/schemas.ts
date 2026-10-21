@@ -296,3 +296,11 @@ export const adminKillSwitchSchema = z.object({
   feature: z.enum(['REGISTRO', 'RESENAS', 'COMUNIDADES']),
   enabled: z.boolean(),
 })
+
+// ── Términos Legales ──
+export const aceptarTerminosSchema = z.object({
+  terminosVersion: z.string().min(1, 'La versión de términos es requerida'),
+  edadConfirmada: z.literal(true, {
+    errorMap: () => ({ message: 'Debes confirmar que cumples con la edad mínima' }),
+  }),
+})

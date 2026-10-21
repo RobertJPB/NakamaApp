@@ -10,6 +10,7 @@ import {
   dispositivoSchema,
   paramsIdSchema,
   emptySchema,
+  aceptarTerminosSchema,
 } from '../validations/schemas'
 import { container } from '../../infrastructure/container'
 
@@ -39,6 +40,13 @@ const socialCtrl = new UsuarioSocialController(
 const statsCtrl = new EstadisticasController(container.obtenerEstadisticasUsuario)
 
 router.get('/me', authMiddleware, ctrl.me)
+router.post(
+  '/me/aceptar-terminos',
+  authMiddleware,
+  limiterWrite,
+  validate(aceptarTerminosSchema),
+  ctrl.aceptarTerminos
+)
 router.get('/bloqueados', authMiddleware, socialCtrl.bloqueados)
 router.get('/sugeridos', authOpcional, socialCtrl.sugeridos)
 router.get('/buscar', authOpcional, socialCtrl.buscar)

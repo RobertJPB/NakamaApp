@@ -57,7 +57,7 @@ describe('Flujo de Auth: useAuth hook', () => {
     ).rejects.toThrow('Credenciales inválidas')
   })
 
-  it('registra usuario con metadatos de username y nombre', async () => {
+  it('registra usuario con metadatos de username, nombre y confirmación de edad', async () => {
     vi.mocked(supabase.auth.signUp).mockResolvedValueOnce({
       data: { user: { id: 'u2' } as any, session: null },
       error: null,
@@ -66,22 +66,29 @@ describe('Flujo de Auth: useAuth hook', () => {
     const { result } = renderHook(() => useAuth())
 
     await act(async () => {
-      await result.current.signUp('new@nakama.com', 'pass123', 'luffy', 'Monkey D. Luffy')
+      await result.current.signUp('new@nakama.com', 'pass123', 'luffy', 'Monkey D. Luffy', true, 'captcha-token-123')
     })
 
     expect(supabase.auth.signUp).toHaveBeenCalledWith({
       email: 'new@nakama.com',
       password: 'pass123',
       options: {
+        captchaToken: 'captcha-token-123',
         data: {
           username: 'luffy',
           nombre: 'Monkey D. Luffy',
-          terminos_version: '2026-v1',
-          terminos_aceptados_en: expect.any(String),
           edad_confirmada: true,
         },
       },
     })
+  })
+
+  it('rechaza el registro si no se confirma la edad mínima', async () => {
+    const { result } = renderHook(() => useAuth())
+
+    await expect(
+      result.current.signUp('new@nakama.com', 'pass123', 'luffy', 'Monkey D. Luffy', false)
+    ).rejects.toThrow('edad mínima')
   })
 
   it('cierra sesión y limpia el estado del usuario', async () => {

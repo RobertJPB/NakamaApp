@@ -198,8 +198,83 @@ Se debe ejecutar un simulacro de recuperación cada 3 a 6 meses:
 
 ---
 
+## 🛑 Procedimiento de Emergencia: Interruptores en Caliente (Kill Switches)
+
+Nakama cuenta con interruptores de emergencia que permiten aislar componentes comprometidos o pausar funcionalidades críticas sin necesidad de realizar un despliegue o reinicio de los servicios.
+
+### 1. Funcionalidades Controlables
+- `REGISTRO`: Pausa la creación de nuevos usuarios en la base de datos de Nakama.
+- `RESENAS`: Pausa la creación y edición de reseñas de anime.
+- `COMUNIDADES`: Pausa la creación de comunidades, membresías y publicaciones comunitarias.
+
+### 2. Modificación en Tiempo Real vía API (Admin)
+Los administradores pueden activar o desactivar interruptores de inmediato enviando una petición HTTP autenticada con token con rol `ADMIN`:
+
+- **Consultar estado actual:**
+  ```bash
+  curl -X GET "https://nakamaapp.onrender.com/api/admin/kill-switches" \
+    -H "Authorization: Bearer <ADMIN_JWT_TOKEN>"
+  ```
+- **Desactivar el registro de usuarios:**
+  ```bash
+  curl -X PATCH "https://nakamaapp.onrender.com/api/admin/kill-switches" \
+    -H "Authorization: Bearer <ADMIN_JWT_TOKEN>" \
+    -H "Content-Type: application/json" \
+    -d '{"feature": "REGISTRO", "enabled": false}'
+  ```
+
+### 3. Fallback por Variables de Entorno (Render Dashboard)
+Si la base de datos o la API administrativa no están accesibles, los interruptores pueden forzarse en las variables de entorno del servicio en Render:
+- `KILLSWITCH_DISABLE_REGISTRO="true"`
+- `KILLSWITCH_DISABLE_RESENAS="true"`
+- `KILLSWITCH_DISABLE_COMUNIDADES="true"`
+
+### 4. Mitigación de Ataques Directos contra Supabase Auth
+> [!IMPORTANT]
+> **Superficie de Ataque Supabase Auth vs. Backend Nakama:**
+> El kill switch de `REGISTRO` en la API impide la persistencia del usuario en PostgreSQL y rechaza el acceso al sistema con HTTP 503 (`AuthInfraError`). Sin embargo, un atacante que conozca la URL de Supabase y la `anon_key` pública podría intentar llamar directamente al endpoint de Supabase (`/auth/v1/signup`) creando cuentas huérfanas en la tabla interna `auth.users`.
+>
+> **Acciones inmediatas en caso de flood de registros:**
+> 1. Entrar al **Dashboard de Supabase → Authentication → Settings → User Signups**.
+> 2. Desmarcar la casilla **"Allow new users to sign up"**. Esto bloquea al 100% la creación de cuentas a nivel del motor de Auth de Supabase en segundos.
+> 3. En **Authentication → Attack Protection → CAPTCHA**, asegurarse de que Cloudflare Turnstile esté en modo **Enabled** con la Secret Key configurada.
+
+---
+
+## ⚡ Capacidad, Pool de Conexiones y Connection Limit en Render
+
+Para evitar la saturación del pooler de PostgreSQL (`PgBouncer` en Supabase):
+1. **Verificación en Render Dashboard:**
+   - En el servicio `nakama-api` y `nakama-worker`, la variable `DATABASE_URL` debe usar la URI del Pooler en modo Transaction (puerto 6543) e incluir obligatoriamente el parámetro de límite de concurrencia:
+     ```env
+     DATABASE_URL="postgresql://postgres.[ref]:[pass]@aws-0-[region].pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=10"
+     ```
+2. **Impacto:** Con `connection_limit=10`, cada instancia de Node limita sus clientes activos de Prisma a un máximo de 10 conexiones simultáneas, impidiendo el error `FATAL: remaining connection slots are reserved for non-replication superuser connections` durante picos de tráfico.
+
+---
+
+## 🚀 Protocolo de Prueba de Carga contra Staging (Cold Cache & Concurrencia)
+
+Antes de abrir una beta pública, se debe validar el comportamiento del sistema ante arranques en frío o invalidación masiva de caché:
+
+1. **Preparación del Entorno Staging:**
+   - Configurar en Render Staging la variable `DISABLE_CACHE="true"` (o enviar cabecera `Cache-Control: no-cache`).
+   - Verificar que `TEST_USERS` en `tests/load/.user_tokens.json` contenga tokens de sesión válidos.
+2. **Ejecución de Carga con k6:**
+   ```bash
+   cd tests/load
+   # Ejecución progresiva con 50 virtual users concurrentes durante 3 minutos
+   k6 run --env API_URL="https://nakama-staging.onrender.com" k6-load-test.js
+   ```
+3. **Criterios de Éxito del SLO en Staging:**
+   - **Tasa de error HTTP 500:** Menor al **0.5%**.
+   - **Manejo de saturación:** En caso de contención de CPU o DB, el middleware debe degradar con **HTTP 503** ordenado (`Retry-After: 1`), **nunca con 401** (los fallos de infraestructura no deben cerrar sesiones de usuarios).
+   - **Event Loop Lag:** p95 menor a 50 ms en máquina dedicada de Render.
+
+---
+
 ## 🔐 Seguridad y Monitoreo
-- Sentry está configurado para _Error Tracking_ y _Profiling_. Revisa los _dashboards_ diarios.
+- Sentry está configurado para _Error Tracking_ y _Profiling_ con sanitización de PII (`beforeSend` elimina IPs, cookies y cabeceras de autorización).
 - Cualquier variable de entorno que falte crasheará el servicio inmediatamente en el inicio (gracias a `env.ts` / Zod). Asegúrate de tener todas las variables antes de desplegar.
 
 

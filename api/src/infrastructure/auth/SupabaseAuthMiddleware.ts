@@ -51,6 +51,7 @@ function setCachedUserId(token: string, userId: string) {
 }
 
 import { emergencyKillSwitch } from '../services/EmergencyKillSwitchService'
+import { CURRENT_TERMS_VERSION } from '../../config/legal'
 
 const pendingUserCreations = new Map<string, Promise<void>>()
 
@@ -76,7 +77,7 @@ async function asegurarUsuarioDB(
     })
 
     if (!usuarioExistente) {
-      // Verificar si el registro de nuevos usuarios está deshabilitado por interruptor de emergencia
+      // 1. Verificar si el registro de nuevos usuarios está deshabilitado por interruptor de emergencia
       const registroActivo = await emergencyKillSwitch.isFeatureEnabled('REGISTRO')
       if (!registroActivo) {
         throw new AuthInfraError(
@@ -84,17 +85,28 @@ async function asegurarUsuarioDB(
         )
       }
 
-      // Generar un username limpio y único
       const meta = user.user_metadata || {}
+
+      // 2. Verificación estricta de edad mínima obligatoria
+      const edadConfirmada = meta.edad_confirmada === true
+      if (!edadConfirmada) {
+        logger.warn(
+          { userId: user.id },
+          '[asegurarUsuarioDB] Intento de registro rechazado: confirmación de edad obligatoria ausente o falsa'
+        )
+        throw new AuthInfraError(
+          'Es obligatorio confirmar la edad mínima requerida para crear una cuenta en Nakama'
+        )
+      }
+
+      // 3. Evidencia legal inmutable: la hora de aceptación SIEMPRE proviene del servidor (no manipulable por cliente)
+      const terminosAceptadosEn = new Date()
+      const terminosVersion = CURRENT_TERMS_VERSION
+
+      // Generar un username limpio y único
       const metaUsername = typeof meta.username === 'string' ? meta.username : undefined
       const metaName = typeof meta.name === 'string' ? meta.name : undefined
       const metaFullName = typeof meta.full_name === 'string' ? meta.full_name : undefined
-      const terminosAceptadosEn = meta.terminos_aceptados_en
-        ? new Date(meta.terminos_aceptados_en as string)
-        : new Date()
-      const terminosVersion =
-        typeof meta.terminos_version === 'string' ? meta.terminos_version : '2026-v1'
-      const edadConfirmada = meta.edad_confirmada === true
 
       let baseUsername = metaUsername || metaName || user.email?.split('@')[0] || 'user'
       baseUsername = baseUsername.toLowerCase().replace(/[^a-z0-9_]/g, '')
