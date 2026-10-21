@@ -95,6 +95,7 @@ export interface IUsuarioCrudRepository {
   update(id: string, data: Partial<Usuario>): Promise<Usuario>
   delete(id: string): Promise<void>
   buscarUsuarios(q: string): Promise<Partial<Usuario>[]>
+  aceptarTerminos(userId: string, version: string, fecha: Date): Promise<Usuario>
 }
 
 export interface IUsuarioSocialRepository {

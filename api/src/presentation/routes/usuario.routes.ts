@@ -23,7 +23,8 @@ const ctrl = new UsuarioController(
   container.actualizarPerfil,
   container.eliminarCuenta,
   container.obtenerActividadUsuario,
-  container.registrarDispositivoUsuario
+  container.registrarDispositivoUsuario,
+  container.aceptarTerminos
 )
 
 const socialCtrl = new UsuarioSocialController(

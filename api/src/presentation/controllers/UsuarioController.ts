@@ -11,9 +11,8 @@ import {
   ObtenerActividadUsuario,
   RegistrarDispositivoUsuario,
 } from '../../application/usecases/usuario/UsuarioQueryUseCases'
-
+import { AceptarTerminos } from '../../application/usecases/usuario/AceptarTerminos'
 import { CURRENT_TERMS_VERSION } from '../../config/legal'
-import { prisma } from '../../infrastructure/database/prisma/client'
 
 export class UsuarioController {
   constructor(
@@ -23,18 +22,18 @@ export class UsuarioController {
     private actualizarPerfil: ActualizarPerfil,
     private eliminarCuentaUseCase: EliminarCuenta,
     private obtenerActividadUsuario: ObtenerActividadUsuario,
-    private registrarDispositivoUsuario: RegistrarDispositivoUsuario
+    private registrarDispositivoUsuario: RegistrarDispositivoUsuario,
+    private aceptarTerminosUseCase: AceptarTerminos
   ) {}
 
   me = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const usuario = await this.obtenerUsuarioActual.execute(req.userId)
-      const rawUser = usuario as unknown as Record<string, unknown>
       const necesitaReaceptarTerminos =
-        !rawUser.terminosVersion ||
-        rawUser.terminosVersion !== CURRENT_TERMS_VERSION ||
-        rawUser.edadConfirmada !== true
+        !usuario.terminosVersion ||
+        usuario.terminosVersion !== CURRENT_TERMS_VERSION ||
+        usuario.edadConfirmada !== true
 
       res.json({
         ...usuario,
@@ -48,18 +47,12 @@ export class UsuarioController {
   aceptarTerminos = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const { edadConfirmada } = req.body as { terminosVersion: string; edadConfirmada: boolean }
-      if (edadConfirmada !== true) {
-        throw new DomainError('Debes confirmar que cumples con la edad mínima requerida', 400)
-      }
+      const { edadConfirmada } = req.body as { edadConfirmada: boolean }
 
-      const actualizado = await prisma.usuario.update({
-        where: { id: req.userId },
-        data: {
-          terminosVersion: CURRENT_TERMS_VERSION,
-          terminosAceptadosEn: new Date(),
-          edadConfirmada: true,
-        },
+      const actualizado = await this.aceptarTerminosUseCase.execute({
+        userId: req.userId,
+        terminosVersion: CURRENT_TERMS_VERSION,
+        edadConfirmada,
       })
 
       res.json({

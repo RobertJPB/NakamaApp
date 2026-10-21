@@ -24,8 +24,11 @@ import {
 
 import { appLogger } from '../../logging/PinoLoggerAdapter'
 
+import { AceptarTerminos } from '../../../application/usecases/usuario/AceptarTerminos'
+
 export const registrarUsuario = new RegistrarUsuario(usuarioRepo)
 export const actualizarPerfil = new ActualizarPerfil(usuarioRepo)
+export const aceptarTerminos = new AceptarTerminos(usuarioRepo)
 export const eliminarCuenta = new EliminarCuenta(
   usuarioRepo,
   suscripcionRepo,
@@ -55,6 +58,7 @@ export const registrarDispositivoUsuario = new RegistrarDispositivoUsuario(usuar
 export const usuariosModule = {
   registrarUsuario,
   actualizarPerfil,
+  aceptarTerminos,
   eliminarCuenta,
   toggleSeguir,
   bloquearUsuario,
@@ -71,3 +75,4 @@ export const usuariosModule = {
   obtenerActividadUsuario,
   registrarDispositivoUsuario,
 }
+

@@ -16,7 +16,8 @@ describe('UsuarioController & UsuarioSocialController', () => {
       createMock(),
       createMock(),
       createMock(),
-      createMock()
+      createMock(),
+      createMock() // aceptarTerminosUseCase
     )
 
     socialController = new UsuarioSocialController(

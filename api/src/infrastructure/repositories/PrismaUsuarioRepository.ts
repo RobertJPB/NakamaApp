@@ -42,6 +42,9 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       esPremium: r.esPremium ?? false,
       plusExpiresAt: r.premiumHasta ?? undefined,
       nameStyleConfig: (r.configuracionNombre as Usuario['nameStyleConfig']) ?? undefined,
+      terminosVersion: (r.terminosVersion as string) ?? undefined,
+      terminosAceptadosEn: (r.terminosAceptadosEn as Date) ?? undefined,
+      edadConfirmada: (r.edadConfirmada as boolean) ?? false,
     }
   }
 
@@ -99,6 +102,18 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
 
   async delete(id: string): Promise<void> {
     await prisma.usuario.delete({ where: { id } })
+  }
+
+  async aceptarTerminos(userId: string, version: string, fecha: Date): Promise<Usuario> {
+    const raw = await this.db.usuario.update({
+      where: { id: userId },
+      data: {
+        terminosVersion: version,
+        terminosAceptadosEn: fecha,
+        edadConfirmada: true,
+      },
+    })
+    return this.mapear(raw)
   }
 
   async getSeguidores(usuarioId: string): Promise<Usuario[]> {

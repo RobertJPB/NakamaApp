@@ -30,6 +30,10 @@ export interface Usuario {
     gradient?: string
     animation?: string
   } | null
+  terminosVersion?: string | null
+  terminosAceptadosEn?: Date | null
+  edadConfirmada?: boolean
+  necesitaReaceptarTerminos?: boolean
 }
 
 export interface UsuarioPerfil {
