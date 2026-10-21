@@ -1,5 +1,8 @@
 import { Request, Response, NextFunction } from 'express'
-import { emergencyKillSwitch, KillSwitchFeature } from '../../infrastructure/services/EmergencyKillSwitchService'
+import {
+  emergencyKillSwitch,
+  KillSwitchFeature,
+} from '../../infrastructure/services/EmergencyKillSwitchService'
 
 export function requireFeature(feature: KillSwitchFeature) {
   return async (_req: Request, res: Response, next: NextFunction) => {

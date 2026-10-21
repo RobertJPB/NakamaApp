@@ -2,9 +2,11 @@ import { Router } from 'express'
 import { UsuarioController } from '../controllers/UsuarioController'
 import { UsuarioSocialController } from '../controllers/UsuarioSocialController'
 import { EstadisticasController } from '../controllers/EstadisticasController'
+import { ExportarDatosController } from '../controllers/ExportarDatosController'
 import { authMiddleware, authOpcional } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
 import { limiterWrite } from '../middlewares/rateLimit'
+import { requireTermsAccepted } from '../middlewares/requireTermsAccepted.middleware'
 import {
   actualizarPerfilSchema,
   dispositivoSchema,
@@ -39,8 +41,10 @@ const socialCtrl = new UsuarioSocialController(
 )
 
 const statsCtrl = new EstadisticasController(container.obtenerEstadisticasUsuario)
+const exportarCtrl = new ExportarDatosController(container.exportarDatosUsuario)
 
 router.get('/me', authMiddleware, ctrl.me)
+router.get('/me/exportar', authMiddleware, exportarCtrl.exportar)
 router.post(
   '/me/aceptar-terminos',
   authMiddleware,
@@ -51,11 +55,25 @@ router.post(
 router.get('/bloqueados', authMiddleware, socialCtrl.bloqueados)
 router.get('/sugeridos', authOpcional, socialCtrl.sugeridos)
 router.get('/buscar', authOpcional, socialCtrl.buscar)
+router.put(
+  '/me',
+  authMiddleware,
+  limiterWrite,
+  requireTermsAccepted,
+  validate(actualizarPerfilSchema),
+  ctrl.actualizar
+)
+router.delete(
+  '/me',
+  authMiddleware,
+  limiterWrite,
+  requireTermsAccepted,
+  validate(emptySchema),
+  ctrl.eliminarCuenta
+)
 router.get('/:username', authOpcional, ctrl.perfil)
 router.get('/:username/estadisticas', authOpcional, statsCtrl.getEstadisticasUsuario)
 router.get('/:username/actividad', authOpcional, ctrl.actividad)
-router.put('/me', authMiddleware, limiterWrite, validate(actualizarPerfilSchema), ctrl.actualizar)
-router.delete('/me', authMiddleware, limiterWrite, validate(emptySchema), ctrl.eliminarCuenta)
 router.post(
   '/:id/seguir',
   authMiddleware,

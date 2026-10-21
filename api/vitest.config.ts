@@ -41,10 +41,31 @@ export default defineConfig({
         'src/domain/resilience/**',
       ],
       thresholds: {
-        lines: 75,
-        functions: 70,
-        branches: 75,
-        statements: 75,
+        lines: 80,
+        functions: 75,
+        branches: 80,
+        statements: 80,
+        // ── Reglas específicas para código de dinero y permisos ──
+        // Estas rutas manejan pagos, reportes y eliminación de cuentas;
+        // se exige cobertura casi completa para detectar regresiones.
+        'src/application/usecases/pagos/ProcesarEventoStripe.ts': {
+          lines: 90,
+          functions: 90,
+          branches: 85,
+          statements: 90,
+        },
+        'src/application/usecases/usuario/EliminarCuenta.ts': {
+          lines: 90,
+          functions: 90,
+          branches: 85,
+          statements: 90,
+        },
+        'src/application/usecases/usuario/AceptarTerminos.ts': {
+          lines: 95,
+          functions: 100,
+          branches: 90,
+          statements: 95,
+        },
       },
     },
   },

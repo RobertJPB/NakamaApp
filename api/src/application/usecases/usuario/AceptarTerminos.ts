@@ -5,7 +5,6 @@ import { Usuario } from '../../../domain/entities/Usuario'
 
 export interface AceptarTerminosInput {
   userId: string
-  terminosVersion: string
   edadConfirmada: boolean
 }
 
@@ -24,10 +23,6 @@ export class AceptarTerminos {
     // La fecha SIEMPRE la genera el servidor (inmutable)
     const fechaServidor = new Date()
 
-    return this.usuarioRepo.aceptarTerminos(
-      input.userId,
-      CURRENT_TERMS_VERSION,
-      fechaServidor
-    )
+    return this.usuarioRepo.aceptarTerminos(input.userId, CURRENT_TERMS_VERSION, fechaServidor)
   }
 }

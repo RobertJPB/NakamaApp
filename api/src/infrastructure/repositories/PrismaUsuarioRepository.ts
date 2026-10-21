@@ -1,6 +1,7 @@
 import { prisma, getPrismaClient } from '../database/prisma/client'
 import {
   IUsuarioRepository,
+  ExportarDatosResult,
   UsuarioPerfilRaw,
   SeguidorRaw,
   UsuarioSugerido,
@@ -42,9 +43,9 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       esPremium: r.esPremium ?? false,
       plusExpiresAt: r.premiumHasta ?? undefined,
       nameStyleConfig: (r.configuracionNombre as Usuario['nameStyleConfig']) ?? undefined,
-      terminosVersion: (r.terminosVersion as string) ?? undefined,
-      terminosAceptadosEn: (r.terminosAceptadosEn as Date) ?? undefined,
-      edadConfirmada: (r.edadConfirmada as boolean) ?? false,
+      terminosVersion: r.terminosVersion ?? undefined,
+      terminosAceptadosEn: r.terminosAceptadosEn ?? undefined,
+      edadConfirmada: r.edadConfirmada,
     }
   }
 
@@ -114,6 +115,50 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       },
     })
     return this.mapear(raw)
+  }
+
+  async exportarDatos(userId: string): Promise<ExportarDatosResult> {
+    const [resenas, biblioteca, listas] = await Promise.all([
+      prisma.resena.findMany({
+        where: { usuarioId: userId },
+        select: {
+          id: true,
+          calificacion: true,
+          contenido: true,
+          contieneSpoiler: true,
+          esPublica: true,
+          etiquetas: true,
+          fechaVisto: true,
+          creadoEn: true,
+          anime: { select: { titulo: true, externalId: true } },
+        },
+        orderBy: { creadoEn: 'desc' },
+      }),
+      prisma.listaUsuario.findMany({
+        where: { usuarioId: userId },
+        select: {
+          estados: true,
+          episodiosVistos: true,
+          esFavorito: true,
+          notasPrivadas: true,
+          actualizadoEn: true,
+          anime: { select: { titulo: true, externalId: true } },
+        },
+      }),
+      prisma.coleccion.findMany({
+        where: { usuarioId: userId },
+        select: {
+          titulo: true,
+          descripcion: true,
+          esPublica: true,
+          creadoEn: true,
+          animes: {
+            select: { anime: { select: { titulo: true, externalId: true } } },
+          },
+        },
+      }),
+    ])
+    return { resenas, biblioteca, listas }
   }
 
   async getSeguidores(usuarioId: string): Promise<Usuario[]> {

@@ -25,7 +25,8 @@ export class EmergencyKillSwitchService {
     // Si la variable de entorno explícitamente desactiva la función, tiene prioridad
     if (feature === 'REGISTRO' && process.env.KILLSWITCH_DISABLE_REGISTRO === 'true') return false
     if (feature === 'RESENAS' && process.env.KILLSWITCH_DISABLE_RESENAS === 'true') return false
-    if (feature === 'COMUNIDADES' && process.env.KILLSWITCH_DISABLE_COMUNIDADES === 'true') return false
+    if (feature === 'COMUNIDADES' && process.env.KILLSWITCH_DISABLE_COMUNIDADES === 'true')
+      return false
 
     await this.refreshStateIfStale()
     return this.localState[feature] ?? true
@@ -46,16 +47,21 @@ export class EmergencyKillSwitchService {
         await redis.set(REDIS_KEY, JSON.stringify(this.localState))
       }
     } catch (err) {
-      logger.warn({ err }, '[EmergencyKillSwitch] No se pudo persistir estado en Redis, usando memoria')
+      logger.warn(
+        { err },
+        '[EmergencyKillSwitch] No se pudo persistir estado en Redis, usando memoria'
+      )
     }
   }
 
   async getAllStates(): Promise<KillSwitchStatus> {
     await this.refreshStateIfStale()
     return {
-      REGISTRO: process.env.KILLSWITCH_DISABLE_REGISTRO === 'true' ? false : this.localState.REGISTRO,
+      REGISTRO:
+        process.env.KILLSWITCH_DISABLE_REGISTRO === 'true' ? false : this.localState.REGISTRO,
       RESENAS: process.env.KILLSWITCH_DISABLE_RESENAS === 'true' ? false : this.localState.RESENAS,
-      COMUNIDADES: process.env.KILLSWITCH_DISABLE_COMUNIDADES === 'true' ? false : this.localState.COMUNIDADES,
+      COMUNIDADES:
+        process.env.KILLSWITCH_DISABLE_COMUNIDADES === 'true' ? false : this.localState.COMUNIDADES,
     }
   }
 

@@ -87,6 +87,12 @@ export type ActividadPublicacionItem = {
 
 // ─── Interfaces Segregadas (ISP) ──────────────────────────────────────────
 
+export interface ExportarDatosResult {
+  resenas: unknown[]
+  biblioteca: unknown[]
+  listas: unknown[]
+}
+
 export interface IUsuarioCrudRepository {
   findById(id: string): Promise<Usuario | null>
   findByUsername(username: string): Promise<Usuario | null>
@@ -96,6 +102,7 @@ export interface IUsuarioCrudRepository {
   delete(id: string): Promise<void>
   buscarUsuarios(q: string): Promise<Partial<Usuario>[]>
   aceptarTerminos(userId: string, version: string, fecha: Date): Promise<Usuario>
+  exportarDatos(userId: string): Promise<ExportarDatosResult>
 }
 
 export interface IUsuarioSocialRepository {

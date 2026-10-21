@@ -209,3 +209,24 @@ jobs:
       - name: Report Deployment Pipeline Success
         run: |
           echo "Todos los checks de CI (Typecheck/Lint, Migraciones e Integración en BD real) pasaron exitosamente. Despliegue autorizado."
+
+      - name: Smoke test – API health check
+        # Espera hasta 90 s (9 intentos × 10 s) a que el servicio responda.
+        # Si la URL no está configurada, el paso se salta sin fallar el job.
+        run: |
+          if [ -z "${{ secrets.API_HEALTH_URL }}" ]; then
+            echo "API_HEALTH_URL no configurado; omitiendo smoke test."
+            exit 0
+          fi
+          echo "Esperando a que la API responda en ${{ secrets.API_HEALTH_URL }}…"
+          for i in $(seq 1 9); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${{ secrets.API_HEALTH_URL }}" || echo "000")
+            if [ "$STATUS" = "200" ]; then
+              echo "✅ API saludable (intento $i) – HTTP $STATUS"
+              exit 0
+            fi
+            echo "Intento $i: HTTP $STATUS. Reintentando en 10 s…"
+            sleep 10
+          done
+          echo "❌ La API no respondió 200 tras 90 s. Revisa el despliegue."
+          exit 1

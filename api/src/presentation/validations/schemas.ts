@@ -298,8 +298,8 @@ export const adminKillSwitchSchema = z.object({
 })
 
 // ── Términos Legales ──
+// Nota: terminosVersion NO se acepta del cliente; el servidor siempre usa CURRENT_TERMS_VERSION.
 export const aceptarTerminosSchema = z.object({
-  terminosVersion: z.string().min(1, 'La versión de términos es requerida'),
   edadConfirmada: z.literal(true, {
     errorMap: () => ({ message: 'Debes confirmar que cumples con la edad mínima' }),
   }),

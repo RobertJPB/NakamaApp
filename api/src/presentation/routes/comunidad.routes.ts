@@ -56,7 +56,14 @@ const pubCtrl = new ComunidadPublicacionController(
 
 router.get('/', ctrl.listar)
 router.get('/buscar', ctrl.buscar)
-router.post('/', authMiddleware, requireFeature('COMUNIDADES'), limiterWrite, validate(crearComunidadSchema), ctrl.crear)
+router.post(
+  '/',
+  authMiddleware,
+  requireFeature('COMUNIDADES'),
+  limiterWrite,
+  validate(crearComunidadSchema),
+  ctrl.crear
+)
 router.delete(
   '/publicaciones/:pubId',
   authMiddleware,

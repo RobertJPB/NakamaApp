@@ -24,7 +24,6 @@ export const ReaceptarTerminosModal: React.FC = () => {
     setGuardando(true)
     try {
       await configuracionApi.aceptarTerminos({
-        terminosVersion: '2026-v1',
         edadConfirmada: true,
       })
 

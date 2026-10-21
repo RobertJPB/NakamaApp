@@ -51,7 +51,6 @@ export class UsuarioController {
 
       const actualizado = await this.aceptarTerminosUseCase.execute({
         userId: req.userId,
-        terminosVersion: CURRENT_TERMS_VERSION,
         edadConfirmada,
       })
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { AlertTriangle, Lock } from 'lucide-react'
+import { AlertTriangle, Lock, Download } from 'lucide-react'
 import { configuracionApi } from '../api'
 import { supabase } from '../../../lib/supabase'
 import styles from '../pages/AjustesPage.module.css'
@@ -7,6 +7,8 @@ import styles from '../pages/AjustesPage.module.css'
 export const AjustesCuenta = ({ correo }: { correo: string }) => {
   const [enviando, setEnviando] = useState(false)
   const [mensajePass, setMensajePass] = useState('')
+  const [exportando, setExportando] = useState(false)
+  const [mensajeExport, setMensajeExport] = useState('')
 
   const handlePasswordChange = async () => {
     if (!correo) return
@@ -22,6 +24,28 @@ export const AjustesCuenta = ({ correo }: { correo: string }) => {
       setMensajePass('Ocurrió un error al intentar enviar el correo. Por favor, intenta de nuevo más tarde.')
     } finally {
       setEnviando(false)
+    }
+  }
+
+  const handleExportData = async () => {
+    setExportando(true)
+    setMensajeExport('')
+    try {
+      const response = await configuracionApi.exportarDatos()
+      const blob = new Blob([response.data], { type: 'application/json' })
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `nakama-datos-${new Date().toISOString().slice(0, 10)}.json`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      window.URL.revokeObjectURL(url)
+      setMensajeExport('Datos exportados y descargados correctamente.')
+    } catch {
+      setMensajeExport('Ocurrió un error al exportar tus datos. Por favor, intenta más tarde.')
+    } finally {
+      setExportando(false)
     }
   }
 
@@ -48,6 +72,24 @@ export const AjustesCuenta = ({ correo }: { correo: string }) => {
           <span style={{ fontSize: '12px', color: 'var(--color-texto-muted)', marginTop: '4px' }}>
             Tu correo electrónico no es público.
           </span>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Descarga de Datos (RGPD)</h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-texto-suave)' }}>
+            Puedes descargar una copia de todos tus datos personales guardados en Nakama (perfil, biblioteca, listas y reseñas) en formato JSON.
+          </p>
+          <button className={styles.btnSave} onClick={handleExportData} disabled={exportando}>
+            <Download size={16} style={{ display: 'inline', marginRight: '8px', verticalAlign: 'text-bottom' }} />
+            {exportando ? 'Exportando datos...' : 'Exportar Mis Datos'}
+          </button>
+          {mensajeExport && (
+            <p className={!mensajeExport.includes('Error') ? styles.msgExito : styles.msgError}>
+              {mensajeExport}
+            </p>
+          )}
         </div>
       </section>
 

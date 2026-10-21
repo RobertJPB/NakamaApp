@@ -268,7 +268,10 @@ export async function verifyToken(token: string): Promise<string | null> {
     })
   } catch (netErr: unknown) {
     // Error de red, fetch o timeout contactando con Supabase -> Debe devolver 503, jamás 401
-    throw new AuthInfraError('Fallo de red o timeout contactando proveedor de autenticación', netErr)
+    throw new AuthInfraError(
+      'Fallo de red o timeout contactando proveedor de autenticación',
+      netErr
+    )
   }
 
   const { data, error } = authResult
