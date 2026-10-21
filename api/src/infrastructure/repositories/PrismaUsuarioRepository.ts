@@ -118,16 +118,28 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
   }
 
   async exportarDatos(userId: string): Promise<ExportarDatosResult> {
-    const [resenas, biblioteca, listas] = await Promise.all([
+    const [
+      resenas,
+      biblioteca,
+      colecciones,
+      publicaciones,
+      comentarios,
+      seguidores,
+      siguiendo,
+      comunidades,
+      tierLists,
+      logros,
+      notificaciones,
+    ] = await Promise.all([
       prisma.resena.findMany({
         where: { usuarioId: userId },
+        take: 1000,
         select: {
           id: true,
           calificacion: true,
           contenido: true,
           contieneSpoiler: true,
           esPublica: true,
-          etiquetas: true,
           fechaVisto: true,
           creadoEn: true,
           anime: { select: { titulo: true, externalId: true } },
@@ -136,6 +148,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       }),
       prisma.listaUsuario.findMany({
         where: { usuarioId: userId },
+        take: 1000,
         select: {
           estados: true,
           episodiosVistos: true,
@@ -144,9 +157,11 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
           actualizadoEn: true,
           anime: { select: { titulo: true, externalId: true } },
         },
+        orderBy: { actualizadoEn: 'desc' },
       }),
       prisma.coleccion.findMany({
         where: { usuarioId: userId },
+        take: 500,
         select: {
           titulo: true,
           descripcion: true,
@@ -156,9 +171,100 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
             select: { anime: { select: { titulo: true, externalId: true } } },
           },
         },
+        orderBy: { creadoEn: 'desc' },
+      }),
+      prisma.publicacion.findMany({
+        where: { usuarioId: userId },
+        take: 1000,
+        select: {
+          id: true,
+          tipo: true,
+          titulo: true,
+          contenido: true,
+          creadoEn: true,
+        },
+        orderBy: { creadoEn: 'desc' },
+      }),
+      prisma.comentario.findMany({
+        where: { usuarioId: userId },
+        take: 1000,
+        select: {
+          id: true,
+          contenido: true,
+          creadoEn: true,
+        },
+        orderBy: { creadoEn: 'desc' },
+      }),
+      prisma.seguidor.findMany({
+        where: { seguidoId: userId, estado: 'aceptado' },
+        take: 1000,
+        select: {
+          creadoEn: true,
+          seguidor: { select: { username: true, nombreDisplay: true } },
+        },
+      }),
+      prisma.seguidor.findMany({
+        where: { seguidorId: userId, estado: 'aceptado' },
+        take: 1000,
+        select: {
+          creadoEn: true,
+          seguido: { select: { username: true, nombreDisplay: true } },
+        },
+      }),
+      prisma.miembro.findMany({
+        where: { usuarioId: userId },
+        take: 500,
+        select: {
+          rol: true,
+          unidoEn: true,
+          comunidad: { select: { nombre: true } },
+        },
+      }),
+      prisma.plantillaTierList.findMany({
+        where: { usuarioId: userId },
+        take: 200,
+        select: {
+          id: true,
+          nombre: true,
+          datos: true,
+          creadoEn: true,
+        },
+      }),
+      prisma.usuarioLogro.findMany({
+        where: { usuarioId: userId },
+        take: 500,
+        select: {
+          obtenidoEn: true,
+          logro: { select: { nombre: true, descripcion: true } },
+        },
+      }),
+      prisma.notificacion.findMany({
+        where: { usuarioId: userId },
+        take: 500,
+        select: {
+          id: true,
+          tipo: true,
+          mensaje: true,
+          leida: true,
+          creadoEn: true,
+        },
+        orderBy: { creadoEn: 'desc' },
       }),
     ])
-    return { resenas, biblioteca, listas }
+
+    return {
+      resenas,
+      biblioteca,
+      colecciones,
+      publicaciones,
+      comentarios,
+      seguidores,
+      siguiendo,
+      comunidades,
+      tierLists,
+      logros,
+      notificaciones,
+    }
   }
 
   async getSeguidores(usuarioId: string): Promise<Usuario[]> {

@@ -87,10 +87,96 @@ export type ActividadPublicacionItem = {
 
 // ─── Interfaces Segregadas (ISP) ──────────────────────────────────────────
 
+export interface ExportarResenaItem {
+  id: string
+  calificacion: number
+  contenido: string | null
+  contieneSpoiler: boolean
+  esPublica: boolean
+  fechaVisto: Date | null
+  creadoEn: Date
+  anime: { titulo: string; externalId: string }
+}
+
+export interface ExportarBibliotecaItem {
+  estados: string[]
+  episodiosVistos: number
+  esFavorito: boolean
+  notasPrivadas: string | null
+  actualizadoEn: Date
+  anime: { titulo: string; externalId: string }
+}
+
+export interface ExportarColeccionItem {
+  titulo: string
+  descripcion: string | null
+  esPublica: boolean
+  creadoEn: Date
+  animes: { anime: { titulo: string; externalId: string } }[]
+}
+
+export interface ExportarPublicacionItem {
+  id: string
+  tipo: string
+  titulo: string | null
+  contenido: string | null
+  creadoEn: Date
+}
+
+export interface ExportarComentarioItem {
+  id: string
+  contenido: string
+  creadoEn: Date
+}
+
+export interface ExportarSeguidorItem {
+  creadoEn: Date
+  seguidor: { username: string; nombreDisplay: string }
+}
+
+export interface ExportarSiguiendoItem {
+  creadoEn: Date
+  seguido: { username: string; nombreDisplay: string }
+}
+
+export interface ExportarComunidadItem {
+  rol: string
+  unidoEn: Date
+  comunidad: { nombre: string }
+}
+
+export interface ExportarTierListItem {
+  id: string
+  nombre: string
+  datos: unknown
+  creadoEn: Date
+}
+
+export interface ExportarLogroItem {
+  obtenidoEn: Date
+  logro: { nombre: string; descripcion: string | null }
+}
+
+export interface ExportarNotificacionItem {
+  id: string
+  tipo: string
+  mensaje: string | null
+  leida: boolean
+  creadoEn: Date
+}
+
 export interface ExportarDatosResult {
-  resenas: unknown[]
-  biblioteca: unknown[]
-  listas: unknown[]
+  resenas: ExportarResenaItem[]
+  biblioteca: ExportarBibliotecaItem[]
+  colecciones: ExportarColeccionItem[]
+  publicaciones: ExportarPublicacionItem[]
+  comentarios: ExportarComentarioItem[]
+  seguidores: ExportarSeguidorItem[]
+  siguiendo: ExportarSiguiendoItem[]
+  comunidades: ExportarComunidadItem[]
+  tierLists: ExportarTierListItem[]
+  logros: ExportarLogroItem[]
+  notificaciones: ExportarNotificacionItem[]
 }
 
 export interface IUsuarioCrudRepository {

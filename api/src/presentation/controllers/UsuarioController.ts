@@ -1,5 +1,8 @@
 import { Response, NextFunction } from 'express'
-import { AuthRequest } from '../../infrastructure/auth/SupabaseAuthMiddleware'
+import {
+  AuthRequest,
+  invalidateUserAuthCache,
+} from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { DomainError } from '../../domain/errors/DomainError'
 import { parsePagination } from '../middlewares/pagination'
 import { ComprobarBloqueo } from '../../application/usecases/usuario/Bloqueos'
@@ -53,6 +56,8 @@ export class UsuarioController {
         userId: req.userId,
         edadConfirmada,
       })
+
+      invalidateUserAuthCache(req.userId)
 
       res.json({
         message: 'Términos y condiciones aceptados correctamente',

@@ -2,6 +2,7 @@ import axios from 'axios'
 import { Capacitor } from '@capacitor/core'
 import { supabase } from './supabase'
 import { toast } from 'react-hot-toast'
+import { useAuthStore } from '../store/authStore'
 
 const isNative = Capacitor.isNativePlatform()
 const defaultApiUrl = 'https://nakamaapp.onrender.com'
@@ -11,6 +12,10 @@ export const api = axios.create({
   baseURL: envApiUrl || (isNative ? defaultApiUrl : ''),
   timeout: 60000, // 60 second timeout para permitir cold starts en Render
 })
+
+if (typeof window !== 'undefined' && (import.meta.env.DEV || import.meta.env.MODE === 'test')) {
+  (window as unknown as { __nakamaApi?: typeof api }).__nakamaApi = api
+}
 
 
 
@@ -95,6 +100,18 @@ api.interceptors.response.use(
   (err) => {
     if (err.response?.status === 401) {
       cachedToken = null // invalidate local token cache, but don't force sign out
+    }
+    if (
+      err.response?.status === 403 &&
+      err.response?.data?.error === 'TERMINOS_PENDIENTES'
+    ) {
+      const state = useAuthStore.getState()
+      if (state.usuario) {
+        state.setUsuario({
+          ...state.usuario,
+          necesitaReaceptarTerminos: true,
+        })
+      }
     }
     return Promise.reject(err)
   }

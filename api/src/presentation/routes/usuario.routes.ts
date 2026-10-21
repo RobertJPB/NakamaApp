@@ -5,7 +5,7 @@ import { EstadisticasController } from '../controllers/EstadisticasController'
 import { ExportarDatosController } from '../controllers/ExportarDatosController'
 import { authMiddleware, authOpcional } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
-import { limiterWrite } from '../middlewares/rateLimit'
+import { limiterWrite, limiterExport } from '../middlewares/rateLimit'
 import { requireTermsAccepted } from '../middlewares/requireTermsAccepted.middleware'
 import {
   actualizarPerfilSchema,
@@ -44,7 +44,7 @@ const statsCtrl = new EstadisticasController(container.obtenerEstadisticasUsuari
 const exportarCtrl = new ExportarDatosController(container.exportarDatosUsuario)
 
 router.get('/me', authMiddleware, ctrl.me)
-router.get('/me/exportar', authMiddleware, exportarCtrl.exportar)
+router.get('/me/exportar', authMiddleware, limiterExport, exportarCtrl.exportar)
 router.post(
   '/me/aceptar-terminos',
   authMiddleware,
@@ -63,14 +63,7 @@ router.put(
   validate(actualizarPerfilSchema),
   ctrl.actualizar
 )
-router.delete(
-  '/me',
-  authMiddleware,
-  limiterWrite,
-  requireTermsAccepted,
-  validate(emptySchema),
-  ctrl.eliminarCuenta
-)
+router.delete('/me', authMiddleware, limiterWrite, validate(emptySchema), ctrl.eliminarCuenta)
 router.get('/:username', authOpcional, ctrl.perfil)
 router.get('/:username/estadisticas', authOpcional, statsCtrl.getEstadisticasUsuario)
 router.get('/:username/actividad', authOpcional, ctrl.actividad)

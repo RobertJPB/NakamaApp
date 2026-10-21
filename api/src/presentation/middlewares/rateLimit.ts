@@ -65,3 +65,19 @@ export const limiterWrite = rateLimit({
   store,
   skip: skipRateLimit,
 })
+
+export const limiterExport = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  max: 5, // 5 exportaciones cada 15 minutos
+  keyGenerator: (req: Request) => {
+    const authReq = req as AuthRequest
+    return authReq.userId ? `export_${authReq.userId}` : `ip_${req.ip || 'unknown'}`
+  },
+  message: mensaje(
+    'Límite de solicitudes de exportación excedido. Intente nuevamente en 15 minutos.'
+  ),
+  standardHeaders: true,
+  legacyHeaders: false,
+  store,
+  skip: skipRateLimit,
+})

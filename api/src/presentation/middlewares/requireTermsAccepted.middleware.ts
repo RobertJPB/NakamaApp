@@ -34,6 +34,21 @@ export function createRequireTermsAccepted(
     }
 
     try {
+      // 1. Si authMiddleware ya validó el estado en memoria, evitar consulta redundante a la BD
+      if (typeof req.terminosValidos === 'boolean') {
+        if (!req.terminosValidos) {
+          res.status(403).json({
+            error: 'TERMINOS_PENDIENTES',
+            message:
+              'Debes aceptar los Términos y Condiciones vigentes antes de realizar esta acción.',
+            terminosVersion: CURRENT_TERMS_VERSION,
+          })
+          return
+        }
+        return next()
+      }
+
+      // 2. Fallback cuando req.terminosValidos no esté precalculado (ej: tests unitarios directos)
       const usuario = await getUsuario.execute(req.userId)
 
       const necesitaReaceptar =

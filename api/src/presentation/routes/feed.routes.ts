@@ -5,6 +5,7 @@ import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware
 import { validate, validateParams } from '../middlewares/validate.middleware'
 import { limiterWrite } from '../middlewares/rateLimit'
 import { feedConcurrencyLimiter } from '../middlewares/concurrencyLimiter'
+import { requireTermsAccepted } from '../middlewares/requireTermsAccepted.middleware'
 import {
   postFeedSchema,
   comentarioSchema,
@@ -28,7 +29,14 @@ const ctrl = new FeedController(
 )
 
 router.get('/', authMiddleware, feedConcurrencyLimiter, ctrl.getFeed)
-router.post('/', authMiddleware, limiterWrite, validate(postFeedSchema), ctrl.postFeed)
+router.post(
+  '/',
+  authMiddleware,
+  requireTermsAccepted,
+  limiterWrite,
+  validate(postFeedSchema),
+  ctrl.postFeed
+)
 router.delete(
   '/:tipo/:id',
   authMiddleware,
@@ -39,6 +47,7 @@ router.delete(
 router.post(
   '/:tipo/:id/like',
   authMiddleware,
+  requireTermsAccepted,
   limiterWrite,
   validateParams(paramsFeedTipoIdSchema),
   ctrl.toggleLike
@@ -53,6 +62,7 @@ router.get(
 router.post(
   '/:tipo/:id/comentarios',
   authMiddleware,
+  requireTermsAccepted,
   limiterWrite,
   validateParams(paramsFeedTipoIdSchema),
   validate(comentarioSchema),

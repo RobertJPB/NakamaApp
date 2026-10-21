@@ -7,6 +7,7 @@ import { authMiddleware, authOpcional } from '../../infrastructure/auth/Supabase
 import { validate, validateParams } from '../middlewares/validate.middleware'
 import { limiterWrite } from '../middlewares/rateLimit'
 import { requireFeature } from '../middlewares/featureFlag.middleware'
+import { requireTermsAccepted } from '../middlewares/requireTermsAccepted.middleware'
 import {
   crearComunidadSchema,
   unirseComunidadSchema,
@@ -59,6 +60,7 @@ router.get('/buscar', ctrl.buscar)
 router.post(
   '/',
   authMiddleware,
+  requireTermsAccepted,
   requireFeature('COMUNIDADES'),
   limiterWrite,
   validate(crearComunidadSchema),
@@ -74,6 +76,7 @@ router.delete(
 router.put(
   '/publicaciones/:pubId',
   authMiddleware,
+  requireTermsAccepted,
   limiterWrite,
   validateParams(paramsDeletePubSchema),
   validate(editarPubSchema),
@@ -82,6 +85,7 @@ router.put(
 router.post(
   '/votar-encuesta',
   authMiddleware,
+  requireTermsAccepted,
   limiterWrite,
   validate(votarEncuestaSchema),
   pubCtrl.votarEncuesta
@@ -113,6 +117,7 @@ router.delete('/:id', authMiddleware, limiterWrite, validateParams(paramsIdSchem
 router.post(
   '/:id/unirse',
   authMiddleware,
+  requireTermsAccepted,
   requireFeature('COMUNIDADES'),
   limiterWrite,
   validateParams(paramsIdSchema),
@@ -143,6 +148,7 @@ router.post(
 router.post(
   '/:id/publicar',
   authMiddleware,
+  requireTermsAccepted,
   requireFeature('COMUNIDADES'),
   limiterWrite,
   validateParams(paramsIdSchema),
@@ -169,6 +175,7 @@ router.patch(
 router.post(
   '/:id/publicaciones/:pubId/comentar',
   authMiddleware,
+  requireTermsAccepted,
   limiterWrite,
   validateParams(paramsComunidadPubSchema),
   validate(comentarioSchema),
@@ -177,6 +184,7 @@ router.post(
 router.post(
   '/:id/publicaciones/:pubId/like',
   authMiddleware,
+  requireTermsAccepted,
   limiterWrite,
   validateParams(paramsComunidadPubSchema),
   pubCtrl.likePublicacion

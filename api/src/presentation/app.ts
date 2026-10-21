@@ -125,6 +125,11 @@ app.get('/health', async (req, res) => {
   const health: Record<string, unknown> = {
     status: 'ok',
     app: 'Nakama API',
+    commit:
+      process.env.RENDER_GIT_COMMIT ||
+      process.env.COMMIT_SHA ||
+      process.env.GIT_COMMIT ||
+      'unknown',
     db: lastHealthDbStatus,
     redis: 'disabled',
     timestamp: new Date().toISOString(),

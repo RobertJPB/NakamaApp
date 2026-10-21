@@ -5,6 +5,7 @@ import { BibliotecaColumnaController } from '../controllers/BibliotecaColumnaCon
 import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
 import { limiterWrite } from '../middlewares/rateLimit'
+import { requireTermsAccepted } from '../middlewares/requireTermsAccepted.middleware'
 import {
   bibliotecaSchema,
   actualizarBibliotecaSchema,
@@ -43,6 +44,7 @@ router.get('/:usuarioId/columnas', validateParams(paramsUsuarioIdSchema), column
 router.post(
   '/columnas',
   authMiddleware,
+  requireTermsAccepted,
   limiterWrite,
   validate(crearColumnaSchema),
   columnaCtrl.crearColumna
@@ -50,6 +52,7 @@ router.post(
 router.put(
   '/columnas/:columnaId',
   authMiddleware,
+  requireTermsAccepted,
   limiterWrite,
   validateParams(paramsColumnaIdSchema),
   columnaCtrl.actualizarColumna
@@ -75,10 +78,18 @@ router.delete(
   validateParams(paramsColumnaIdSchema),
   columnaCtrl.quitarColumnaGuardada
 )
-router.post('/', authMiddleware, limiterWrite, validate(bibliotecaSchema), ctrl.agregar)
+router.post(
+  '/',
+  authMiddleware,
+  requireTermsAccepted,
+  limiterWrite,
+  validate(bibliotecaSchema),
+  ctrl.agregar
+)
 router.put(
   '/:animeId',
   authMiddleware,
+  requireTermsAccepted,
   limiterWrite,
   validateParams(paramsAnimeIdSchema),
   validate(actualizarBibliotecaSchema),
@@ -94,6 +105,7 @@ router.delete(
 router.post(
   '/:animeId/favorito',
   authMiddleware,
+  requireTermsAccepted,
   limiterWrite,
   validateParams(paramsAnimeIdSchema),
   ctrl.toggleFavorito

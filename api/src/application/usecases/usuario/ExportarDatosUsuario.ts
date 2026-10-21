@@ -1,7 +1,10 @@
-import { IUsuarioCrudRepository } from '../../../domain/repositories/IUsuarioRepository'
+import {
+  IUsuarioCrudRepository,
+  ExportarDatosResult,
+} from '../../../domain/repositories/IUsuarioRepository'
 import { DomainError } from '../../../domain/errors/DomainError'
 
-export interface ExportarDatosUsuarioResult {
+export interface ExportarDatosUsuarioResult extends ExportarDatosResult {
   exportadoEn: string
   perfil: {
     username: string
@@ -11,14 +14,11 @@ export interface ExportarDatosUsuarioResult {
     sitioWeb?: string | null
     creadoEn: Date
   }
-  resenas: unknown[]
-  biblioteca: unknown[]
-  listas: unknown[]
 }
 
 /**
  * Caso de uso: exportar todos los datos personales de un usuario en JSON.
- * Cumple con el derecho de portabilidad de datos (Art. 20 GDPR / Art. 6 LOPDGDD).
+ * Cumple con el derecho de portabilidad de datos (Art. 20 RGPD / GDPR).
  * No importa Prisma directamente; delega la consulta al repositorio.
  */
 export class ExportarDatosUsuario {
@@ -30,7 +30,7 @@ export class ExportarDatosUsuario {
       throw new DomainError('Usuario no encontrado', 404)
     }
 
-    const { resenas, biblioteca, listas } = await this.usuarioRepo.exportarDatos(userId)
+    const datos = await this.usuarioRepo.exportarDatos(userId)
 
     return {
       exportadoEn: new Date().toISOString(),
@@ -42,9 +42,7 @@ export class ExportarDatosUsuario {
         sitioWeb: usuario.sitioWeb,
         creadoEn: usuario.creadoEn,
       },
-      resenas,
-      biblioteca,
-      listas,
+      ...datos,
     }
   }
 }

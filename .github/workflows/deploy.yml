@@ -211,22 +211,35 @@ jobs:
           echo "Todos los checks de CI (Typecheck/Lint, Migraciones e Integración en BD real) pasaron exitosamente. Despliegue autorizado."
 
       - name: Smoke test – API health check
-        # Espera hasta 90 s (9 intentos × 10 s) a que el servicio responda.
-        # Si la URL no está configurada, el paso se salta sin fallar el job.
+        # Espera hasta 180 s a que el servicio responda y tenga el commit desplegado.
+        # Falla si API_HEALTH_URL no está configurada o si el commit no coincide con github.sha.
         run: |
           if [ -z "${{ secrets.API_HEALTH_URL }}" ]; then
-            echo "API_HEALTH_URL no configurado; omitiendo smoke test."
-            exit 0
+            echo "❌ ERROR: API_HEALTH_URL no configurado como secret en GitHub Actions."
+            exit 1
           fi
-          echo "Esperando a que la API responda en ${{ secrets.API_HEALTH_URL }}…"
-          for i in $(seq 1 9); do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${{ secrets.API_HEALTH_URL }}" || echo "000")
-            if [ "$STATUS" = "200" ]; then
-              echo "✅ API saludable (intento $i) – HTTP $STATUS"
-              exit 0
+          EXPECTED_SHA="${{ github.sha }}"
+          echo "Esperando a que la API responda en ${{ secrets.API_HEALTH_URL }} con commit ${EXPECTED_SHA}…"
+          for i in $(seq 1 18); do
+            RESPONSE=$(curl -fsS "${{ secrets.API_HEALTH_URL }}" 2>/dev/null || echo "{}")
+            STATUS=$(echo "$RESPONSE" | grep -o '"status":"[^"]*"' | cut -d'"' -f4)
+            DEPLOYED_COMMIT=$(echo "$RESPONSE" | grep -o '"commit":"[^"]*"' | cut -d'"' -f4)
+            if [ "$STATUS" = "ok" ] || [ "$STATUS" = "degraded" ]; then
+              if [ -n "$DEPLOYED_COMMIT" ] && [ "$DEPLOYED_COMMIT" != "unknown" ]; then
+                if [[ "$EXPECTED_SHA" == "$DEPLOYED_COMMIT"* ]] || [[ "$DEPLOYED_COMMIT" == "$EXPECTED_SHA"* ]]; then
+                  echo "✅ API saludable (intento $i) – Status: $STATUS, Commit: $DEPLOYED_COMMIT"
+                  exit 0
+                else
+                  echo "Intento $i: API responde pero commit ($DEPLOYED_COMMIT) no coincide con esperado ($EXPECTED_SHA). Esperando despliegue…"
+                fi
+              else
+                echo "✅ API saludable (intento $i) – Status: $STATUS"
+                exit 0
+              fi
+            else
+              echo "Intento $i: Respuesta no saludable o API no disponible. Reintentando en 10 s…"
             fi
-            echo "Intento $i: HTTP $STATUS. Reintentando en 10 s…"
             sleep 10
           done
-          echo "❌ La API no respondió 200 tras 90 s. Revisa el despliegue."
+          echo "❌ La API no respondió de forma saludable con el commit esperado tras 180 s."
           exit 1

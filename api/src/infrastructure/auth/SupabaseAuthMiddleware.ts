@@ -9,6 +9,7 @@ const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY)
 
 export interface AuthRequest extends Request {
   userId?: string
+  terminosValidos?: boolean
 }
 
 // No guardamos el JWT crudo como clave del Map: solo su hash SHA-256.
@@ -18,12 +19,13 @@ function hashToken(token: string): string {
 
 interface CacheEntry {
   userId: string
+  terminosValidos: boolean
   expiresAt: number
 }
 const authCache = new Map<string, CacheEntry>()
 const CACHE_TTL_MS = 1000 * 60 * 5 // 5 minutos
 
-function getCachedUserId(token: string): string | null {
+function getCachedUser(token: string): { userId: string; terminosValidos: boolean } | null {
   const key = hashToken(token)
   const entry = authCache.get(key)
   if (!entry) return null
@@ -31,12 +33,13 @@ function getCachedUserId(token: string): string | null {
     authCache.delete(key)
     return null
   }
-  return entry.userId
+  return { userId: entry.userId, terminosValidos: entry.terminosValidos }
 }
 
-function setCachedUserId(token: string, userId: string) {
+function setCachedUser(token: string, userId: string, terminosValidos: boolean) {
   authCache.set(hashToken(token), {
     userId,
+    terminosValidos,
     expiresAt: Date.now() + CACHE_TTL_MS,
   })
   // Limpieza simple periódica (cada 1000 accesos para evitar fugas lentas)
@@ -50,10 +53,18 @@ function setCachedUserId(token: string, userId: string) {
   }
 }
 
+export function invalidateUserAuthCache(userId: string) {
+  for (const [key, val] of authCache.entries()) {
+    if (val.userId === userId) {
+      authCache.delete(key)
+    }
+  }
+}
+
 import { emergencyKillSwitch } from '../services/EmergencyKillSwitchService'
 import { CURRENT_TERMS_VERSION } from '../../config/legal'
 
-const pendingUserCreations = new Map<string, Promise<void>>()
+const pendingUserCreations = new Map<string, Promise<boolean>>()
 
 async function asegurarUsuarioDB(
   user:
@@ -64,115 +75,123 @@ async function asegurarUsuarioDB(
       }
     | null
     | undefined
-) {
-  if (!user) return
+): Promise<boolean> {
+  if (!user) return false
 
   if (pendingUserCreations.has(user.id)) {
-    return pendingUserCreations.get(user.id)
+    return pendingUserCreations.get(user.id)!
   }
 
-  const promise = (async () => {
+  const promise = (async (): Promise<boolean> => {
     const usuarioExistente = await prisma.usuario.findUnique({
       where: { id: user.id },
+      select: { id: true, terminosVersion: true, edadConfirmada: true },
     })
 
-    if (!usuarioExistente) {
-      // 1. Verificar si el registro de nuevos usuarios está deshabilitado por interruptor de emergencia
-      const registroActivo = await emergencyKillSwitch.isFeatureEnabled('REGISTRO')
-      if (!registroActivo) {
-        throw new AuthInfraError(
-          'El registro de nuevos usuarios está temporalmente suspendido por mantenimiento'
-        )
+    if (usuarioExistente) {
+      return Boolean(
+        usuarioExistente.terminosVersion === CURRENT_TERMS_VERSION &&
+        usuarioExistente.edadConfirmada === true
+      )
+    }
+
+    // 1. Verificar si el registro de nuevos usuarios está deshabilitado por interruptor de emergencia
+    const registroActivo = await emergencyKillSwitch.isFeatureEnabled('REGISTRO')
+    if (!registroActivo) {
+      throw new AuthInfraError(
+        'El registro de nuevos usuarios está temporalmente suspendido por mantenimiento'
+      )
+    }
+
+    const meta = user.user_metadata || {}
+
+    // 2. Verificación estricta de edad mínima obligatoria
+    const edadConfirmada = meta.edad_confirmada === true
+    if (!edadConfirmada) {
+      logger.warn(
+        { userId: user.id },
+        '[asegurarUsuarioDB] Intento de registro rechazado: confirmación de edad obligatoria ausente o falsa'
+      )
+      throw new AuthInfraError(
+        'Es obligatorio confirmar la edad mínima requerida para crear una cuenta en Nakama'
+      )
+    }
+
+    // 3. Evidencia legal inmutable: la hora de aceptación SIEMPRE proviene del servidor (no manipulable por cliente)
+    const terminosAceptadosEn = new Date()
+    const terminosVersion = CURRENT_TERMS_VERSION
+
+    // Generar un username limpio y único
+    const metaUsername = typeof meta.username === 'string' ? meta.username : undefined
+    const metaName = typeof meta.name === 'string' ? meta.name : undefined
+    const metaFullName = typeof meta.full_name === 'string' ? meta.full_name : undefined
+
+    let baseUsername = metaUsername || metaName || user.email?.split('@')[0] || 'user'
+    baseUsername = baseUsername.toLowerCase().replace(/[^a-z0-9_]/g, '')
+    if (baseUsername.length < 3) {
+      baseUsername = 'user_' + baseUsername
+    }
+    baseUsername = baseUsername.substring(0, 45)
+
+    let success = false
+    let attempt = 0
+
+    while (!success && attempt < 5) {
+      attempt++
+      let username = baseUsername
+      let counter = 1
+      while (true) {
+        const colision = await prisma.usuario.findUnique({ where: { username } })
+        if (!colision) break
+        username = `${baseUsername}_${counter}`
+        counter++
       }
 
-      const meta = user.user_metadata || {}
+      const nombreDisplay = metaFullName || metaName || username
 
-      // 2. Verificación estricta de edad mínima obligatoria
-      const edadConfirmada = meta.edad_confirmada === true
-      if (!edadConfirmada) {
-        logger.warn(
-          { userId: user.id },
-          '[asegurarUsuarioDB] Intento de registro rechazado: confirmación de edad obligatoria ausente o falsa'
-        )
-        throw new AuthInfraError(
-          'Es obligatorio confirmar la edad mínima requerida para crear una cuenta en Nakama'
-        )
-      }
+      try {
+        await prisma.usuario.create({
+          data: {
+            id: user.id,
+            email: user.email || `${user.id}@placeholder.com`,
+            username,
+            nombreDisplay,
+            avatarUrl: null, // No importar avatar de Google por defecto
+            terminosAceptadosEn,
+            terminosVersion,
+            edadConfirmada,
+          },
+        })
+        success = true
+      } catch (e: unknown) {
+        const prismaErr = e as { code?: string; meta?: { target?: string[] | string } }
+        if (prismaErr.code === 'P2002') {
+          const target = prismaErr.meta?.target
+          const targetStr = Array.isArray(target) ? target.join(',') : target || ''
 
-      // 3. Evidencia legal inmutable: la hora de aceptación SIEMPRE proviene del servidor (no manipulable por cliente)
-      const terminosAceptadosEn = new Date()
-      const terminosVersion = CURRENT_TERMS_VERSION
-
-      // Generar un username limpio y único
-      const metaUsername = typeof meta.username === 'string' ? meta.username : undefined
-      const metaName = typeof meta.name === 'string' ? meta.name : undefined
-      const metaFullName = typeof meta.full_name === 'string' ? meta.full_name : undefined
-
-      let baseUsername = metaUsername || metaName || user.email?.split('@')[0] || 'user'
-      baseUsername = baseUsername.toLowerCase().replace(/[^a-z0-9_]/g, '')
-      if (baseUsername.length < 3) {
-        baseUsername = 'user_' + baseUsername
-      }
-      baseUsername = baseUsername.substring(0, 45)
-
-      let success = false
-      let attempt = 0
-
-      while (!success && attempt < 5) {
-        attempt++
-        let username = baseUsername
-        let counter = 1
-        while (true) {
-          const colision = await prisma.usuario.findUnique({ where: { username } })
-          if (!colision) break
-          username = `${baseUsername}_${counter}`
-          counter++
-        }
-
-        const nombreDisplay = metaFullName || metaName || username
-
-        try {
-          await prisma.usuario.create({
-            data: {
-              id: user.id,
-              email: user.email || `${user.id}@placeholder.com`,
-              username,
-              nombreDisplay,
-              avatarUrl: null, // No importar avatar de Google por defecto
-              terminosAceptadosEn,
-              terminosVersion,
-              edadConfirmada,
-            },
-          })
-          success = true
-        } catch (e: unknown) {
-          const prismaErr = e as { code?: string; meta?: { target?: string[] | string } }
-          if (prismaErr.code === 'P2002') {
-            const target = prismaErr.meta?.target
-            const targetStr = Array.isArray(target) ? target.join(',') : target || ''
-
-            if (targetStr.includes('id')) {
-              success = true
-              break
-            } else if (targetStr.includes('email')) {
-              // El email ya existe (quizás borró su cuenta en Supabase pero no en Postgres).
-              // Usamos un email alternativo para permitirle entrar.
-              user.email = `${user.id}@placeholder.com`
-            } else {
-              // Colisión de username. El bucle while intentará de nuevo con el contador incrementado.
-            }
+          if (targetStr.includes('id')) {
+            success = true
+            break
+          } else if (targetStr.includes('email')) {
+            // El email ya existe (quizás borró su cuenta en Supabase pero no en Postgres).
+            // Usamos un email alternativo para permitirle entrar.
+            user.email = `${user.id}@placeholder.com`
           } else {
-            throw e
+            // Colisión de username. El bucle while intentará de nuevo con el contador incrementado.
           }
+        } else {
+          throw e
         }
       }
     }
+
+    return Boolean(terminosVersion === CURRENT_TERMS_VERSION && edadConfirmada === true)
   })()
 
   pendingUserCreations.set(user.id, promise)
 
   try {
-    await promise
+    return await promise
   } finally {
     // Mantener la promesa cacheada por unos segundos para capturar todas las peticiones simultáneas iniciales
     setTimeout(() => pendingUserCreations.delete(user.id), 5000)
@@ -247,9 +266,14 @@ export function isAuthInfrastructureError(error: unknown): boolean {
   return false
 }
 
-export async function verifyToken(token: string): Promise<string | null> {
-  const cachedId = getCachedUserId(token)
-  if (cachedId) return cachedId
+export interface VerifyTokenResult {
+  userId: string
+  terminosValidos: boolean
+}
+
+export async function verifyTokenWithTerms(token: string): Promise<VerifyTokenResult | null> {
+  const cached = getCachedUser(token)
+  if (cached) return cached
 
   let authResult: Awaited<ReturnType<typeof supabase.auth.getUser>>
   try {
@@ -295,9 +319,10 @@ export async function verifyToken(token: string): Promise<string | null> {
     return null
   }
 
-  // Asegurar persistencia del usuario en Postgres
+  let terminosValidos = false
+  // Asegurar persistencia del usuario en Postgres y cargar estado de términos
   try {
-    await asegurarUsuarioDB(data.user)
+    terminosValidos = await asegurarUsuarioDB(data.user)
   } catch (dbErr: unknown) {
     // Timeout en pooler de conexiones de Postgres, caída de base de datos, etc.
     logger.warn(
@@ -310,8 +335,13 @@ export async function verifyToken(token: string): Promise<string | null> {
     )
   }
 
-  setCachedUserId(token, data.user.id)
-  return data.user.id
+  setCachedUser(token, data.user.id, terminosValidos)
+  return { userId: data.user.id, terminosValidos }
+}
+
+export async function verifyToken(token: string): Promise<string | null> {
+  const res = await verifyTokenWithTerms(token)
+  return res ? res.userId : null
 }
 
 export const authMiddleware = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -319,10 +349,11 @@ export const authMiddleware = async (req: AuthRequest, res: Response, next: Next
   if (!token) return res.status(401).json({ error: 'Token requerido' })
 
   try {
-    const userId = await verifyToken(token)
-    if (!userId) return res.status(401).json({ error: 'Token inválido o expirado' })
+    const authData = await verifyTokenWithTerms(token)
+    if (!authData) return res.status(401).json({ error: 'Token inválido o expirado' })
 
-    req.userId = userId
+    req.userId = authData.userId
+    req.terminosValidos = authData.terminosValidos
     next()
   } catch (err) {
     if (err instanceof AuthInfraError) {
@@ -344,15 +375,17 @@ export const authOpcional = async (req: AuthRequest, _res: Response, next: NextF
   const token = req.headers.authorization?.replace('Bearer ', '')
   if (token) {
     try {
-      const cachedId = getCachedUserId(token)
-      if (cachedId) {
-        req.userId = cachedId
+      const cached = getCachedUser(token)
+      if (cached) {
+        req.userId = cached.userId
+        req.terminosValidos = cached.terminosValidos
         return next()
       }
 
-      const userId = await verifyToken(token)
-      if (userId) {
-        req.userId = userId
+      const authData = await verifyTokenWithTerms(token)
+      if (authData) {
+        req.userId = authData.userId
+        req.terminosValidos = authData.terminosValidos
       }
     } catch {
       // Ignorar errores en auth opcional para permitir navegación pública degradada

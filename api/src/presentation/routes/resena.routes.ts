@@ -25,6 +25,7 @@ const ctrl = new ResenaController(
 )
 
 import { requireFeature } from '../middlewares/featureFlag.middleware'
+import { requireTermsAccepted } from '../middlewares/requireTermsAccepted.middleware'
 
 router.get('/recientes', ctrl.recientes)
 router.get('/buscar', ctrl.buscar)
@@ -33,6 +34,7 @@ router.get('/usuario/:usuarioId', authOpcional, ctrl.porUsuario)
 router.post(
   '/',
   authMiddleware,
+  requireTermsAccepted,
   requireFeature('RESENAS'),
   limiterWrite,
   validate(crearResenaSchema),
@@ -41,6 +43,7 @@ router.post(
 router.post(
   '/personaje/:personajeId',
   authMiddleware,
+  requireTermsAccepted,
   requireFeature('RESENAS'),
   limiterWrite,
   validateParams(paramsPersonajeIdSchema),
@@ -50,6 +53,7 @@ router.post(
 router.put(
   '/:id',
   authMiddleware,
+  requireTermsAccepted,
   requireFeature('RESENAS'),
   limiterWrite,
   validateParams(paramsIdSchema),
@@ -60,6 +64,7 @@ router.delete('/:id', authMiddleware, limiterWrite, validateParams(paramsIdSchem
 router.post(
   '/:id/like',
   authMiddleware,
+  requireTermsAccepted,
   limiterWrite,
   validateParams(paramsIdSchema),
   ctrl.toggleLike

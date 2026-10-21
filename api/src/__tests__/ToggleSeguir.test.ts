@@ -28,7 +28,19 @@ const makeRepo = (overrides: Partial<IUsuarioRepository> = {}): IUsuarioReposito
   getBloqueados: vi.fn().mockResolvedValue([]),
   listarBloqueados: vi.fn().mockResolvedValue([]),
   aceptarTerminos: vi.fn().mockResolvedValue({}),
-  exportarDatos: vi.fn().mockResolvedValue({ resenas: [], biblioteca: [], listas: [] }),
+  exportarDatos: vi.fn().mockResolvedValue({
+    resenas: [],
+    biblioteca: [],
+    colecciones: [],
+    publicaciones: [],
+    comentarios: [],
+    seguidores: [],
+    siguiendo: [],
+    comunidades: [],
+    tierLists: [],
+    logros: [],
+    notificaciones: [],
+  }),
   ...overrides,
 })
 

@@ -1,54 +1,118 @@
-/**
- * E2E: Flujo de Registro de Usuario
- *
- * Cubre:
- * - Navegación a la página de autenticación
- * - Presencia del formulario / botón OAuth de Google
- * - Existencia del widget de Turnstile CAPTCHA (iframe de Cloudflare)
- * - Flujo de Términos y Condiciones post-registro (modal de aceptación)
- *
- * Nota: los tests que dependen de autenticación real con Supabase usan la
- * clave de prueba de Turnstile (0x4AAAAAAA…) que siempre devuelve éxito en
- * staging/test. En CI, estos tests solo comprueban la estructura de la UI.
- */
 import { test, expect } from '@playwright/test'
 
-test.describe('Registro y flujo de términos', () => {
-  test('la página /auth carga el formulario de autenticación', async ({ page }) => {
+test.describe('Flujo de Registro de Usuario y Términos', () => {
+  test('la página /auth carga y permite alternar entre Iniciar sesión y Registrarse', async ({
+    page,
+  }) => {
     await page.goto('/auth')
 
-    // Debe haber al menos un CTA reconocible
-    const googleBtn = page.getByRole('button', { name: /google/i })
-    const emailInput = page.getByRole('textbox', { name: /correo|email/i })
-    const hasGoogle = await googleBtn.isVisible().catch(() => false)
-    const hasEmail = await emailInput.isVisible().catch(() => false)
+    // Verificar botones de alternancia
+    const btnLogin = page.getByRole('button', { name: 'Iniciar sesión' })
+    const btnRegistro = page.getByRole('button', { name: 'Registrarse' })
 
-    expect(hasGoogle || hasEmail).toBe(true)
+    await expect(btnLogin).toBeVisible()
+    await expect(btnRegistro).toBeVisible()
+
+    // Conmutar a registro
+    await btnRegistro.click()
+
+    // Los campos de registro deben estar visibles
+    await expect(page.getByPlaceholder('Nombre completo')).toBeVisible()
+    await expect(page.getByPlaceholder('Username (ej: naruto_fan)')).toBeVisible()
+    await expect(page.getByPlaceholder('Correo electrónico')).toBeVisible()
+    await expect(page.getByPlaceholder('Contraseña')).toBeVisible()
+
+    // Los checkboxes legales deben estar en el DOM
+    await expect(page.locator('#terminos')).toBeVisible()
+    await expect(page.locator('#edad-confirmada')).toBeVisible()
   })
 
-  test('/auth redirige al feed tras autenticación (ruta protegida inversa)', async ({ page }) => {
-    // Sin autenticación, /feed debe redirigir a /auth
+  test('el formulario de registro valida la aceptación de Términos y Condiciones', async ({
+    page,
+  }) => {
+    await page.goto('/auth')
+    await page.getByRole('button', { name: 'Registrarse' }).click()
+
+    await page.getByPlaceholder('Nombre completo').fill('Test User')
+    await page.getByPlaceholder('Username (ej: naruto_fan)').fill('test_user')
+    await page.getByPlaceholder('Correo electrónico').fill('test@nakama.dev')
+    await page.getByPlaceholder('Contraseña').fill('Password123!')
+
+    // Sin marcar ningún checkbox, intentar enviar
+    await page.getByRole('button', { name: 'Crear cuenta' }).click()
+
+    // Debe mostrar error de términos
+    await expect(
+      page.getByText('Debes aceptar los Términos y Condiciones y la Política de Privacidad')
+    ).toBeVisible()
+  })
+
+  test('el formulario de registro valida la confirmación de edad mínima obligatoria', async ({
+    page,
+  }) => {
+    await page.goto('/auth')
+    await page.getByRole('button', { name: 'Registrarse' }).click()
+
+    await page.getByPlaceholder('Nombre completo').fill('Test User')
+    await page.getByPlaceholder('Username (ej: naruto_fan)').fill('test_user')
+    await page.getByPlaceholder('Correo electrónico').fill('test@nakama.dev')
+    await page.getByPlaceholder('Contraseña').fill('Password123!')
+
+    // Marcar solo términos, dejando edad sin marcar
+    await page.locator('#terminos').check()
+    await page.getByRole('button', { name: 'Crear cuenta' }).click()
+
+    // Debe mostrar error de edad
+    await expect(
+      page.getByText('Debes confirmar que tienes 13 años o más para registrarte')
+    ).toBeVisible()
+  })
+
+  test('un usuario se registra exitosamente al completar todos los datos y aceptar términos', async ({
+    page,
+  }) => {
+    let signupPayload: unknown = null
+    await page.route('**/auth/v1/signup*', (route) => {
+      signupPayload = route.request().postDataJSON()
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          id: 'new-user-id',
+          aud: 'authenticated',
+          role: 'authenticated',
+          email: 'nuevo@nakama.dev',
+          user_metadata: {
+            username: 'nuevo_otaku',
+            nombre: 'Nuevo Nakama',
+            edad_confirmada: true,
+          },
+        }),
+      })
+    })
+
+    await page.goto('/auth')
+    await page.getByRole('button', { name: 'Registrarse' }).click()
+
+    await page.getByPlaceholder('Nombre completo').fill('Nuevo Nakama')
+    await page.getByPlaceholder('Username (ej: naruto_fan)').fill('nuevo_otaku')
+    await page.getByPlaceholder('Correo electrónico').fill('nuevo@nakama.dev')
+    await page.getByPlaceholder('Contraseña').fill('Segura123!')
+
+    await page.locator('#terminos').check()
+    await page.locator('#edad-confirmada').check()
+
+    await page.getByRole('button', { name: 'Crear cuenta' }).click()
+
+    // Debe mostrar aviso de éxito o volver al modo login
+    await expect(page.getByRole('button', { name: 'Entrar' })).toBeVisible({ timeout: 10000 })
+    expect(signupPayload).not.toBeNull()
+  })
+
+  test('un usuario sin autenticar que intenta acceder a una ruta protegida es redirigido a /auth', async ({
+    page,
+  }) => {
     await page.goto('/feed')
     await expect(page).toHaveURL(/\/auth/, { timeout: 10000 })
-  })
-
-  test('el modal de términos aparece en la UI de configuración de perfil', async ({ page }) => {
-    // Sin auth, intentar acceder a la configuración debe ir a /auth
-    await page.goto('/configuracion')
-    await expect(page).toHaveURL(/\/auth|\/configuracion/, { timeout: 10000 })
-  })
-
-  test('la página /auth tiene meta title para SEO', async ({ page }) => {
-    await page.goto('/auth')
-    const title = await page.title()
-    expect(title.length).toBeGreaterThan(0)
-  })
-
-  test('el formulario de autenticación tiene un campo de email accesible', async ({ page }) => {
-    await page.goto('/auth')
-    // Verificamos que el DOM tenga inputs de tipo email o botones OAuth
-    const inputs = await page.locator('input[type="email"], input[type="text"]').count()
-    const oauthBtns = await page.locator('button').count()
-    expect(inputs + oauthBtns).toBeGreaterThan(0)
   })
 })
