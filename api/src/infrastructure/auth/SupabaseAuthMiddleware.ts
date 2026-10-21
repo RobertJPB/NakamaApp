@@ -50,6 +50,8 @@ function setCachedUserId(token: string, userId: string) {
   }
 }
 
+import { emergencyKillSwitch } from '../services/EmergencyKillSwitchService'
+
 const pendingUserCreations = new Map<string, Promise<void>>()
 
 async function asegurarUsuarioDB(
@@ -74,11 +76,25 @@ async function asegurarUsuarioDB(
     })
 
     if (!usuarioExistente) {
+      // Verificar si el registro de nuevos usuarios está deshabilitado por interruptor de emergencia
+      const registroActivo = await emergencyKillSwitch.isFeatureEnabled('REGISTRO')
+      if (!registroActivo) {
+        throw new AuthInfraError(
+          'El registro de nuevos usuarios está temporalmente suspendido por mantenimiento'
+        )
+      }
+
       // Generar un username limpio y único
       const meta = user.user_metadata || {}
       const metaUsername = typeof meta.username === 'string' ? meta.username : undefined
       const metaName = typeof meta.name === 'string' ? meta.name : undefined
       const metaFullName = typeof meta.full_name === 'string' ? meta.full_name : undefined
+      const terminosAceptadosEn = meta.terminos_aceptados_en
+        ? new Date(meta.terminos_aceptados_en as string)
+        : new Date()
+      const terminosVersion =
+        typeof meta.terminos_version === 'string' ? meta.terminos_version : '2026-v1'
+      const edadConfirmada = meta.edad_confirmada === true
 
       let baseUsername = metaUsername || metaName || user.email?.split('@')[0] || 'user'
       baseUsername = baseUsername.toLowerCase().replace(/[^a-z0-9_]/g, '')
@@ -111,6 +127,9 @@ async function asegurarUsuarioDB(
               username,
               nombreDisplay,
               avatarUrl: null, // No importar avatar de Google por defecto
+              terminosAceptadosEn,
+              terminosVersion,
+              edadConfirmada,
             },
           })
           success = true
@@ -164,22 +183,47 @@ export function isAuthInfrastructureError(error: unknown): boolean {
   const status = typeof err.status === 'number' ? err.status : undefined
   const name = typeof err.name === 'string' ? err.name : ''
   const message = typeof err.message === 'string' ? err.message.toLowerCase() : ''
+  const code = typeof err.code === 'string' ? err.code.toLowerCase() : ''
 
-  // 1. Supabase AuthRetryableFetchError o status 0 (fallo de red / fetch / timeout)
-  if (name === 'AuthRetryableFetchError' || status === 0) return true
+  const cause = (err.cause || {}) as Record<string, unknown>
+  const causeMsg = typeof cause.message === 'string' ? cause.message.toLowerCase() : ''
+  const causeCode = typeof cause.code === 'string' ? cause.code.toLowerCase() : ''
+
+  // 1. Supabase AuthRetryableFetchError, status 0 o status 429 (rate limit del proveedor)
+  if (name === 'AuthRetryableFetchError' || status === 0 || status === 429) return true
 
   // 2. Errores HTTP 5xx del servidor de Supabase
   if (status !== undefined && status >= 500) return true
 
-  // 3. Errores de socket/red comunes en fetch/node
-  if (
-    message.includes('fetch failed') ||
-    message.includes('network') ||
-    message.includes('timeout') ||
-    message.includes('econnrefused') ||
-    message.includes('econnreset')
-  ) {
-    return true
+  // 3. Errores de socket/red/timeout en fetch/node/undici
+  const infraIndicators = [
+    'fetch failed',
+    'network',
+    'timeout',
+    'timed out',
+    'econnrefused',
+    'econnreset',
+    'etimedout',
+    'und_err',
+    'aborted',
+    'aborterror',
+    'rate limit',
+    'too many requests',
+    'upstream',
+    'bad gateway',
+    'gateway timeout',
+    'service unavailable',
+  ]
+
+  for (const ind of infraIndicators) {
+    if (
+      message.includes(ind) ||
+      code.includes(ind) ||
+      causeMsg.includes(ind) ||
+      causeCode.includes(ind)
+    ) {
+      return true
+    }
   }
 
   // 4. Helper oficial de Supabase Auth si existe en el runtime
@@ -197,16 +241,28 @@ export async function verifyToken(token: string): Promise<string | null> {
 
   let authResult: Awaited<ReturnType<typeof supabase.auth.getUser>>
   try {
-    authResult = await supabase.auth.getUser(token)
+    // Timeout de seguridad de 5 segundos para evitar que peticiones lentas o caídas de WAN dejen colgadas conexiones
+    const userPromise = supabase.auth.getUser(token)
+    let timerId: NodeJS.Timeout | undefined
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timerId = setTimeout(() => {
+        reject(new Error('Timeout de red validando sesión con Supabase (5000ms excedido)'))
+      }, 5000)
+      if (typeof timerId.unref === 'function') timerId.unref()
+    })
+
+    authResult = await Promise.race([userPromise, timeoutPromise]).finally(() => {
+      if (timerId) clearTimeout(timerId)
+    })
   } catch (netErr: unknown) {
-    // Error de red, fetch o timeout contactando con Supabase
-    throw new AuthInfraError('Fallo de red contactando proveedor de autenticación', netErr)
+    // Error de red, fetch o timeout contactando con Supabase -> Debe devolver 503, jamás 401
+    throw new AuthInfraError('Fallo de red o timeout contactando proveedor de autenticación', netErr)
   }
 
   const { data, error } = authResult
 
   if (error) {
-    // Si Supabase devuelve AuthRetryableFetchError (status 0), 5xx o fallo de red -> infra error
+    // Si Supabase devuelve AuthRetryableFetchError (status 0), 429, 5xx o fallo de red -> infra error
     if (isAuthInfrastructureError(error)) {
       const errObj = error as { status?: number; name?: string }
       const status = errObj.status ?? 0
@@ -216,7 +272,7 @@ export async function verifyToken(token: string): Promise<string | null> {
         error
       )
     }
-    // Si es 400/401/etc., el token es efectivamente inválido o expiró
+    // Si es 400/401/etc. legítimo (token revocado o manipulado), el token es inválido
     return null
   }
 
@@ -259,6 +315,7 @@ export const authMiddleware = async (req: AuthRequest, res: Response, next: Next
         { err: err.originalError || err, path: req.path },
         '[authMiddleware] Fallo de infraestructura en verificación de auth -> Devolviendo HTTP 503'
       )
+      res.setHeader('Retry-After', '1')
       return res.status(503).json({
         error:
           'Servicio de autenticación no disponible temporalmente. Intente nuevamente en unos instantes.',

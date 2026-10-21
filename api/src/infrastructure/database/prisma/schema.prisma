@@ -286,6 +286,9 @@ model Usuario {
   esPremium             Boolean   @default(false) @map("es_premium")
   premiumHasta          DateTime? @map("premium_hasta")
   configuracionNombre   Json?     @map("configuracion_nombre")
+  terminosAceptadosEn   DateTime? @map("terminos_aceptados_en")
+  terminosVersion       String?   @map("terminos_version") @db.VarChar(20)
+  edadConfirmada        Boolean   @default(false) @map("edad_confirmada")
 
   publicacionFijadaId   String?   @map("publicacion_fijada_id")
 

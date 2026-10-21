@@ -4,7 +4,8 @@ import { authMiddleware, requireAdmin } from '../../infrastructure/auth/Supabase
 import { AdminMerchController } from '../controllers/AdminMerchController'
 import { limiterWrite } from '../middlewares/rateLimit'
 import { validate, validateParams } from '../middlewares/validate.middleware'
-import { adminMerchandisingSchema, paramsIdSchema } from '../validations/schemas'
+import { adminKillSwitchSchema, adminMerchandisingSchema, paramsIdSchema } from '../validations/schemas'
+import { emergencyKillSwitch, KillSwitchFeature } from '../../infrastructure/services/EmergencyKillSwitchService'
 
 const router = Router()
 const merchCtrl = new AdminMerchController(
@@ -30,5 +31,27 @@ router.put(
   merchCtrl.update
 )
 router.delete('/merchandising/:id', limiterWrite, validateParams(paramsIdSchema), merchCtrl.delete)
+
+// --- Interruptores de Emergencia (Kill Switches sin redeploy) ---
+router.get('/kill-switches', async (_req, res) => {
+  const states = await emergencyKillSwitch.getAllStates()
+  res.json({ killSwitches: states })
+})
+
+router.patch(
+  '/kill-switches',
+  limiterWrite,
+  validate(adminKillSwitchSchema),
+  async (req, res) => {
+    const { feature, enabled } = req.body as { feature: KillSwitchFeature; enabled: boolean }
+
+    await emergencyKillSwitch.setFeatureEnabled(feature, enabled)
+    const states = await emergencyKillSwitch.getAllStates()
+    res.json({
+      message: `Interruptor de emergencia para ${feature} actualizado a ${enabled ? 'activo' : 'desactivado'}`,
+      killSwitches: states,
+    })
+  }
+)
 
 export default router

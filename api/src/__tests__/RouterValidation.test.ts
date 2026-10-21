@@ -20,6 +20,7 @@ describe('Router Validation', () => {
       '/api/feed',
       '/api/plantillas',
       '/api/admin/merchandising',
+      '/api/admin/kill-switches',
     ]
     const rutasEscritura = endpoints.filter((ep) =>
       ep.methods.some((m) => ['POST', 'PUT', 'PATCH', 'DELETE'].includes(m))

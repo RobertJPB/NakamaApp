@@ -38,6 +38,45 @@ if (env.SENTRY_DSN) {
     integrations: [nodeProfilingIntegration()],
     tracesSampleRate: 0.1,
     profileSessionSampleRate: 0.1,
+    beforeSend(event) {
+      // 1. Anonimizar datos de usuario (PII)
+      if (event.user) {
+        delete event.user.ip_address
+        delete event.user.email
+      }
+
+      // 2. Sanitizar cabeceras sensibles de la petición HTTP
+      if (event.request?.headers) {
+        const sensitiveHeaders = [
+          'authorization',
+          'cookie',
+          'set-cookie',
+          'x-forwarded-for',
+          'cf-connecting-ip',
+          'stripe-signature',
+          'x-real-ip',
+        ]
+        for (const header of sensitiveHeaders) {
+          if (event.request.headers[header]) {
+            event.request.headers[header] = '[REDACTED]'
+          }
+        }
+      }
+
+      // 3. Sanitizar payloads con campos de credenciales
+      if (event.request?.data && typeof event.request.data === 'object') {
+        const body = { ...(event.request.data as Record<string, unknown>) }
+        const sensitiveKeys = ['password', 'contrasena', 'token', 'secret', 'creditCard']
+        for (const key of sensitiveKeys) {
+          if (key in body) {
+            body[key] = '[REDACTED]'
+          }
+        }
+        event.request.data = body
+      }
+
+      return event
+    },
   })
 }
 

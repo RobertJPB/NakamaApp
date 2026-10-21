@@ -24,14 +24,17 @@ const ctrl = new ResenaController(
   container.toggleLikeResena
 )
 
+import { requireFeature } from '../middlewares/featureFlag.middleware'
+
 router.get('/recientes', ctrl.recientes)
 router.get('/buscar', ctrl.buscar)
 router.get('/anime/:animeId', authOpcional, ctrl.porAnime)
 router.get('/usuario/:usuarioId', authOpcional, ctrl.porUsuario)
-router.post('/', authMiddleware, limiterWrite, validate(crearResenaSchema), ctrl.crear)
+router.post('/', authMiddleware, requireFeature('RESENAS'), limiterWrite, validate(crearResenaSchema), ctrl.crear)
 router.post(
   '/personaje/:personajeId',
   authMiddleware,
+  requireFeature('RESENAS'),
   limiterWrite,
   validateParams(paramsPersonajeIdSchema),
   validate(crearResenaPersonajeSchema),
@@ -40,6 +43,7 @@ router.post(
 router.put(
   '/:id',
   authMiddleware,
+  requireFeature('RESENAS'),
   limiterWrite,
   validateParams(paramsIdSchema),
   validate(crearResenaSchema),

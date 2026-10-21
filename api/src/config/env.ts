@@ -32,6 +32,10 @@ export const envSchema = z
       .string()
       .optional()
       .transform((val) => val === 'true'),
+    TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+    KILLSWITCH_DISABLE_REGISTRO: z.string().optional(),
+    KILLSWITCH_DISABLE_RESENAS: z.string().optional(),
+    KILLSWITCH_DISABLE_COMUNIDADES: z.string().optional(),
   })
   .refine((data) => !(data.NODE_ENV === 'production' && data.DISABLE_CACHE), {
     message: 'DISABLE_CACHE no puede habilitarse en producción (NODE_ENV=production)',

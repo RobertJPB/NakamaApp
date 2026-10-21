@@ -51,6 +51,7 @@ export const AuthPage: React.FC = () => {
   const [error,    setError]         = useState('')
   const [cargando, setCargando]      = useState(false)
   const [aceptaTerminos, setAceptaTerminos] = useState(false)
+  const [edadConfirmada, setEdadConfirmada] = useState(false)
 
   const enviar = async () => {
     setError(''); setCargando(true)
@@ -67,7 +68,12 @@ export const AuthPage: React.FC = () => {
           setCargando(false)
           return
         }
-        await signUp(email, password, username, nombre)
+        if (!edadConfirmada) {
+          setError('Debes confirmar que tienes 13 años o más para registrarte')
+          setCargando(false)
+          return
+        }
+        await signUp(email, password, username, nombre, edadConfirmada)
         toast.success('¡Cuenta creada! Por favor revisa tu correo electrónico para verificar tu cuenta y luego inicia sesión.', { duration: 6000 })
         setModo('login')
         exitoso = true
@@ -200,18 +206,32 @@ export const AuthPage: React.FC = () => {
               onKeyDown={e => e.key === 'Enter' && enviar()}
             />
             {modo === 'registro' && (
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.85rem', color: 'var(--color-texto-secundario)', marginTop: '8px' }}>
-                <input 
-                  type="checkbox" 
-                  id="terminos" 
-                  checked={aceptaTerminos} 
-                  onChange={e => setAceptaTerminos(e.target.checked)} 
-                  style={{ marginTop: '3px' }}
-                />
-                <label htmlFor="terminos" style={{ lineHeight: '1.4' }}>
-                  Acepto los <Link to="/terminos" style={{ color: 'var(--color-acento)' }}>Términos y Condiciones</Link> y la <Link to="/privacidad" style={{ color: 'var(--color-acento)' }}>Política de Privacidad</Link>.
-                </label>
-              </div>
+              <>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.85rem', color: 'var(--color-texto-secundario)', marginTop: '8px' }}>
+                  <input 
+                    type="checkbox" 
+                    id="terminos" 
+                    checked={aceptaTerminos} 
+                    onChange={e => setAceptaTerminos(e.target.checked)} 
+                    style={{ marginTop: '3px' }}
+                  />
+                  <label htmlFor="terminos" style={{ lineHeight: '1.4' }}>
+                    Acepto los <Link to="/terminos" style={{ color: 'var(--color-acento)' }}>Términos y Condiciones</Link> y la <Link to="/privacidad" style={{ color: 'var(--color-acento)' }}>Política de Privacidad</Link>.
+                  </label>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.85rem', color: 'var(--color-texto-secundario)', marginTop: '6px' }}>
+                  <input 
+                    type="checkbox" 
+                    id="edad-confirmada" 
+                    checked={edadConfirmada} 
+                    onChange={e => setEdadConfirmada(e.target.checked)} 
+                    style={{ marginTop: '3px' }}
+                  />
+                  <label htmlFor="edad-confirmada" style={{ lineHeight: '1.4' }}>
+                    Confirmo que tengo 13 años o más.
+                  </label>
+                </div>
+              </>
             )}
           </div>
 

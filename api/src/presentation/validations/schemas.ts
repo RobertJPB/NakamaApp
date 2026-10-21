@@ -290,3 +290,9 @@ export const rankingQuerySchema = z.object({
 export const paramsRecomendacionUsuarioSchema = z.object({
   usuarioId: z.string().min(1, 'El ID de usuario es requerido'),
 })
+
+// ── Kill Switches ──
+export const adminKillSwitchSchema = z.object({
+  feature: z.enum(['REGISTRO', 'RESENAS', 'COMUNIDADES']),
+  enabled: z.boolean(),
+})

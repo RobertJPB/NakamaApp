@@ -6,6 +6,7 @@ import { ComunidadPublicacionController } from '../controllers/ComunidadPublicac
 import { authMiddleware, authOpcional } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
 import { limiterWrite } from '../middlewares/rateLimit'
+import { requireFeature } from '../middlewares/featureFlag.middleware'
 import {
   crearComunidadSchema,
   unirseComunidadSchema,
@@ -55,7 +56,7 @@ const pubCtrl = new ComunidadPublicacionController(
 
 router.get('/', ctrl.listar)
 router.get('/buscar', ctrl.buscar)
-router.post('/', authMiddleware, limiterWrite, validate(crearComunidadSchema), ctrl.crear)
+router.post('/', authMiddleware, requireFeature('COMUNIDADES'), limiterWrite, validate(crearComunidadSchema), ctrl.crear)
 router.delete(
   '/publicaciones/:pubId',
   authMiddleware,
@@ -105,6 +106,7 @@ router.delete('/:id', authMiddleware, limiterWrite, validateParams(paramsIdSchem
 router.post(
   '/:id/unirse',
   authMiddleware,
+  requireFeature('COMUNIDADES'),
   limiterWrite,
   validateParams(paramsIdSchema),
   validate(unirseComunidadSchema),
@@ -134,6 +136,7 @@ router.post(
 router.post(
   '/:id/publicar',
   authMiddleware,
+  requireFeature('COMUNIDADES'),
   limiterWrite,
   validateParams(paramsIdSchema),
   validate(postFeedSchema),

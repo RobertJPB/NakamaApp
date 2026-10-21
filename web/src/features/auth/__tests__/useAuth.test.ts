@@ -76,6 +76,9 @@ describe('Flujo de Auth: useAuth hook', () => {
         data: {
           username: 'luffy',
           nombre: 'Monkey D. Luffy',
+          terminos_version: '2026-v1',
+          terminos_aceptados_en: expect.any(String),
+          edad_confirmada: true,
         },
       },
     })

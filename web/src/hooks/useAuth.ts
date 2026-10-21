@@ -10,7 +10,7 @@ export function useAuth() {
     if (error) throw new Error(error.message)
   }
 
-  const signUp = async (email: string, password: string, username: string, nombre: string) => {
+  const signUp = async (email: string, password: string, username: string, nombre: string, edadConfirmada = true) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
@@ -18,6 +18,9 @@ export function useAuth() {
         data: {
           username,
           nombre,
+          terminos_version: '2026-v1',
+          terminos_aceptados_en: new Date().toISOString(),
+          edad_confirmada: edadConfirmada,
         }
       }
     })
