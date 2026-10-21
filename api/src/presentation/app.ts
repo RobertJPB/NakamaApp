@@ -78,15 +78,24 @@ let lastHealthCheck = 0
 let lastHealthDbStatus = 'connected'
 let isCheckingHealth = false
 
-app.get('/health', async (_req, res) => {
-  const eventLoop = obtenerMetricasEventLoop()
+app.get('/health', async (req, res) => {
+  const metricsKey = (req.headers['x-metrics-key'] as string) || (req.query.key as string)
+  const isAuthorizedMetrics =
+    env.NODE_ENV !== 'production' || (Boolean(env.CRON_SECRET) && metricsKey === env.CRON_SECRET)
+
   const health: Record<string, unknown> = {
     status: 'ok',
     app: 'Nakama API',
     db: lastHealthDbStatus,
     redis: 'disabled',
-    eventLoop: eventLoop || undefined,
     timestamp: new Date().toISOString(),
+  }
+
+  if (isAuthorizedMetrics) {
+    const eventLoop = obtenerMetricasEventLoop()
+    if (eventLoop) {
+      health.eventLoop = eventLoop
+    }
   }
 
   const now = Date.now()
@@ -127,7 +136,18 @@ app.get('/health', async (_req, res) => {
   res.status(isHealthy ? 200 : 503).json(health)
 })
 
-app.get('/api/metrics/event-loop', (_req, res) => {
+app.get('/api/metrics/event-loop', (req, res) => {
+  const metricsKey =
+    (req.headers['x-metrics-key'] as string) ||
+    (req.query.key as string) ||
+    req.headers['authorization']?.replace(/^Bearer\s+/i, '')
+  const isAuthorized =
+    env.NODE_ENV !== 'production' || (Boolean(env.CRON_SECRET) && metricsKey === env.CRON_SECRET)
+
+  if (!isAuthorized) {
+    return res.status(401).json({ error: 'No autorizado para consultar métricas internas' })
+  }
+
   res.json({
     metrics: obtenerMetricasEventLoop(),
     timestamp: new Date().toISOString(),

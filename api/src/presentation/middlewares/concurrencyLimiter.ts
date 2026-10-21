@@ -1,11 +1,17 @@
 import { Request, Response, NextFunction } from 'express'
 import { logger } from '../../config/logger'
 
-interface ConcurrencyLimiterOptions {
+export interface ConcurrencyLimiterOptions {
   maxConcurrent: number
   maxQueue?: number
   timeoutMs?: number
   resourceName?: string
+}
+
+export interface ConcurrencyLimiterMiddleware {
+  (req: Request, res: Response, next: NextFunction): void
+  getActiveCount: () => number
+  getQueueLength: () => number
 }
 
 /**
@@ -14,30 +20,45 @@ interface ConcurrencyLimiterOptions {
  * Protege el pooler de conexiones de PostgreSQL (Supabase) evitando que una avalancha
  * de consultas concurrentes durante un arranque en frío o un pico de tráfico sature
  * el pool de conexiones de Prisma y cause timeouts en cascada.
+ *
+ * Incluye protección contra doble liberación (finish + close) y descarte de peticiones
+ * canceladas por el cliente mientras esperan en la cola.
  */
-export function createConcurrencyLimiter(options: ConcurrencyLimiterOptions) {
+export function createConcurrencyLimiter(
+  options: ConcurrencyLimiterOptions
+): ConcurrencyLimiterMiddleware {
   const { maxConcurrent, maxQueue = 100, timeoutMs = 5000, resourceName = 'recurso' } = options
 
   let activeCount = 0
   const queue: Array<() => void> = []
 
-  return (req: Request, res: Response, next: NextFunction) => {
+  const dispatchNext = () => {
+    while (queue.length > 0 && activeCount < maxConcurrent) {
+      const nextInQueue = queue.shift()
+      if (nextInQueue) {
+        activeCount++
+        nextInQueue()
+      }
+    }
+  }
+
+  const createRelease = () => {
+    let released = false
+    return () => {
+      if (released) return
+      released = true
+      activeCount = Math.max(0, activeCount - 1)
+      dispatchNext()
+    }
+  }
+
+  const middleware = (req: Request, res: Response, next: NextFunction) => {
     // Si hay cupo de concurrencia disponible, ejecutar inmediatamente
     if (activeCount < maxConcurrent) {
       activeCount++
-      const release = () => {
-        activeCount--
-        if (queue.length > 0) {
-          const nextInQueue = queue.shift()
-          if (nextInQueue) {
-            activeCount++
-            nextInQueue()
-          }
-        }
-      }
-
-      res.on('finish', release)
-      res.on('close', release)
+      const release = createRelease()
+      res.once('finish', release)
+      res.once('close', release)
       return next()
     }
 
@@ -53,12 +74,31 @@ export function createConcurrencyLimiter(options: ConcurrencyLimiterOptions) {
       })
     }
 
-    // Encolar la petición y configurar timeout
+    let executed = false
     let timedOut = false
-    const timer = setTimeout(() => {
-      timedOut = true
+    let clientClosed = false
+
+    const cleanupQueue = () => {
       const index = queue.indexOf(execute)
       if (index !== -1) queue.splice(index, 1)
+    }
+
+    // Si el cliente cierra/aborta la conexión mientras espera en la cola, sacarlo de la cola
+    const onClientClose = () => {
+      if (executed) return
+      clientClosed = true
+      clearTimeout(timer)
+      cleanupQueue()
+    }
+
+    req.once('close', onClientClose)
+
+    // Encolar la petición y configurar timeout
+    const timer = setTimeout(() => {
+      if (executed || clientClosed) return
+      timedOut = true
+      req.removeListener('close', onClientClose)
+      cleanupQueue()
       res.setHeader('Retry-After', '1')
       return res.status(503).json({
         error: `Tiempo de espera excedido en cola de ${resourceName}. Intente de nuevo.`,
@@ -66,27 +106,29 @@ export function createConcurrencyLimiter(options: ConcurrencyLimiterOptions) {
     }, timeoutMs)
 
     const execute = () => {
-      clearTimeout(timer)
-      if (timedOut) return
-
-      const release = () => {
-        activeCount--
-        if (queue.length > 0) {
-          const nextInQueue = queue.shift()
-          if (nextInQueue) {
-            activeCount++
-            nextInQueue()
-          }
-        }
+      if (timedOut || clientClosed) {
+        activeCount = Math.max(0, activeCount - 1)
+        dispatchNext()
+        return
       }
 
-      res.on('finish', release)
-      res.on('close', release)
+      executed = true
+      clearTimeout(timer)
+      req.removeListener('close', onClientClose)
+
+      const release = createRelease()
+      res.once('finish', release)
+      res.once('close', release)
       next()
     }
 
     queue.push(execute)
   }
+
+  middleware.getActiveCount = () => activeCount
+  middleware.getQueueLength = () => queue.length
+
+  return middleware
 }
 
 export const feedConcurrencyLimiter = createConcurrencyLimiter({

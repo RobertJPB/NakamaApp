@@ -95,11 +95,15 @@ export class PrismaOutboxRepository implements IOutboxRepository {
        SET "estado" = 'EN_PROCESO',
            "reclamado_en" = NOW(),
            "intentos" = CASE WHEN "estado" = 'EN_PROCESO' THEN "intentos" + 1 ELSE "intentos" END
-       WHERE "id" = $1
-         AND ("estado" IN ('PENDIENTE', 'FALLIDO') 
-          OR ("estado" = 'EN_PROCESO' AND COALESCE("reclamado_en", "creado_en") < NOW() - INTERVAL '5 minutes'))
-         AND "intentos" < 5
-       FOR UPDATE SKIP LOCKED
+       WHERE "id" IN (
+         SELECT "id"
+         FROM "sistema"."outbox_events"
+         WHERE "id" = $1
+           AND ("estado" IN ('PENDIENTE', 'FALLIDO') 
+            OR ("estado" = 'EN_PROCESO' AND COALESCE("reclamado_en", "creado_en") < NOW() - INTERVAL '5 minutes'))
+           AND "intentos" < 5
+         FOR UPDATE SKIP LOCKED
+       )
        RETURNING "id", "event_name", "payload", "estado", "intentos", "ultimo_error", "reclamado_en", "creado_en", "procesado_en";`,
       id
     )
