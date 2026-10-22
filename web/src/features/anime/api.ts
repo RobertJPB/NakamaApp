@@ -24,4 +24,31 @@ export const animeApi = {
     const res = await fetch('https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=20')
     return res.json()
   },
+  getUpcomingEstrenos: async () => {
+    const urls = [
+      'https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=startDate&page[limit]=20',
+      'https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=startDate&page[limit]=20&page[offset]=20',
+      'https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=20',
+      'https://kitsu.io/api/edge/anime?filter[status]=upcoming&sort=-userCount&page[limit]=20&page[offset]=20'
+    ]
+
+    const settled = await Promise.allSettled(
+      urls.map(url =>
+        fetch(url, {
+          headers: { Accept: 'application/vnd.api+json' }
+        }).then(r => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`)
+          return r.json()
+        })
+      )
+    )
+
+    const rawList: any[] = []
+    for (const res of settled) {
+      if (res.status === 'fulfilled' && Array.isArray(res.value?.data)) {
+        rawList.push(...res.value.data)
+      }
+    }
+    return rawList
+  },
 }

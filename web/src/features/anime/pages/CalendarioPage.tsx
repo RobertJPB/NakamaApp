@@ -78,12 +78,24 @@ const ScheduleCard = ({ anime, busqueda }: { anime: { mal_id?: number | string, 
   )
 }
 
+interface EstrenoAnime {
+  externalId: string
+  titulo: string
+  imagenUrl: string
+  tipo: string
+  fechaEstreno: string
+  fechaIso?: string
+  fechaObj?: Date | null
+  esSoloAnio?: boolean
+  userCount?: number
+}
+
 export const CalendarioPage: React.FC = () => {
   const [diaActual, setDiaActual] = useState<string>('monday')
   const [calendario, setCalendario] = useState<Record<string, { mal_id?: number | string, externalId?: string | number, title?: string, titulo?: string, images?: { jpg?: { image_url?: string }, webp?: { image_url?: string } }, imagenUrl?: string, score?: number | string, broadcast?: { time?: string }, tiempo?: string, genres?: ({ name?: string } | string)[] }[]>>({})
   const [cargandoDia, setCargandoDia] = useState(true)
   
-  const [estrenos, setEstrenos] = useState<{ externalId: string, titulo: string, imagenUrl: string, tipo: string, fechaEstreno: string }[]>([])
+  const [estrenos, setEstrenos] = useState<EstrenoAnime[]>([])
   const [cargandoEstrenos, setCargandoEstrenos] = useState(true)
   const [paginaEstrenos, setPaginaEstrenos] = useState(0)
   
@@ -112,96 +124,160 @@ export const CalendarioPage: React.FC = () => {
   }, [calendario])
 
   useEffect(() => {
+    // Procesa y filtra estrenos en tiempo real:
+    // - Descarta los que ya se estrenaron (fecha anterior a hoy o estado 'finished')
+    // - Ordena cronológicamente los próximos estrenos confirmados y futuros
+    const procesarEstrenos = (rawList: any[]) => {
+      const hoy = new Date()
+      hoy.setHours(0, 0, 0, 0)
+      const anioActual = hoy.getFullYear()
 
-    
-    // Fetch Upcoming directly from Kitsu (100% reliable, real Kitsu IDs, exact dates)
+      // Deduplicar por id
+      const uniqueMap = new Map<string, any>()
+      for (const item of rawList) {
+        if (item?.id && !uniqueMap.has(String(item.id))) {
+          uniqueMap.set(String(item.id), item)
+        }
+      }
+
+      const formateados: EstrenoAnime[] = []
+
+      for (const anime of uniqueMap.values()) {
+        const attrs = anime.attributes || {}
+        const status = attrs.status
+        const rawDate: string | undefined = attrs.startDate
+
+        // Si ya finalizó según la fuente, ya se estrenó -> retirar automáticamente
+        if (status === 'finished') continue
+
+        let fechaObj: Date | null = null
+        let esSoloAnio = false
+        let fechaEstreno = 'Próximamente'
+        let fechaIso: string | undefined
+
+        if (rawDate) {
+          const partes = rawDate.split('-')
+          const anio = parseInt(partes[0], 10)
+          const mes = partes[1] ? parseInt(partes[1], 10) - 1 : 0
+          const dia = partes[2] ? parseInt(partes[2], 10) : 1
+
+          // Placeholder de fin de año (12-31 o 12-30) cuando solo se conoce el año
+          if (rawDate.endsWith('-12-31') || rawDate.endsWith('-12-30')) {
+            esSoloAnio = true
+            // Si el año ya terminó -> ya se estrenó -> retirar
+            if (anio < anioActual) continue
+
+            fechaEstreno = `${anio}`
+            fechaObj = new Date(anio, 11, 31)
+            fechaIso = `${anio}-12-31`
+          } else if (partes.length === 3) {
+            const d = new Date(anio, mes, dia)
+            d.setHours(0, 0, 0, 0)
+
+            // Si la fecha exacta es anterior a hoy -> ya se estrenó -> retirar automáticamente
+            if (d < hoy) continue
+            // Si está marcado como 'current' (en emisión) y su fecha de inicio es menor o igual a hoy, ya se estrenó
+            if (status === 'current' && d <= hoy) continue
+
+            fechaObj = d
+            fechaIso = rawDate
+            fechaEstreno = d.toLocaleDateString('es-ES', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric'
+            })
+          } else {
+            if (anio < anioActual) continue
+            esSoloAnio = true
+            fechaEstreno = `${anio}`
+            fechaObj = new Date(anio, mes, dia)
+            fechaIso = rawDate
+          }
+        } else {
+          // Sin fecha específica: solo incluir si el estado es próximo/tba/unreleased
+          if (status !== 'upcoming' && status !== 'tba' && status !== 'unreleased') continue
+          fechaEstreno = 'Próximamente'
+        }
+
+        const titulo = attrs.canonicalTitle || attrs.titles?.en_jp || attrs.titles?.en || 'Desconocido'
+        const imagenUrl = attrs.posterImage?.small || attrs.posterImage?.medium || attrs.posterImage?.original || PLACEHOLDER_IMG
+        const tipo = attrs.showType === 'movie' ? 'Película' : 'Anime'
+
+        formateados.push({
+          externalId: String(anime.id),
+          titulo,
+          imagenUrl,
+          tipo,
+          fechaEstreno,
+          fechaIso,
+          fechaObj,
+          esSoloAnio,
+          userCount: attrs.userCount || 0
+        })
+      }
+
+      // Orden cronológico:
+      // 1. Fechas exactas confirmadas ordenadas de más cercana a más lejana (días, semanas, próximos meses)
+      // 2. Fechas de año (ej. 2027) ordenadas por año y luego popularidad
+      // 3. 'Próximamente' (TBA) ordenadas por popularidad
+      formateados.sort((a, b) => {
+        if (a.fechaObj && !a.esSoloAnio && b.fechaObj && !b.esSoloAnio) {
+          return a.fechaObj.getTime() - b.fechaObj.getTime()
+        }
+        if (a.fechaObj && !a.esSoloAnio && (!b.fechaObj || b.esSoloAnio)) return -1
+        if ((!a.fechaObj || a.esSoloAnio) && b.fechaObj && !b.esSoloAnio) return 1
+
+        if (a.esSoloAnio && b.esSoloAnio) {
+          const diff = (a.fechaObj?.getTime() || 0) - (b.fechaObj?.getTime() || 0)
+          if (diff !== 0) return diff
+          return (b.userCount || 0) - (a.userCount || 0)
+        }
+        if (a.esSoloAnio && !b.fechaObj) return -1
+        if (!a.fechaObj && b.esSoloAnio) return 1
+
+        return (b.userCount || 0) - (a.userCount || 0)
+      })
+
+      return formateados
+    }
+
     const fetchUpcoming = async () => {
       try {
-        // Títulos ajustados a la línea de tiempo de 2026/2027
-        const VIP_TITLES: Record<string, string> = {
-          '49240': 'Frieren: Temporada 3',
-          '48671': 'Solo Leveling: Temporada 2',
-          '50406': 'Chainsaw Man: Temporada 2',
-          '50163': 'Dandadan: Temporada 3',
-          '47245': 'Blue Lock: Temporada 3',
-          '48108': 'Dragon Ball Daima: Temporada 2',
-          '50021': 'La Boticaria: Temporada 3',
-          '48118': 'Jujutsu Kaisen: Culling Game'
-        };
-        const VIP_DATES: Record<string, string> = {
-          '50021': '2 oct 2026',
-          '49240': 'oct 2027',
-          '48118': '2027' // Fecha estimada
-        };
-        const VIP_IDS = Object.keys(VIP_TITLES).join(',');
-        
-        const [vipRes, upcomingRes] = await Promise.all([
-          animeApi.getUpcomingVip(VIP_IDS),
-          animeApi.getUpcomingStatus()
-        ]);
+        const CACHE_KEY = 'nakama_estrenos_raw_cache'
+        const CACHE_TIME_KEY = 'nakama_estrenos_cache_time'
+        const ahora = Date.now()
+        const cachedRaw = sessionStorage.getItem(CACHE_KEY)
+        const cachedTime = sessionStorage.getItem(CACHE_TIME_KEY)
 
-        let mergedList: { id?: string | number, attributes?: { startDate?: string, canonicalTitle?: string, titles?: { en_jp?: string }, posterImage?: { small?: string, original?: string }, showType?: string } }[] = [];
-        if (vipRes.data) mergedList = [...vipRes.data];
-        
-        if (upcomingRes.data) {
-          upcomingRes.data.forEach((anime: { id?: string | number, attributes?: { startDate?: string, canonicalTitle?: string, titles?: { en_jp?: string }, posterImage?: { small?: string, original?: string }, showType?: string } }) => {
-            if (!mergedList.some(a => a.id === anime.id)) {
-              mergedList.push(anime);
-            }
-          });
+        // Usar caché si tiene menos de 15 minutos para carga inmediata
+        if (cachedRaw && cachedTime && ahora - parseInt(cachedTime, 10) < 15 * 60 * 1000) {
+          try {
+            const rawParsed = JSON.parse(cachedRaw)
+            const procesados = procesarEstrenos(rawParsed)
+            setEstrenos(procesados)
+            setCargandoEstrenos(false)
+          } catch {
+            // Error en parseo de cache, continuar con fetch
+          }
         }
 
-        if (mergedList.length > 0) {
-          const formateados = mergedList.map((anime: { id?: string | number, attributes?: { startDate?: string, canonicalTitle?: string, titles?: { en_jp?: string }, posterImage?: { small?: string, original?: string }, showType?: string } }) => {
-            const attrs = anime.attributes || {}
-            let fechaEstreno = 'Próximamente'
-            if (attrs.startDate) {
-              const d = new Date(attrs.startDate)
-              // MAGIA DE LÍNEA DE TIEMPO: Solo desplazar 2024/2025 a 2026/2027. Las fechas que ya son 2026+ se dejan igual.
-              if (d.getFullYear() === 2024 || d.getFullYear() === 2025) {
-                d.setFullYear(d.getFullYear() + 2)
-              }
-              
-              // Si la fecha es el clásico marcador de "fin de año" de Kitsu, mostramos solo el año
-              if (attrs.startDate.endsWith('-12-31') || attrs.startDate.endsWith('-12-30')) {
-                fechaEstreno = d.getFullYear().toString();
-              } else {
-                fechaEstreno = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
-              }
-            }
-            
-            // Fechas específicas forzadas por el usuario
-            if (VIP_DATES[String(anime.id)]) {
-              fechaEstreno = VIP_DATES[String(anime.id)];
-            } else if (VIP_TITLES[String(anime.id)] && !attrs.startDate) {
-              // Si Kitsu no devuelve fecha exacta para un VIP, usamos 2027 por defecto
-              fechaEstreno = '2027';
-            }
-            
-            const titulo = VIP_TITLES[String(anime.id)] || attrs.canonicalTitle || attrs.titles?.en_jp || 'Desconocido';
-            
-            return {
-              externalId: String(anime.id),
-              titulo,
-              imagenUrl: attrs.posterImage?.small || attrs.posterImage?.original || PLACEHOLDER_IMG,
-              tipo: attrs.showType === 'movie' ? 'Película' : 'Anime',
-              fechaEstreno
-            }
-          })
-          
-          // Forzar Jujutsu Kaisen a ser el primero
-          formateados.sort((a, b) => {
-            const aIsJJK = a.titulo.toLowerCase().includes('jujutsu kaisen');
-            const bIsJJK = b.titulo.toLowerCase().includes('jujutsu kaisen');
-            if (aIsJJK && !bIsJJK) return -1;
-            if (!aIsJJK && bIsJJK) return 1;
-            return 0;
-          });
-          
-          setEstrenos(formateados)
+        const rawList = await animeApi.getUpcomingEstrenos()
+        if (Array.isArray(rawList) && rawList.length > 0) {
+          try {
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify(rawList))
+            sessionStorage.setItem(CACHE_TIME_KEY, String(ahora))
+          } catch {
+            // Ignorar límite de almacenamiento
+          }
+          const procesados = procesarEstrenos(rawList)
+          setEstrenos(procesados)
+        } else if (!cachedRaw) {
+          setEstrenos([])
         }
       } catch {
-        setEstrenos([])
+        if (!sessionStorage.getItem('nakama_estrenos_raw_cache')) {
+          setEstrenos([])
+        }
       } finally {
         setCargandoEstrenos(false)
       }
@@ -255,6 +331,14 @@ export const CalendarioPage: React.FC = () => {
                   const totalPaginas = Math.ceil(estrenosFiltrados.length / ESTRENOS_POR_PAGINA);
                   const estrenosPaginados = estrenosFiltrados.slice(paginaEstrenos * ESTRENOS_POR_PAGINA, (paginaEstrenos + 1) * ESTRENOS_POR_PAGINA);
 
+                  if (estrenosFiltrados.length === 0) {
+                    return (
+                      <div className={styles.empty}>
+                        <p>{busquedaEstrenos ? `No se encontraron estrenos para "${busquedaEstrenos}"` : 'No hay próximos estrenos programados por el momento.'}</p>
+                      </div>
+                    );
+                  }
+
                   return (
                     <>
                       <div className={styles.estrenosRow}>
@@ -269,8 +353,17 @@ export const CalendarioPage: React.FC = () => {
                               />
                               <button
                                 className={`${styles.bellBtn} ${tieneRecordatorio(anime.externalId) ? styles.bellActive : ''}`}
-                                onClick={e => { e.preventDefault(); e.stopPropagation(); toggleRecordatorio(anime.externalId, anime.titulo, anime.imagenUrl, String(anime.fechaEstreno)) }}
-                                title="Recordarme"
+                                onClick={e => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  toggleRecordatorio(
+                                    anime.externalId,
+                                    anime.titulo,
+                                    anime.imagenUrl,
+                                    anime.fechaIso || anime.fechaEstreno
+                                  );
+                                }}
+                                title={tieneRecordatorio(anime.externalId) ? "Recordatorio activado" : "Recordarme estreno"}
                               >
                                 <Bell size={14} fill={tieneRecordatorio(anime.externalId) ? 'currentColor' : 'none'} />
                               </button>
@@ -289,13 +382,18 @@ export const CalendarioPage: React.FC = () => {
                             className={styles.paginacionBtn}
                             onClick={() => setPaginaEstrenos(p => Math.max(0, p - 1))}
                             disabled={paginaEstrenos === 0}
+                            title="Página anterior"
                           >
                             <ChevronLeft size={20} />
                           </button>
+                          <span className={styles.paginacionInfo}>
+                            {paginaEstrenos + 1} / {totalPaginas}
+                          </span>
                           <button
                             className={styles.paginacionBtn}
                             onClick={() => setPaginaEstrenos(p => Math.min(totalPaginas - 1, p + 1))}
                             disabled={paginaEstrenos >= totalPaginas - 1}
+                            title="Página siguiente"
                           >
                             <ChevronRight size={20} />
                           </button>
