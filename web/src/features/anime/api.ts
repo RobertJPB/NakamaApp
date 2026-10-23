@@ -1,5 +1,19 @@
 import { api } from '../../lib/axios'
 
+/** Forma mínima de un ítem raw de la API de Kitsu */
+export interface KitsuAnimeRaw {
+  id: string
+  attributes: {
+    status?: string
+    startDate?: string
+    canonicalTitle?: string
+    posterImage?: { small?: string; medium?: string }
+    episodeCount?: number
+    userCount?: number
+    [key: string]: unknown
+  }
+}
+
 export const animeApi = {
   getAnime: (id: string | number) => api.get(`/api/animes/${id}`),
   buscar: (busqueda: string) => api.get(`/api/animes?busqueda=${encodeURIComponent(busqueda)}`),
@@ -43,10 +57,10 @@ export const animeApi = {
       )
     )
 
-    const rawList: any[] = []
+    const rawList: KitsuAnimeRaw[] = []
     for (const res of settled) {
       if (res.status === 'fulfilled' && Array.isArray(res.value?.data)) {
-        rawList.push(...res.value.data)
+        rawList.push(...(res.value.data as KitsuAnimeRaw[]))
       }
     }
     return rawList

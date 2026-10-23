@@ -147,7 +147,13 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
         contenido: content,
         padreId: padreId,
         creadoEn: new Date().toISOString(),
-        usuario: usuario as unknown as { id: string, username: string, nombreDisplay: string },
+        usuario: usuario ? {
+          id: usuario.id,
+          username: usuario.username,
+          nombreDisplay: usuario.nombreDisplay ?? usuario.username,
+          avatarUrl: usuario.avatarUrl,
+          marcoUrl: usuario.marcoUrl,
+        } : undefined,
       }
       setComments(prev => [...prev, tempComment])
       setCommentsCount(prev => prev + 1)

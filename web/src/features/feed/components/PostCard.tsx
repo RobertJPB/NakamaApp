@@ -14,7 +14,7 @@ const TIPO_LABEL: Record<string, { emoji: string; texto: string }> = {
 }
 
 interface PostCardProps {
-  entrada: { id: string, tipo: string, actorUsername?: string, actorAvatar?: string, actorMarco?: string, comunidadNombre?: string, comunidadId?: string, resenaPersonaje?: { personajeNombre?: string, externalId?: string, animeTitulo?: string, contenido?: string, personajeImagen?: string, calificacion?: number }, animeTitulo?: string, externalId?: string, esPublica?: boolean, contenido?: string, contieneSpoiler?: boolean, etiquetas?: string[], referencia?: { tema?: string, titulo?: string, contenido?: string, imagenUrl?: string, opciones?: { id: string, texto?: string, votos?: number, hasVoted?: boolean }[] }, titulo?: string, imagenUrl?: string, opciones?: { id: string, texto?: string, votos?: number, hasVoted?: boolean }[], estadoLista?: string, creadoEn: string, fechaVisto?: string, totalLikes?: number, hasLiked?: boolean, totalComentarios?: number, comentarios?: unknown[], hasMoreComments?: boolean, animeImagen?: string, calificacion?: number }
+  entrada: { id: string, tipo: string, actorUsername?: string, actorAvatar?: string, actorMarco?: string, comunidadNombre?: string, comunidadId?: string, resenaPersonaje?: { personajeNombre?: string, externalId?: string, animeTitulo?: string, contenido?: string, personajeImagen?: string, calificacion?: number }, animeTitulo?: string, externalId?: string, esPublica?: boolean, contenido?: string, contieneSpoiler?: boolean, etiquetas?: string[], referencia?: { tema?: string, titulo?: string, contenido?: string, imagenUrl?: string, opciones?: { id: string, texto?: string, votos?: number, hasVoted?: boolean }[] }, titulo?: string, imagenUrl?: string, opciones?: { id: string, texto?: string, votos?: number, hasVoted?: boolean }[], estadoLista?: string, creadoEn: string, fechaVisto?: string, totalLikes?: number, hasLiked?: boolean, totalComentarios?: number, comentarios?: { id: string, contenido: string, creadoEn: string }[], hasMoreComments?: boolean, animeImagen?: string, calificacion?: number }
   usuario: { username?: string, user_metadata?: { username?: string } } | null | undefined
   editandoId: string | null
   editContenido: string
@@ -201,7 +201,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             initialLikes={entrada.totalLikes || 0}
             initialHasLiked={entrada.hasLiked || false}
             initialCommentsCount={entrada.totalComentarios || 0}
-            initialComments={(entrada.comentarios as unknown as { id: string, contenido: string, creadoEn: string }[]) || []}
+            initialComments={entrada.comentarios || []}
             hasMoreComments={entrada.hasMoreComments || false}
             onDeleted={(id) => {
               queryClient.setQueryData(['feed'], (old: { pages: { id: string }[][] } | undefined) => {
@@ -256,7 +256,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                   <button className={styles.dropdownItem} onClick={() => { 
                     setMenuAbiertoId(null); 
                     if (entrada.tipo === 'resena') {
-                      setEditingResena((entrada.referencia || entrada) as unknown as { id: string })
+                      setEditingResena({ id: (entrada.referencia as { id?: string })?.id ?? entrada.id })
                     } else {
                       setEditandoId(entrada.id)
                       setEditContenido(entrada.referencia?.contenido || entrada.contenido || '')

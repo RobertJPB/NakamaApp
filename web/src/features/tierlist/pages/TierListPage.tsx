@@ -98,16 +98,16 @@ export const TierListPage: React.FC = () => {
     staleTime: 5 * 60 * 1000
   })
 
-  const { data: personajesRes = [], isLoading: cargandoPersonajes } = useQuery({
+  const { data: personajesRes = [], isLoading: cargandoPersonajes } = useQuery<TierItem[]>({
     queryKey: ['tierlist-search-personajes', debouncedBusqueda],
-    queryFn: async () => {
+    queryFn: async (): Promise<TierItem[]> => {
       const val = debouncedBusqueda
       const res = await tierlistApi.buscarPersonajes(val)
-      const list = (Array.isArray(res.data) ? res.data : []).map((c: { id: string, nombre?: string, imagenUrl?: string, animeTitulo?: string }) => ({
+      const list: TierItem[] = (Array.isArray(res.data) ? res.data : []).map((c: { id: string, nombre?: string, imagenUrl?: string, animeTitulo?: string }): TierItem => ({
         id: `char_${c.id}`,
         externalId: String(c.id),
         titulo: c.nombre || 'Desconocido',
-        imagenUrl: c.imagenUrl,
+        imagenUrl: c.imagenUrl ?? '',
         esPersonaje: true,
         animeTitulo: c.animeTitulo
       }))
@@ -456,7 +456,7 @@ export const TierListPage: React.FC = () => {
             queryValida={queryValida}
             hasResults={hasResults}
             debouncedBusqueda={debouncedBusqueda}
-            personajesRes={personajesRes as unknown as TierItem[]}
+            personajesRes={personajesRes}
             animesRes={animesRes}
             handleAddItem={handleAddItem}
             pool={pool}

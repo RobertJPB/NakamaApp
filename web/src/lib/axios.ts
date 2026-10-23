@@ -14,7 +14,9 @@ export const api = axios.create({
 })
 
 if (typeof window !== 'undefined' && (import.meta.env.DEV || import.meta.env.MODE === 'test')) {
-  (window as unknown as { __nakamaApi?: typeof api }).__nakamaApi = api
+  // Exponer la instancia para tests de integración sin cast inseguro
+  const win = window as Window & { __nakamaApi?: typeof api }
+  win.__nakamaApi = api
 }
 
 

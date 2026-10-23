@@ -155,7 +155,7 @@ export const MangaPage: React.FC = () => {
 
     // Si solo hay un párrafo pero contiene <br>, lo separamos por ahí
     if (text.toLowerCase().includes('<br')) {
-      paragraphs = text.split(/<br\s*\/?>/ as unknown as string).map((p: string) => p.trim()).filter((p: string) => p.length > 0);
+      paragraphs = text.split(/<br\s*\/?>/).map((p: string) => p.trim()).filter((p: string) => p.length > 0);
       if (paragraphs.length >= 2) {
         return `<p style="margin-bottom: 12px;">${paragraphs[0]}</p><p>${paragraphs.slice(1).join(' ')}</p>`;
       }

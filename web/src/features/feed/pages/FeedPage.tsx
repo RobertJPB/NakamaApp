@@ -50,6 +50,19 @@ const SpoilerText: React.FC<{ contenido?: string, contieneSpoiler?: boolean }> =
 
 import type { FeedItemDTO } from '@nakama/shared'
 
+/** Forma transitoria de un ítem feed creado localmente antes de recibir la respuesta del servidor */
+type OptimisticFeedItem = FeedItemDTO & {
+  actorUsername?: string
+  actorNombre?: string
+  actorAvatar?: string
+  actorMarco?: string
+  animeTitulo?: string
+  externalId?: string
+  animeImagen?: string
+  hasMoreComments?: boolean
+  calificacion?: number
+}
+
 export const FeedPage: React.FC = () => {
 
   const usuario              = useAuthStore(s => s.usuario)
@@ -252,7 +265,7 @@ export const FeedPage: React.FC = () => {
                     onClose={() => setModalAbierto(false)}
                     onSaved={(resultado) => {
                       setModalAbierto(false)
-                      queryClient.setQueryData(['feed'], (old: { pages: FeedItemDTO[][] } | undefined) => {
+                      queryClient.setQueryData(['feed'], (old: { pages: OptimisticFeedItem[][] } | undefined) => {
                         if (!old) return old
                         const newPages = [...old.pages]
                         if (newPages.length > 0) {
@@ -277,24 +290,32 @@ export const FeedPage: React.FC = () => {
                             actorAvatar: usuario?.avatarUrl || (usuario as { user_metadata?: { avatar_url?: string } })?.user_metadata?.avatar_url,
                             actorMarco: usuario?.marcoUrl || (usuario as { user_metadata?: { marcoUrl?: string } })?.user_metadata?.marcoUrl,
                           }
-                          const newEntry = (isResena 
+                          const newEntry: OptimisticFeedItem = isResena
                             ? {
                                 ...base,
+                                id: (resData as { id?: string }).id ?? `tmp-${Date.now()}`,
                                 tipo: 'resena',
+                                totalLikes: 0,
+                                totalComentarios: 0,
+                                creadoEn: new Date().toISOString(),
                                 animeTitulo: resData.anime?.titulo,
                                 externalId: resData.animeId,
                                 animeImagen: resData.anime?.imagenUrl
                               }
                             : {
                                 ...base,
+                                id: (resData as { id?: string }).id ?? `tmp-${Date.now()}`,
                                 tipo: resData.tipo || 'publicacion',
+                                totalLikes: 0,
+                                totalComentarios: 0,
+                                creadoEn: new Date().toISOString(),
                                 referencia: {
                                   tema: resData.tema,
                                   contenido: resData.contenido,
                                   opciones: resData.opciones,
                                   imagenUrl: resData.imagenUrl
                                 }
-                              }) as unknown as FeedItemDTO;
+                              };
                           newPages[0] = [newEntry, ...newPages[0]]
                         }
                         return { ...old, pages: newPages }

@@ -4,7 +4,7 @@ import styles from './CalendarioPage.module.css'
 import { Clock, Star, ChevronRight, ChevronLeft, Bell, Search } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useRecordatorios } from '../../../hooks/useRecordatorios'
-import { animeApi } from '../api'
+import { animeApi, KitsuAnimeRaw } from '../api'
 
 const DIAS_SEMANA = [
   { id: 'monday', label: 'Lun' },
@@ -127,13 +127,13 @@ export const CalendarioPage: React.FC = () => {
     // Procesa y filtra estrenos en tiempo real:
     // - Descarta los que ya se estrenaron (fecha anterior a hoy o estado 'finished')
     // - Ordena cronológicamente los próximos estrenos confirmados y futuros
-    const procesarEstrenos = (rawList: any[]) => {
+    const procesarEstrenos = (rawList: KitsuAnimeRaw[]) => {
       const hoy = new Date()
       hoy.setHours(0, 0, 0, 0)
       const anioActual = hoy.getFullYear()
 
       // Deduplicar por id
-      const uniqueMap = new Map<string, any>()
+      const uniqueMap = new Map<string, KitsuAnimeRaw>()
       for (const item of rawList) {
         if (item?.id && !uniqueMap.has(String(item.id))) {
           uniqueMap.set(String(item.id), item)
