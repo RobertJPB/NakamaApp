@@ -142,7 +142,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
     },
     onMutate: async ({ content, padreId }) => {
       const tempId = `temp-${Date.now()}`
-      const tempComment = {
+      const tempComment: Comentario = {
         id: tempId,
         contenido: content,
         padreId: padreId,
@@ -151,8 +151,8 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
           id: usuario.id,
           username: usuario.username,
           nombreDisplay: usuario.nombreDisplay ?? usuario.username,
-          avatarUrl: usuario.avatarUrl,
-          marcoUrl: usuario.marcoUrl,
+          avatarUrl: usuario.avatarUrl || undefined,
+          marcoUrl: usuario.marcoUrl || undefined,
         } : undefined,
       }
       setComments(prev => [...prev, tempComment])

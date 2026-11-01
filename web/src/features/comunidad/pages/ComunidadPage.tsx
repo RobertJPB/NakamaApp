@@ -345,7 +345,7 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
 
               {/* Formulario nueva publicación */}
               {estaAutenticado && (
-                <NuevaPublicacion key={seccion} onPublicar={publicar as unknown as (datos: { tipo: string; titulo?: string; contenido?: string; imagenUrl?: string; opciones?: string[]; resenaId?: string; seccion?: string }) => Promise<void>} usuarioAvatar={usuario?.avatarUrl || undefined} seccionActiva={seccion} />
+                <NuevaPublicacion key={seccion} onPublicar={async (datos) => { await publicar(datos) }} usuarioAvatar={usuario?.avatarUrl || undefined} seccionActiva={seccion} />
               )}
 
               {/* Lista de publicaciones */}

@@ -45,6 +45,24 @@ describe('EmergencyKillSwitchService & Feature Flag Middleware', () => {
     })
   })
 
+  it('escribir un flag no pisa otros flags (atomicidad por campo)', async () => {
+    // Simula dos operaciones concurrentes sobre flags distintos.
+    // Con el esquema de Hash Redis (HSET por campo) cada escritura es independiente.
+    await killSwitch.setFeatureEnabled('RESENAS', false)
+    await killSwitch.setFeatureEnabled('COMUNIDADES', false)
+
+    // REGISTRO nunca fue tocado → debe seguir habilitado
+    expect(await killSwitch.isFeatureEnabled('REGISTRO')).toBe(true)
+    // Los flags escritos deben reflejarse correctamente
+    expect(await killSwitch.isFeatureEnabled('RESENAS')).toBe(false)
+    expect(await killSwitch.isFeatureEnabled('COMUNIDADES')).toBe(false)
+
+    // Rehabilitar uno no afecta al otro
+    await killSwitch.setFeatureEnabled('RESENAS', true)
+    expect(await killSwitch.isFeatureEnabled('RESENAS')).toBe(true)
+    expect(await killSwitch.isFeatureEnabled('COMUNIDADES')).toBe(false)
+  })
+
   describe('requireFeature middleware', () => {
     it('permite el paso (next) cuando la función está habilitada', async () => {
       const middleware = requireFeature('RESENAS')

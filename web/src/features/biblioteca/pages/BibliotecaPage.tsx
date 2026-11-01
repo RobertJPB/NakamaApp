@@ -8,7 +8,7 @@ import { useAuthStore }    from '../../../store/authStore'
 import { bibliotecaApi } from '../api'
 import styles              from './BibliotecaPage.module.css'
 import { AnimeCard }       from '../../../components/ui/AnimeCard'
-import { ReviewModal }     from '../../anime/components/ReviewModal'
+import { ReviewModal, ReviewModalAnime } from '../../anime/components/ReviewModal'
 import { CrearListaModal } from '../components/CrearListaModal'
 import { EditarListaModal } from '../components/EditarListaModal'
 import { ConfirmEliminarAnimeModal } from '../components/ConfirmEliminarAnimeModal'
@@ -78,7 +78,7 @@ export const BibliotecaPage: React.FC = () => {
 
   // Reseñas del usuario
   const [resenas, setResenas] = useState<{ calificacion?: number, anime?: { externalId: string }, manga?: { externalId: string } }[]>([])
-  const [reviewingAnime, setReviewingAnime] = useState<{ externalId?: string | number } | null>(null)
+  const [reviewingAnime, setReviewingAnime] = useState<ReviewModalAnime | null>(null)
 
   useEffect(() => {
     if (usuario?.id) {
@@ -434,7 +434,7 @@ export const BibliotecaPage: React.FC = () => {
       {reviewingAnime && (
         <ReviewModal
           animeIdInicial={reviewingAnime.externalId?.toString()}
-          animeInicial={{ ...reviewingAnime } as unknown as { externalId?: string; }}
+          animeInicial={reviewingAnime}
           onClose={() => setReviewingAnime(null)}
           onSaved={(res: unknown) => {
             setResenas((prev) => [...prev, res as { calificacion?: number | undefined; anime?: { externalId: string; } | undefined; manga?: { externalId: string; } | undefined; }])

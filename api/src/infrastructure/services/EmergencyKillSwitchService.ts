@@ -9,10 +9,25 @@ export interface KillSwitchStatus {
   COMUNIDADES: boolean
 }
 
-const REDIS_KEY = 'nakama:kill_switches'
+/**
+ * Clave del hash Redis. Cada flag ocupa un campo independiente para evitar
+ * la condición de carrera donde dos instancias que modifican flags distintos
+ * se pisaban mutuamente al serializar/deserializar el objeto completo.
+ *
+ * Esquema (Redis Hash):
+ *   HSET nakama:kill_switches REGISTRO  "1"  (habilitado)
+ *   HSET nakama:kill_switches RESENAS   "0"  (desactivado)
+ *   HSET nakama:kill_switches COMUNIDADES "1"
+ */
+const REDIS_HASH_KEY = 'nakama:kill_switches'
+
+/** Codifica boolean → "1" / "0" para el hash Redis */
+const boolToField = (v: boolean): string => (v ? '1' : '0')
+/** Decodifica campo del hash → boolean; valor ausente = habilitado por defecto */
+const fieldToBool = (v: string | null | undefined): boolean => v !== '0'
 
 export class EmergencyKillSwitchService {
-  // Estado local en memoria con caché de 3 segundos para evitar consultas continuas a Redis
+  /** Estado local en memoria con caché de 3 s para evitar consultas continuas a Redis */
   private localState: KillSwitchStatus = {
     REGISTRO: process.env.KILLSWITCH_DISABLE_REGISTRO !== 'true',
     RESENAS: process.env.KILLSWITCH_DISABLE_RESENAS !== 'true',
@@ -22,7 +37,7 @@ export class EmergencyKillSwitchService {
   private readonly CACHE_TTL_MS = 3000
 
   async isFeatureEnabled(feature: KillSwitchFeature): Promise<boolean> {
-    // Si la variable de entorno explícitamente desactiva la función, tiene prioridad
+    // Las variables de entorno tienen prioridad sobre Redis
     if (feature === 'REGISTRO' && process.env.KILLSWITCH_DISABLE_REGISTRO === 'true') return false
     if (feature === 'RESENAS' && process.env.KILLSWITCH_DISABLE_RESENAS === 'true') return false
     if (feature === 'COMUNIDADES' && process.env.KILLSWITCH_DISABLE_COMUNIDADES === 'true')
@@ -32,6 +47,10 @@ export class EmergencyKillSwitchService {
     return this.localState[feature] ?? true
   }
 
+  /**
+   * Escribe **solo el campo del flag modificado** en el hash Redis (HSET).
+   * Así dos instancias pueden cambiar flags distintos simultáneamente sin pisarse.
+   */
   async setFeatureEnabled(feature: KillSwitchFeature, enabled: boolean): Promise<void> {
     this.localState[feature] = enabled
     this.lastFetched = Date.now()
@@ -44,7 +63,8 @@ export class EmergencyKillSwitchService {
     try {
       const redis = getSharedRedisClient()
       if (redis) {
-        await redis.set(REDIS_KEY, JSON.stringify(this.localState))
+        // HSET escribe solo este campo; no toca los demás flags del hash
+        await redis.hset(REDIS_HASH_KEY, feature, boolToField(enabled))
       }
     } catch (err) {
       logger.warn(
@@ -73,13 +93,13 @@ export class EmergencyKillSwitchService {
     try {
       const redis = getSharedRedisClient()
       if (redis) {
-        const data = await redis.get(REDIS_KEY)
-        if (data) {
-          const parsed = JSON.parse(data) as Partial<KillSwitchStatus>
+        // HGETALL devuelve todos los campos del hash en una sola operación
+        const data = await redis.hgetall(REDIS_HASH_KEY)
+        if (data && Object.keys(data).length > 0) {
           this.localState = {
-            REGISTRO: parsed.REGISTRO ?? true,
-            RESENAS: parsed.RESENAS ?? true,
-            COMUNIDADES: parsed.COMUNIDADES ?? true,
+            REGISTRO: fieldToBool(data['REGISTRO']),
+            RESENAS: fieldToBool(data['RESENAS']),
+            COMUNIDADES: fieldToBool(data['COMUNIDADES']),
           }
         }
       }

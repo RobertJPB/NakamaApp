@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
+import { AuthError, type User, type Session } from '@supabase/supabase-js'
 import { useAuth } from '../../../hooks/useAuth'
-import { useAuthStore } from '../../../store/authStore'
+import { useAuthStore, type UsuarioAutenticado } from '../../../store/authStore'
 import { supabase } from '../../../lib/supabase'
 
 vi.mock('../../../lib/supabase', () => ({
@@ -20,6 +21,38 @@ vi.mock('../../../lib/capacitor', () => ({
   openOAuthUrl: vi.fn(),
 }))
 
+const mockUser = (fields: Partial<User> = {}): User => ({
+  id: 'u1',
+  app_metadata: {},
+  user_metadata: {},
+  aud: 'authenticated',
+  created_at: new Date().toISOString(),
+  ...fields,
+})
+
+const mockSession = (fields: Partial<Session> = {}): Session => ({
+  access_token: 'fake-token',
+  token_type: 'bearer',
+  expires_in: 3600,
+  refresh_token: 'fake-refresh',
+  user: mockUser(),
+  ...fields,
+})
+
+const mockAuthError = (message: string): AuthError => new AuthError(message, 400)
+
+const mockUsuario = (fields: Partial<UsuarioAutenticado> = {}): UsuarioAutenticado => ({
+  id: 'u1',
+  username: 'zoro',
+  nombreDisplay: 'Roronoa Zoro',
+  creadoEn: new Date().toISOString(),
+  totalSeguidores: 0,
+  totalSiguiendo: 0,
+  totalAnimesLista: 0,
+  totalResenas: 0,
+  ...fields,
+})
+
 describe('Flujo de Auth: useAuth hook', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -28,7 +61,7 @@ describe('Flujo de Auth: useAuth hook', () => {
 
   it('inicia sesión correctamente con email y contraseña', async () => {
     vi.mocked(supabase.auth.signInWithPassword).mockResolvedValueOnce({
-      data: { user: { id: 'u1' } as any, session: {} as any },
+      data: { user: mockUser({ id: 'u1' }), session: mockSession() },
       error: null,
     })
 
@@ -47,7 +80,7 @@ describe('Flujo de Auth: useAuth hook', () => {
   it('lanza error cuando signInWithPassword falla', async () => {
     vi.mocked(supabase.auth.signInWithPassword).mockResolvedValueOnce({
       data: { user: null, session: null },
-      error: { message: 'Credenciales inválidas' } as any,
+      error: mockAuthError('Credenciales inválidas'),
     })
 
     const { result } = renderHook(() => useAuth())
@@ -59,7 +92,7 @@ describe('Flujo de Auth: useAuth hook', () => {
 
   it('registra usuario con metadatos de username, nombre y confirmación de edad', async () => {
     vi.mocked(supabase.auth.signUp).mockResolvedValueOnce({
-      data: { user: { id: 'u2' } as any, session: null },
+      data: { user: mockUser({ id: 'u2' }), session: null },
       error: null,
     })
 
@@ -93,7 +126,7 @@ describe('Flujo de Auth: useAuth hook', () => {
 
   it('cierra sesión y limpia el estado del usuario', async () => {
     useAuthStore.setState({
-      usuario: { id: 'u1', username: 'zoro' } as any,
+      usuario: mockUsuario({ id: 'u1', username: 'zoro' }),
       cargando: false,
     })
 

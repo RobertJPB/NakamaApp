@@ -7,8 +7,12 @@ import styles from '../pages/AnimePage.module.css'
 
 import type { AnimeDetalle, EntradaBiblioteca } from '@nakama/shared'
 
+export interface AnimeDetalleConStreaming extends AnimeDetalle {
+  streamingLinks?: { url: string; platform: string; nombre: string; tipo: 'sub' | 'dub' | 'gratis' | 'premium'; iconUrl?: string }[] | null
+}
+
 interface AnimeSidebarProps {
-  anime: AnimeDetalle
+  anime: AnimeDetalleConStreaming
   statsLocales: { viendo: number, porVer: number, favoritos: number }
   setStatsLocales: React.Dispatch<React.SetStateAction<{ viendo: number, porVer: number, favoritos: number }>>
   isFavoritoLocal: boolean
@@ -130,7 +134,7 @@ export const AnimeSidebar: React.FC<AnimeSidebarProps> = ({
         {/* ── Dónde Ver ── */}
         <DondeVerPanel
           tituloAnime={anime.titulo}
-          streamingLinks={(anime as unknown as { streamingLinks: { url: string; platform: string; nombre: string; tipo: 'sub' | 'dub' | 'gratis' | 'premium'; iconUrl?: string }[] }).streamingLinks ?? null}
+          streamingLinks={anime.streamingLinks ?? null}
         />
         
         <button 

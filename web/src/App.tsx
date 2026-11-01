@@ -19,7 +19,7 @@ const App: React.FC = () => {
   useTheme() // Inicializa el tema global desde localStorage
 
   useEffect(() => {
-    const syncUsuario = async (sessionUser: { id: string, email?: string, user_metadata?: { username?: string, nombre?: string, full_name?: string, avatar?: string } } | null) => {
+    const syncUsuario = async (sessionUser: { id: string, email?: string, created_at?: string, user_metadata?: { username?: string, nombre?: string, full_name?: string, avatar?: string } } | null) => {
       if (!sessionUser) {
         setUsuario(null)
         return
@@ -63,18 +63,26 @@ const App: React.FC = () => {
       } catch {
         // Fallback robusto para evitar que RequireProfile mande al usuario a /perfil/editar por error de conexión
         const currentState = useAuthStore.getState().usuario;
-        if (sessionUser?.user_metadata) {
-          const fbName = sessionUser.user_metadata.nombre || sessionUser.user_metadata.full_name || null
-          // Proporcionar un username temporal para que RequireProfile no nos secuestre por error de red
-          const fallbackUsername = sessionUser.user_metadata.username || sessionUser.email?.split('@')[0] || `user_${sessionUser.id.substring(0,6)}`;
-          setUsuario({
-            ...sessionUser,
-            username: currentState?.username || fallbackUsername,
-            nombreDisplay: currentState?.nombreDisplay || fbName || 'Usuario',
-            avatarUrl: currentState?.avatarUrl || sessionUser.user_metadata.avatar || undefined
-          } as unknown as UsuarioAutenticado)
-        } else {
-          setUsuario((currentState || sessionUser) as unknown as UsuarioAutenticado)
+        if (sessionUser) {
+          if (currentState) {
+            setUsuario(currentState)
+          } else {
+            const fbName = sessionUser.user_metadata?.nombre || sessionUser.user_metadata?.full_name || null
+            const fallbackUsername = sessionUser.user_metadata?.username || sessionUser.email?.split('@')[0] || `user_${sessionUser.id.substring(0, 6)}`
+            const fallbackUser: UsuarioAutenticado = {
+              id: sessionUser.id,
+              username: fallbackUsername,
+              nombreDisplay: fbName || 'Usuario',
+              avatarUrl: sessionUser.user_metadata?.avatar || null,
+              creadoEn: sessionUser.created_at || new Date().toISOString(),
+              totalSeguidores: 0,
+              totalSiguiendo: 0,
+              totalAnimesLista: 0,
+              totalResenas: 0,
+              email: sessionUser.email,
+            }
+            setUsuario(fallbackUser)
+          }
         }
       }
     }

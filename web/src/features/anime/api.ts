@@ -7,9 +7,11 @@ export interface KitsuAnimeRaw {
     status?: string
     startDate?: string
     canonicalTitle?: string
-    posterImage?: { small?: string; medium?: string }
+    titles?: { en_jp?: string; en?: string; ja_jp?: string; [key: string]: string | undefined }
+    posterImage?: { small?: string; medium?: string; original?: string; large?: string; tiny?: string }
     episodeCount?: number
     userCount?: number
+    showType?: string
     [key: string]: unknown
   }
 }

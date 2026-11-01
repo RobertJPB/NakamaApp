@@ -104,7 +104,7 @@ app.use(pinoHttp({ logger }))
 
 import { container } from '../infrastructure/container'
 import { getSharedRedisClient } from '../infrastructure/cache/redisClient'
-import { obtenerMetricasEventLoop } from '../infrastructure/monitoring/eventLoopMonitor'
+// obtenerMetricasEventLoop se importa junto al handler del endpoint autenticado (abajo)
 
 // Estado y caché de healthcheck:
 // Para proteger el pool de conexiones PostgreSQL frente a avalanchas de peticiones o
@@ -117,11 +117,7 @@ let lastHealthCheck = 0
 let lastHealthDbStatus = 'connected'
 let isCheckingHealth = false
 
-app.get('/health', async (req, res) => {
-  const metricsKey = (req.headers['x-metrics-key'] as string) || (req.query.key as string)
-  const isAuthorizedMetrics =
-    env.NODE_ENV !== 'production' || (Boolean(env.CRON_SECRET) && metricsKey === env.CRON_SECRET)
-
+app.get('/health', async (_req, res) => {
   const health: Record<string, unknown> = {
     status: 'ok',
     app: 'Nakama API',
@@ -134,13 +130,7 @@ app.get('/health', async (req, res) => {
     redis: 'disabled',
     timestamp: new Date().toISOString(),
   }
-
-  if (isAuthorizedMetrics) {
-    const eventLoop = obtenerMetricasEventLoop()
-    if (eventLoop) {
-      health.eventLoop = eventLoop
-    }
-  }
+  // Métricas de event loop disponibles en /api/metrics/event-loop (requiere autenticación)
 
   const now = Date.now()
   if (now - lastHealthCheck > 5000 && !isCheckingHealth) {

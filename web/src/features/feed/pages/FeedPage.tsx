@@ -48,7 +48,7 @@ const SpoilerText: React.FC<{ contenido?: string, contieneSpoiler?: boolean }> =
   );
 }
 
-import type { FeedItemDTO } from '@nakama/shared'
+import type { FeedItemDTO, FeedOpcionEncuesta } from '@nakama/shared'
 
 /** Forma transitoria de un ítem feed creado localmente antes de recibir la respuesta del servidor */
 type OptimisticFeedItem = FeedItemDTO & {
@@ -61,6 +61,12 @@ type OptimisticFeedItem = FeedItemDTO & {
   animeImagen?: string
   hasMoreComments?: boolean
   calificacion?: number
+  referencia?: {
+    tema?: string
+    contenido?: string
+    opciones?: unknown
+    imagenUrl?: string
+  }
 }
 
 export const FeedPage: React.FC = () => {
@@ -270,11 +276,12 @@ export const FeedPage: React.FC = () => {
                         const newPages = [...old.pages]
                         if (newPages.length > 0) {
                           const resData = resultado as {
+                            id?: string
                             esResena?: boolean
                             tipo?: string
                             tema?: string
                             contenido?: string
-                            opciones?: unknown
+                            opciones?: FeedOpcionEncuesta[]
                             imagenUrl?: string
                             animeId?: string
                             anime?: {
@@ -283,8 +290,7 @@ export const FeedPage: React.FC = () => {
                             }
                           };
                           const isResena = resData.esResena
-                          const base = {
-                            ...resData,
+                          const actorFields = {
                             actorUsername: usuario?.username || (usuario as { user_metadata?: { username?: string } })?.user_metadata?.username,
                             actorNombre: usuario?.nombreDisplay || (usuario as { user_metadata?: { nombreDisplay?: string } })?.user_metadata?.nombreDisplay,
                             actorAvatar: usuario?.avatarUrl || (usuario as { user_metadata?: { avatar_url?: string } })?.user_metadata?.avatar_url,
@@ -292,29 +298,32 @@ export const FeedPage: React.FC = () => {
                           }
                           const newEntry: OptimisticFeedItem = isResena
                             ? {
-                                ...base,
-                                id: (resData as { id?: string }).id ?? `tmp-${Date.now()}`,
+                                id: resData.id ?? `tmp-${Date.now()}`,
                                 tipo: 'resena',
                                 totalLikes: 0,
                                 totalComentarios: 0,
                                 creadoEn: new Date().toISOString(),
                                 animeTitulo: resData.anime?.titulo,
                                 externalId: resData.animeId,
-                                animeImagen: resData.anime?.imagenUrl
+                                animeImagen: resData.anime?.imagenUrl,
+                                ...actorFields,
                               }
                             : {
-                                ...base,
-                                id: (resData as { id?: string }).id ?? `tmp-${Date.now()}`,
+                                id: resData.id ?? `tmp-${Date.now()}`,
                                 tipo: resData.tipo || 'publicacion',
                                 totalLikes: 0,
                                 totalComentarios: 0,
                                 creadoEn: new Date().toISOString(),
+                                contenido: resData.contenido,
+                                imagenUrl: resData.imagenUrl,
+                                opciones: resData.opciones,
                                 referencia: {
                                   tema: resData.tema,
                                   contenido: resData.contenido,
                                   opciones: resData.opciones,
                                   imagenUrl: resData.imagenUrl
-                                }
+                                },
+                                ...actorFields,
                               };
                           newPages[0] = [newEntry, ...newPages[0]]
                         }

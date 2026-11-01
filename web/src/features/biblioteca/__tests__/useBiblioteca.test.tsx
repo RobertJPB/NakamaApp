@@ -2,6 +2,7 @@ import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AxiosHeaders, type AxiosResponse } from 'axios'
 import { useBiblioteca } from '../../../hooks/useBiblioteca'
 import { bibliotecaApi } from '../api'
 
@@ -16,6 +17,16 @@ vi.mock('../api', () => ({
     toggleFavorito: vi.fn(),
   },
 }))
+
+function mockAxiosResponse<T>(data: T): AxiosResponse<T> {
+  return {
+    data,
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    config: { headers: new AxiosHeaders() },
+  }
+}
 
 function createWrapper() {
   const queryClient = new QueryClient({
@@ -36,15 +47,15 @@ describe('Flujo de Biblioteca: useBiblioteca hook', () => {
   })
 
   it('carga la lista, estadísticas y columnas del usuario autenticado', async () => {
-    vi.mocked(bibliotecaApi.getLista).mockResolvedValueOnce({
-      data: { lista: [{ animeId: 'a1', titulo: 'Naruto', estado: 'VIENDO' }] },
-    } as any)
-    vi.mocked(bibliotecaApi.getStats).mockResolvedValueOnce({
-      data: { stats: { total: 10, viendo: 2 } },
-    } as any)
-    vi.mocked(bibliotecaApi.getColumnas).mockResolvedValueOnce({
-      data: { columnas: [{ id: 'col1', nombre: 'Favoritos de Acción' }] },
-    } as any)
+    vi.mocked(bibliotecaApi.getLista).mockResolvedValueOnce(
+      mockAxiosResponse({ lista: [{ animeId: 'a1', titulo: 'Naruto', estado: 'VIENDO' }] })
+    )
+    vi.mocked(bibliotecaApi.getStats).mockResolvedValueOnce(
+      mockAxiosResponse({ stats: { total: 10, viendo: 2 } })
+    )
+    vi.mocked(bibliotecaApi.getColumnas).mockResolvedValueOnce(
+      mockAxiosResponse({ columnas: [{ id: 'col1', nombre: 'Favoritos de Acción' }] })
+    )
 
     const { result } = renderHook(() => useBiblioteca('user-123'), {
       wrapper: createWrapper(),
@@ -60,16 +71,18 @@ describe('Flujo de Biblioteca: useBiblioteca hook', () => {
   })
 
   it('agrega un anime a la biblioteca y actualiza la lista', async () => {
-    vi.mocked(bibliotecaApi.getLista).mockResolvedValue({
-      data: { lista: [] },
-    } as any)
-    vi.mocked(bibliotecaApi.getStats).mockResolvedValue({
-      data: { stats: null },
-    } as any)
-    vi.mocked(bibliotecaApi.getColumnas).mockResolvedValue({
-      data: { columnas: [] },
-    } as any)
-    vi.mocked(bibliotecaApi.agregar).mockResolvedValueOnce({ data: { success: true } } as any)
+    vi.mocked(bibliotecaApi.getLista).mockResolvedValue(
+      mockAxiosResponse({ lista: [] })
+    )
+    vi.mocked(bibliotecaApi.getStats).mockResolvedValue(
+      mockAxiosResponse({ stats: null })
+    )
+    vi.mocked(bibliotecaApi.getColumnas).mockResolvedValue(
+      mockAxiosResponse({ columnas: [] })
+    )
+    vi.mocked(bibliotecaApi.agregar).mockResolvedValueOnce(
+      mockAxiosResponse({ success: true })
+    )
 
     const { result } = renderHook(() => useBiblioteca('user-123'), {
       wrapper: createWrapper(),
@@ -87,16 +100,18 @@ describe('Flujo de Biblioteca: useBiblioteca hook', () => {
   })
 
   it('elimina un anime de la biblioteca', async () => {
-    vi.mocked(bibliotecaApi.getLista).mockResolvedValue({
-      data: { lista: [] },
-    } as any)
-    vi.mocked(bibliotecaApi.getStats).mockResolvedValue({
-      data: { stats: null },
-    } as any)
-    vi.mocked(bibliotecaApi.getColumnas).mockResolvedValue({
-      data: { columnas: [] },
-    } as any)
-    vi.mocked(bibliotecaApi.eliminar).mockResolvedValueOnce({ data: { success: true } } as any)
+    vi.mocked(bibliotecaApi.getLista).mockResolvedValue(
+      mockAxiosResponse({ lista: [] })
+    )
+    vi.mocked(bibliotecaApi.getStats).mockResolvedValue(
+      mockAxiosResponse({ stats: null })
+    )
+    vi.mocked(bibliotecaApi.getColumnas).mockResolvedValue(
+      mockAxiosResponse({ columnas: [] })
+    )
+    vi.mocked(bibliotecaApi.eliminar).mockResolvedValueOnce(
+      mockAxiosResponse({ success: true })
+    )
 
     const { result } = renderHook(() => useBiblioteca('user-123'), {
       wrapper: createWrapper(),
@@ -113,18 +128,18 @@ describe('Flujo de Biblioteca: useBiblioteca hook', () => {
   })
 
   it('alterna el estado de favorito de un anime', async () => {
-    vi.mocked(bibliotecaApi.getLista).mockResolvedValue({
-      data: { lista: [] },
-    } as any)
-    vi.mocked(bibliotecaApi.getStats).mockResolvedValue({
-      data: { stats: null },
-    } as any)
-    vi.mocked(bibliotecaApi.getColumnas).mockResolvedValue({
-      data: { columnas: [] },
-    } as any)
-    vi.mocked(bibliotecaApi.toggleFavorito).mockResolvedValueOnce({
-      data: { esFavorito: true },
-    } as any)
+    vi.mocked(bibliotecaApi.getLista).mockResolvedValue(
+      mockAxiosResponse({ lista: [] })
+    )
+    vi.mocked(bibliotecaApi.getStats).mockResolvedValue(
+      mockAxiosResponse({ stats: null })
+    )
+    vi.mocked(bibliotecaApi.getColumnas).mockResolvedValue(
+      mockAxiosResponse({ columnas: [] })
+    )
+    vi.mocked(bibliotecaApi.toggleFavorito).mockResolvedValueOnce(
+      mockAxiosResponse({ esFavorito: true })
+    )
 
     const { result } = renderHook(() => useBiblioteca('user-123'), {
       wrapper: createWrapper(),
