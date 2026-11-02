@@ -70,9 +70,12 @@ export const Sidebar: React.FC = () => {
       const inicio = el.getBoundingClientRect().top - el.scrollTop
       let alto = 0
       for (const hijo of Array.from(el.children) as HTMLElement[]) {
+        // Basta con que quepa el icono: el relleno inferior del enlace puede quedar recortado
+        const icono = hijo.querySelector('svg') ?? hijo
+        const fondoIcono = icono.getBoundingClientRect().bottom - inicio
+        if (fondoIcono + 4 > disponible) break
         const fondo = hijo.getBoundingClientRect().bottom - inicio
-        if (fondo > disponible) break
-        if (hijo.offsetHeight > 4) alto = fondo // no terminar en un divisor
+        if (hijo.offsetHeight > 4) alto = Math.min(fondo, disponible) // no terminar en un divisor
       }
       if (alto > 0) el.style.maxHeight = `${Math.floor(alto)}px`
     }

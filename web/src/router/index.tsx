@@ -73,11 +73,11 @@ const RutaAdmin: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 const RequireProfile: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { estaAutenticado, usuario, cargando } = useAuth()
   const location = useLocation()
-  
-  if (cargando) return <PageSkeleton />
-  
+
+  // Mientras se carga el perfil (la API puede tardar si Render está dormido) se muestran las
+  // páginas igualmente; las rutas privadas tienen su propio esqueleto de carga en RutaPrivada.
   // If authenticated but missing username or display name, force redirect to settings
-  if (estaAutenticado && usuario && (!usuario.username || !usuario.nombreDisplay)) {
+  if (!cargando && estaAutenticado && usuario && (!usuario.username || !usuario.nombreDisplay)) {
     // Only allow them to be on the edit profile page
     if (location.pathname !== '/perfil/editar') {
       return <Navigate to="/perfil/editar" replace />
