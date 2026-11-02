@@ -1,0 +1,30 @@
+name: Actualizar noticias
+
+# El plan gratuito de Render duerme la API, así que el cron interno de las 00:00 puede no ejecutarse.
+# Este workflow despierta la API y dispara la recolección de noticias desde fuera una vez al día.
+# Requiere el secret de repositorio CRON_SECRET (el mismo valor que en Render).
+
+on:
+  schedule:
+    - cron: '0 12 * * *'   # Todos los días a las 12:00 UTC
+  workflow_dispatch:
+
+jobs:
+  noticias:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Despertar la API
+        run: |
+          curl -s -o /dev/null -w "Health: %{http_code}\n" --max-time 120 \
+            --retry 3 --retry-delay 10 --retry-all-errors \
+            https://nakamaapp.onrender.com/health
+
+      - name: Recolectar noticias
+        run: |
+          curl -fsS --max-time 120 --retry 2 --retry-delay 15 --retry-all-errors \
+            -X POST https://nakamaapp.onrender.com/api/cron/noticias \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
+          echo
+          echo "✅ Noticias actualizadas"
