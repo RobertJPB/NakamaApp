@@ -40,15 +40,21 @@ describe.skipIf(skip)('Integración: PrismaUsuarioRepository', () => {
 
   afterAll(async () => {
     // Limpiar relaciones sociales antes de borrar usuarios
-    await prisma.seguimiento.deleteMany({
-      where: { OR: [{ seguidorId: USER_A_ID }, { seguidorId: USER_B_ID }] },
-    }).catch(() => {})
-    await prisma.bloqueo.deleteMany({
-      where: { OR: [{ bloqueadorId: USER_A_ID }, { bloqueadoId: USER_A_ID }] },
-    }).catch(() => {})
-    await prisma.usuario.deleteMany({
-      where: { id: { in: [USER_A_ID, USER_B_ID] } },
-    }).catch(() => {})
+    await prisma.seguimiento
+      .deleteMany({
+        where: { OR: [{ seguidorId: USER_A_ID }, { seguidorId: USER_B_ID }] },
+      })
+      .catch(() => {})
+    await prisma.bloqueo
+      .deleteMany({
+        where: { OR: [{ bloqueadorId: USER_A_ID }, { bloqueadoId: USER_A_ID }] },
+      })
+      .catch(() => {})
+    await prisma.usuario
+      .deleteMany({
+        where: { id: { in: [USER_A_ID, USER_B_ID] } },
+      })
+      .catch(() => {})
   })
 
   // ── Búsqueda básica ─────────────────────────────────────────────────────
