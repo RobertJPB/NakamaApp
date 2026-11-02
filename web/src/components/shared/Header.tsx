@@ -409,6 +409,10 @@ export const Header: React.FC = () => {
                 <Link to="/configuracion" className={styles.dropdownItem}>
                   Configuración
                 </Link>
+                <div className={styles.dropdownDivider}></div>
+                <Link to="/premium" className={`${styles.dropdownItem} ${styles.dropdownItemPremium}`}>
+                  <Crown size={15} /> Nakama Plus
+                </Link>
                 {usuario?.rol === 'ADMIN' && (
                   <>
                     <div className={styles.dropdownDivider}></div>

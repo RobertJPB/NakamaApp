@@ -204,7 +204,7 @@ export const HomePage: React.FC = () => {
           </aside>
 
         {/* RESEÑAS RECIENTES */}
-        <section className={styles.resenasSection} style={{ marginTop: '48px' }}>
+        <section className={styles.resenasSection} style={{ marginTop: '8px' }}>
           <div className={styles.sectionHeader}>
             <h2 className={styles.sectionTitle}>
               <Sparkles size={18} style={{ marginRight: 8, verticalAlign: 'middle', color: '#ffc107' }} />
