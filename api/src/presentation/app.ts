@@ -104,7 +104,8 @@ app.use(pinoHttp({ logger }))
 
 import { container } from '../infrastructure/container'
 import { getSharedRedisClient } from '../infrastructure/cache/redisClient'
-// obtenerMetricasEventLoop se importa junto al handler del endpoint autenticado (abajo)
+import { obtenerMetricasEventLoop } from '../infrastructure/monitoring/eventLoopMonitor'
+import { timingSafeEqual } from 'node:crypto'
 
 // Estado y caché de healthcheck:
 // Para proteger el pool de conexiones PostgreSQL frente a avalanchas de peticiones o
@@ -171,12 +172,23 @@ app.get('/health', async (_req, res) => {
 })
 
 app.get('/api/metrics/event-loop', (req, res) => {
+  // La clave viaja SOLO por header (nunca por query string, que queda en logs de proxies)
   const metricsKey =
-    (req.headers['x-metrics-key'] as string) ||
-    (req.query.key as string) ||
+    (req.headers['x-metrics-key'] as string | undefined) ||
     req.headers['authorization']?.replace(/^Bearer\s+/i, '')
-  const isAuthorized =
-    env.NODE_ENV !== 'production' || (Boolean(env.CRON_SECRET) && metricsKey === env.CRON_SECRET)
+
+  let isAuthorized: boolean
+  if (env.NODE_ENV !== 'production') {
+    // Fuera de producción la ruta queda abierta (razonable en desarrollo local)
+    isAuthorized = true
+  } else if (env.CRON_SECRET && metricsKey) {
+    // Comparación en tiempo constante para evitar timing attacks
+    const expected = Buffer.from(env.CRON_SECRET)
+    const provided = Buffer.from(metricsKey)
+    isAuthorized = expected.length === provided.length && timingSafeEqual(expected, provided)
+  } else {
+    isAuthorized = false
+  }
 
   if (!isAuthorized) {
     return res.status(401).json({ error: 'No autorizado para consultar métricas internas' })

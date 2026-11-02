@@ -131,9 +131,9 @@ describe('EliminarComunidad', () => {
 
   it('lanza 404 si la comunidad no existe', async () => {
     vi.mocked(base.findById).mockResolvedValue(null)
-    await expect(
-      new EliminarComunidad(repo).execute('com-1', 'user-1')
-    ).rejects.toMatchObject({ statusCode: 404 })
+    await expect(new EliminarComunidad(repo).execute('com-1', 'user-1')).rejects.toMatchObject({
+      statusCode: 404,
+    })
   })
 
   it('lanza 403 si el usuario no es el creador', async () => {
@@ -147,9 +147,9 @@ describe('EliminarComunidad', () => {
       esOficial: false,
       creadoEn: new Date(),
     } as never)
-    await expect(
-      new EliminarComunidad(repo).execute('com-1', 'user-1')
-    ).rejects.toMatchObject({ statusCode: 403 })
+    await expect(new EliminarComunidad(repo).execute('com-1', 'user-1')).rejects.toMatchObject({
+      statusCode: 403,
+    })
   })
 
   it('elimina correctamente cuando el usuario es el creador', async () => {
@@ -179,9 +179,9 @@ describe('UnirseComunidad', () => {
 
   it('lanza 403 si el usuario está baneado', async () => {
     vi.mocked(base.isBanned).mockResolvedValue(true as never)
-    await expect(
-      new UnirseComunidad(repo).execute('user-1', 'com-1')
-    ).rejects.toMatchObject({ statusCode: 403 })
+    await expect(new UnirseComunidad(repo).execute('user-1', 'com-1')).rejects.toMatchObject({
+      statusCode: 403,
+    })
   })
 
   it('retorna estado "unido" si ya es miembro', async () => {
@@ -249,9 +249,9 @@ describe('SalirComunidad', () => {
       esOficial: false,
       creadoEn: new Date(),
     } as never)
-    await expect(
-      new SalirComunidad(repo).execute('user-1', 'com-1')
-    ).rejects.toMatchObject({ statusCode: 400 })
+    await expect(new SalirComunidad(repo).execute('user-1', 'com-1')).rejects.toMatchObject({
+      statusCode: 400,
+    })
   })
 
   it('sale correctamente si el usuario es miembro no-creador', async () => {
