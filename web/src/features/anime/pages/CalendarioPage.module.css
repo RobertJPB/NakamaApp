@@ -118,11 +118,20 @@
 .estrenosScroll::-webkit-scrollbar { height: 4px; }
 .estrenosScroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
 
+/* Columnas fijas por breakpoint: la página muestra siempre 2 filas completas (ver columnasEstrenos en CalendarioPage.tsx) */
 .estrenosRow {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(8, 1fr);
   gap: 1rem;
   width: 100%;
+}
+
+@media (max-width: 1400px) {
+  .estrenosRow { grid-template-columns: repeat(6, 1fr); }
+}
+
+@media (max-width: 1100px) {
+  .estrenosRow { grid-template-columns: repeat(4, 1fr); }
 }
 
 .paginacionEstrenos {

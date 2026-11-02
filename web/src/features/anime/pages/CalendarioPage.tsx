@@ -90,6 +90,14 @@ interface EstrenoAnime {
   userCount?: number
 }
 
+// Columnas de .estrenosRow según los breakpoints de CalendarioPage.module.css
+const columnasEstrenos = (ancho: number) => {
+  if (ancho <= 768) return 2
+  if (ancho <= 1100) return 4
+  if (ancho <= 1400) return 6
+  return 8
+}
+
 export const CalendarioPage: React.FC = () => {
   const [diaActual, setDiaActual] = useState<string>('monday')
   const [calendario, setCalendario] = useState<Record<string, { mal_id?: number | string, externalId?: string | number, title?: string, titulo?: string, images?: { jpg?: { image_url?: string }, webp?: { image_url?: string } }, imagenUrl?: string, score?: number | string, broadcast?: { time?: string }, tiempo?: string, genres?: ({ name?: string } | string)[] }[]>>({})
@@ -98,7 +106,19 @@ export const CalendarioPage: React.FC = () => {
   const [estrenos, setEstrenos] = useState<EstrenoAnime[]>([])
   const [cargandoEstrenos, setCargandoEstrenos] = useState(true)
   const [paginaEstrenos, setPaginaEstrenos] = useState(0)
-  
+  const [columnas, setColumnas] = useState(() => columnasEstrenos(window.innerWidth))
+
+  useEffect(() => {
+    const onResize = () => setColumnas(columnasEstrenos(window.innerWidth))
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  // Si cambia el tamaño de página, volver a la primera para no quedar fuera de rango
+  useEffect(() => {
+    setPaginaEstrenos(0)
+  }, [columnas])
+
   const [busquedaEstrenos, setBusquedaEstrenos] = useState('')
   const [busquedaHorario, setBusquedaHorario] = useState('')
 
@@ -327,7 +347,7 @@ export const CalendarioPage: React.FC = () => {
               ? <div className={styles.loading}><div className={styles.spinner} /></div>
               : (() => {
                   const estrenosFiltrados = estrenos.filter(a => a.titulo.toLowerCase().includes(busquedaEstrenos.toLowerCase()));
-                  const ESTRENOS_POR_PAGINA = 8;
+                  const ESTRENOS_POR_PAGINA = columnas * 2;
                   const totalPaginas = Math.ceil(estrenosFiltrados.length / ESTRENOS_POR_PAGINA);
                   const estrenosPaginados = estrenosFiltrados.slice(paginaEstrenos * ESTRENOS_POR_PAGINA, (paginaEstrenos + 1) * ESTRENOS_POR_PAGINA);
 

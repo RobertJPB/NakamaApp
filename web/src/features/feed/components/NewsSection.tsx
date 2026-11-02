@@ -11,8 +11,8 @@ interface NewsSectionProps {
 }
 
 export function NewsSection({ title = "Noticias de Anime", compact = false, limit, forceLoading }: NewsSectionProps) {
-  const { noticias, cargando } = useNoticias(limit || (compact ? 6 : 60), compact ? 'popular' : 'default')
-  const skeletonCount = Math.min(limit || (compact ? 6 : 60), 12)
+  const { noticias, cargando } = useNoticias(limit || (compact ? 6 : 48), compact ? 'popular' : 'default')
+  const skeletonCount = Math.min(limit || (compact ? 6 : 48), 12)
 
   if (cargando || forceLoading) {
     return (

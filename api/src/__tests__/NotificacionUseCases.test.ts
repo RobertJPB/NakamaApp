@@ -11,13 +11,14 @@ const mockNotifRepo: INotificacionRepository = {
   listar: vi.fn(),
   marcarTodasLeidas: vi.fn(),
   marcarLeida: vi.fn(),
+  create: vi.fn(),
 }
 
 const mockBloqueosRepo: IUsuarioBloqueosRepository = {
+  bloquearUsuario: vi.fn(),
+  desbloquearUsuario: vi.fn(),
   getBloqueados: vi.fn(),
-  bloquear: vi.fn(),
-  desbloquear: vi.fn(),
-  estaBloqueado: vi.fn(),
+  listarBloqueados: vi.fn(),
 }
 
 beforeEach(() => vi.clearAllMocks())

@@ -20,6 +20,22 @@ const recortarResena = (texto: string, max = 85) => {
   return (ultimoEspacio > 0 ? cortado.slice(0, ultimoEspacio) : cortado) + '…'
 }
 
+// Columnas de .animeGrid según los breakpoints de HomePage.module.css
+const columnasAnimeGrid = (ancho: number) => {
+  if (ancho > 1800) return 8
+  if (ancho > 1100) return 6
+  if (ancho > 700) return 4
+  return 3
+}
+
+// Recorta la lista a filas completas para que la cuadrícula no quede con huecos al final
+const recortarAFilasCompletas = <T,>(items: T[], ancho: number) => {
+  const columnas = columnasAnimeGrid(ancho)
+  const maximo = ancho <= 768 ? Math.min(items.length, 9) : items.length
+  const completos = Math.floor(maximo / columnas) * columnas
+  return items.slice(0, completos || maximo)
+}
+
 const getTimeAgo = (dateStr: string) => {
   const diff = Date.now() - new Date(dateStr).getTime()
   const minutes = Math.floor(diff / 60000)
@@ -97,7 +113,7 @@ export const HomePage: React.FC = () => {
                       </div>
                     </div>
                   ))
-                : (window.innerWidth <= 768 ? animesMostrados.slice(0, 9) : animesMostrados).map(anime => (
+                : recortarAFilasCompletas(animesMostrados, window.innerWidth).map(anime => (
                     <Link 
                       to={`/anime/${anime.externalId}`} 
                       state={{ initialAnime: anime }} 
