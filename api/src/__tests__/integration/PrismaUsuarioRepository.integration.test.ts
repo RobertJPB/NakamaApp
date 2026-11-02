@@ -3,7 +3,7 @@
  *
  * Se ejecutan solo si TEST_DATABASE_URL está definida.
  * Cubre: create, findById, findByUsername, buscarUsuarios,
- * seguir/dejar de seguir, bloqueos, actualizar perfil, exportarDatos.
+ * toggleSeguir, bloqueos, update de perfil, exportarDatos.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { prisma } from '../../infrastructure/database/prisma/client'
@@ -40,12 +40,12 @@ describe.skipIf(skip)('Integración: PrismaUsuarioRepository', () => {
 
   afterAll(async () => {
     // Limpiar relaciones sociales antes de borrar usuarios
-    await prisma.seguimiento
+    await prisma.seguidor
       .deleteMany({
         where: { OR: [{ seguidorId: USER_A_ID }, { seguidorId: USER_B_ID }] },
       })
       .catch(() => {})
-    await prisma.bloqueo
+    await prisma.usuarioBloqueo
       .deleteMany({
         where: { OR: [{ bloqueadorId: USER_A_ID }, { bloqueadoId: USER_A_ID }] },
       })
@@ -91,48 +91,50 @@ describe.skipIf(skip)('Integración: PrismaUsuarioRepository', () => {
 
   // ── Actualización de perfil ──────────────────────────────────────────────
 
-  it('actualizarPerfil → cambia el bio del usuario', async () => {
-    await repo.actualizarPerfil(USER_A_ID, { bio: 'Soy un test de integración' })
+  it('update → cambia el bio del usuario', async () => {
+    await repo.update(USER_A_ID, { bio: 'Soy un test de integración' })
     const usuario = await repo.findById(USER_A_ID)
     expect(usuario?.bio).toBe('Soy un test de integración')
   })
 
   // ── Social: seguir / dejar de seguir ────────────────────────────────────
 
-  it('seguir → crea una relación de seguimiento entre A y B', async () => {
-    await repo.seguir(USER_A_ID, USER_B_ID)
+  it('toggleSeguir → crea una relación de seguimiento entre A y B', async () => {
+    const { accion } = await repo.toggleSeguir(USER_A_ID, USER_B_ID)
+    expect(accion).toBe('seguido')
     const siguiendo = await repo.findSiguiendo(USER_A_ID)
-    expect(siguiendo.some((s) => s.seguidoId === USER_B_ID)).toBe(true)
+    expect(siguiendo.some((s) => s.seguido?.id === USER_B_ID)).toBe(true)
   })
 
-  it('findSeguidores → B aparece en seguidores de sí mismo cuando A lo sigue', async () => {
+  it('findSeguidores → A aparece en los seguidores de B cuando A lo sigue', async () => {
     const seguidores = await repo.findSeguidores(USER_B_ID)
-    expect(seguidores.some((s) => s.seguidorId === USER_A_ID)).toBe(true)
+    expect(seguidores.some((s) => s.seguidor?.id === USER_A_ID)).toBe(true)
   })
 
-  it('dejarDeSeguir → elimina la relación de seguimiento', async () => {
-    await repo.dejarDeSeguir(USER_A_ID, USER_B_ID)
+  it('toggleSeguir → la segunda llamada elimina la relación de seguimiento', async () => {
+    const { accion } = await repo.toggleSeguir(USER_A_ID, USER_B_ID)
+    expect(accion).toBe('dejado')
     const siguiendo = await repo.findSiguiendo(USER_A_ID)
-    expect(siguiendo.some((s) => s.seguidoId === USER_B_ID)).toBe(false)
+    expect(siguiendo.some((s) => s.seguido?.id === USER_B_ID)).toBe(false)
   })
 
   // ── Bloqueos ─────────────────────────────────────────────────────────────
 
-  it('bloquear + estaBloqueado → funciona correctamente', async () => {
-    await repo.bloquear(USER_A_ID, USER_B_ID)
-    const bloqueado = await repo.estaBloqueado(USER_A_ID, USER_B_ID)
-    expect(bloqueado).toBe(true)
-  })
-
-  it('getBloqueados → incluye al usuario bloqueado', async () => {
+  it('bloquearUsuario → getBloqueados incluye al usuario bloqueado', async () => {
+    await repo.bloquearUsuario(USER_A_ID, USER_B_ID)
     const bloqueados = await repo.getBloqueados(USER_A_ID)
     expect(bloqueados).toContain(USER_B_ID)
   })
 
-  it('desbloquear → elimina el bloqueo', async () => {
-    await repo.desbloquear(USER_A_ID, USER_B_ID)
-    const bloqueado = await repo.estaBloqueado(USER_A_ID, USER_B_ID)
-    expect(bloqueado).toBe(false)
+  it('getBloqueados → el bloqueo es bidireccional', async () => {
+    const bloqueados = await repo.getBloqueados(USER_B_ID)
+    expect(bloqueados).toContain(USER_A_ID)
+  })
+
+  it('desbloquearUsuario → elimina el bloqueo', async () => {
+    await repo.desbloquearUsuario(USER_A_ID, USER_B_ID)
+    const bloqueados = await repo.getBloqueados(USER_A_ID)
+    expect(bloqueados).not.toContain(USER_B_ID)
   })
 
   // ── Exportación de datos ─────────────────────────────────────────────────

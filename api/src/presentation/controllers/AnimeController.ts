@@ -11,6 +11,7 @@ import {
 import { IAnimeExternalService } from '../../application/interfaces/IAnimeExternalService'
 import { ICache } from '../../domain/cache/ICache'
 import { jikanBreaker } from '../../infrastructure/resilience/CircuitBreaker'
+import { obtenerHorarioAniList } from '../../infrastructure/external/anilist/AniListScheduleFetcher'
 
 export class AnimeController {
   constructor(
@@ -411,9 +412,16 @@ export class AnimeController {
     if (!validDays.includes(day)) return res.status(400).json({ data: [] })
 
     try {
-      const cacheKey = `schedules:${day}`
+      const cacheKey = `schedules:v2:${day}`
       const cached = await this.animeCache.get(cacheKey)
       if (cached) return res.json({ data: cached, source: 'cache' })
+
+      // Fuente principal: AniList (emisiones reales de la semana actual). Jikan queda como respaldo.
+      const horario = await obtenerHorarioAniList(day).catch(() => [])
+      if (horario.length > 0) {
+        await this.animeCache.set(cacheKey, horario)
+        return res.json({ data: horario, source: 'anilist' })
+      }
 
       const resp = await jikanBreaker.execute(async () => {
         const r = await fetch(`https://api.jikan.moe/v4/schedules?filter=${day}&limit=25`, {
