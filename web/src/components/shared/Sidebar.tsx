@@ -44,31 +44,58 @@ export const Sidebar: React.FC = () => {
   const navigate = useNavigate()
   const { usuario } = useAuth()
   const navRef = useRef<HTMLElement>(null)
+  const pieRef = useRef<HTMLDivElement>(null)
   const [tieneOverflow, setTieneOverflow] = useState(false)
   const [alFinal, setAlFinal] = useState(false)
 
   const actualizarScroll = useCallback(() => {
     const el = navRef.current
     if (!el) return
-    const hayOverflow = el.scrollHeight > el.clientHeight + 4
-    setTieneOverflow(hayOverflow)
     const llegoAlFinal = el.scrollHeight - el.scrollTop - el.clientHeight <= 10
     setAlFinal(llegoAlFinal)
   }, [])
 
+  // Decide si hace falta el botón de scroll y recorta el alto visible del menú al último
+  // icono que cabe entero, para que nunca asome un icono cortado por abajo
+  const ajustarAltoVisible = useCallback(() => {
+    const el = navRef.current
+    if (!el) return
+    el.style.maxHeight = ''
+    // El espacio del pie cuenta como libre: si sin él cabe todo, el pie sobra
+    const altoPie = pieRef.current?.offsetHeight ?? 0
+    const hayOverflow = el.scrollHeight > el.clientHeight + altoPie + 4
+    setTieneOverflow(hayOverflow)
+    if (hayOverflow) {
+      const disponible = el.clientHeight
+      const inicio = el.getBoundingClientRect().top - el.scrollTop
+      let alto = 0
+      for (const hijo of Array.from(el.children) as HTMLElement[]) {
+        const fondo = hijo.getBoundingClientRect().bottom - inicio
+        if (fondo > disponible) break
+        if (hijo.offsetHeight > 4) alto = fondo // no terminar en un divisor
+      }
+      if (alto > 0) el.style.maxHeight = `${Math.floor(alto)}px`
+    }
+    actualizarScroll()
+  }, [actualizarScroll])
+
   useEffect(() => {
     const el = navRef.current
     if (!el) return
-    actualizarScroll()
-    const ro = new ResizeObserver(actualizarScroll)
-    ro.observe(el)
+    ajustarAltoVisible()
+    const ro = new ResizeObserver(ajustarAltoVisible)
     if (el.parentElement) ro.observe(el.parentElement)
-    window.addEventListener('resize', actualizarScroll)
+    window.addEventListener('resize', ajustarAltoVisible)
     return () => {
       ro.disconnect()
-      window.removeEventListener('resize', actualizarScroll)
+      window.removeEventListener('resize', ajustarAltoVisible)
     }
-  }, [actualizarScroll, usuario])
+  }, [ajustarAltoVisible, usuario])
+
+  // El botón de scroll del pie aparece con el overflow y resta espacio: volver a medir
+  useEffect(() => {
+    ajustarAltoVisible()
+  }, [ajustarAltoVisible, tieneOverflow])
 
   const handleToggleScroll = () => {
     const el = navRef.current
@@ -76,7 +103,7 @@ export const Sidebar: React.FC = () => {
     if (alFinal) {
       el.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
-      el.scrollBy({ top: 180, behavior: 'smooth' })
+      el.scrollBy({ top: el.clientHeight, behavior: 'smooth' })
     }
   }
   
@@ -190,7 +217,7 @@ export const Sidebar: React.FC = () => {
       </nav>
 
       {tieneOverflow && (
-        <div className={styles.sidebarFooter}>
+        <div ref={pieRef} className={styles.sidebarFooter}>
           <div className={styles.menuDivider} />
           <button
             type="button"

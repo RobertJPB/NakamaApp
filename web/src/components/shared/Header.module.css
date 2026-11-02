@@ -548,6 +548,19 @@
   margin: 6px 0;
 }
 
+.dropdownItemPremium {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffc107;
+  font-weight: 600;
+}
+
+.dropdownItemPremium:hover {
+  background-color: rgba(255, 193, 7, 0.1);
+  color: #ffde59;
+}
+
 .dropdownItemDanger {
   color: #ff4757;
 }

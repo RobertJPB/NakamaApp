@@ -105,21 +105,21 @@ async function asegurarUsuarioDB(
 
     const meta = user.user_metadata || {}
 
-    // 2. Verificación estricta de edad mínima obligatoria
+    // 2. Verificación de edad mínima obligatoria.
+    // Si la cuenta no trae la confirmación (OAuth, cuentas antiguas), el perfil se crea con términos
+    // pendientes: requireTermsAccepted bloquea toda escritura y el frontend muestra el modal de
+    // aceptación (edad + términos) vía /me/aceptar-terminos.
     const edadConfirmada = meta.edad_confirmada === true
     if (!edadConfirmada) {
       logger.warn(
         { userId: user.id },
-        '[asegurarUsuarioDB] Intento de registro rechazado: confirmación de edad obligatoria ausente o falsa'
-      )
-      throw new AuthInfraError(
-        'Es obligatorio confirmar la edad mínima requerida para crear una cuenta en Nakama'
+        '[asegurarUsuarioDB] Registro sin confirmación de edad: perfil creado con términos pendientes'
       )
     }
 
     // 3. Evidencia legal inmutable: la hora de aceptación SIEMPRE proviene del servidor (no manipulable por cliente)
-    const terminosAceptadosEn = new Date()
-    const terminosVersion = CURRENT_TERMS_VERSION
+    const terminosAceptadosEn = edadConfirmada ? new Date() : null
+    const terminosVersion = edadConfirmada ? CURRENT_TERMS_VERSION : null
 
     // Generar un username limpio y único
     const metaUsername = typeof meta.username === 'string' ? meta.username : undefined
