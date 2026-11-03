@@ -187,9 +187,6 @@ export const Sidebar: React.FC = () => {
 
         <div className={styles.menuDivider} />
 
-        <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} aria-label="Perfil">
-          <User className={styles.menuIcon} size={16} />
-        </Link>
         <Link to="/configuracion" className={`${styles.menuLink} ${isActive('/configuracion') ? styles.menuLinkActive : ''}`} aria-label="Configuración">
           <Settings className={styles.menuIcon} size={16} />
         </Link>
@@ -219,24 +216,31 @@ export const Sidebar: React.FC = () => {
         )}
       </nav>
 
-      {tieneOverflow && (
-        <div ref={pieRef} className={styles.sidebarFooter}>
-          <div className={styles.menuDivider} />
-          <button
-            type="button"
-            className={styles.expandMenuBtn}
-            onClick={handleToggleScroll}
-            aria-label={alFinal ? 'Subir al inicio del menú' : 'Ver más opciones abajo'}
-            title={alFinal ? 'Subir al inicio' : 'Ver más opciones'}
-          >
-            {alFinal ? (
-              <ChevronUp className={styles.menuIcon} size={16} />
-            ) : (
-              <ChevronDown className={styles.menuIcon} size={16} />
-            )}
-          </button>
-        </div>
-      )}
+      {/* Perfil va fijo en el pie para que siempre se vea sin tener que desplazar el menú */}
+      <div className={styles.sidebarFooter}>
+        {tieneOverflow && (
+          <div ref={pieRef} className={styles.sidebarFooterScroll}>
+            <div className={styles.menuDivider} />
+            <button
+              type="button"
+              className={styles.expandMenuBtn}
+              onClick={handleToggleScroll}
+              aria-label={alFinal ? 'Subir al inicio del menú' : 'Ver más opciones abajo'}
+              title={alFinal ? 'Subir al inicio' : 'Ver más opciones'}
+            >
+              {alFinal ? (
+                <ChevronUp className={styles.menuIcon} size={16} />
+              ) : (
+                <ChevronDown className={styles.menuIcon} size={16} />
+              )}
+            </button>
+            </div>
+        )}
+        <div className={styles.menuDivider} />
+        <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} aria-label="Perfil">
+          <User className={styles.menuIcon} size={16} />
+        </Link>
+      </div>
     </aside>
   )
 }
