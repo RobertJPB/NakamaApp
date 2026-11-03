@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { ShieldCheck, LogOut } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 import { configuracionApi } from '../../features/configuracion/api'
 import toast from 'react-hot-toast'
@@ -42,13 +41,24 @@ export const ReaceptarTerminosModal: React.FC = () => {
     }
   }
 
+  const deshabilitado = !aceptaTerminos || !edadConfirmada || guardando
+  const estiloCasilla: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: '10px',
+    fontSize: '0.85rem',
+    cursor: 'pointer',
+    lineHeight: 1.45,
+    color: '#d4d4d8',
+  }
+  const estiloEnlace: React.CSSProperties = { color: 'var(--color-acento, #e63946)', textDecoration: 'underline' }
+
   return (
     <div
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        backdropFilter: 'blur(6px)',
+        backgroundColor: 'rgba(0, 0, 0, 0.85)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -59,131 +69,95 @@ export const ReaceptarTerminosModal: React.FC = () => {
     >
       <div
         style={{
-          backgroundColor: 'var(--color-superficie, #1a1a24)',
-          border: '1px solid var(--color-borde, rgba(255, 255, 255, 0.1))',
-          borderRadius: '16px',
-          maxWidth: '480px',
+          position: 'relative',
+          backgroundColor: '#0a0a0d',
+          border: '1px solid #26262c',
+          borderRadius: '4px',
+          maxWidth: '460px',
           width: '100%',
-          padding: '24px',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
-          color: 'var(--color-texto, #ffffff)',
+          padding: '28px',
+          color: '#f4f4f5',
           display: 'flex',
           flexDirection: 'column',
-          gap: '16px',
+          gap: '18px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '10px',
-              backgroundColor: 'rgba(230, 57, 70, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--color-acento, #e63946)',
-            }}
-          >
-            <ShieldCheck size={24} />
-          </div>
-          <div>
-            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600 }}>
-              Actualización de Términos Legales
-            </h3>
-            <span style={{ fontSize: '0.8rem', color: 'var(--color-texto-secundario, #a0a0b0)' }}>
-              Versión vigente: 2026-v1
-            </span>
-          </div>
+        <img
+          src="/nakama-cat.png"
+          alt="Nakama"
+          style={{ position: 'absolute', top: '20px', right: '20px', width: '30px', height: '30px', objectFit: 'contain' }}
+        />
+
+        <div style={{ paddingRight: '44px' }}>
+          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>
+            Actualización de términos
+          </h3>
+          <span style={{ fontSize: '0.75rem', color: '#71717a' }}>
+            Versión 2026-v1
+          </span>
         </div>
 
-        <p
-          style={{
-            margin: 0,
-            fontSize: '0.9rem',
-            lineHeight: 1.5,
-            color: 'var(--color-texto-secundario, #c0c0d0)',
-          }}
-        >
-          Para continuar usando Nakama conforme a la normativa de protección de datos y privacidad,
-          necesitamos que confirmes tu edad y aceptes la última versión de nuestros términos de servicio.
+        <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.55, color: '#a1a1aa' }}>
+          Para seguir usando Nakama necesitamos que confirmes tu edad y aceptes la versión actual
+          de los términos de servicio.
         </p>
 
         <div
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: '10px',
-            backgroundColor: 'rgba(255, 255, 255, 0.03)',
-            padding: '14px',
-            borderRadius: '10px',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
+            gap: '12px',
+            borderTop: '1px solid #1f1f24',
+            borderBottom: '1px solid #1f1f24',
+            padding: '16px 0',
           }}
         >
-          <label
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '10px',
-              fontSize: '0.85rem',
-              cursor: 'pointer',
-              lineHeight: 1.4,
-            }}
-          >
+          <label style={estiloCasilla}>
             <input
               type="checkbox"
               checked={aceptaTerminos}
               onChange={(e) => setAceptaTerminos(e.target.checked)}
-              style={{ marginTop: '3px' }}
+              style={{ marginTop: '3px', accentColor: 'var(--color-acento, #e63946)' }}
             />
             <span>
               He leído y acepto los{' '}
-              <a href="/terminos" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-acento, #e63946)' }}>
+              <a href="/terminos" target="_blank" rel="noopener noreferrer" style={estiloEnlace}>
                 Términos y Condiciones
               </a>{' '}
               y la{' '}
-              <a href="/privacidad" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-acento, #e63946)' }}>
+              <a href="/privacidad" target="_blank" rel="noopener noreferrer" style={estiloEnlace}>
                 Política de Privacidad
               </a>
               .
             </span>
           </label>
 
-          <label
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '10px',
-              fontSize: '0.85rem',
-              cursor: 'pointer',
-              lineHeight: 1.4,
-            }}
-          >
+          <label style={estiloCasilla}>
             <input
               type="checkbox"
               checked={edadConfirmada}
               onChange={(e) => setEdadConfirmada(e.target.checked)}
-              style={{ marginTop: '3px' }}
+              style={{ marginTop: '3px', accentColor: 'var(--color-acento, #e63946)' }}
             />
             <span>Confirmo que tengo 13 años o más.</span>
           </label>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
+        <div style={{ display: 'flex', gap: '8px' }}>
           <button
             type="button"
             onClick={handleAceptar}
-            disabled={!aceptaTerminos || !edadConfirmada || guardando}
+            disabled={deshabilitado}
             style={{
               flex: 1,
               padding: '10px 16px',
-              borderRadius: '8px',
+              borderRadius: '3px',
               backgroundColor: 'var(--color-acento, #e63946)',
-              color: '#ffffff',
+              color: '#0a0a0d',
               border: 'none',
-              fontWeight: 600,
-              cursor: (!aceptaTerminos || !edadConfirmada || guardando) ? 'not-allowed' : 'pointer',
-              opacity: (!aceptaTerminos || !edadConfirmada || guardando) ? 0.6 : 1,
+              fontWeight: 700,
+              cursor: deshabilitado ? 'not-allowed' : 'pointer',
+              opacity: deshabilitado ? 0.45 : 1,
               transition: 'opacity 0.2s',
             }}
           >
@@ -194,20 +168,16 @@ export const ReaceptarTerminosModal: React.FC = () => {
             type="button"
             onClick={() => signOut()}
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '10px 14px',
-              borderRadius: '8px',
+              padding: '10px 16px',
+              borderRadius: '3px',
               backgroundColor: 'transparent',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              color: 'var(--color-texto-secundario, #a0a0b0)',
+              border: '1px solid #2e2e35',
+              color: '#a1a1aa',
               cursor: 'pointer',
               fontSize: '0.85rem',
             }}
             title="Cerrar sesión"
           >
-            <LogOut size={16} />
             Salir
           </button>
         </div>
