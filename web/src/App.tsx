@@ -99,7 +99,12 @@ const App: React.FC = () => {
       })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => syncUsuario(session?.user ?? null)
+      (_event, session) => {
+        // supabase-js espera a este callback con el lock de auth tomado: llamar a getSession()
+        // (lo hace el interceptor de axios en getMe) dentro de él deja el login colgado.
+        // Se difiere para que el lock se libere antes.
+        setTimeout(() => { syncUsuario(session?.user ?? null) }, 0)
+      }
     )
     return () => subscription.unsubscribe()
   }, [setUsuario])
