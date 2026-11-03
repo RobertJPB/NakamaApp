@@ -216,8 +216,12 @@ export const Sidebar: React.FC = () => {
         )}
       </nav>
 
-      {/* Perfil va fijo en el pie para que siempre se vea sin tener que desplazar el menú */}
+      {/* Perfil va fijo en el pie (encima de la flecha) para que siempre se vea sin tener que desplazar el menú */}
       <div className={styles.sidebarFooter}>
+        <div className={styles.menuDivider} />
+        <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} aria-label="Perfil">
+          <User className={styles.menuIcon} size={16} />
+        </Link>
         {tieneOverflow && (
           <div ref={pieRef} className={styles.sidebarFooterScroll}>
             <div className={styles.menuDivider} />
@@ -234,12 +238,8 @@ export const Sidebar: React.FC = () => {
                 <ChevronDown className={styles.menuIcon} size={16} />
               )}
             </button>
-            </div>
+          </div>
         )}
-        <div className={styles.menuDivider} />
-        <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} aria-label="Perfil">
-          <User className={styles.menuIcon} size={16} />
-        </Link>
       </div>
     </aside>
   )
