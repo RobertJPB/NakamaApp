@@ -61,23 +61,48 @@ export const Sidebar: React.FC = () => {
     const el = navRef.current
     if (!el) return
     el.style.maxHeight = ''
+    const hijos = Array.from(el.children) as HTMLElement[]
+    hijos.forEach(h => { h.style.order = '' })
     // El espacio del pie cuenta como libre: si sin él cabe todo, el pie sobra
     const altoPie = pieRef.current?.offsetHeight ?? 0
     const hayOverflow = el.scrollHeight > el.clientHeight + altoPie + 4
     setTieneOverflow(hayOverflow)
     if (hayOverflow) {
       const disponible = el.clientHeight
-      const inicio = el.getBoundingClientRect().top - el.scrollTop
-      let alto = 0
-      for (const hijo of Array.from(el.children) as HTMLElement[]) {
-        // Basta con que quepa el icono: el relleno inferior del enlace puede quedar recortado
-        const icono = hijo.querySelector('svg') ?? hijo
-        const fondoIcono = icono.getBoundingClientRect().bottom - inicio
-        if (fondoIcono + 4 > disponible) break
-        const fondo = hijo.getBoundingClientRect().bottom - inicio
-        if (hijo.offsetHeight > 4) alto = Math.min(fondo, disponible) // no terminar en un divisor
+      const hueco = parseFloat(getComputedStyle(el).rowGap) || 0
+      const perfil = el.querySelector<HTMLElement>('[data-perfil]')
+      const divisor = el.querySelector<HTMLElement>('[data-perfil-divisor]')
+      if (perfil && divisor) {
+        // Perfil se adelanta al último hueco visible (con su divisor) para verse sin desplazar;
+        // sigue dentro de la lista y se mueve con el resto al hacer scroll
+        const icono = perfil.querySelector('svg')
+        const fondoIconoPerfil = icono
+          ? icono.getBoundingClientRect().bottom - perfil.getBoundingClientRect().top
+          : perfil.offsetHeight
+        const resto = hijos.filter(h => h !== perfil && h !== divisor)
+        const altoTotal = (h: HTMLElement) => {
+          const cs = getComputedStyle(h)
+          return h.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)
+        }
+        let usados = 0
+        let alto = 0
+        for (let i = 0; i < resto.length; i++) {
+          const fin = alto + altoTotal(resto[i])
+          const conPerfil = fin + hueco + altoTotal(divisor) + hueco + fondoIconoPerfil
+          if (conPerfil + 4 > disponible) break
+          alto = fin + hueco
+          usados = i + 1
+        }
+        while (usados > 0 && resto[usados - 1].offsetHeight <= 4) usados-- // no terminar en un divisor
+        let orden = 0
+        resto.slice(0, usados).forEach(h => { h.style.order = String(orden++) })
+        divisor.style.order = String(orden++)
+        perfil.style.order = String(orden++)
+        resto.slice(usados).forEach(h => { h.style.order = String(orden++) })
+        const inicio = el.getBoundingClientRect().top - el.scrollTop
+        const fondo = perfil.getBoundingClientRect().bottom - inicio
+        el.style.maxHeight = `${Math.floor(Math.min(fondo, disponible))}px`
       }
-      if (alto > 0) el.style.maxHeight = `${Math.floor(alto)}px`
     }
     actualizarScroll()
   }, [actualizarScroll])
@@ -88,6 +113,9 @@ export const Sidebar: React.FC = () => {
     ajustarAltoVisible()
     const ro = new ResizeObserver(ajustarAltoVisible)
     if (el.parentElement) ro.observe(el.parentElement)
+    // El menú y sus enlaces cambian de alto cuando aparece el pie o terminan de cargar estilos: volver a medir
+    ro.observe(el)
+    Array.from(el.children).forEach(h => ro.observe(h))
     window.addEventListener('resize', ajustarAltoVisible)
     return () => {
       ro.disconnect()
@@ -185,8 +213,11 @@ export const Sidebar: React.FC = () => {
           <ShoppingBag className={styles.menuIcon} size={16} />
         </Link>
 
-        <div className={styles.menuDivider} />
+        <div className={styles.menuDivider} data-perfil-divisor />
 
+        <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} aria-label="Perfil" data-perfil>
+          <User className={styles.menuIcon} size={16} />
+        </Link>
         <Link to="/configuracion" className={`${styles.menuLink} ${isActive('/configuracion') ? styles.menuLinkActive : ''}`} aria-label="Configuración">
           <Settings className={styles.menuIcon} size={16} />
         </Link>
@@ -216,31 +247,24 @@ export const Sidebar: React.FC = () => {
         )}
       </nav>
 
-      {/* Perfil va fijo en el pie (encima de la flecha) para que siempre se vea sin tener que desplazar el menú */}
-      <div className={styles.sidebarFooter}>
-        <div className={styles.menuDivider} />
-        <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} aria-label="Perfil">
-          <User className={styles.menuIcon} size={16} />
-        </Link>
-        {tieneOverflow && (
-          <div ref={pieRef} className={styles.sidebarFooterScroll}>
-            <div className={styles.menuDivider} />
-            <button
-              type="button"
-              className={styles.expandMenuBtn}
-              onClick={handleToggleScroll}
-              aria-label={alFinal ? 'Subir al inicio del menú' : 'Ver más opciones abajo'}
-              title={alFinal ? 'Subir al inicio' : 'Ver más opciones'}
-            >
-              {alFinal ? (
-                <ChevronUp className={styles.menuIcon} size={16} />
-              ) : (
-                <ChevronDown className={styles.menuIcon} size={16} />
-              )}
-            </button>
-          </div>
-        )}
-      </div>
+      {tieneOverflow && (
+        <div ref={pieRef} className={styles.sidebarFooter}>
+          <div className={styles.menuDivider} />
+          <button
+            type="button"
+            className={styles.expandMenuBtn}
+            onClick={handleToggleScroll}
+            aria-label={alFinal ? 'Subir al inicio del menú' : 'Ver más opciones abajo'}
+            title={alFinal ? 'Subir al inicio' : 'Ver más opciones'}
+          >
+            {alFinal ? (
+              <ChevronUp className={styles.menuIcon} size={16} />
+            ) : (
+              <ChevronDown className={styles.menuIcon} size={16} />
+            )}
+          </button>
+        </div>
+      )}
     </aside>
   )
 }
