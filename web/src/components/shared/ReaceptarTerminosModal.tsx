@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { ShieldCheck, LogOut } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 import { configuracionApi } from '../../features/configuracion/api'
@@ -139,13 +138,13 @@ export const ReaceptarTerminosModal: React.FC = () => {
             />
             <span>
               He leído y acepto los{' '}
-              <Link to="/terminos" target="_blank" style={{ color: 'var(--color-acento, #e63946)' }}>
+              <a href="/terminos" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-acento, #e63946)' }}>
                 Términos y Condiciones
-              </Link>{' '}
+              </a>{' '}
               y la{' '}
-              <Link to="/privacidad" target="_blank" style={{ color: 'var(--color-acento, #e63946)' }}>
+              <a href="/privacidad" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-acento, #e63946)' }}>
                 Política de Privacidad
-              </Link>
+              </a>
               .
             </span>
           </label>
