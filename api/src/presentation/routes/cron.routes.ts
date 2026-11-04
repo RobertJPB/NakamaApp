@@ -4,6 +4,7 @@ import { env } from '../../config/env'
 import { RecordatoriosJob } from '../../infrastructure/jobs/RecordatoriosJob'
 import { NewsScraperService } from '../../infrastructure/services/NewsScraperService'
 import { LimpiarUsuariosHuerfanosJob } from '../../infrastructure/jobs/LimpiarUsuariosHuerfanosJob'
+import { ConfigurarStorageJob } from '../../infrastructure/jobs/ConfigurarStorageJob'
 import { withDistributedLock } from '../../infrastructure/cache/redisClient'
 import { logger } from '../../config/logger'
 import { validate } from '../middlewares/validate.middleware'
@@ -75,6 +76,17 @@ router.post('/limpiar-huerfanos', validate(emptySchema), async (_req: Request, r
   } catch (err) {
     logger.error({ err }, '[CronRoute] Error ejecutando limpieza de usuarios huérfanos')
     res.status(500).json({ error: 'Error ejecutando limpieza' })
+  }
+})
+
+/** Crea buckets y permisos de Storage y migra los avatares antiguos en base64 (idempotente) */
+router.post('/storage', validate(emptySchema), async (_req: Request, res: Response) => {
+  try {
+    const resultado = await ConfigurarStorageJob.execute()
+    res.json({ ok: true, job: 'storage', ...resultado })
+  } catch (err) {
+    logger.error({ err }, '[CronRoute] Error configurando Storage')
+    res.status(500).json({ error: 'Error configurando Storage' })
   }
 })
 
