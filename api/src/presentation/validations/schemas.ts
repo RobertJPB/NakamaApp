@@ -301,6 +301,6 @@ export const adminKillSwitchSchema = z.object({
 // Nota: terminosVersion NO se acepta del cliente; el servidor siempre usa CURRENT_TERMS_VERSION.
 export const aceptarTerminosSchema = z.object({
   edadConfirmada: z.literal(true, {
-    errorMap: () => ({ message: 'Debes confirmar que cumples con la edad mínima' }),
+    error: 'Debes confirmar que cumples con la edad mínima',
   }),
 })

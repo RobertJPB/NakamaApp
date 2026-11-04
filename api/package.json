@@ -63,7 +63,7 @@
     "rss-parser": "^3.13.0",
     "socket.io": "^4.8.3",
     "stripe": "^22.6.2",
-    "zod": "^3.22.0"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/cors": "^2.8.0",
