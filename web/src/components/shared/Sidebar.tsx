@@ -249,7 +249,6 @@ export const Sidebar: React.FC = () => {
 
       {tieneOverflow && (
         <div ref={pieRef} className={styles.sidebarFooter}>
-          <div className={styles.menuDivider} />
           <button
             type="button"
             className={styles.expandMenuBtn}
