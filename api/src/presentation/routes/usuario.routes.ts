@@ -3,6 +3,7 @@ import { UsuarioController } from '../controllers/UsuarioController'
 import { UsuarioSocialController } from '../controllers/UsuarioSocialController'
 import { EstadisticasController } from '../controllers/EstadisticasController'
 import { ExportarDatosController } from '../controllers/ExportarDatosController'
+import { obtenerAvatar } from '../controllers/AvatarController'
 import { authMiddleware, authOpcional } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
 import { limiterWrite, limiterExport } from '../middlewares/rateLimit'
@@ -67,6 +68,7 @@ router.delete('/me', authMiddleware, limiterWrite, validate(emptySchema), ctrl.e
 router.get('/:username', authOpcional, ctrl.perfil)
 router.get('/:username/estadisticas', authOpcional, statsCtrl.getEstadisticasUsuario)
 router.get('/:username/actividad', authOpcional, ctrl.actividad)
+router.get('/:username/avatar', obtenerAvatar)
 router.post(
   '/:id/seguir',
   authMiddleware,
