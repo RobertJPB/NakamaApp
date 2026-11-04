@@ -74,8 +74,15 @@ const Categoria = ({ titulo, animes, layout = 'grid', onVerMas }: { titulo: stri
   // En móvil, truncamos a un múltiplo de 3 para simular el grid horizontal sin dejar huecos vacíos
   const mobileColumns = [];
   if (isMobile) {
-    const validLength = Math.floor(animes.length / 3) * 3;
-    const validAnimes = animes.slice(0, validLength);
+    // El bucle de Embla necesita más columnas de las que caben en pantalla: con pocos animes
+    // (p. ej. "Recomendado para ti" trae 9) se repiten hasta tener al menos 6 columnas
+    const MIN_ANIMES_BUCLE = 18;
+    let base = animes;
+    if (animes.length >= 3 && animes.length < MIN_ANIMES_BUCLE) {
+      base = Array.from({ length: Math.ceil(MIN_ANIMES_BUCLE / animes.length) }, () => animes).flat();
+    }
+    const validLength = Math.floor(base.length / 3) * 3;
+    const validAnimes = base.slice(0, validLength);
     
     for (let i = 0; i < validAnimes.length; i += 3) {
       mobileColumns.push(validAnimes.slice(i, i + 3));
