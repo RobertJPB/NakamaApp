@@ -20,6 +20,7 @@ import {
   ObtenerUsuariosSugeridos,
   ObtenerActividadUsuario,
   RegistrarDispositivoUsuario,
+  ObtenerAvatarUsuario,
 } from '../../../application/usecases/usuario/UsuarioQueryUseCases'
 
 import { appLogger } from '../../logging/PinoLoggerAdapter'
@@ -50,6 +51,7 @@ export const obtenerEstadisticasUsuario = new ObtenerEstadisticasUsuario(
 
 export const obtenerUsuarioActual = new ObtenerUsuarioActual(usuarioRepo)
 export const obtenerPerfilUsuario = new ObtenerPerfilUsuario(usuarioRepo)
+export const obtenerAvatarUsuario = new ObtenerAvatarUsuario(usuarioRepo)
 export const listarSeguidores = new ListarSeguidores(usuarioRepo)
 export const listarSiguiendo = new ListarSiguiendo(usuarioRepo)
 export const buscarUsuarios = new BuscarUsuarios(usuarioRepo)
@@ -71,6 +73,7 @@ export const usuariosModule = {
   obtenerEstadisticasUsuario,
   obtenerUsuarioActual,
   obtenerPerfilUsuario,
+  obtenerAvatarUsuario,
   listarSeguidores,
   listarSiguiendo,
   buscarUsuarios,

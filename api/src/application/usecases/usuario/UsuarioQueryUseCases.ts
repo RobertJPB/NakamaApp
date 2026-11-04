@@ -16,6 +16,15 @@ export class ObtenerUsuarioActual {
   }
 }
 
+export class ObtenerAvatarUsuario {
+  constructor(private readonly usuarioRepo: IUsuarioCrudRepository) {}
+
+  async execute(username: string): Promise<string | null> {
+    const usuario = await this.usuarioRepo.findByUsername(username)
+    return usuario?.avatarUrl ?? null
+  }
+}
+
 export class ObtenerPerfilUsuario {
   constructor(private readonly usuarioRepo: IUsuarioPerfilRepository & IUsuarioSocialRepository) {}
 

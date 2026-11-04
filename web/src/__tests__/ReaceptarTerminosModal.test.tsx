@@ -79,7 +79,7 @@ describe('ReaceptarTerminosModal', () => {
     mockUsuario = { id: 'u1', username: 'test', necesitaReaceptarTerminos: true }
     renderModal()
     expect(screen.getByTestId('reaceptar-terminos-modal')).toBeInTheDocument()
-    expect(screen.getByText(/Actualización de Términos Legales/i)).toBeInTheDocument()
+    expect(screen.getByText(/Actualización de términos/i)).toBeInTheDocument()
   })
 
   it('el botón "Aceptar y continuar" está deshabilitado inicialmente', () => {
