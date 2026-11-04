@@ -30,7 +30,7 @@ export const validateParams = (schema: ZodSchema) => {
         detalles: result.error.flatten().fieldErrors,
       })
     }
-    req.params = result.data
+    req.params = result.data as Request['params']
     next()
   }
 }
