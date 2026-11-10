@@ -95,6 +95,10 @@ export const bibliotecaSchema = z.object({
   calificacion: z.number().optional(),
   episodiosVistos: z.number().optional(),
   notas: z.string().optional(),
+  esPrivada: z.boolean().optional(),
+  notasPrivadas: z.string().max(2000).optional(),
+  // Dueño de la lista compartida a la que añade un colaborador
+  propietarioId: z.string().uuid().optional(),
 })
 
 export const actualizarBibliotecaSchema = z.object({
@@ -223,6 +227,8 @@ export const paramsFeedComentarioSchema = z.object({
 })
 export const crearColumnaSchema = z.object({
   nombre: z.string().min(1).max(100),
+  descripcion: z.string().max(500).optional(),
+  imagenUrl: z.string().url().optional(),
   filtro: z
     .record(
       z.string(),

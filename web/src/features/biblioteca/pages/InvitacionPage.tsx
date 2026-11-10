@@ -15,13 +15,13 @@ export const InvitacionPage: React.FC = () => {
       await bibliotecaApi.aceptarInvitacion(id)
     },
     onSuccess: () => {
-      setMensaje('¡Invitación aceptada con éxito! Redirigiendo a tu biblioteca...')
-      setTimeout(() => navigate('/biblioteca'), 2000)
+      setMensaje('¡Invitación aceptada con éxito! Redirigiendo a tus listas...')
+      setTimeout(() => navigate('/mi-lista'), 2000)
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { mensaje?: string } } }
+      const err = error as { response?: { data?: { error?: string; mensaje?: string } } }
       setError(true)
-      setMensaje(err.response?.data?.mensaje || 'Error al aceptar la invitación.')
+      setMensaje(err.response?.data?.error || err.response?.data?.mensaje || 'Error al aceptar la invitación.')
     }
   })
 
@@ -39,7 +39,7 @@ export const InvitacionPage: React.FC = () => {
         <p style={{ color: 'var(--color-texto)', fontSize: '1.2rem' }}>{mensaje}</p>
         {error && (
           <button 
-            onClick={() => navigate('/biblioteca')}
+            onClick={() => navigate('/mi-lista')}
             style={{ 
               marginTop: '16px', padding: '8px 16px', background: 'var(--color-acento)', 
               border: 'none', borderRadius: '8px', color: '#1f2124', fontWeight: 'bold', cursor: 'pointer' 

@@ -14,6 +14,7 @@ import { EditarListaModal } from '../components/EditarListaModal'
 import { ConfirmEliminarAnimeModal } from '../components/ConfirmEliminarAnimeModal'
 import { SearchModal } from '../components/SearchModal'
 import { ListaGrid } from '../components/ListaGrid'
+import { MoodPlaylists } from '../components/MoodPlaylists'
 import { FolderGrid } from '../components/FolderGrid'
 import { Heart, Clock, Eye, CheckSquare, Tv, Film, Trash2, Settings } from 'lucide-react'
 
@@ -154,16 +155,22 @@ export const BibliotecaPage: React.FC = () => {
   const invitarMutation = useMutation({
     mutationFn: async () => {
       if (!listaSeleccionada) throw new Error('No list selected')
-      const { data } = await bibliotecaApi.invitar(listaSeleccionada.id)
-      return data
+      // La API comprueba que la lista es tuya; el enlace se arma con el dominio actual para no
+      // depender de FRONTEND_URL en el servidor
+      await bibliotecaApi.invitar(listaSeleccionada.id)
+      return `${window.location.origin}/lista/invite/${listaSeleccionada.id}`
     },
-    onSuccess: (data) => {
-      navigator.clipboard.writeText(data.url)
-      alert('¡Enlace de invitación copiado al portapapeles!')
+    onSuccess: async (url) => {
+      try {
+        await navigator.clipboard.writeText(url)
+        alert('¡Enlace de invitación copiado al portapapeles!')
+      } catch {
+        window.prompt('Copia este enlace de invitación:', url)
+      }
     },
     onError: (error: unknown) => {
-      const e = error as { response?: { data?: { mensaje?: string } } }
-      alert(e.response?.data?.mensaje || 'Error al generar invitación')
+      const e = error as { response?: { data?: { error?: string; mensaje?: string } } }
+      alert(e.response?.data?.error || e.response?.data?.mensaje || 'Error al generar invitación')
     }
   })
 
@@ -220,6 +227,13 @@ export const BibliotecaPage: React.FC = () => {
             lista={lista}
             setListaSeleccionada={setListaSeleccionada}
           />
+
+          {tipoBiblioteca === 'anime' && (
+            <MoodPlaylists
+              usuarioId={usuario?.id}
+              nombresListas={columnas.map((c: { nombre: string }) => c.nombre)}
+            />
+          )}
         </div>
         {showCrearModal && (
           <CrearListaModal 

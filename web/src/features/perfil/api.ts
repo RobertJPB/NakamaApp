@@ -28,7 +28,8 @@ export const perfilApi = {
   },
   getLogrosUsuario: async (usuarioId: string) => {
     const res = await api.get(`/api/logros/usuario/${usuarioId}`)
-    return res.data.logros ?? []
+    // La API devuelve la lista directamente; se acepta también el formato envuelto { logros }
+    return Array.isArray(res.data) ? res.data : (res.data?.logros ?? [])
   },
   getSiguiendo: async (usuarioId: string) => {
     const res = await api.get(`/api/usuarios/${usuarioId}/siguiendo`)
