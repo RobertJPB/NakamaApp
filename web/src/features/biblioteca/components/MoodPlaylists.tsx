@@ -115,7 +115,8 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
                 title={mood.descripcion}
               >
                 <div className={styles.portadas}>
-                  {mood.animes[1] && <img src={mood.animes[1].imagenUrl} alt="" className={styles.portadaAtras} loading="lazy" />}
+                  {mood.animes[2] && <img src={mood.animes[2].imagenUrl} alt="" className={styles.portadaAtras} loading="lazy" />}
+                  {mood.animes[1] && <img src={mood.animes[1].imagenUrl} alt="" className={styles.portadaMedia} loading="lazy" />}
                   {mood.animes[0] && <img src={mood.animes[0].imagenUrl} alt="" className={styles.portadaFrente} loading="lazy" />}
                 </div>
                 <div className={styles.pie}>

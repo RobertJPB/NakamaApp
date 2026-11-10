@@ -52,8 +52,8 @@
 }
 
 .tabActivo {
-  color: #ffc107;
-  border-bottom-color: #ffc107;
+  color: #ffa41b;
+  border-bottom-color: #ffa41b;
 }
 
 .closeBtn {
@@ -94,7 +94,7 @@
 }
 .searchInput:focus {
   outline: none;
-  border-color: #ffc107;
+  border-color: #ffa41b;
 }
 
 .searchResults {
@@ -178,12 +178,12 @@
   color: #fff;
 }
 .spoilerActivo {
-  background: rgba(255, 193, 7, 0.1);
-  border-color: #ffc107;
-  color: #ffc107 !important;
+  background: rgba(255, 164, 27, 0.1);
+  border-color: #ffa41b;
+  color: #ffa41b !important;
 }
 .spoilerActivo:hover {
-  background: rgba(255, 193, 7, 0.2);
+  background: rgba(255, 164, 27, 0.2);
 }
 
 .formCol {
@@ -218,7 +218,7 @@
 .changeAnimeBtn {
   background: none;
   border: none;
-  color: #ffc107;
+  color: #ffa41b;
   font-size: 13px;
   cursor: pointer;
   margin-left: auto;
@@ -263,7 +263,7 @@
 }
 .textarea:focus {
   outline: none;
-  border-color: #ffc107;
+  border-color: #ffa41b;
 }
 
 .inputGroup {
@@ -287,7 +287,7 @@
 }
 .temaInput:focus {
   outline: none;
-  border-color: #ffc107;
+  border-color: #ffa41b;
 }
 
 .optionsRow {
@@ -324,7 +324,7 @@
   color: #fff;
 }
 .tagsInput::placeholder { color: #747d8c; }
-.tagsInput:focus { outline: none; border-color: #ffc107; }
+.tagsInput:focus { outline: none; border-color: #ffa41b; }
 
 .ratingBlock {
   display: flex;
@@ -381,7 +381,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  color: #ffc107;
+  color: #ffa41b;
   overflow: hidden;
   transition: width 0.1s ease-in-out;
 }
@@ -423,12 +423,12 @@
 .privacyToggle input[type='checkbox'] {
   width: 15px;
   height: 15px;
-  accent-color: #ffc107;
+  accent-color: #ffa41b;
   cursor: pointer;
 }
 
 .saveBtn {
-  background: #ffc107;
+  background: #ffa41b;
   color: #000;
   border: none;
   border-radius: 6px;

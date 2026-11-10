@@ -43,7 +43,7 @@
   font-size: 26px;
   font-weight: 800;
   letter-spacing: 1px;
-  color: #ffb800;
+  color: #ffa41b;
 }
 
 .sidebarMenu {
@@ -72,12 +72,12 @@
 }
 
 .menuLinkActive {
-  background: linear-gradient(90deg, rgba(255, 193, 7, 0.12) 0%, rgba(255, 193, 7, 0) 100%);
+  background: linear-gradient(90deg, rgba(255, 164, 27, 0.12) 0%, rgba(255, 164, 27, 0) 100%);
   color: #ffffff;
 }
 
 .menuLinkActive .menuIcon {
-  color: #ffc107 !important;
+  color: #ffa41b !important;
 }
 
 .menuIcon {
@@ -98,12 +98,12 @@
 }
 
 .starYellow {
-  color: #ffc107;
-  fill: #ffc107;
+  color: #ffa41b;
+  fill: #ffa41b;
 }
 
 .trophyIcon {
-  color: #ffc107;
+  color: #ffa41b;
   vertical-align: middle;
   margin-right: 6px;
 }
@@ -174,7 +174,7 @@
 }
 
 .progressBarFill {
-  background: linear-gradient(90deg, #ffc107, #ff8000);
+  background: linear-gradient(90deg, #ffa41b, #ff8000);
   height: 100%;
   border-radius: 2px;
 }
@@ -278,7 +278,7 @@
   display: flex;
   align-items: center;
   background-color: #0d0c15;
-  border: 1px solid rgba(255, 184, 0, 0.3);
+  border: 1px solid rgba(255, 164, 27, 0.3);
   padding: 8px 16px;
   border-radius: 12px;
   width: 100%;
@@ -288,7 +288,7 @@
 }
 
 .searchBar:focus-within {
-  border-color: #ffc107;
+  border-color: #ffa41b;
 }
 
 .searchIcon {
@@ -342,7 +342,7 @@
 
 .headerActionBtn:hover {
   background: rgba(255, 255, 255, 0.08);
-  color: #ffc107;
+  color: #ffa41b;
   transform: translateY(-2px);
 }
 
@@ -362,11 +362,11 @@
 }
 
 .btnLogin:hover {
-  color: #ffc107;
+  color: #ffa41b;
 }
 
 .btnRegister {
-  background-color: #ffc107;
+  background-color: #ffa41b;
   color: #0b0d12;
   font-size: 13px;
   font-weight: 700;
@@ -393,7 +393,7 @@
 }
 
 .profileLinkBtn:hover {
-  color: #ffc107;
+  color: #ffa41b;
 }
 
 .badgeCount {
@@ -426,7 +426,7 @@
 .profileAvatar {
   width: 38px;
   height: 38px;
-  background: linear-gradient(135deg, #ffc107, #ff8000);
+  background: linear-gradient(135deg, #ffa41b, #ff8000);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -609,7 +609,7 @@
 }
 
 .cardBadge {
-  background-color: #ffc107;
+  background-color: #ffa41b;
   color: #0b0d12;
   align-self: flex-start;
   padding: 4px 10px;
@@ -820,7 +820,7 @@
 }
 
 .tabActivo {
-  background-color: #ffb800;
+  background-color: #ffa41b;
   color: #0b0d12;
   font-weight: 700;
 }
@@ -905,7 +905,7 @@
 }
 
 .posterActionBtn {
-  background-color: #ffc107;
+  background-color: #ffa41b;
   border: none;
   color: #0b0d12;
   font-size: 11px;
@@ -957,7 +957,7 @@
 }
 
 .starIcon {
-  color: #ffc107;
+  color: #ffa41b;
   font-size: 12px;
 }
 
@@ -1050,8 +1050,8 @@
 }
 
 .pageBtnActive {
-  background: #ffc107 !important;
-  border-color: #ffc107 !important;
+  background: #ffa41b !important;
+  border-color: #ffa41b !important;
   color: #0d0d0d !important;
 }
 
@@ -1139,7 +1139,7 @@
 
 .rankingViewMore {
   font-size: 12px;
-  color: #ffc107;
+  color: #ffa41b;
   text-decoration: none;
   align-self: center;
   font-weight: 600;
@@ -1151,7 +1151,7 @@
 }
 
 .rank1 {
-  color: #ffc107;
+  color: #ffa41b;
   font-size: 22px;
 }
 
@@ -1246,7 +1246,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #ffc107, #ff8000);
+  background: linear-gradient(135deg, #ffa41b, #ff8000);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1270,7 +1270,7 @@
 
 .resenaAnime {
   font-size: 11px;
-  color: #ffc107;
+  color: #ffa41b;
 }
 
 .resenaStars {

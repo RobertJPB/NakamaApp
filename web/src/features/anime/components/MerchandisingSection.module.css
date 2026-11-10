@@ -189,7 +189,7 @@
 
 .productCard:hover {
   transform: translateY(-4px);
-  border-color: rgba(255, 193, 7, 0.4);
+  border-color: rgba(255, 164, 27, 0.4);
   box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 

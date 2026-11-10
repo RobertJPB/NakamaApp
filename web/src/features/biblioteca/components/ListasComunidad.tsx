@@ -43,15 +43,6 @@ interface Props {
 const textoGuardados = (n: number) => (n === 1 ? '1 guardado' : `${n} guardados`)
 const textoAnimes = (n: number) => (n === 1 ? '1 anime' : `${n} animes`)
 
-// Cada lista de la comunidad recibe siempre el mismo color, elegido a partir de su id
-const COLORES_LISTA = ['#4f3d63', '#2f6b5c', '#8a4b2a', '#36577d', '#8a3b5f', '#55703a', '#6b4a8a', '#7a5a1e']
-const colorLista = (id: string) => {
-  let h = 0
-  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  const color = COLORES_LISTA[h % COLORES_LISTA.length]
-  return `linear-gradient(160deg, ${color} 0%, ${color} 45%, #15161a 150%)`
-}
-
 export const ListasComunidad: React.FC<Props> = ({ usuarioId }) => {
   const queryClient = useQueryClient()
   const [abiertaId, setAbiertaId] = useState<string | null>(null)
@@ -114,21 +105,17 @@ export const ListasComunidad: React.FC<Props> = ({ usuarioId }) => {
         {isLoading
           ? Array.from({ length: 4 }, (_, i) => <div key={i} className={`${styles.tarjeta} ${styles.esqueleto}`} />)
           : listas.map((lista) => {
-              // Portada propia de la lista delante; si no tiene, las de sus animes
-              const portadas = [lista.imagenUrl, ...lista.portadas].filter((u): u is string => !!u)
+              // La portada que eligió el creador; si no puso ninguna, la del primer anime
+              const portada = lista.imagenUrl || lista.portadas[0]
               return (
                 <button
                   key={lista.id}
                   type="button"
-                  className={styles.tarjeta}
-                  style={{ background: colorLista(lista.id) }}
+                  className={`${styles.tarjeta} ${styles.tarjetaPortada}`}
                   onClick={() => setAbiertaId(lista.id)}
                   title={lista.descripcion ?? undefined}
                 >
-                  <div className={styles.portadas}>
-                    {portadas[1] && <img src={portadas[1]} alt="" className={styles.portadaAtras} loading="lazy" />}
-                    {portadas[0] && <img src={portadas[0]} alt="" className={styles.portadaFrente} loading="lazy" />}
-                  </div>
+                  {portada && <img src={portada} alt="" className={styles.fondoPortada} loading="lazy" />}
                   <div className={styles.pie}>
                     <span className={styles.nombreTarjeta}>{lista.nombre}</span>
                     <span className={styles.detalleTarjeta}>de @{lista.propietario.username}</span>

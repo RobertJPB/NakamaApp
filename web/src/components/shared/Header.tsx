@@ -340,7 +340,7 @@ export const Header: React.FC = () => {
                 )}
                 <div className={styles.dropdownDivider} style={{ margin: '8px 0', backgroundColor: 'rgba(255,255,255,0.05)', height: '1px' }} />
                 <Link to="/premium" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
-                  <Crown size={18} style={{ color: '#ffc107' }} /> Premium
+                  <Crown size={18} style={{ color: '#ffa41b' }} /> Premium
                 </Link>
                 <Link to="/configuracion" className={styles.mobileMenuLink} onClick={() => setMenuMovilAbierto(false)}>
                   <Settings size={18} /> Configuración

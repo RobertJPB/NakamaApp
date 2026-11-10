@@ -79,7 +79,7 @@
     from 0deg,
     transparent 0%,
     #ffd700 20%,
-    #ffb800 40%,
+    #ffa41b 40%,
     transparent 60%,
     transparent 100%
   );
@@ -117,7 +117,7 @@
 .p0 { left: 10%;  top: 80%; animation-delay: 0.05s; background: #ffd700; }
 .p1 { left: 25%;  top: 90%; animation-delay: 0.15s; background: #ff9900; width: 3px; height: 3px; }
 .p2 { left: 45%;  top: 85%; animation-delay: 0.08s; background: #ffe066; }
-.p3 { left: 60%;  top: 92%; animation-delay: 0.22s; background: #ffb800; width: 3px; height: 3px; }
+.p3 { left: 60%;  top: 92%; animation-delay: 0.22s; background: #ffa41b; width: 3px; height: 3px; }
 .p4 { left: 75%;  top: 80%; animation-delay: 0.12s; background: #ffd700; }
 .p5 { left: 88%;  top: 88%; animation-delay: 0.18s; background: #ff9900; width: 3px; height: 3px; }
 .p6 { left: 5%;   top: 70%; animation-delay: 0.25s; background: #ffe066; }

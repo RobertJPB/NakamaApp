@@ -279,7 +279,7 @@ export const ConfiguracionPage: React.FC = () => {
                     style={{
                       background: (color.startsWith('/') || color.startsWith('http')) ? `url('${color}') center / cover no-repeat` : color,
                       border: form.bannerUrl === color ? '3px solid var(--color-acento)' : '1px solid var(--color-borde)',
-                      boxShadow: form.bannerUrl === color ? '0 0 0 2px rgba(255, 184, 0, 0.3)' : 'none'
+                      boxShadow: form.bannerUrl === color ? '0 0 0 2px rgba(255, 164, 27, 0.3)' : 'none'
                     }}
                   />
                 ))}

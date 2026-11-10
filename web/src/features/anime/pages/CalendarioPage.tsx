@@ -16,7 +16,7 @@ const DIAS_SEMANA = [
   { id: 'sunday', label: 'Dom' }
 ]
 
-const PLACEHOLDER_IMG = "https://placehold.co/120x180/1a1a2e/ffc107.png?text=Nakama"
+const PLACEHOLDER_IMG = "https://placehold.co/120x180/1a1a2e/ffa41b.png?text=Nakama"
 
 const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
   const target = e.target as HTMLImageElement;

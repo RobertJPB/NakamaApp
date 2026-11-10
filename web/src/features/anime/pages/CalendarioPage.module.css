@@ -236,7 +236,7 @@
 }
 
 .bellBtn:hover { transform: scale(1.15); background: rgba(0,0,0,0.85); }
-.bellActive { color: #ffc107; }
+.bellActive { color: #ffa41b; }
 
 .estrenoInfoLink {
   text-decoration: none;
@@ -259,7 +259,7 @@
 
 .estrenoFecha {
   font-size: 0.72rem;
-  color: #ffc107;
+  color: #ffa41b;
   margin: 0;
   font-weight: 500;
 }
@@ -301,7 +301,7 @@
 }
 
 .diaActive {
-  background: rgba(255, 193, 7, 0.1) !important;
+  background: rgba(255, 164, 27, 0.1) !important;
   color: var(--color-primary) !important;
   box-shadow: none;
   transform: none;
@@ -372,7 +372,7 @@
   top: 4px;
   right: 4px;
   background: rgba(0,0,0,0.8);
-  color: #ffc107;
+  color: #ffa41b;
   font-size: 0.65rem;
   font-weight: 700;
   padding: 2px 4px;
@@ -544,7 +544,7 @@
 
   .estrenoFecha {
     font-size: 0.75rem;
-    color: #ffc107;
+    color: #ffa41b;
   }
 }
 

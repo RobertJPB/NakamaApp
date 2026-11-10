@@ -185,7 +185,7 @@
 
 .marcoSeleccionado {
   border-color: var(--color-acento);
-  background: rgba(255, 184, 0, 0.1);
+  background: rgba(255, 164, 27, 0.1);
 }
 
 .marcoImg {
