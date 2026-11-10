@@ -35,6 +35,20 @@ export class GenerarInviteColumna {
   }
 }
 
+export class ListarListasComunidad {
+  constructor(private readonly bibliotecaRepo: IBibliotecaRepository) {}
+  async execute(viewerId: string | undefined, limite = 24) {
+    return this.bibliotecaRepo.listarListasComunidad(viewerId, Math.min(Math.max(limite, 1), 48))
+  }
+}
+
+export class ObtenerListaPublica {
+  constructor(private readonly bibliotecaRepo: IBibliotecaRepository) {}
+  async execute(columnaId: string, viewerId: string | undefined) {
+    return this.bibliotecaRepo.obtenerListaPublica(columnaId, viewerId)
+  }
+}
+
 export class AceptarInviteColumna {
   constructor(private readonly bibliotecaRepo: IBibliotecaRepository) {}
   async execute(columnaId: string, usuarioId: string) {
@@ -46,7 +60,7 @@ export class CrearColumnaBiblioteca {
   constructor(private readonly bibliotecaRepo: IBibliotecaRepository) {}
   async execute(
     usuarioId: string,
-    dto: { nombre: string; descripcion?: string; imagenUrl?: string }
+    dto: { nombre: string; descripcion?: string; imagenUrl?: string; esPrivada?: boolean }
   ) {
     return this.bibliotecaRepo.crearColumna(usuarioId, dto)
   }

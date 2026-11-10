@@ -229,6 +229,7 @@ export const crearColumnaSchema = z.object({
   nombre: z.string().min(1).max(100),
   descripcion: z.string().max(500).optional(),
   imagenUrl: z.string().url().optional(),
+  esPrivada: z.boolean().optional(),
   filtro: z
     .record(
       z.string(),

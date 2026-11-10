@@ -505,10 +505,10 @@
   top: calc(100% + 10px);
   right: 0;
   width: 200px;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-borde);
-  border-radius: 12px;
-  padding: 8px 0;
+  background-color: #0e0f12;
+  border: 1px solid #23252b;
+  border-radius: 4px;
+  padding: 6px 0;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   opacity: 0;
   visibility: hidden;
@@ -538,13 +538,13 @@
 }
 
 .dropdownItem:hover {
-  background-color: var(--color-borde-suave);
+  background-color: #1a1c21;
   color: var(--color-texto);
 }
 
 .dropdownDivider {
   height: 1px;
-  background-color: var(--color-borde);
+  background-color: #23252b;
   margin: 6px 0;
 }
 

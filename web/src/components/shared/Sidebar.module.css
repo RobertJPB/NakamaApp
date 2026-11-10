@@ -289,3 +289,12 @@
 }
 
 
+
+/* Pantallas de poca altura (portátiles): menos aire entre iconos para que quepa todo el menú
+   principal (hasta Tienda) sin tener que desplazarse */
+@media (max-height: 900px) {
+  .sidebar { padding-top: 1rem; padding-bottom: 0.75rem; }
+  .sidebarBrand { margin-bottom: 0.875rem; }
+  .sidebarMenu { gap: 0.2rem; }
+  .menuLink { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+}

@@ -15,6 +15,7 @@ const getIconForList = (nombre: string) => {
 }
 
 import type { ColumnaLista, EntradaBiblioteca } from '@nakama/shared'
+import { perteneceALista } from '../perteneceALista'
 
 interface Props {
   cargando: boolean
@@ -35,7 +36,7 @@ export const FolderGrid: React.FC<Props> = ({
         <div className={styles.folderCard}>Cargando...</div>
       ) : (
         columnas.map((col) => {
-          const animesEnColumna = lista.filter((e: { estados?: string[] }) => e.estados?.includes(col.nombre))
+          const animesEnColumna = lista.filter((e: { estados?: string[]; usuarioId?: string }) => perteneceALista(e, col))
 
           return (
             <div role="button" tabIndex={0} 

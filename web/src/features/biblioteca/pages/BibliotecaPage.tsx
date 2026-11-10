@@ -15,6 +15,8 @@ import { ConfirmEliminarAnimeModal } from '../components/ConfirmEliminarAnimeMod
 import { SearchModal } from '../components/SearchModal'
 import { ListaGrid } from '../components/ListaGrid'
 import { MoodPlaylists } from '../components/MoodPlaylists'
+import { ListasComunidad } from '../components/ListasComunidad'
+import { perteneceALista } from '../perteneceALista'
 import { FolderGrid } from '../components/FolderGrid'
 import { Heart, Clock, Eye, CheckSquare, Tv, Film, Trash2, Settings } from 'lucide-react'
 
@@ -89,7 +91,7 @@ export const BibliotecaPage: React.FC = () => {
     }
   }, [usuario])
 
-  const handleCrearColumna = (datos: { nombre: string; descripcion?: string; imagenUrl?: string }) => {
+  const handleCrearColumna = (datos: { nombre: string; descripcion?: string; imagenUrl?: string; esPrivada?: boolean }) => {
     crearLista(datos)
     setShowCrearModal(false)
   }
@@ -234,6 +236,7 @@ export const BibliotecaPage: React.FC = () => {
               nombresListas={columnas.map((c: { nombre: string }) => c.nombre)}
             />
           )}
+          {tipoBiblioteca === 'anime' && <ListasComunidad usuarioId={usuario?.id} />}
         </div>
         {showCrearModal && (
           <CrearListaModal 
@@ -246,7 +249,7 @@ export const BibliotecaPage: React.FC = () => {
   }
 
   // Render Vista de Animes dentro de la Lista
-  const animesEnColumna = lista.filter((e: { estados?: string[] }) => e.estados?.includes(listaSeleccionada?.nombre || ''))
+  const animesEnColumna = lista.filter((e: { estados?: string[]; usuarioId?: string }) => perteneceALista(e, listaSeleccionada))
 
   return (
     <Layout>

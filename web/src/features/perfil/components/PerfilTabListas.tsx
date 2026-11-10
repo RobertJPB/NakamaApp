@@ -7,6 +7,7 @@ import { AnimeCard } from '../../../components/ui/AnimeCard'
 import { CrearListaModal } from '../../biblioteca/components/CrearListaModal'
 import { EditarListaModal } from '../../biblioteca/components/EditarListaModal'
 import styles from '../pages/PerfilPage.module.css'
+import { perteneceALista } from '../../biblioteca/perteneceALista'
 
 interface Props {
   perfilId: string
@@ -176,7 +177,7 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
               </div>
             ) : (
               columnasVisibles.map((col: { id: string, nombre: string, imagenUrl?: string, descripcion?: string }) => {
-                const animesEnColumna = listaPublica.filter((e: { estados?: string[] }) => e.estados?.includes(col.nombre))
+                const animesEnColumna = listaPublica.filter((e: { estados?: string[]; usuarioId?: string }) => perteneceALista(e, col))
                 
                 let Icon = Folder
                 let iconColor = 'var(--color-texto-muted)'
@@ -264,12 +265,12 @@ export const PerfilTabListas: React.FC<Props> = ({ perfilId, esMiPerfil, listaSe
           </div>
 
           <div className={styles.listaGrid}>
-            {listaPublica.filter((e: { estados?: string[] }) => e.estados?.includes(listaSeleccionada.nombre)).length === 0 ? (
+            {listaPublica.filter((e: { estados?: string[]; usuarioId?: string }) => perteneceALista(e, listaSeleccionada)).length === 0 ? (
               <div className={styles.vacioWrap} style={{ gridColumn: '1 / -1' }}>
                 <p className={styles.vacio}>No hay contenido en esta lista.</p>
               </div>
             ) : (
-              listaPublica.filter((e: { estados?: string[] }) => e.estados?.includes(listaSeleccionada.nombre)).map((entrada: { animeId: string, anime?: { externalId: string, titulo: string, imagenUrl: string, tipo: string, calificacionPromedio: number, estadoEmision: string, episodios: number } }) => {
+              listaPublica.filter((e: { estados?: string[]; usuarioId?: string }) => perteneceALista(e, listaSeleccionada)).map((entrada: { animeId: string, anime?: { externalId: string, titulo: string, imagenUrl: string, tipo: string, calificacionPromedio: number, estadoEmision: string, episodios: number } }) => {
                 const resena = resenas.find(r => r.anime?.externalId === entrada.anime?.externalId || r.animeId === entrada.animeId)
                 return (
                   <div role="button" tabIndex={0} key={entrada.animeId} className={styles.listRow}

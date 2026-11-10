@@ -10,12 +10,17 @@ vi.mock('../infrastructure/database/prisma/client', () => ({
       findMany: vi.fn(),
       update: vi.fn(),
     },
+    columnaKanban: {
+      findMany: vi.fn(),
+      update: vi.fn(),
+    },
   },
 }))
 
 describe('ConfigurarStorageJob', () => {
   const listBuckets = vi.fn()
   const createBucket = vi.fn()
+  const updateBucket = vi.fn()
   const upload = vi.fn()
   const getPublicUrl = vi.fn()
 
@@ -26,11 +31,14 @@ describe('ConfigurarStorageJob', () => {
         storage: {
           listBuckets,
           createBucket,
+          updateBucket,
           from: vi.fn(() => ({ upload, getPublicUrl })),
         },
       },
     })
     createBucket.mockResolvedValue({ error: null })
+    updateBucket.mockResolvedValue({ error: null })
+    vi.mocked(prisma.columnaKanban.findMany).mockResolvedValue([])
     upload.mockResolvedValue({ error: null })
     getPublicUrl.mockImplementation((ruta: string) => ({
       data: { publicUrl: `https://cdn.test/publicaciones/${ruta}` },
@@ -76,8 +84,11 @@ describe('ConfigurarStorageJob', () => {
       politicasCreadas: [],
       avataresMigrados: 0,
       avataresFallidos: 0,
+      imagenesListasMigradas: 0,
+      imagenesListasFallidas: 0,
     })
     expect(createBucket).not.toHaveBeenCalled()
+    expect(updateBucket).toHaveBeenCalledTimes(2)
     expect(prisma.$executeRawUnsafe).not.toHaveBeenCalled()
   })
 
@@ -108,6 +119,26 @@ describe('ConfigurarStorageJob', () => {
     expect(prisma.usuario.update).toHaveBeenCalledWith({
       where: { id: 'u1' },
       data: { avatarUrl: expect.stringMatching(/^https:\/\/cdn\.test\/publicaciones\/u1\//) },
+    })
+  })
+
+  it('sube las imágenes de listas en base64 a Storage', async () => {
+    listBuckets.mockResolvedValue({
+      data: [{ id: 'publicaciones' }, { id: 'plantillas' }],
+      error: null,
+    })
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([])
+    vi.mocked(prisma.columnaKanban.findMany).mockResolvedValue([
+      { id: 'c1', usuarioId: 'u1', imagenUrl: 'data:image/avif;base64,AAAA' },
+    ] as never)
+
+    const r = await ConfigurarStorageJob.execute()
+
+    expect(r.imagenesListasMigradas).toBe(1)
+    expect(upload.mock.calls[0][0]).toMatch(/^u1\/lista-\d+\.avif$/)
+    expect(prisma.columnaKanban.update).toHaveBeenCalledWith({
+      where: { id: 'c1' },
+      data: { imagenUrl: expect.stringMatching(/^https:\/\/cdn\.test\/publicaciones\/u1\//) },
     })
   })
 

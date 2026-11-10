@@ -1,11 +1,32 @@
+import { Prisma } from '@prisma/client'
 import { prisma } from '../database/prisma/client'
 import {
   IBibliotecaRepository,
   BibliotecaListaItemDTO,
   ColumnaDTO,
+  ListaComunidadDTO,
+  ListaPublicaDetalleDTO,
 } from '../../domain/repositories/IBibliotecaRepository'
 import { DomainError } from '../../domain/errors/DomainError'
 import { env } from '../../config/env'
+
+// Listas que se crean solas para cada usuario: no se muestran como listas de la comunidad
+const LISTAS_POR_DEFECTO = ['Me gusta', 'Por ver', 'Viendo', 'Terminado']
+
+interface FilaListaComunidad {
+  id: string
+  nombre: string
+  descripcion: string | null
+  imagen_url: string | null
+  usuario_id: string
+  username: string
+  nombre_display: string
+  avatar_url: string | null
+  total_animes: number
+  total_guardados: number
+  portadas: string[] | null
+  guardada_por_mi: boolean
+}
 
 export class PrismaBibliotecaRepository implements IBibliotecaRepository {
   async obtenerLista(
@@ -34,7 +55,28 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
         include: { anime: true },
       })
     }
-    return { usuarioId: targetUserId, lista: [...listaPropia, ...listasAjenas] }
+    // Animes públicos de las listas de otros usuarios que se guardaron
+    const guardadas = await prisma.listaGuardada.findMany({
+      where: { usuarioId: targetUserId },
+      include: { columna: true },
+    })
+    let listasGuardadas: BibliotecaListaItemDTO[] = []
+    if (guardadas.length > 0) {
+      listasGuardadas = await prisma.listaUsuario.findMany({
+        where: {
+          esPrivada: false,
+          OR: guardadas.map((g) => ({
+            usuarioId: g.columna.usuarioId,
+            estados: { has: g.columna.nombre },
+          })),
+        },
+        include: { anime: true },
+      })
+    }
+    return {
+      usuarioId: targetUserId,
+      lista: [...listaPropia, ...listasAjenas, ...listasGuardadas],
+    }
   }
 
   async obtenerColumnas(
@@ -114,6 +156,119 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
     })
   }
 
+  async listarListasComunidad(
+    viewerId: string | undefined,
+    limite: number
+  ): Promise<ListaComunidadDTO[]> {
+    const filas = await prisma.$queryRaw<FilaListaComunidad[]>`
+      SELECT * FROM (
+        SELECT
+          c.id, c.nombre, c.descripcion, c.imagen_url, c.usuario_id, c.creado_en,
+          u.username, u.nombre_display, u.avatar_url,
+          (SELECT COUNT(*) FROM social.listas_guardadas g WHERE g.columna_id = c.id)::int AS total_guardados,
+          (SELECT COUNT(*) FROM social.lista_usuario l
+            WHERE l.usuario_id = c.usuario_id AND c.nombre = ANY(l.estados) AND l.es_privada = false)::int AS total_animes,
+          ARRAY(
+            SELECT a.imagen_url FROM social.lista_usuario l
+            JOIN catalogo.animes a ON a.id = l.anime_id
+            WHERE l.usuario_id = c.usuario_id AND c.nombre = ANY(l.estados)
+              AND l.es_privada = false AND a.imagen_url IS NOT NULL
+            ORDER BY l.actualizado_en DESC LIMIT 4
+          ) AS portadas,
+          EXISTS(
+            SELECT 1 FROM social.listas_guardadas g
+            WHERE g.columna_id = c.id AND g.usuario_id = ${viewerId ?? null}
+          ) AS guardada_por_mi
+        FROM social.columnas_kanban c
+        JOIN social.usuarios u ON u.id = c.usuario_id
+        WHERE c.es_privada = false AND c.nombre NOT IN (${Prisma.join(LISTAS_POR_DEFECTO)})
+      ) listas
+      WHERE total_animes > 0
+      ORDER BY total_guardados DESC, creado_en DESC
+      LIMIT ${limite}
+    `
+    return filas.map((f) => ({
+      id: f.id,
+      nombre: f.nombre,
+      descripcion: f.descripcion,
+      imagenUrl: f.imagen_url,
+      propietario: {
+        id: f.usuario_id,
+        username: f.username,
+        nombreDisplay: f.nombre_display,
+        avatarUrl: f.avatar_url,
+      },
+      totalAnimes: f.total_animes,
+      totalGuardados: f.total_guardados,
+      portadas: f.portadas ?? [],
+      guardadaPorMi: f.guardada_por_mi,
+    }))
+  }
+
+  async obtenerListaPublica(
+    columnaId: string,
+    viewerId: string | undefined
+  ): Promise<ListaPublicaDetalleDTO> {
+    const columna = await prisma.columnaKanban.findUnique({
+      where: { id: columnaId },
+      include: {
+        usuario: { select: { id: true, username: true, nombreDisplay: true, avatarUrl: true } },
+      },
+    })
+    if (!columna) throw new DomainError('Lista no encontrada', 404)
+
+    const esDueno = viewerId === columna.usuarioId
+    if (columna.esPrivada && !esDueno) {
+      const esColaborador = viewerId
+        ? await prisma.colaboradorLista.findUnique({
+            where: { columnaId_usuarioId: { columnaId, usuarioId: viewerId } },
+          })
+        : null
+      if (!esColaborador) throw new DomainError('Lista no encontrada', 404)
+    }
+
+    const [entradas, totalGuardados, guardada] = await Promise.all([
+      prisma.listaUsuario.findMany({
+        where: {
+          usuarioId: columna.usuarioId,
+          estados: { has: columna.nombre },
+          ...(esDueno ? {} : { esPrivada: false }),
+        },
+        include: { anime: true },
+        orderBy: { actualizadoEn: 'desc' },
+      }),
+      prisma.listaGuardada.count({ where: { columnaId } }),
+      viewerId
+        ? prisma.listaGuardada.findUnique({
+            where: { usuarioId_columnaId: { usuarioId: viewerId, columnaId } },
+          })
+        : null,
+    ])
+
+    return {
+      id: columna.id,
+      nombre: columna.nombre,
+      descripcion: columna.descripcion,
+      imagenUrl: columna.imagenUrl,
+      propietario: {
+        id: columna.usuario.id,
+        username: columna.usuario.username,
+        nombreDisplay: columna.usuario.nombreDisplay,
+        avatarUrl: columna.usuario.avatarUrl,
+      },
+      totalAnimes: entradas.length,
+      totalGuardados,
+      guardadaPorMi: !!guardada,
+      animes: entradas.map((e) => ({
+        externalId: e.anime.externalId,
+        titulo: e.anime.titulo,
+        imagenUrl: e.anime.imagenUrl,
+        calificacionPromedio: Number(e.anime.calificacionPromedio) || null,
+        anio: e.anime.anio,
+      })),
+    }
+  }
+
   async quitarColumnaGuardada(columnaId: string, usuarioId: string): Promise<void> {
     await prisma.listaGuardada
       .delete({
@@ -143,7 +298,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
 
   async crearColumna(
     usuarioId: string,
-    dto: { nombre: string; descripcion?: string; imagenUrl?: string }
+    dto: { nombre: string; descripcion?: string; imagenUrl?: string; esPrivada?: boolean }
   ): Promise<import('../../domain/repositories/IBibliotecaRepository').ColumnaDTO> {
     const user = await prisma.usuario.findUnique({
       where: { id: usuarioId },
@@ -165,6 +320,7 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
         nombre: dto.nombre,
         descripcion: dto.descripcion,
         imagenUrl: dto.imagenUrl,
+        esPrivada: dto.esPrivada ?? false,
         orden: count,
       },
     })

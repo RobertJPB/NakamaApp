@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
-import { X, Image as ImageIcon } from 'lucide-react'
+import { X, Image as ImageIcon, Lock, Globe } from 'lucide-react'
 import styles from './CrearListaModal.module.css'
 import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
 
 interface CrearListaModalProps {
   onClose: () => void
-  onCrear: (datos: { nombre: string; descripcion?: string; imagenUrl?: string }) => void
+  onCrear: (datos: { nombre: string; descripcion?: string; imagenUrl?: string; esPrivada?: boolean }) => void
   userId?: string
 }
 
@@ -13,6 +13,7 @@ export const CrearListaModal: React.FC<CrearListaModalProps> = ({ onClose, onCre
   const [nombre, setNombre] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [imagenFile, setImagenFile] = useState<File | null>(null)
+  const [esPrivada, setEsPrivada] = useState(false)
 
   const [subiendo, setSubiendo] = useState(false)
 
@@ -36,6 +37,7 @@ export const CrearListaModal: React.FC<CrearListaModalProps> = ({ onClose, onCre
         nombre: nombre.trim(),
         descripcion: descripcion.trim() || undefined,
         imagenUrl,
+        esPrivada,
       })
     } finally {
       setSubiendo(false)
@@ -88,6 +90,26 @@ export const CrearListaModal: React.FC<CrearListaModalProps> = ({ onClose, onCre
                 className={`${styles.input} ${styles.inputWithIcon}`}
               />
             </div>
+          </div>
+
+          <div className={styles.inputGroup}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={esPrivada}
+                onChange={(e) => setEsPrivada(e.target.checked)}
+                style={{ width: '18px', height: '18px', accentColor: 'var(--color-acento)' }}
+              />
+              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-texto)', fontWeight: 500 }}>
+                {esPrivada ? <Lock size={16} color="#ff4757" /> : <Globe size={16} color="var(--color-texto-muted)" />}
+                Lista privada
+              </span>
+            </label>
+            <p style={{ fontSize: '0.8rem', color: 'var(--color-texto-muted)', marginTop: '4px', marginLeft: '26px' }}>
+              {esPrivada
+                ? 'Solo tú (y quien invites) podrá verla.'
+                : 'Será pública: aparecerá en "Listas de la comunidad" y otros podrán guardarla.'}
+            </p>
           </div>
 
           <div className={styles.modalFooter}>

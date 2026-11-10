@@ -61,7 +61,7 @@ export function useBiblioteca(usuarioId: string | null) {
     return res.data.esFavorito
   }
 
-  const crearLista = async (datos: { nombre: string; descripcion?: string; imagenUrl?: string }) => {
+  const crearLista = async (datos: { nombre: string; descripcion?: string; imagenUrl?: string; esPrivada?: boolean }) => {
     await bibliotecaApi.crearLista(datos)
     cargar()
   }

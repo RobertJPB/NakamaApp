@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import { animeApi } from '../api'
 import { X, Search, Image as ImageIcon } from 'lucide-react'
 import styles from './ReviewModal.module.css'
@@ -118,6 +119,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
       return res.data
     },
     onSuccess: (data) => {
+      toast.success(resenaToEdit ? 'Reseña actualizada correctamente' : '¡Reseña publicada correctamente!')
       onSaved({ ...data, anime: selectedAnime, esResena: true })
     },
     onError: (e: unknown) => {
@@ -149,6 +151,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
       return res.data
     },
     onSuccess: (data) => {
+      toast.success('¡Publicación compartida correctamente!')
       onSaved({ ...data, esResena: false })
     },
     onError: (e: unknown) => {
@@ -185,6 +188,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ animeIdInicial, animeI
       return res.data
     },
     onSuccess: (data) => {
+      toast.success('¡Encuesta publicada correctamente!')
       onSaved({ ...data, esResena: false })
       setPregunta('')
       setOpciones(['', ''])
