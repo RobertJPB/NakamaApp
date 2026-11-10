@@ -450,7 +450,7 @@ export class AnimeController {
   /** Listas temáticas por estado de ánimo, con los datos de cada anime traídos de AniList */
   moods = async (_req: Request, res: Response, _next: NextFunction) => {
     try {
-      const cacheKey = 'moods:v1'
+      const cacheKey = 'moods:v3'
       const cached = await this.animeCache.get(cacheKey)
       if (cached) return res.json({ moods: cached })
 

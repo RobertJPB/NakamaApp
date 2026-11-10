@@ -68,7 +68,7 @@
 
 /* ─── Estado activo ─── */
 .navItem.active {
-  color: #ffc107;
+  color: #ffa41b;
 }
 
 .navItem.active .iconWrap {
@@ -103,7 +103,7 @@
 }
 
 .avatarActive {
-  border-color: #ffc107;
+  border-color: #ffa41b;
   transform: translateY(-1px) scale(1.08);
 }
 

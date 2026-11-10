@@ -34,7 +34,7 @@
   display: flex;
   align-items: center;
   background-color: rgba(0, 0, 0, 0.35); /* Tono más oscuro */
-  border: 1px solid rgba(255, 184, 0, 0.3);
+  border: 1px solid rgba(255, 164, 27, 0.3);
   padding: 8px 16px;
   border-radius: 12px;
   width: 100%;
@@ -43,7 +43,7 @@
 }
 
 .searchBar:focus-within {
-  border-color: #ffc107;
+  border-color: #ffa41b;
 }
 
 .searchIcon {
@@ -130,11 +130,11 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  background: rgba(255, 193, 7, 0.05);
+  background: rgba(255, 164, 27, 0.05);
   transition: background 0.2s;
 }
 .searchVerTodos:hover {
-  background: rgba(255, 193, 7, 0.1);
+  background: rgba(255, 164, 27, 0.1);
 }
 
 /* Separador de sección dentro del dropdown */
@@ -368,7 +368,7 @@
 
 .headerActionBtn:hover {
   background: var(--color-surface-3);
-  color: #ffc107;
+  color: #ffa41b;
   transform: translateY(-2px);
 }
 
@@ -388,11 +388,11 @@
 }
 
 .btnLogin:hover {
-  color: #ffc107;
+  color: #ffa41b;
 }
 
 .btnRegister {
-  background-color: #ffc107;
+  background-color: #ffa41b;
   color: #0b0d12;
   font-size: 13px;
   font-weight: 700;
@@ -457,7 +457,7 @@
 }
 
 .profileAvatarFallback {
-  background: linear-gradient(135deg, #ffc107, #ff8000);
+  background: linear-gradient(135deg, #ffa41b, #ff8000);
 }
 
 .profileMeta {
@@ -552,13 +552,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #ffc107;
+  color: #ffa41b;
   font-weight: 600;
 }
 
 .dropdownItemPremium:hover {
-  background-color: rgba(255, 193, 7, 0.1);
-  color: #ffde59;
+  background-color: rgba(255, 164, 27, 0.1);
+  color: #ffbe5c;
 }
 
 .dropdownItemDanger {

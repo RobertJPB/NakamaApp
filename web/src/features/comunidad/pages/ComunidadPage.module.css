@@ -93,7 +93,7 @@
 .comunidadCard:hover { 
   transform: translateY(-8px) scale(1.02); 
   border-color: var(--color-acento); 
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 193, 7, 0.15);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 164, 27, 0.15);
 }
 
 .cardBanner { display: block; position: relative; aspect-ratio: 16/9; width: 100%; overflow: hidden; margin-bottom: 0; }
@@ -117,12 +117,12 @@
   left: 12px;
   background: rgba(0, 0, 0, 0.75);
   backdrop-filter: blur(8px);
-  color: #ffc107;
+  color: #ffa41b;
   font-size: 11px;
   font-weight: 900;
   padding: 5px 12px;
   border-radius: 100px;
-  border: 1px solid rgba(255, 193, 7, 0.4);
+  border: 1px solid rgba(255, 164, 27, 0.4);
   text-transform: uppercase;
   letter-spacing: 0.8px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.5);

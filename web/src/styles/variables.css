@@ -6,12 +6,13 @@
 :root {
   /* Paleta */
   --color-bg:           #0b0d10; /* actualizado: tono oscuro extraído de la referencia */
+  --color-fondo:        #0e0f12; /* fondo opaco de modales y paneles (varios módulos lo usan) */
   --color-surface:      #2c2f33;
   --color-surface-2:    #36393f;
   --color-surface-3:    #40444b;
-  --color-acento:       #ffb800; /* Botón amarillo oscuro característico */
-  --color-acento-hover: #e0a300;
-  --color-acento-soft:  rgba(255, 184, 0, 0.12);
+  --color-acento:       #ffa41b; /* Amarillo anaranjado característico */
+  --color-acento-hover: #e88f0c;
+  --color-acento-soft:  rgba(255, 164, 27, 0.12);
   --color-texto:        #ffffff;
   --color-texto-suave:  #b9bbbe;
   --color-texto-muted:  #72767d;
@@ -72,12 +73,13 @@
 
 [data-theme="light"] {
   --color-bg:           #F9F6F0; /* Fondo principal crema claro */
+  --color-fondo:        #F9F6F0;
   --color-surface:      #F0EBE1; /* Cards en beige suave */
   --color-surface-2:    #E6DFD3; /* Elementos secundarios o hover */
   --color-surface-3:    #D9D0C1; /* Elementos terciarios */
-  --color-acento:       #e0a300;
-  --color-acento-hover: #cc9500;
-  --color-acento-soft:  rgba(224, 163, 0, 0.12);
+  --color-acento:       #e08a00;
+  --color-acento-hover: #c97a00;
+  --color-acento-soft:  rgba(224, 138, 0, 0.12);
   --color-texto:        #2C2A26; /* Texto principal oscuro y cálido */
   --color-texto-suave:  #54504A; /* Texto secundario legible */
   --color-texto-muted:  #827C74; /* Texto inactivo */

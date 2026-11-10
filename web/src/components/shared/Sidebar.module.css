@@ -30,7 +30,7 @@
   font-size: 1.625rem;
   font-weight: 800;
   letter-spacing: 1px;
-  color: #ffb800;
+  color: #ffa41b;
 }
 
 .sidebarMenu {
@@ -69,12 +69,12 @@
 }
 
 .menuLinkActive {
-  background: linear-gradient(90deg, rgba(255, 193, 7, 0.12) 0%, rgba(255, 193, 7, 0) 100%);
+  background: linear-gradient(90deg, rgba(255, 164, 27, 0.12) 0%, rgba(255, 164, 27, 0) 100%);
   color: var(--color-texto);
 }
 
 .menuLinkActive .menuIcon {
-  color: #ffc107 !important;
+  color: #ffa41b !important;
 }
 
 .menuIcon {
@@ -164,7 +164,7 @@
 }
 
 .progressBarFill {
-  background: linear-gradient(90deg, #ffc107, #ff8000);
+  background: linear-gradient(90deg, #ffa41b, #ff8000);
   height: 100%;
   border-radius: 0.125rem;
 }
@@ -245,7 +245,7 @@
 }
 
 .expandMenuBtn:hover .menuIcon {
-  color: #ffc107;
+  color: #ffa41b;
 }
 
 .expandMenuBtn:active {
@@ -265,27 +265,27 @@
 }
 
 .premiumLink .premiumIcon {
-  color: #ffc107;
+  color: #ffa41b;
   transition: color 0.2s, transform 0.2s;
 }
 
 .premiumLink:hover {
-  background: rgba(255, 193, 7, 0.1) !important;
+  background: rgba(255, 164, 27, 0.1) !important;
 }
 
 .premiumLink:hover .premiumIcon {
   transform: rotate(-10deg) scale(1.15);
-  color: #ffde59;
-  filter: drop-shadow(0 0 6px rgba(255, 193, 7, 0.7));
+  color: #ffbe5c;
+  filter: drop-shadow(0 0 6px rgba(255, 164, 27, 0.7));
 }
 
 .premiumLinkActive {
-  background: rgba(255, 193, 7, 0.12) !important;
+  background: rgba(255, 164, 27, 0.12) !important;
 }
 
 .premiumLinkActive .premiumIcon {
-  color: #ffc107 !important;
-  filter: drop-shadow(0 0 8px rgba(255, 193, 7, 0.6));
+  color: #ffa41b !important;
+  filter: drop-shadow(0 0 8px rgba(255, 164, 27, 0.6));
 }
 
 
@@ -293,8 +293,7 @@
 /* Pantallas de poca altura (portátiles): menos aire entre iconos para que quepa todo el menú
    principal (hasta Tienda) sin tener que desplazarse */
 @media (max-height: 900px) {
-  .sidebar { padding-top: 1rem; padding-bottom: 0.75rem; }
-  .sidebarBrand { margin-bottom: 0.875rem; }
+  .sidebar { padding-bottom: 0.75rem; }
   .sidebarMenu { gap: 0.2rem; }
   .menuLink { padding-top: 0.45rem; padding-bottom: 0.45rem; }
 }

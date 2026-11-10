@@ -36,18 +36,21 @@
 .portadas { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 
 .portadaAtras,
+.portadaMedia,
 .portadaFrente {
   position: absolute;
-  width: 30%;
+  width: 26%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
   border-radius: 6px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   transition: transform 0.25s ease;
 }
-.portadaAtras { right: 17%; bottom: -14%; transform: rotate(-10deg); opacity: 0.85; }
+.portadaAtras { right: 31%; bottom: -16%; transform: rotate(-12deg); opacity: 0.8; }
+.portadaMedia { right: 15%; bottom: -12%; transform: rotate(1deg); opacity: 0.92; }
 .portadaFrente { right: -3%; bottom: -10%; transform: rotate(14deg); }
-.tarjeta:hover .portadaAtras { transform: rotate(-14deg) translateY(-4px); }
+.tarjeta:hover .portadaAtras { transform: rotate(-15deg) translateY(-4px); }
+.tarjeta:hover .portadaMedia { transform: rotate(2deg) translateY(-5px); }
 .tarjeta:hover .portadaFrente { transform: rotate(18deg) translateY(-6px); }
 
 /* Sombra suave a la izquierda para que el texto se lea sobre cualquier color */
@@ -63,7 +66,7 @@
   position: absolute;
   left: 16px;
   bottom: 14px;
-  right: 50%;
+  right: 55%;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -206,12 +209,12 @@
 .miniatura { width: 44px; height: 60px; object-fit: cover; border-radius: 4px; }
 .animeTitulo { font-weight: 600; font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .animeAnio { font-size: var(--text-sm); color: var(--color-texto-muted); }
-.animeNota { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: var(--text-sm); color: #ffc107; }
+.animeNota { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: var(--text-sm); color: #ffa41b; }
 
 @media (max-width: 768px) {
   .fila { grid-template-columns: 1fr; gap: var(--space-3); }
   .tarjeta { aspect-ratio: 2 / 1; }
-  .portadaAtras, .portadaFrente { width: 27%; }
+  .portadaAtras, .portadaMedia, .portadaFrente { width: 22%; }
   .modalCabecera { flex-direction: column; align-items: flex-start; padding: var(--space-5); }
   .modalCollage { width: 110px; height: 110px; }
   .modalCollage img { height: 55px; }
@@ -245,3 +248,9 @@
 @media (max-width: 768px) {
   .modalCollage img.imagenCompleta { height: 110px; }
 }
+
+/* Tarjeta de la comunidad: la portada del creador ocupa toda la tarjeta */
+.tarjetaPortada { background: #1a1b1f; }
+.fondoPortada { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.tarjetaPortada::after { background: linear-gradient(180deg, transparent 35%, rgba(0, 0, 0, 0.82) 100%); }
+.tarjetaPortada .pie { right: 16px; }

@@ -207,7 +207,7 @@ export const HomePage: React.FC = () => {
         <section className={styles.resenasSection} style={{ marginTop: '8px' }}>
           <div className={styles.sectionHeader}>
             <h2 className={styles.sectionTitle}>
-              <Sparkles size={18} style={{ marginRight: 8, verticalAlign: 'middle', color: '#ffc107' }} />
+              <Sparkles size={18} style={{ marginRight: 8, verticalAlign: 'middle', color: '#ffa41b' }} />
               Actividad de la Comunidad
             </h2>
             <Link
@@ -250,7 +250,7 @@ export const HomePage: React.FC = () => {
                       </div>
                     </div>
                     <div className={styles.resenaStarsTop}>
-                      <span style={{ color: '#ffc107', fontSize: '12px', letterSpacing: '1px' }}>
+                      <span style={{ color: '#ffa41b', fontSize: '12px', letterSpacing: '1px' }}>
                         {'★'.repeat(Math.round(((r.calificacion ?? 0) / 10) * 5))}{'☆'.repeat(5 - Math.round(((r.calificacion ?? 0) / 10) * 5))}
                       </span>
                     </div>

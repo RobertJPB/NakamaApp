@@ -10,9 +10,9 @@
   zoom: 0.9;
 }
 
-/* En PC la ficha se ve más compacta, como con el zoom del navegador al 90% */
+/* En PC la ficha se ve más compacta (0.9 base × 0.95, como el zoom del navegador al 95%) */
 @media (min-width: 1024px) {
-  .pageWrapper { zoom: 0.8; }
+  .pageWrapper { zoom: 0.85; }
 }
 
 /* ── Backdrop (Banner) ── */
@@ -36,9 +36,9 @@
 /* ── Container & Grid Layout ── */
 .container {
   position: relative; z-index: 1;
-  max-width: 1200px;
+  max-width: 1600px; /* aprovecha el ancho en pantallas grandes */
   margin: 0 auto;
-  padding: 40px 40px;
+  padding: 40px 48px;
 }
 
 .layoutGrid {

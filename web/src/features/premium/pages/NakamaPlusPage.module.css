@@ -11,7 +11,7 @@
   flex-direction: column;
   gap: 70px;
   /* Fondo VIP con un destello dorado muy sutil en la parte superior */
-  background: radial-gradient(circle at 50% -20%, rgba(255, 184, 0, 0.08) 0%, transparent 60%);
+  background: radial-gradient(circle at 50% -20%, rgba(255, 164, 27, 0.08) 0%, transparent 60%);
   color: var(--color-texto);
   font-family: var(--font-base);
 }
@@ -24,12 +24,12 @@
   gap: 12px;
   padding: 40px 24px;
   background: #050505;
-  border: 1px solid rgba(255, 184, 0, 0.3);
+  border: 1px solid rgba(255, 164, 27, 0.3);
   border-radius: var(--radius-xl);
   margin: 0 24px;
-  box-shadow: 0 10px 40px rgba(255, 184, 0, 0.05);
+  box-shadow: 0 10px 40px rgba(255, 164, 27, 0.05);
 }
-.yaPremiumAlert h2 { margin: 0; font-size: 24px; color: var(--color-acento); font-weight: 700; text-shadow: 0 2px 10px rgba(255,184,0,0.2); }
+.yaPremiumAlert h2 { margin: 0; font-size: 24px; color: var(--color-acento); font-weight: 700; text-shadow: 0 2px 10px rgba(255, 164, 27,0.2); }
 .yaPremiumAlert p { margin: 0; color: var(--color-texto-suave); font-size: 16px; }
 
 /* ── Secciones Genéricas ── */
@@ -58,7 +58,7 @@
   background: linear-gradient(135deg, #ffffff 40%, var(--color-acento) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 4px 24px rgba(255, 184, 0, 0.1);
+  text-shadow: 0 4px 24px rgba(255, 164, 27, 0.1);
 }
 .mainSubtitle {
   font-size: 16px;
@@ -94,10 +94,10 @@
 }
 
 .planCard:hover {
-  border-color: rgba(255, 184, 0, 0.4);
+  border-color: rgba(255, 164, 27, 0.4);
   background: #0c0c0c;
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(255, 184, 0, 0.08);
+  box-shadow: 0 10px 30px rgba(255, 164, 27, 0.08);
 }
 
 .planSeleccionado {
@@ -105,8 +105,8 @@
   background: linear-gradient(180deg, #111 0%, #0a0a0a 100%) !important;
   box-shadow: 
     0 0 0 1px var(--color-acento),
-    0 20px 40px rgba(255, 184, 0, 0.15), 
-    inset 0 0 30px rgba(255, 184, 0, 0.05) !important;
+    0 20px 40px rgba(255, 164, 27, 0.15), 
+    inset 0 0 30px rgba(255, 164, 27, 0.05) !important;
   transform: translateY(-4px);
 }
 .planSeleccionado:hover {
@@ -126,7 +126,7 @@
   padding: 6px;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  box-shadow: 0 2px 10px rgba(255, 184, 0, 0.4);
+  box-shadow: 0 2px 10px rgba(255, 164, 27, 0.4);
   animation: goldShimmer 3s infinite linear;
 }
 
@@ -166,7 +166,7 @@
   font-weight: 700;
   color: var(--color-acento);
   margin-top: 8px;
-  background: rgba(255,184,0,0.1);
+  background: rgba(255, 164, 27,0.1);
   padding: 4px 10px;
   border-radius: var(--radius-full);
 }
@@ -177,7 +177,7 @@
   right: 24px;
   color: var(--color-acento);
   display: block;
-  filter: drop-shadow(0 0 6px rgba(255,184,0,0.6));
+  filter: drop-shadow(0 0 6px rgba(255, 164, 27,0.6));
 }
 
 /* ── CTA ── */
@@ -210,18 +210,18 @@
   letter-spacing: 0.5px;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 8px 24px rgba(255, 184, 0, 0.2);
+  box-shadow: 0 8px 24px rgba(255, 164, 27, 0.2);
 }
 
 .btnSuscribirse:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(255, 184, 0, 0.4);
+  box-shadow: 0 12px 32px rgba(255, 164, 27, 0.4);
   filter: brightness(1.1);
 }
 
 .btnSuscribirse:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: 0 4px 12px rgba(255, 184, 0, 0.2);
+  box-shadow: 0 4px 12px rgba(255, 164, 27, 0.2);
 }
 
 .btnSuscribirse:disabled {
@@ -278,7 +278,7 @@
 }
 
 .tablaRow:hover {
-  background: rgba(255, 184, 0, 0.02);
+  background: rgba(255, 164, 27, 0.02);
 }
 
 .tablaFeature {
@@ -299,7 +299,7 @@
 .tablaPlanPlus {
   color: var(--color-acento);
   font-weight: 800;
-  text-shadow: 0 0 10px rgba(255,184,0,0.3);
+  text-shadow: 0 0 10px rgba(255, 164, 27,0.3);
 }
 
 .tablaValue {
@@ -314,7 +314,7 @@
 
 .checkOkPlus {
   color: var(--color-acento);
-  filter: drop-shadow(0 0 4px rgba(255,184,0,0.4));
+  filter: drop-shadow(0 0 4px rgba(255, 164, 27,0.4));
 }
 
 .checkNo {
