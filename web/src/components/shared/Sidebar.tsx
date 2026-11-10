@@ -23,7 +23,7 @@ import { sharedApi } from './api'
 import { showAuthRequiredToast } from '../../lib/authToast'
 import styles from './Sidebar.module.css'
 
-const TAM_ICONO = 19
+const TAM_ICONO = 17
 
 // Prefetch data when user hovers over a nav link
 const prefetchMap: Record<string, string[]> = {
