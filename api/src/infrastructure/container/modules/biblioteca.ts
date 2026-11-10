@@ -8,6 +8,8 @@ import {
   GuardarColumnaBiblioteca,
   QuitarColumnaGuardada,
   GenerarInviteColumna,
+  ListarListasComunidad,
+  ObtenerListaPublica,
   AceptarInviteColumna,
   CrearColumnaBiblioteca,
   ActualizarColumnaBiblioteca,
@@ -31,6 +33,8 @@ export const obtenerColumnasBiblioteca = new ObtenerColumnasBiblioteca(bibliotec
 export const guardarColumnaBiblioteca = new GuardarColumnaBiblioteca(bibliotecaRepo)
 export const quitarColumnaGuardada = new QuitarColumnaGuardada(bibliotecaRepo)
 export const generarInviteColumna = new GenerarInviteColumna(bibliotecaRepo)
+export const listarListasComunidad = new ListarListasComunidad(bibliotecaRepo)
+export const obtenerListaPublica = new ObtenerListaPublica(bibliotecaRepo)
 export const aceptarInviteColumna = new AceptarInviteColumna(bibliotecaRepo)
 export const crearColumnaBiblioteca = new CrearColumnaBiblioteca(bibliotecaRepo)
 export const actualizarColumnaBiblioteca = new ActualizarColumnaBiblioteca(bibliotecaRepo)
@@ -60,6 +64,8 @@ export const bibliotecaModule = {
   guardarColumnaBiblioteca,
   quitarColumnaGuardada,
   generarInviteColumna,
+  listarListasComunidad,
+  obtenerListaPublica,
   aceptarInviteColumna,
   crearColumnaBiblioteca,
   actualizarColumnaBiblioteca,

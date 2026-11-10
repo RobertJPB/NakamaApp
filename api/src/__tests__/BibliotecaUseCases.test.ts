@@ -11,6 +11,8 @@ import {
   EliminarColumnaBiblioteca,
   VerificarColaborador,
   ToggleFavoritoBiblioteca,
+  ListarListasComunidad,
+  ObtenerListaPublica,
 } from '../application/usecases/biblioteca/BibliotecaUseCases'
 import type { IBibliotecaRepository } from '../domain/repositories/IBibliotecaRepository'
 
@@ -26,6 +28,8 @@ const mockRepo: IBibliotecaRepository = {
   eliminarColumna: vi.fn(),
   verificarColaborador: vi.fn(),
   toggleFavorito: vi.fn(),
+  listarListasComunidad: vi.fn(),
+  obtenerListaPublica: vi.fn(),
 }
 
 beforeEach(() => vi.clearAllMocks())
@@ -119,5 +123,27 @@ describe('ToggleFavoritoBiblioteca', () => {
     vi.mocked(mockRepo.toggleFavorito).mockResolvedValue({ favorito: true } as never)
     const result = await new ToggleFavoritoBiblioteca(mockRepo).execute('anime-1', 'user-1')
     expect(result).toEqual({ favorito: true })
+  })
+})
+
+describe('ListarListasComunidad', () => {
+  it('limita la cantidad pedida entre 1 y 48', async () => {
+    vi.mocked(mockRepo.listarListasComunidad).mockResolvedValue([])
+    const uc = new ListarListasComunidad(mockRepo)
+    await uc.execute('viewer', 500)
+    await uc.execute(undefined, 0)
+    await uc.execute(undefined)
+    expect(mockRepo.listarListasComunidad).toHaveBeenNthCalledWith(1, 'viewer', 48)
+    expect(mockRepo.listarListasComunidad).toHaveBeenNthCalledWith(2, undefined, 1)
+    expect(mockRepo.listarListasComunidad).toHaveBeenNthCalledWith(3, undefined, 24)
+  })
+})
+
+describe('ObtenerListaPublica', () => {
+  it('delega en el repositorio con el usuario que la mira', async () => {
+    const detalle = { id: 'c1', animes: [] }
+    vi.mocked(mockRepo.obtenerListaPublica).mockResolvedValue(detalle as never)
+    await expect(new ObtenerListaPublica(mockRepo).execute('c1', 'u1')).resolves.toBe(detalle)
+    expect(mockRepo.obtenerListaPublica).toHaveBeenCalledWith('c1', 'u1')
   })
 })

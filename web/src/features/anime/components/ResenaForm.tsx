@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import { Star, StarHalf }    from 'lucide-react'
 import { animeApi } from '../api'
 import styles              from './ResenaForm.module.css'
@@ -21,6 +22,7 @@ export const ResenaForm: React.FC<ResenaFormProps> = ({ animeId, onCreada }) => 
       await animeApi.crearResena(payload)
     },
     onSuccess: () => {
+      toast.success('¡Reseña publicada correctamente!')
       setCalificacion(0); setContenido(''); setEtiquetasStr(''); setFechaVisto(''); onCreada?.()
     },
     onError: (e: unknown) => {

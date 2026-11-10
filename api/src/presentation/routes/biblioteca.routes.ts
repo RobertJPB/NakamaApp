@@ -2,7 +2,8 @@ import { container } from '../../infrastructure/container'
 import { Router } from 'express'
 import { BibliotecaController } from '../controllers/BibliotecaController'
 import { BibliotecaColumnaController } from '../controllers/BibliotecaColumnaController'
-import { authMiddleware } from '../../infrastructure/auth/SupabaseAuthMiddleware'
+import { ListasComunidadController } from '../controllers/ListasComunidadController'
+import { authMiddleware, authOpcional } from '../../infrastructure/auth/SupabaseAuthMiddleware'
 import { validate, validateParams } from '../middlewares/validate.middleware'
 import { limiterWrite } from '../middlewares/rateLimit'
 import { requireTermsAccepted } from '../middlewares/requireTermsAccepted.middleware'
@@ -38,6 +39,19 @@ const columnaCtrl = new BibliotecaColumnaController(
   container.eliminarColumnaBiblioteca
 )
 
+const comunidadCtrl = new ListasComunidadController(
+  container.listarListasComunidad,
+  container.obtenerListaPublica
+)
+
+// Listas públicas de otros usuarios (antes de '/:usuarioId' para no confundir las rutas)
+router.get('/comunidad/listas', authOpcional, comunidadCtrl.listar)
+router.get(
+  '/listas/:columnaId',
+  authOpcional,
+  validateParams(paramsColumnaIdSchema),
+  comunidadCtrl.detalle
+)
 router.get('/:usuarioId', validateParams(paramsUsuarioIdSchema), ctrl.getLista)
 router.get('/:usuarioId/stats', validateParams(paramsUsuarioIdSchema), ctrl.getStats)
 router.get('/:usuarioId/columnas', validateParams(paramsUsuarioIdSchema), columnaCtrl.getColumnas)

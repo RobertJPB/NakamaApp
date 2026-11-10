@@ -10,6 +10,11 @@
   zoom: 0.9;
 }
 
+/* En PC la ficha se ve más compacta, como con el zoom del navegador al 90% */
+@media (min-width: 1024px) {
+  .pageWrapper { zoom: 0.8; }
+}
+
 /* ── Backdrop (Banner) ── */
 .backdrop {
   position: absolute; top: 0; left: 0; right: 0;

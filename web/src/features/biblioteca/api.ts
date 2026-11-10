@@ -29,5 +29,9 @@ export const bibliotecaApi = {
   buscarAnimes: (busqueda: string) => api.get(`/api/animes?busqueda=${encodeURIComponent(busqueda)}`),
   getAnime: (externalId: string | undefined) => api.get(`/api/animes/${externalId}`),
   invitar: (listaId: string) => api.post(`/api/biblioteca/invitar/${listaId}`),
-  dejarDeGuardar: (listaId: string) => api.delete(`/api/biblioteca/columnas/${listaId}/guardar`)
+  dejarDeGuardar: (listaId: string) => api.delete(`/api/biblioteca/columnas/${listaId}/guardar`),
+  guardarLista: (listaId: string) => api.post(`/api/biblioteca/columnas/${listaId}/guardar`),
+  // ── Comunidad ──────────────────────────────────────────
+  getListasComunidad: (limit = 24) => api.get(`/api/biblioteca/comunidad/listas?limit=${limit}`),
+  getListaPublica: (listaId: string) => api.get(`/api/biblioteca/listas/${listaId}`),
 }

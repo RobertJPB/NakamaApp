@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { X, Star, Plus, Check } from 'lucide-react'
+import { X, Star, Check } from 'lucide-react'
 import { api } from '../../../lib/axios'
 import { bibliotecaApi } from '../api'
 import styles from './MoodPlaylists.module.css'
@@ -31,6 +31,10 @@ interface Props {
 
 const fondo = (mood: ListaMood) =>
   `linear-gradient(135deg, ${mood.colores[0]} 0%, ${mood.colores[1]} 100%)`
+
+// En las tarjetas el degradado es más sutil: casi un color plano que oscurece un poco hacia abajo
+const fondoSuave = (mood: ListaMood) =>
+  `linear-gradient(160deg, ${mood.colores[0]} 0%, ${mood.colores[0]} 45%, ${mood.colores[1]} 140%)`
 
 export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => {
   const queryClient = useQueryClient()
@@ -94,8 +98,8 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
   return (
     <section className={styles.seccion}>
       <div className={styles.cabecera}>
-        <h2 className={styles.titulo}>Listas para cada estado de ánimo</h2>
-        <p className={styles.subtitulo}>Selecciones hechas a mano. Guárdalas en tus listas con un clic.</p>
+        <h2 className={styles.titulo}>¿Qué te apetece ver hoy?</h2>
+        <p className={styles.subtitulo}>Listas hechas a mano según tu mood. Guárdalas en tus listas con un clic.</p>
       </div>
 
       <div className={styles.fila}>
@@ -106,18 +110,18 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
                 key={mood.id}
                 type="button"
                 className={styles.tarjeta}
+                style={{ background: fondoSuave(mood) }}
                 onClick={() => setAbierta(mood)}
+                title={mood.descripcion}
               >
-                <div className={styles.portada} style={{ background: fondo(mood) }}>
-                  <div className={styles.collage}>
-                    {mood.animes.slice(0, 4).map((a) => (
-                      <img key={a.externalId} src={a.imagenUrl} alt="" loading="lazy" />
-                    ))}
-                  </div>
-                  <div className={styles.velo} style={{ background: `linear-gradient(180deg, transparent 35%, ${mood.colores[1]} 100%)` }} />
-                  <span className={styles.nombrePortada}>{mood.nombre}</span>
+                <div className={styles.portadas}>
+                  {mood.animes[1] && <img src={mood.animes[1].imagenUrl} alt="" className={styles.portadaAtras} loading="lazy" />}
+                  {mood.animes[0] && <img src={mood.animes[0].imagenUrl} alt="" className={styles.portadaFrente} loading="lazy" />}
                 </div>
-                <span className={styles.descripcion}>{mood.descripcion}</span>
+                <div className={styles.pie}>
+                  <span className={styles.nombreTarjeta}>{mood.nombre}</span>
+                  <span className={styles.detalleTarjeta}>{mood.animes.length} animes</span>
+                </div>
               </button>
             ))}
       </div>
@@ -143,7 +147,7 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
                 ))}
               </div>
               <div className={styles.modalInfo}>
-                <span className={styles.etiqueta}>Lista por estado de ánimo</span>
+                <span className={styles.etiqueta}>Lista según tu mood</span>
                 <h3 className={styles.modalTitulo}>{abierta.nombre}</h3>
                 <p className={styles.modalDescripcion}>{abierta.descripcion}</p>
                 <span className={styles.modalCuenta}>{abierta.animes.length} animes</span>
@@ -155,7 +159,7 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
                 disabled={!!progreso}
                 aria-label="Cerrar"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
@@ -167,7 +171,7 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
                   onClick={guardar}
                   disabled={!!progreso || yaGuardada}
                 >
-                  {yaGuardada ? <Check size={16} /> : <Plus size={16} />}
+                  {yaGuardada && <Check size={16} />}
                   {progreso
                     ? `Guardando ${progreso.hechos}/${progreso.total}...`
                     : yaGuardada

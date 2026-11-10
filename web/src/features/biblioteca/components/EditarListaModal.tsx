@@ -114,7 +114,7 @@ export const EditarListaModal: React.FC<EditarListaModalProps> = ({ lista, onClo
               </span>
             </label>
             <p style={{ fontSize: '0.8rem', color: 'var(--color-texto-muted)', marginTop: '4px', marginLeft: '26px' }}>
-              Si la lista es privada, no aparecerá en tu perfil público.
+              Si la lista es privada, no aparecerá en tu perfil ni en "Listas de la comunidad".
             </p>
           </div>
 
