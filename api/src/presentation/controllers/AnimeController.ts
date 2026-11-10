@@ -12,6 +12,7 @@ import { IAnimeExternalService } from '../../application/interfaces/IAnimeExtern
 import { ICache } from '../../domain/cache/ICache'
 import { jikanBreaker } from '../../infrastructure/resilience/CircuitBreaker'
 import { obtenerHorarioAniList } from '../../infrastructure/external/anilist/AniListScheduleFetcher'
+import { obtenerListasMood } from '../../infrastructure/external/anilist/AniListMoodFetcher'
 
 export class AnimeController {
   constructor(
@@ -443,6 +444,21 @@ export class AnimeController {
       return res.json({ data: FALLBACK[day] || [], source: 'fallback' })
     } catch {
       return res.json({ data: FALLBACK[day] || [], source: 'fallback' })
+    }
+  }
+
+  /** Listas temáticas por estado de ánimo, con los datos de cada anime traídos de AniList */
+  moods = async (_req: Request, res: Response, _next: NextFunction) => {
+    try {
+      const cacheKey = 'moods:v1'
+      const cached = await this.animeCache.get(cacheKey)
+      if (cached) return res.json({ moods: cached })
+
+      const moods = await obtenerListasMood()
+      await this.animeCache.set(cacheKey, moods)
+      return res.json({ moods })
+    } catch {
+      return res.status(503).json({ moods: [], error: 'No se pudieron cargar las listas por estado de ánimo' })
     }
   }
 }
