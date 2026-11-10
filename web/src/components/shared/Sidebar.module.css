@@ -16,7 +16,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 2rem;
   flex-shrink: 0;
 }
 
@@ -294,6 +294,7 @@
    principal (hasta Tienda) sin tener que desplazarse */
 @media (max-height: 900px) {
   .sidebar { padding-bottom: 0.75rem; }
+  .sidebarBrand { margin-bottom: 1.6rem; }
   .sidebarMenu { gap: 0.2rem; }
   .menuLink { padding-top: 0.45rem; padding-bottom: 0.45rem; }
 }
