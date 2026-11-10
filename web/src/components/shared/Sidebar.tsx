@@ -23,6 +23,8 @@ import { sharedApi } from './api'
 import { showAuthRequiredToast } from '../../lib/authToast'
 import styles from './Sidebar.module.css'
 
+const TAM_ICONO = 19
+
 // Prefetch data when user hovers over a nav link
 const prefetchMap: Record<string, string[]> = {
   '/':          ['/api/animes/populares'],
@@ -167,7 +169,7 @@ export const Sidebar: React.FC = () => {
         className={styles.sidebarMenu}
       >
         <Link to="/" onMouseEnter={() => prefetch('/')} className={`${styles.menuLink} ${isActive('/') ? styles.menuLinkActive : ''}`} aria-label="Inicio">
-          <Home className={styles.menuIcon} size={16} />
+          <Home className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
         <Link
           to="/feed"
@@ -176,10 +178,10 @@ export const Sidebar: React.FC = () => {
           className={`${styles.menuLink} ${isActive('/feed') ? styles.menuLinkActive : ''}`}
           aria-label="Feed"
         >
-          <MessageSquare className={styles.menuIcon} size={16} />
+          <MessageSquare className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
         <Link to="/descubrir" onMouseEnter={() => prefetch('/descubrir')} className={`${styles.menuLink} ${isActive('/descubrir') ? styles.menuLinkActive : ''}`} aria-label="Descubrir">
-          <Compass className={styles.menuIcon} size={16} />
+          <Compass className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
         <Link
           to="/mi-lista"
@@ -187,13 +189,13 @@ export const Sidebar: React.FC = () => {
           className={`${styles.menuLink} ${isActive('/mi-lista') ? styles.menuLinkActive : ''}`}
           aria-label="Mis Listas"
         >
-          <Library className={styles.menuIcon} size={16} />
+          <Library className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
         <Link to="/calendario" className={`${styles.menuLink} ${isActive('/calendario') ? styles.menuLinkActive : ''}`} aria-label="Calendario">
-          <Calendar className={styles.menuIcon} size={16} />
+          <Calendar className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
         <Link to="/comunidades" className={`${styles.menuLink} ${isActive('/comunidades') ? styles.menuLinkActive : ''}`} aria-label="Comunidades">
-          <Users className={styles.menuIcon} size={16} />
+          <Users className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
         <Link
           to="/ruleta"
@@ -201,25 +203,25 @@ export const Sidebar: React.FC = () => {
           className={`${styles.menuLink} ${isActive('/ruleta') ? styles.menuLinkActive : ''}`}
           aria-label="Ruleta"
         >
-          <RuletaIcon className={styles.menuIcon} size={16} />
+          <RuletaIcon className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
         <Link to="/tierlist" className={`${styles.menuLink} ${isActive('/tierlist') ? styles.menuLinkActive : ''}`} aria-label="Tier Lists">
-          <Table2 className={styles.menuIcon} size={16} />
+          <Table2 className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
         <Link to="/ranking" onMouseEnter={() => prefetch('/ranking')} className={`${styles.menuLink} ${isActive('/ranking') ? styles.menuLinkActive : ''}`} aria-label="Ranking">
-          <Trophy className={styles.menuIcon} size={16} />
+          <Trophy className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
         <Link to="/tienda" className={`${styles.menuLink} ${isActive('/tienda') ? styles.menuLinkActive : ''}`} aria-label="Tienda">
-          <ShoppingBag className={styles.menuIcon} size={16} />
+          <ShoppingBag className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
 
         <div className={styles.menuDivider} data-perfil-divisor />
 
         <Link to={perfilPath} className={`${styles.menuLink} ${isActive('/perfil') && !isActive('/perfil/' + (usuario?.username || '') + '/estadisticas') ? styles.menuLinkActive : ''}`} aria-label="Perfil" data-perfil>
-          <User className={styles.menuIcon} size={16} />
+          <User className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
         <Link to="/configuracion" className={`${styles.menuLink} ${isActive('/configuracion') ? styles.menuLinkActive : ''}`} aria-label="Configuración">
-          <Settings className={styles.menuIcon} size={16} />
+          <Settings className={styles.menuIcon} size={TAM_ICONO} />
         </Link>
 
         <div className={styles.menuDivider} />
@@ -230,7 +232,7 @@ export const Sidebar: React.FC = () => {
           className={`${styles.menuLink} ${styles.premiumLink} ${isActive('/premium') ? styles.premiumLinkActive : ''}`}
           aria-label="Premium"
         >
-          <Crown size={16} className={styles.premiumIcon} />
+          <Crown size={TAM_ICONO} className={styles.premiumIcon} />
         </Link>
 
         {usuario?.rol === 'ADMIN' && (
@@ -241,7 +243,7 @@ export const Sidebar: React.FC = () => {
               className={`${styles.menuLink} ${isActive('/admin') ? styles.menuLinkActive : ''}`}
               aria-label="Panel de Administración"
             >
-              <Shield size={16} className={`${styles.menuIcon} ${styles.adminIcon}`} />
+              <Shield size={TAM_ICONO} className={`${styles.menuIcon} ${styles.adminIcon}`} />
             </Link>
           </>
         )}
@@ -257,9 +259,9 @@ export const Sidebar: React.FC = () => {
             title={alFinal ? 'Subir al inicio' : 'Ver más opciones'}
           >
             {alFinal ? (
-              <ChevronUp className={styles.menuIcon} size={16} />
+              <ChevronUp className={styles.menuIcon} size={TAM_ICONO} />
             ) : (
-              <ChevronDown className={styles.menuIcon} size={16} />
+              <ChevronDown className={styles.menuIcon} size={TAM_ICONO} />
             )}
           </button>
         </div>
