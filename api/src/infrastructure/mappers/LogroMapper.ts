@@ -8,6 +8,8 @@ export class LogroMapper {
       id: logro.id,
       nombre: logro.nombre,
       condicion: logro.condicion || '',
+      descripcion: logro.descripcion,
+      imagenUrl: logro.imagenUrl,
     }
   }
 

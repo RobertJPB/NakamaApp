@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
-import { Lock } from 'lucide-react'
 import { useAuth }         from '../../../hooks/useAuth'
 import { isIOS }           from '../../../lib/capacitor'
 import styles              from './AuthPage.module.css'
@@ -123,10 +122,7 @@ export const AuthPage: React.FC = () => {
       <div className={styles.hero}>
         <div className={styles.heroPanel}>
           {messageFromState && (
-            <div className={styles.authNoticeBanner}>
-              <Lock size={16} className={styles.authNoticeIcon} />
-              <span>{messageFromState}</span>
-            </div>
+            <p className={styles.authNoticeBanner}>{messageFromState}</p>
           )}
           <div className={styles.brand}>
             <span className={styles.logoTexto}>Nakama</span>

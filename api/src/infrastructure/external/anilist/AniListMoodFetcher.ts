@@ -134,6 +134,70 @@ const KITSU_POR_MAL: Record<number, string> = {
   6880: '4765',
   48483: '44185',
   15037: '7199',
+  // Isekai
+  31240: '11209',
+  39535: '42323',
+  37430: '41024',
+  29803: '9965',
+  19815: '7880',
+  17265: '7622',
+  35790: '13593',
+  11757: '6589',
+  31859: '11447',
+  32615: '11794',
+  28121: '9962',
+  39468: '42241',
+  43523: '44297',
+  37984: '41463',
+  31339: '11028',
+  // Aventura épica
+  21: '12',
+  52701: '46320',
+  14513: '7129',
+  6702: '4676',
+  23755: '8699',
+  25013: '8648',
+  1827: '1644',
+  40834: '43849',
+  34572: '13209',
+  223: '199',
+  2966: '2684',
+  1818: '1635',
+  136: '115',
+  269: '244',
+  20: '11',
+  // Mechas y ciencia ficción
+  467: '429',
+  2581: '2346',
+  35849: '13600',
+  41457: '43066',
+  237: '212',
+  71: '51',
+  3572: '3113',
+  31251: '11206',
+  19775: '7768',
+  790: '705',
+  20057: '7910',
+  329: '296',
+  42310: '43248',
+  41433: '43067',
+  49828: '45217',
+  // Joyas de los 90
+  530: '489',
+  392: '359',
+  45: '27',
+  813: '720',
+  6: '3',
+  245: '220',
+  232: '207',
+  552: '509',
+  1254: '1129',
+  249: '224',
+  210: '186',
+  154: '132',
+  33: '24',
+  400: '7726',
+  440: '403',
 }
 
 export const MOODS: DefinicionMood[] = [
@@ -215,6 +279,41 @@ export const MOODS: DefinicionMood[] = [
       11111, 22535, 7724, 934, 22319, 36124, 35120, 777, 34599, 2246, 226, 228, 6880, 48483, 15037,
     ],
   },
+  {
+    id: 'isekai',
+    nombre: 'Viaje a otro mundo',
+    descripcion: 'Isekai para escapar de la rutina y empezar de cero en otro mundo.',
+    colores: ['#1fa2a6', '#0b3b3d'],
+    malIds: [
+      31240, 39535, 37430, 29803, 19815, 17265, 35790, 11757, 31859, 32615, 28121, 39468, 43523,
+      37984, 31339,
+    ],
+  },
+  {
+    id: 'aventura-epica',
+    nombre: 'Aventura épica',
+    descripcion: 'Viajes largos, mundos enormes y compañeros para toda la vida.',
+    colores: ['#c79a5b', '#4a2e12'],
+    malIds: [
+      21, 52701, 14513, 6702, 23755, 25013, 1827, 40834, 34572, 223, 2966, 1818, 136, 269, 20,
+    ],
+  },
+  {
+    id: 'mechas-scifi',
+    nombre: 'Mechas y futuro',
+    descripcion: 'Robots gigantes, ciberpunk y ciencia ficción de la buena.',
+    colores: ['#4f8fd6', '#13233d'],
+    malIds: [
+      467, 2581, 35849, 41457, 237, 71, 3572, 31251, 19775, 790, 20057, 329, 42310, 41433, 49828,
+    ],
+  },
+  {
+    id: 'joyas-de-los-90',
+    nombre: 'Joyas de los 90',
+    descripcion: 'Los clásicos que marcaron una época y siguen igual de buenos.',
+    colores: ['#ff5f6d', '#5b1a2e'],
+    malIds: [530, 392, 45, 813, 6, 245, 232, 552, 1254, 249, 210, 154, 33, 400, 440],
+  },
 ]
 
 const QUERY = `
@@ -260,7 +359,7 @@ export async function obtenerListasMood(): Promise<ListaMood[]> {
   const ids = MOODS.flatMap((m) => m.malIds)
   const porId = new Map<number, AnimeMood>()
 
-  for (let pagina = 1; pagina <= 3; pagina++) {
+  for (let pagina = 1; pagina <= 5; pagina++) {
     const r = await fetch(ANILIST_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

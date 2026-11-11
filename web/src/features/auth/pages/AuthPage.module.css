@@ -36,7 +36,7 @@
   padding: 28px 32px 32px;
   background: rgba(7, 9, 11, 0.75);
   border: 1px solid rgba(255,255,255,0.08);
-  border-radius: var(--radius-3xl);
+  border-radius: 4px;
   box-shadow: 0 38px 100px rgba(0,0,0,0.45);
   backdrop-filter: blur(16px);
   z-index: 1;
@@ -75,7 +75,7 @@
   justify-content: center;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: var(--radius-2xl);
+  border-radius: 4px;
   background: #fff;
   color: #1f1f1f;
   font-weight: 700;
@@ -123,13 +123,13 @@
 .toggle {
   display: flex;
   background: rgba(255,255,255,0.04);
-  border-radius: var(--radius-xl);
+  border-radius: 4px;
   padding: 4px;
 }
 .toggleBtn {
   flex: 1;
   padding: var(--space-3);
-  border-radius: var(--radius-lg);
+  border-radius: 4px;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-texto-muted);
@@ -147,7 +147,7 @@
 .input {
   background: rgba(255,255,255,0.03);
   border: 1px solid rgba(255,255,255,0.08);
-  border-radius: var(--radius-xl);
+  border-radius: 4px;
   padding: var(--space-4);
   font-size: var(--text-sm);
   color: var(--color-texto);
@@ -167,7 +167,7 @@
   font-weight: 700;
   font-size: var(--text-base);
   padding: var(--space-3);
-  border-radius: var(--radius-xl);
+  border-radius: 4px;
   transition: background var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
   width: 100%;
   border: none;
@@ -186,7 +186,7 @@
 
   .heroPanel {
     padding: 24px 20px 28px;
-    border-radius: 20px;
+    border-radius: 4px;
     gap: 14px;
     margin: auto 0; /* centra verticalmente dentro del flex */
   }
@@ -229,26 +229,11 @@
 }
 
 .authNoticeBanner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background: rgba(255, 183, 0, 0.12);
-  color: #ffb700;
-  border: 1px solid rgba(255, 183, 0, 0.35);
-  padding: 12px 18px;
-  border-radius: var(--radius-xl);
+  margin: 0;
+  color: var(--color-texto-secundario);
   font-size: var(--text-sm);
-  font-weight: 600;
   text-align: center;
   line-height: 1.4;
-  box-shadow: 0 8px 24px rgba(255, 183, 0, 0.08);
-  animation: noticeFadeIn 0.3s ease-out;
-}
-
-.authNoticeIcon {
-  flex-shrink: 0;
-  color: #ffb700;
 }
 
 @keyframes noticeFadeIn {
