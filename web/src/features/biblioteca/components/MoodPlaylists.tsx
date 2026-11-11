@@ -121,7 +121,6 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
                 </div>
                 <div className={styles.pie}>
                   <span className={styles.nombreTarjeta}>{mood.nombre}</span>
-                  <span className={styles.detalleTarjeta}>{mood.animes.length} animes</span>
                 </div>
               </button>
             ))}

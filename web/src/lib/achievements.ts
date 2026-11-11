@@ -119,6 +119,30 @@ export const PIXEL_ICONS: Record<string, string> = {
 
 import DOMPurify from 'dompurify'
 
+// Icono propio para cada uno de los 20 logros del catálogo (api/scripts/seed-logros.ts)
+const ICONO_POR_CONDICION: Record<string, string> = {
+  CUENTA_CREADA: 'CUENTA',
+  PRIMER_ANIME: 'ANIME',
+  ANIMES_50: 'DIAMANTE',
+  COMPLETADOS_20: 'COMPLETADO',
+  COMPLETADOS_100: 'ESTRELLA',
+  COMPLETADOS_3_SEMANA: 'POCION',
+  VIENDO_MENOS_5: 'ESCUDO',
+  DROPPED_5: 'ABANDONADO',
+  PELICULAS_5: 'PELICULA',
+  GENEROS_5: 'GENEROS',
+  PRIMER_MANGA: 'MANGA',
+  PRIMERA_RESENA: 'RESENA',
+  RESENAS_10: 'BRUJULA',
+  RESENAS_BAJAS_3: 'GUERRERO',
+  RESENAS_ALTAS_3: 'ESTRELLA',
+  PRIMERA_COMUNIDAD: 'COMUNIDAD',
+  COMUNIDADES_5: 'ESCUDO',
+  SEGUIDORES_10: 'SEGUIDOR',
+  SEGUIDORES_50: 'DIAMANTE',
+  SEGUIDORES_100: 'COMPLETADO',
+}
+
 export const sanitizeLogroSvg = (svgHtml: string): string => {
   if (!svgHtml) return ''
   return DOMPurify.sanitize(svgHtml, { USE_PROFILES: { svg: true } })
@@ -126,6 +150,8 @@ export const sanitizeLogroSvg = (svgHtml: string): string => {
 
 export const getPixelSvgForLogro = (logro: { nombre?: string, condicion?: string } | null | undefined): string => {
   if (!logro) return PIXEL_ICONS.ESTRELLA;
+  const porCondicion = ICONO_POR_CONDICION[logro.condicion || ''];
+  if (porCondicion) return PIXEL_ICONS[porCondicion];
   const name = (logro.condicion || logro.nombre || '').toUpperCase();
   if (name.includes('ANIME') || name.includes('VER') || name.includes('MARATONISTA') || name.includes('COLECCIONISTA')) return PIXEL_ICONS.ANIME;
   if (name.includes('RESENA') || name.includes('RESEÑA') || name.includes('OPINION') || name.includes('CRITICO')) return PIXEL_ICONS.RESENA;

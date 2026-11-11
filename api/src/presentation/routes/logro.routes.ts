@@ -5,7 +5,7 @@ import { validateParams } from '../middlewares/validate.middleware'
 import { paramsLogroUsuarioSchema } from '../validations/schemas'
 
 const router = Router()
-const controller = new LogroController(container.logrosUseCases)
+const controller = new LogroController(container.logrosUseCases, container.evaluadorLogros)
 
 // Obtener todos los logros (catálogo)
 router.get('/', (req, res) => controller.obtenerTodosLosLogros(req, res))
