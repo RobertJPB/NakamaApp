@@ -22,7 +22,7 @@
   border: none;
   color: var(--color-texto-muted);
   cursor: pointer;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 500;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
@@ -91,8 +91,8 @@
 
 .commentAvatarWrap {
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
 }
 
@@ -142,12 +142,12 @@
 
 .commentUsername {
   font-weight: 700;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   color: var(--color-texto);
 }
 
 .commentDate {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-texto-suave);
 }
 
@@ -161,9 +161,9 @@
 .dropdownDanger:hover { background: rgba(255, 71, 87, 0.1); }
 
 .commentText {
-  font-size: var(--text-sm);
+  font-size: var(--text-lg);
   color: var(--color-texto-suave);
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .commentForm {
@@ -179,7 +179,7 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   color: var(--color-texto);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   outline: none;
   transition: border-color var(--transition-fast);
 }
@@ -246,7 +246,7 @@
   background: transparent;
   border: none;
   color: var(--color-texto-muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   padding: 2px 4px;
@@ -283,9 +283,9 @@
   content: '';
   position: absolute;
   top: -16px; /* Sube para conectar con la línea superior (o padre) */
-  left: calc(var(--thread-indent) * -1 + 15px); /* Alineado al centro del avatar del padre */
+  left: calc(var(--thread-indent) * -1 + 19px); /* Alineado al centro del avatar del padre */
   width: calc(var(--thread-indent) - 20px);
-  height: 32px; /* Hasta el centro del avatar actual (aprox) */
+  height: 36px; /* Hasta el centro del avatar actual (aprox) */
   border-left: 2px solid var(--thread-color);
   border-bottom: 2px solid var(--thread-color);
   border-bottom-left-radius: 12px;
@@ -296,9 +296,9 @@
 .repliesContainer > .commentNode:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: 16px; /* Empieza donde termina la curva de arriba */
+  top: 20px; /* Empieza donde termina la curva de arriba */
   bottom: -24px; /* Baja hasta conectar con el siguiente hijo */
-  left: calc(var(--thread-indent) * -1 + 15px);
+  left: calc(var(--thread-indent) * -1 + 19px);
   border-left: 2px solid var(--thread-color);
   pointer-events: none;
 }
@@ -337,12 +337,31 @@
 /* ─── Móvil: separar el menú de 3 puntos del contenido del comentario ─── */
 @media (max-width: 600px) {
   .container {
-    margin-top: var(--space-2);
+    margin-top: var(--space-1);
     padding-top: var(--space-2);
   }
 
   .repliesContainer {
     --thread-indent: 24px;
+  }
+
+  /* Tamaños de app móvil: avatar de 32px, texto de 15px */
+  .actionBtn { font-size: 14px; }
+  .commentAvatarWrap { width: 32px; height: 32px; }
+  .commentUsername { font-size: 14px; }
+  .commentDate { font-size: 12px; }
+  .commentText { font-size: 15px; line-height: 1.4; }
+  .commentInput { font-size: 16px; } /* 16px evita el zoom automático de iOS */
+  .commentActionBtn { font-size: 13px; }
+
+  /* Líneas de hilo recolocadas para el avatar de 32px */
+  .repliesContainer > .commentNode::before {
+    left: calc(var(--thread-indent) * -1 + 15px);
+    height: 32px;
+  }
+  .repliesContainer > .commentNode:not(:last-child)::after {
+    left: calc(var(--thread-indent) * -1 + 15px);
+    top: 16px;
   }
 
   .commentHeader {

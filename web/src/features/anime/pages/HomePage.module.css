@@ -1072,6 +1072,11 @@
   margin-top: 32px;
 }
 
+/* En una sola columna basta con el gap de la cuadrícula; el margen solo alinea la columna lateral en escritorio */
+@media (max-width: 900px) {
+  .rankingsSidebar { margin-top: 0; }
+}
+
 .sidebarTitle {
   font-size: 15px;
   font-weight: 700;

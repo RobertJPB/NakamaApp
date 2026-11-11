@@ -94,7 +94,7 @@ export const HomePage: React.FC = () => {
           <div className={styles.mainGridContent}>
             
             <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>¡Popular esta semana!</h2>
+              <h2 className={styles.sectionTitle}>¡Lo más visto!</h2>
             </div>
 
 
