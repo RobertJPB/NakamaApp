@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Trophy, Sparkles } from 'lucide-react'
+import { Trophy } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
 import { Footer } from '../../../components/shared/Footer'
 import { NewsSection } from '../../feed/components/NewsSection'
@@ -207,7 +207,6 @@ export const HomePage: React.FC = () => {
         <section className={styles.resenasSection} style={{ marginTop: '8px' }}>
           <div className={styles.sectionHeader}>
             <h2 className={styles.sectionTitle}>
-              <Sparkles size={18} style={{ marginRight: 8, verticalAlign: 'middle', color: '#ffa41b' }} />
               Actividad de la Comunidad
             </h2>
             <Link

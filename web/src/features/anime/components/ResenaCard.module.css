@@ -62,11 +62,16 @@
 
 /* ── Mid (Textos + Media) ── */
 .entradaMid {
-  display: flex;
-  gap: var(--space-4);
-  align-items: flex-start;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  /* La fila de likes absorbe el alto extra de la portada: así queda pegada a la fecha */
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-4);
+  align-items: start;
 }
+.entradaMid > .entradaTextos { grid-column: 1; grid-row: 1; }
+.entradaMid > .entradaMedia { grid-column: 2; grid-row: 1 / span 2; }
+.entradaMid > .interaccionesWrap { grid-column: 1; grid-row: 2; }
 
 .entradaTextos {
   flex: 1;
@@ -219,6 +224,9 @@
   .interaccionesWrap {
     margin-top: -8px; /* Acercar más los botones al texto */
   }
+  /* La columna de texto es muy estrecha para los comentarios: a todo el ancho bajo la portada */
+  .entradaMid > .entradaMedia { grid-row: 1; }
+  .entradaMid > .interaccionesWrap { grid-column: 1 / -1; grid-row: 2; }
 
   .menuWrapAbsolute { top: 8px; right: 8px; }
 }

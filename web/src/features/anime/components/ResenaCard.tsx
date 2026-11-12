@@ -193,22 +193,23 @@ export const ResenaCard: React.FC<ResenaCardProps> = ({ resena: resenaInit, onDe
               )}
             </div>
           )}
+
+          {/* Interacciones: bajo el texto en escritorio, a todo el ancho en móvil */}
+          <div className={styles.interaccionesWrap}>
+            <FeedItemInteractions
+              itemId={resena.id}
+              tipo="resena"
+              isOwner={isOwner}
+              initialLikes={resena.totalLikes || 0}
+              initialHasLiked={resena.hasLiked || false}
+              initialCommentsCount={resena.totalComentarios || 0}
+              initialComments={resena.comentarios}
+              hideCommentPreview={true}
+              onDeleted={(id) => onDeleted?.(id)}
+            />
+          </div>
         </div>
 
-        {/* Interacciones (likes/comentarios) - Ocupa todo el ancho abajo */}
-        <div className={styles.interaccionesWrap}>
-          <FeedItemInteractions
-            itemId={resena.id}
-            tipo="resena"
-            isOwner={isOwner}
-            initialLikes={resena.totalLikes || 0}
-            initialHasLiked={resena.hasLiked || false}
-            initialCommentsCount={resena.totalComentarios || 0}
-            initialComments={resena.comentarios}
-            hideCommentPreview={true}
-            onDeleted={(id) => onDeleted?.(id)}
-          />
-        </div>
       </div>
 
       {/* Menú 3 puntos (disponible para todos) */}
