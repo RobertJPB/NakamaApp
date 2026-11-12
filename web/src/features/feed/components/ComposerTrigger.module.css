@@ -66,15 +66,8 @@
 }
 
 @media (max-width: 768px) {
-  /* De borde a borde, sin esquinas, como en las comunidades */
+  /* Dentro del margen de la página, con esquinas algo redondeadas */
   .container {
-    border-radius: 0;
-    border-left: none;
-    border-right: none;
-    /* El feed tiene doble relleno lateral, así que se usa el ancho de la pantalla.
-       .layout del feed lleva zoom: 0.9, por eso se divide entre 0.9 */
-    width: calc(100vw / 0.9);
-    margin-left: calc(50% - 50vw / 0.9);
-    align-self: auto;
+    border-radius: 8px;
   }
 }
