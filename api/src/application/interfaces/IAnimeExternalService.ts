@@ -2,7 +2,7 @@ import { Anime } from '../../domain/entities/Anime'
 
 /**
  * Contrato para cualquier fuente externa de datos de anime.
- * Permite intercambiar AniList por Kitsu, Jikan, etc.
+ * Permite intercambiar Kitsu por Jikan u otra fuente.
  * sin tocar los use cases — solo cambia la implementación en container.ts.
  */
 export interface IAnimeExternalService {

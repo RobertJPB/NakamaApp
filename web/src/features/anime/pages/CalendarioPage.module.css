@@ -320,7 +320,7 @@
   gap: 0.875rem;
   background: rgba(255,255,255,0.03);
   border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 1rem;
+  border-radius: 4px;
   overflow: hidden;
   transition: all 0.2s ease;
   padding: 0;
@@ -552,3 +552,24 @@
   .scheduleGrid { grid-template-columns: 1fr; }
   /* estrenos already handle width automatically via grid */
 }
+
+/* Episodio y hora local de emisión */
+.scheduleMeta {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-acento);
+}
+
+.btnReintentar {
+  margin-top: 0.75rem;
+  padding: 6px 16px;
+  background: transparent;
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btnReintentar:hover { border-color: var(--color-acento); color: var(--color-acento); }

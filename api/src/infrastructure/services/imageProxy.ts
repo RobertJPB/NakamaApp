@@ -6,7 +6,6 @@ import { isIP } from 'node:net'
 import { DomainError } from '../../domain/errors/DomainError'
 
 const DOMINIOS_PERMITIDOS = [
-  'anilist.co',
   'media.kitsu.io',
   'media.kitsu.app',
   's3.amazonaws.com',

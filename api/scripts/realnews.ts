@@ -15,7 +15,7 @@ async function main() {
     for (let i = 0; i < Math.min(6, feed.items.length); i++) {
       const item = feed.items[i];
       
-      let imagenUrl = 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx166240-h9F0JqQn36Z0.png';
+      let imagenUrl = '/hero-kimetsu.jpg';
       const imgRegex = /<img[^>]+src="([^">]+)"/g;
       const content = item.content || item.contentSnippet || '';
       const match = imgRegex.exec(content);
