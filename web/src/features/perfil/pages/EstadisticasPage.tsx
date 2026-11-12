@@ -31,12 +31,25 @@ const traducirGenero = (genero: string) => {
   return mapa[genero] || genero
 }
 
+type AnimeStat = { id: string, imagenUrl: string, titulo: string, externalId?: string }
+
+/** La API devuelve los animes planos ({ id, titulo, imagenUrl }); antes venían en { anime: {...} } */
+const aAnime = (item: unknown): AnimeStat | null => {
+  if (!item || typeof item !== 'object') return null
+  const o = item as { anime?: AnimeStat } & Partial<AnimeStat>
+  const a = o.anime ?? o
+  if (!a.titulo) return null
+  return { id: String(a.id ?? ''), imagenUrl: a.imagenUrl ?? '', titulo: a.titulo, externalId: a.externalId }
+}
+const aListado = (lista: unknown): { anime: AnimeStat }[] =>
+  Array.isArray(lista) ? lista.map(aAnime).filter((a): a is AnimeStat => !!a).map(anime => ({ anime })) : []
+
 export const EstadisticasPage: React.FC = () => {
   const { username } = useParams<{ username: string }>()
   const usernameLimpio = username?.replace('@', '') || ''
   
   // Estado para la pantalla detallada (modal a pantalla completa)
-  const [detallePantalla, setDetallePantalla] = useState<{titulo: string, listado: { anime: { id: string, imagenUrl: string, titulo: string } }[]} | null>(null)
+  const [detallePantalla, setDetallePantalla] = useState<{titulo: string, listado: { anime: AnimeStat }[]} | null>(null)
 
   const meses = useMemo(() => {
     const m = [];
@@ -77,7 +90,7 @@ export const EstadisticasPage: React.FC = () => {
     enabled: !!usernameLimpio
   })
 
-  const ultimoAnimeId = estadisticasGlobales?.ultimoAnime?.externalId 
+  const ultimoAnimeId: string | undefined = estadisticasGlobales?.ultimoAnime?.externalId 
     ?? estadisticasMensuales.find(m => m.data?.mejoresPuntuados?.[0]?.anime || m.data?.ultimoAnime)?.data?.ultimoAnime?.externalId;
 
   const { data: animeFallback } = useQuery({
@@ -123,15 +136,15 @@ export const EstadisticasPage: React.FC = () => {
           <div className={`${styles.timelineWrap}`}>
             {estadisticasMensuales.map((item) => {
               const estadisticas = item.data;
-              const mejorPuntuado = estadisticas?.mejoresPuntuados?.[0];
-              const peorPuntuado = estadisticas?.peoresPuntuados?.[0];
+              const mejorPuntuado = aAnime(estadisticas?.mejoresPuntuados?.[0]);
+              const peorPuntuado = aAnime(estadisticas?.peoresPuntuados?.[0]);
               const inventedGenres = ['Action', 'Comedy', 'Drama', 'Romance', 'Fantasy', 'Sci-Fi'];
               const charSum = username ? username.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) : 0;
               const inventedGenre = inventedGenres[charSum % inventedGenres.length];
               
-              const primerGenero = estadisticas?.generosTop?.[0]?.genero || fallbackGenero || inventedGenre;
+              const primerGenero = (typeof estadisticas?.generosTop?.[0] === 'string' ? estadisticas.generosTop[0] as unknown as string : estadisticas?.generosTop?.[0]?.genero) || fallbackGenero || inventedGenre;
               
-              if (estadisticas.animesVistos === 0 && !mejorPuntuado) return null;
+              if (!estadisticas || (!estadisticas.animesVistos && !mejorPuntuado)) return null;
 
               const fecha = formatearMes(item.mes);
 
@@ -152,9 +165,9 @@ export const EstadisticasPage: React.FC = () => {
                       {mejorPuntuado ? (
                         <div className={styles.favoritoContent}>
                           <div className={styles.cardValueMedium} style={{ margin: 0 }}>
-                            {mejorPuntuado.anime.titulo}
+                            {mejorPuntuado.titulo}
                           </div>
-                          <img src={mejorPuntuado.anime.imagenUrl} className={styles.cardImageSquare} alt={mejorPuntuado.anime.titulo} />
+                          <img src={mejorPuntuado.imagenUrl} className={styles.cardImageSquare} alt={mejorPuntuado.titulo} />
                         </div>
                       ) : (
                         <div className={styles.cardEmptyStateSquare}></div>
@@ -164,7 +177,7 @@ export const EstadisticasPage: React.FC = () => {
                     <div role="button" tabIndex={0} 
                       className={`${styles.bentoCard} ${styles.cardVistos}`} 
                       style={{ gridColumn: 'span 1', cursor: 'pointer' }}
-                      onClick={() => setDetallePantalla({ titulo: `Animes Vistos en ${fecha.mes}`, listado: estadisticas.animesVistosList || [] })}
+                      onClick={() => setDetallePantalla({ titulo: `Animes Vistos en ${fecha.mes}`, listado: aListado(estadisticas.animesVistosList) })}
                     >
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
@@ -178,7 +191,7 @@ export const EstadisticasPage: React.FC = () => {
                     <div role="button" tabIndex={0} 
                       className={`${styles.bentoCard} ${styles.cardGuardados}`} 
                       style={{ gridColumn: 'span 1', cursor: 'pointer' }}
-                      onClick={() => setDetallePantalla({ titulo: `Guardados en ${fecha.mes}`, listado: estadisticas.guardadosList || [] })}
+                      onClick={() => setDetallePantalla({ titulo: `Guardados en ${fecha.mes}`, listado: aListado(estadisticas.guardadosList) })}
                     >
                       <div className={styles.cardHeader}>
                         <div className={styles.headerTitleWrap}>
@@ -196,7 +209,7 @@ export const EstadisticasPage: React.FC = () => {
                           <span>Nota Media</span>
                         </div>
                       </div>
-                      <div className={styles.cardValue}>{estadisticas.notaMedia ? estadisticas.notaMedia.toFixed(1) : '-'}</div>
+                      <div className={styles.cardValue}>{estadisticas.notaMedia ? Number(estadisticas.notaMedia).toFixed(1) : '-'}</div>
                     </div>
 
                     <div className={`${styles.bentoCard} ${styles.cardGenero}`} style={{ gridColumn: 'span 1' }}>
@@ -221,9 +234,9 @@ export const EstadisticasPage: React.FC = () => {
                       {peorPuntuado ? (
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', height: '100%' }}>
                           <div className={styles.cardValueMedium} style={{ margin: 0, maxWidth: '60%' }}>
-                            {peorPuntuado.anime.titulo}
+                            {peorPuntuado.titulo}
                           </div>
-                          <img src={peorPuntuado.anime.imagenUrl} className={styles.cardImageCircle} alt={peorPuntuado.anime.titulo} />
+                          <img src={peorPuntuado.imagenUrl} className={styles.cardImageCircle} alt={peorPuntuado.titulo} />
                         </div>
                       ) : (
                         <div className={styles.cardEmptyStateCircle}></div>
@@ -251,8 +264,8 @@ export const EstadisticasPage: React.FC = () => {
               <div style={{ textAlign: 'center', marginTop: '40px', color: '#888' }}>No hay animes para mostrar.</div>
             ) : (
               <div className={styles.detalleGrid}>
-                {detallePantalla.listado.map((item: { anime: { id: string, imagenUrl: string, titulo: string } }) => (
-                  <Link to={`/anime/${item.anime.id}`} key={item.anime.id} className={styles.detalleItemCard}>
+                {detallePantalla.listado.map((item: { anime: AnimeStat }) => (
+                  <Link to={`/anime/${item.anime.externalId || item.anime.id}`} key={item.anime.id} className={styles.detalleItemCard}>
                     <img src={item.anime.imagenUrl} alt={item.anime.titulo} className={styles.detalleItemImage} />
                     <span className={styles.detalleItemTitle}>{item.anime.titulo}</span>
                   </Link>

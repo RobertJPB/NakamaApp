@@ -48,7 +48,7 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
       where: whereLista,
       orderBy: { actualizadoEn: 'desc' },
       take: 5,
-      include: { anime: { select: { id: true, titulo: true, imagenUrl: true } } },
+      include: { anime: { select: { id: true, titulo: true, imagenUrl: true, externalId: true } } },
     })
 
     const totalEnLista = await this.prisma.listaUsuario.count({
@@ -65,7 +65,7 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
       },
       orderBy: { actualizadoEn: 'desc' },
       take: 5,
-      include: { anime: { select: { id: true, titulo: true, imagenUrl: true } } },
+      include: { anime: { select: { id: true, titulo: true, imagenUrl: true, externalId: true } } },
     })
 
     // 2. Géneros favoritos
@@ -143,7 +143,7 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
     })
 
     const mapToDTO = (item: {
-      anime?: { id?: string; titulo?: string; imagenUrl?: string | null } | null
+      anime?: { id?: string; titulo?: string; imagenUrl?: string | null; externalId?: string | null } | null
       animeId?: string
       calificacion?: number
       episodiosVistos?: number
@@ -151,6 +151,7 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
       id: item.anime?.id || item.animeId || '',
       titulo: item.anime?.titulo || 'Desconocido',
       imagenUrl: item.anime?.imagenUrl,
+      externalId: item.anime?.externalId ?? undefined,
       calificacion: item.calificacion,
       vecesVisto: item.episodiosVistos,
     })

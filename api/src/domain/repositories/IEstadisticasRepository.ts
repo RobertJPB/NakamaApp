@@ -2,6 +2,7 @@ export interface AnimeEstadisticaDTO {
   id: string
   titulo: string
   imagenUrl?: string | null
+  externalId?: string
   calificacion?: number
   vecesVisto?: number
   progreso?: number
