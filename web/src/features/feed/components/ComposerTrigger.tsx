@@ -1,4 +1,5 @@
 import React from 'react'
+import { Image as ImageIcon, BarChart2 } from 'lucide-react'
 import { useAuthStore } from '../../../store/authStore'
 import styles from './ComposerTrigger.module.css'
 
@@ -32,6 +33,11 @@ export const ComposerTrigger: React.FC<ComposerTriggerProps> = ({ onClick }) => 
       </div>
       <div className={styles.inputBox}>
         <span>¿Tienes algo en mente?</span>
+      </div>
+      {/* Accesos decorativos, igual que en las comunidades: todo el bloque abre el editor */}
+      <div className={styles.acciones} aria-hidden="true">
+        <ImageIcon size={18} />
+        <BarChart2 size={18} />
       </div>
     </div>
   )
