@@ -36,7 +36,7 @@
 }
 .entrada:hover { border-color: rgba(255, 255, 255, 0.05); background: transparent; }
 
-.entradaAvatarWrap { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
+.entradaAvatarWrap { position: relative; width: 46px; height: 46px; flex-shrink: 0; }
 .entradaAvatarLink { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .entradaAvatar {
   width: 100%; height: 100%; border-radius: 50%;
@@ -53,8 +53,8 @@
 }
 
 .entradaContenido { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); }
-.entradaTexto  { font-size: var(--text-lg); line-height: 1.55; color: var(--color-texto-suave); }
-.entradaUsuario { color: var(--color-texto); font-weight: 700; font-size: var(--text-lg); }
+.entradaTexto  { font-size: var(--text-base); line-height: 1.5; color: var(--color-texto-suave); }
+.entradaUsuario { color: var(--color-texto); font-weight: 700; font-size: var(--text-base); }
 .entradaUsuario:hover { color: var(--color-acento); }
 .entradaUsername { color: var(--color-texto-muted); font-weight: 400; font-size: var(--text-sm); margin-left: 4px; }
 .entradaAccion { color: var(--color-texto-muted); }
@@ -78,11 +78,11 @@
 }
 
 .entradaDetalle { display: flex; flex-direction: column; gap: var(--space-1); }
-.entradaEstrellas  { color: var(--color-acento); font-size: var(--text-lg); letter-spacing: 1px; }
+.entradaEstrellas  { color: var(--color-acento); font-size: var(--text-base); letter-spacing: 1px; }
 .entradaCalificacion { font-size: var(--text-sm); color: var(--color-texto-muted); }
-.entradaTema { font-size: 1.375rem; display: block; margin-bottom: var(--space-2); color: var(--color-texto); font-weight: 700; }
+.entradaTema { font-size: 1.2rem; display: block; margin-bottom: var(--space-2); color: var(--color-texto); font-weight: 700; }
 .entradaResena {
-  font-size: var(--text-lg); color: var(--color-texto);
+  font-size: var(--text-base); color: var(--color-texto);
   text-align: left;
   margin: var(--space-4) 0;
   line-height: 1.6;
@@ -119,7 +119,7 @@
 .pendiente  { background: rgba(245,168,0,0.12);  color: var(--color-acento); }
 
 .entradaFecha {
-  font-size: 13px;
+  font-size: 12px;
   opacity: 0.8;
   color: var(--color-texto-muted);
   width: 100%;
@@ -145,7 +145,7 @@
 }
 
 .entradaMedia { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); margin-right: var(--space-8); }
-.entradaThumb { width: 140px; border-radius: var(--radius-sm); overflow: hidden; display: block; }
+.entradaThumb { width: 125px; border-radius: var(--radius-sm); overflow: hidden; display: block; }
 .entradaThumb img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
 
 .entradaRatingBox { display: flex; flex-direction: column; align-items: center; gap: 2px; }
