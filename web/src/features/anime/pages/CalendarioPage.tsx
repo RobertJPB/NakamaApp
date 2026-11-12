@@ -25,13 +25,22 @@ const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
   }
 }
 
-const ScheduleCard = ({ anime, busqueda }: { anime: { mal_id?: number | string, externalId?: string | number, title?: string, titulo?: string, images?: { jpg?: { image_url?: string }, webp?: { image_url?: string } }, imagenUrl?: string, score?: number | string, broadcast?: { time?: string }, tiempo?: string, genres?: ({ name?: string } | string)[] }, busqueda: string }) => {
+// La hora de emisión llega en hora de Japón (UTC+9); se muestra en la hora local de quien mira
+const horaLocalDesdeJST = (hhmm?: string): string | null => {
+  const m = hhmm?.match(/^(\d{1,2}):(\d{2})$/)
+  if (!m) return null
+  const fecha = new Date(Date.UTC(2000, 0, 3, Number(m[1]) - 9, Number(m[2])))
+  return fecha.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })
+}
+
+const ScheduleCard = ({ anime, busqueda }: { anime: { mal_id?: number | string, externalId?: string | number, title?: string, titulo?: string, images?: { jpg?: { image_url?: string }, webp?: { image_url?: string } }, imagenUrl?: string, score?: number | string, broadcast?: { time?: string, timezone?: string }, episode?: number, tiempo?: string, genres?: ({ name?: string } | string)[] }, busqueda: string }) => {
   const navigate = useNavigate();
   const titulo: string = anime.title || anime.titulo || ''
   if (busqueda && !titulo.toLowerCase().includes(busqueda.toLowerCase())) return null
 
   const imgUrl = anime.images?.jpg?.image_url || anime.images?.webp?.image_url || anime.imagenUrl || PLACEHOLDER_IMG
   const score = anime.score
+  const hora = anime.broadcast?.timezone === 'Asia/Tokyo' ? horaLocalDesdeJST(anime.broadcast?.time) : null
   const generos: string[] = (anime.genres || []).slice(0, 2).map((g: { name?: string } | string) => typeof g === 'string' ? g : (g.name || ''))
 
   const handleCardClick = async (e: React.MouseEvent) => {
@@ -67,6 +76,11 @@ const ScheduleCard = ({ anime, busqueda }: { anime: { mal_id?: number | string, 
       </div>
       <div className={styles.scheduleInfo}>
         <h3 className={styles.scheduleTitle}>{titulo}</h3>
+        {(anime.episode || hora) && (
+          <p className={styles.scheduleMeta}>
+            {[anime.episode ? `Ep. ${anime.episode}` : null, hora].filter(Boolean).join(' · ')}
+          </p>
+        )}
         <div className={styles.scheduleGenres}>
           {generos.map((g, i) => <span key={i} className={styles.genreTag}>{g}</span>)}
         </div>
@@ -100,8 +114,9 @@ const columnasEstrenos = (ancho: number) => {
 
 export const CalendarioPage: React.FC = () => {
   const [diaActual, setDiaActual] = useState<string>('monday')
-  const [calendario, setCalendario] = useState<Record<string, { mal_id?: number | string, externalId?: string | number, title?: string, titulo?: string, images?: { jpg?: { image_url?: string }, webp?: { image_url?: string } }, imagenUrl?: string, score?: number | string, broadcast?: { time?: string }, tiempo?: string, genres?: ({ name?: string } | string)[] }[]>>({})
+  const [calendario, setCalendario] = useState<Record<string, { mal_id?: number | string, externalId?: string | number, title?: string, titulo?: string, images?: { jpg?: { image_url?: string }, webp?: { image_url?: string } }, imagenUrl?: string, score?: number | string, broadcast?: { time?: string, timezone?: string }, episode?: number, tiempo?: string, genres?: ({ name?: string } | string)[] }[]>>({})
   const [cargandoDia, setCargandoDia] = useState(true)
+  const [errorDia, setErrorDia] = useState<Record<string, boolean>>({})
   
   const [estrenos, setEstrenos] = useState<EstrenoAnime[]>([])
   const [cargandoEstrenos, setCargandoEstrenos] = useState(true)
@@ -136,8 +151,10 @@ export const CalendarioPage: React.FC = () => {
       const data = res.data?.data || []
       const uniqueData = Array.from(new Map(data.map((item: { mal_id?: number | string, title?: string }) => [item.mal_id || item.title, item])).values()) as { mal_id?: number | string, title?: string }[];
       setCalendario(prev => ({ ...prev, [day]: uniqueData }))
+      setErrorDia(prev => ({ ...prev, [day]: false }))
     } catch {
       setCalendario(prev => ({ ...prev, [day]: prev[day] || [] }))
+      setErrorDia(prev => ({ ...prev, [day]: true }))
     } finally {
       setCargandoDia(false)
     }
@@ -313,7 +330,7 @@ export const CalendarioPage: React.FC = () => {
         const uniqueData = Array.from(new Map(data.map((item: { mal_id?: number | string, title?: string }) => [item.mal_id || item.title, item])).values()) as { mal_id?: number | string, title?: string }[];
         setCalendario(prev => ({ ...prev, monday: uniqueData }))
       })
-      .catch(() => {})
+      .catch(() => setErrorDia(prev => ({ ...prev, monday: true })))
       .finally(() => setCargandoDia(false))
   }, [])
 
@@ -465,7 +482,18 @@ export const CalendarioPage: React.FC = () => {
               ))
             ) : (
               <div className={styles.empty}>
-                {busquedaHorario ? <p>No hay resultados para "{busquedaHorario}"</p> : <p>No hay emisiones programadas para este día.</p>}
+                {busquedaHorario ? (
+                  <p>No hay resultados para "{busquedaHorario}"</p>
+                ) : errorDia[diaActual] ? (
+                  <>
+                    <p>No se pudo cargar el horario.</p>
+                    <button type="button" className={styles.btnReintentar} onClick={() => fetchDia(diaActual, true)}>
+                      Reintentar
+                    </button>
+                  </>
+                ) : (
+                  <p>No hay emisiones programadas para este día.</p>
+                )}
               </div>
             )}
           </div>

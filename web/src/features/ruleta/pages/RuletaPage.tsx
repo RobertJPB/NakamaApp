@@ -37,8 +37,8 @@ export const RuletaPage: React.FC = () => {
   const [itemsCarrusel, setItemsCarrusel] = useState<{ animeId: string, anime?: { titulo?: string, imagenUrl?: string, tipo?: string, anio?: number, generos?: string[] } }[]>([])
   const [offset, setOffset] = useState(0)
 
-  // Pool de animes desde AniList para modo "todos" via React Query
-  const { data: animesAniList = [], isLoading: cargandoAniList } = useQuery({
+  // Pool de animes populares (API propia) para el modo "todos"
+  const { data: animesPopulares = [], isLoading: cargandoPopulares } = useQuery({
     queryKey: ['ruleta-populares', generoAbierto ? generoSeleccionado : 'all'],
     queryFn: async () => {
       const randomStart = Math.ceil(Math.random() * 20) + 1
@@ -69,7 +69,7 @@ export const RuletaPage: React.FC = () => {
 
   // Calcular los animes según el filtro activo
   const animesDisponibles = React.useMemo(() => {
-    let base = modo === 'todos' ? animesAniList : lista
+    let base = modo === 'todos' ? animesPopulares : lista
     if (modo === 'lista' && listaSeleccionada) {
       base = lista.filter((e: { estados?: string[] }) => e.estados?.includes(listaSeleccionada))
     }
@@ -92,7 +92,7 @@ export const RuletaPage: React.FC = () => {
     }
     
     return base
-  }, [lista, animesAniList, modo, listaSeleccionada, generoAbierto, generoSeleccionado])
+  }, [lista, animesPopulares, modo, listaSeleccionada, generoAbierto, generoSeleccionado])
 
   // Auto-seleccionar la primera lista cuando cargan las columnas
   React.useEffect(() => {
@@ -221,7 +221,7 @@ export const RuletaPage: React.FC = () => {
 
           <div className={styles.rouletteWindow}>
             <div className={styles.pointer} />
-            {(cargando || (modo === 'todos' && cargandoAniList)) ? (
+            {(cargando || (modo === 'todos' && cargandoPopulares)) ? (
               <div className={styles.emptyState}><p>Cargando...</p></div>
             ) : animesDisponibles.length === 0 ? (
               <div className={styles.emptyState}><p>Sin animes disponibles.</p></div>

@@ -41,7 +41,7 @@ export const limiterGeneral = rateLimit({
 })
 
 // Límite estricto para el proxy de imágenes: evita que una IP abuse del reenvío
-// de imágenes de terceros (Kitsu/AniList/MAL) y agote ancho de banda.
+// de imágenes de terceros (Kitsu/MAL) y agote ancho de banda.
 export const limiterProxyImagen = rateLimit({
   windowMs: 60 * 1000, // 1 minuto
   max: 60,

@@ -380,65 +380,6 @@ export class KitsuAnimeFetcher {
     if (animeMapping.titulo?.toLowerCase().includes('orb: on the movements')) {
       animeMapping.sinopsis =
         'En la Europa del siglo XV, la herejía es castigada con la quema en la hoguera. Rafal, un niño prodigio, está destinado a especializarse en teología en la universidad, pero su encuentro con un misterioso erudito lo lleva a descubrir una verdad prohibida: que la Tierra se mueve alrededor del Sol.\n\nAtrapado entre su sed de conocimiento y la implacable persecución de la Inquisición, Rafal deberá decidir si vale la pena arriesgar su propia vida por proteger y transmitir esta revolucionaria investigación a las futuras generaciones.'
-      const wrapProxy = (url: string) => `/api/animes/proxy-image?url=${encodeURIComponent(url)}`
-      personajes.push(
-        {
-          externalId: '279996',
-          nombre: 'Nowak',
-          imagenUrl: wrapProxy(
-            'https://s4.anilist.co/file/anilistcdn/character/large/b279996-MdHZp8RFDafh.png'
-          ),
-        },
-        {
-          externalId: '280003',
-          nombre: 'Draka',
-          imagenUrl: wrapProxy(
-            'https://s4.anilist.co/file/anilistcdn/character/large/b280003-Fu17utO1VAsD.png'
-          ),
-        },
-        {
-          externalId: '280005',
-          nombre: 'Schmitt',
-          imagenUrl: wrapProxy(
-            'https://s4.anilist.co/file/anilistcdn/character/large/b280005-7OvMzRzuFVPx.png'
-          ),
-        },
-        {
-          externalId: '280002',
-          nombre: 'Oczy',
-          imagenUrl: wrapProxy(
-            'https://s4.anilist.co/file/anilistcdn/character/large/b280002-3E9GkKZ8YH9D.png'
-          ),
-        },
-        {
-          externalId: '279999',
-          nombre: 'Badeni',
-          imagenUrl: wrapProxy(
-            'https://s4.anilist.co/file/anilistcdn/character/large/b279999-VKadGXZplQiE.png'
-          ),
-        },
-        {
-          externalId: '280001',
-          nombre: 'Rafał',
-          imagenUrl: wrapProxy(
-            'https://s4.anilist.co/file/anilistcdn/character/large/b280001-40iXrV4vLyqR.png'
-          ),
-        },
-        {
-          externalId: '279998',
-          nombre: 'Jolenta',
-          imagenUrl: wrapProxy(
-            'https://s4.anilist.co/file/anilistcdn/character/large/b279998-Jxzcihblmclf.png'
-          ),
-        },
-        {
-          externalId: '279995',
-          nombre: 'Kolbe',
-          imagenUrl: wrapProxy(
-            'https://s4.anilist.co/file/anilistcdn/character/large/b279995-4n4fhISlYg9Z.png'
-          ),
-        }
-      )
     }
 
     const result = { anime: animeMapping, generos, personajes }
