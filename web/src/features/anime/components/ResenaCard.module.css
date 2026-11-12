@@ -66,8 +66,10 @@
   grid-template-columns: minmax(0, 1fr) auto;
   /* La fila de likes absorbe el alto extra de la portada: así queda pegada a la fecha */
   grid-template-rows: auto 1fr;
-  column-gap: var(--space-4);
+  column-gap: var(--space-6);
   align-items: start;
+  /* Ancho acotado para que la portada quede cerca del texto y no pegada al borde derecho */
+  max-width: 760px;
 }
 .entradaMid > .entradaTextos { grid-column: 1; grid-row: 1; }
 .entradaMid > .entradaMedia { grid-column: 2; grid-row: 1 / span 2; }
@@ -162,7 +164,7 @@
 .entradaThumb { width: 100%; border-radius: var(--radius-md); overflow: hidden; display: block; box-shadow: var(--shadow-sm); }
 .entradaThumb img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
 
-.entradaRatingBox { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 4px; }
+.entradaRatingBox { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .entradaEstrellas  { color: var(--color-acento); }
 .entradaCalificacion { font-size: 13px; font-weight: 600; color: var(--color-texto-suave); }
 
@@ -192,7 +194,7 @@
 .dropdownDanger:hover { background: rgba(255, 75, 75, 0.1); }
 
 /* Interacciones fuera del contenido — ocupa el ancho del contenido en desktop */
-.interaccionesWrap { display: block; margin-top: var(--space-2); }
+.interaccionesWrap { display: block; }
 
 /* ══════════════════════════════════════════
    MÓVIL ≤ 768px
