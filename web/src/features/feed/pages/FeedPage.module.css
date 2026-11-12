@@ -71,7 +71,7 @@
   font-size: 13px;
   font-weight: 600;
   padding: 2px 7px;
-  border-radius: 99px;
+  border-radius: 4px;
   white-space: nowrap;
   vertical-align: middle;
   margin-left: 6px;
@@ -110,7 +110,7 @@
 }
 
 .entradaEstado {
-  display: inline-block; padding: 2px 10px; border-radius: var(--radius-full);
+  display: inline-block; padding: 2px 10px; border-radius: 4px;
   font-size: var(--text-xs); font-weight: 600; text-transform: capitalize; width: fit-content;
   background: var(--color-surface-2); color: var(--color-texto-suave);
 }

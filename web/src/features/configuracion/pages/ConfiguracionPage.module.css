@@ -345,7 +345,7 @@
 
 .btnSave {
   padding: 10px 28px;
-  border-radius: var(--radius-full);
+  border-radius: 4px;
   background: var(--color-acento);
   border: none;
   color: #1a1a1a;

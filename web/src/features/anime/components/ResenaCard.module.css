@@ -202,10 +202,18 @@
    MÓVIL ≤ 768px
    ══════════════════════════════════════════ */
 @media (max-width: 768px) {
+  /* El perfil ya tiene relleno lateral: la tarjeta usa todo el ancho y el
+     contenido pasa por debajo del avatar en lugar de quedar sangrado */
   .entrada {
-    padding: var(--space-4) 16px;
-    gap: var(--space-2);
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: var(--space-3);
+    padding: var(--space-4) 0;
   }
+  .entradaContenido { display: contents; }
+  .entradaHeader { grid-column: 2; align-self: center; padding-right: 28px; }
+  .entradaMid { grid-column: 1 / -1; }
   .entradaAvatarWrap {
     width: 32px;
     height: 32px;
@@ -232,5 +240,5 @@
   .entradaMid > .entradaMedia { grid-row: 1; }
   .entradaMid > .interaccionesWrap { grid-column: 1 / -1; grid-row: 2; }
 
-  .menuWrapAbsolute { top: 8px; right: 8px; left: auto; }
+  .menuWrapAbsolute { top: 8px; right: -4px; left: auto; }
 }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Image as ImageIcon, X, Lock } from 'lucide-react'
+import { Image as ImageIcon, X } from 'lucide-react'
 import { comunidadApi } from '../api'
 import styles from './CrearComunidadModal.module.css'
 import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
@@ -179,19 +179,18 @@ export const CrearComunidadModal: React.FC<Props> = ({ onClose, onCreated, comun
             />
           </div>
 
-          <div className={styles.field} style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '12px' }}>
-            <label htmlFor="esPrivada" style={{ cursor: 'pointer', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.95rem' }}>
-              <input 
-                type="checkbox" 
-                id="esPrivada" 
-                checked={esPrivada} 
-                onChange={e => setEsPrivada(e.target.checked)} 
-                style={{ width: 18, height: 18, cursor: 'pointer', accentColor: 'var(--color-acento)' }}
+          <div className={styles.privada}>
+            <label htmlFor="esPrivada" className={styles.privadaLabel}>
+              <input
+                type="checkbox"
+                id="esPrivada"
+                checked={esPrivada}
+                onChange={e => setEsPrivada(e.target.checked)}
               />
-              <Lock size={16} /> Hacer esta comunidad privada
+              Hacer esta comunidad privada
             </label>
-            <p style={{ fontSize: '0.82rem', color: 'var(--color-texto-suave)', margin: 0, paddingLeft: '26px' }}>
-              Si activas esta opción, solo los miembros con enlace de invitación o cuyas solicitudes apruebes podrán unirse y ver las publicaciones.
+            <p className={styles.privadaAyuda}>
+              Solo podrán unirse y ver las publicaciones quienes tengan el enlace de invitación o cuya solicitud apruebes.
             </p>
           </div>
 

@@ -33,10 +33,10 @@ const ListaComunidades: React.FC = () => {
   return (
     <div className={styles.listaWrap}>
       <div className={styles.premiumHeader}>
-
+        <h1 className={styles.tituloLista}>Comunidades</h1>
         {estaAutenticado && (
           <button className={styles.btnCrearPremium} onClick={() => setModalAbierto(true)}>
-            <Users size={16} /> Crear nueva comunidad
+            Crear comunidad
           </button>
         )}
       </div>

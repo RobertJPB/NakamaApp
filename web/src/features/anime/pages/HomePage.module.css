@@ -413,7 +413,7 @@
   align-items: center;
   gap: 10px;
   padding: 4px 12px 4px 4px;
-  border-radius: 30px;
+  border-radius: 4px;
   background: transparent;
   border: none;
   transition: background 0.2s;
