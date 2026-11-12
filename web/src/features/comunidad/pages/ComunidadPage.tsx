@@ -95,8 +95,8 @@ const ListaComunidades: React.FC = () => {
                 }
                 <div className={styles.bannerGradient} />
                 {c.esPrivada && (
-                  <span style={{ position: 'absolute', top: 10, right: 10, background: 'rgba(0,0,0,0.7)', color: '#ffb347', padding: '4px 8px', borderRadius: 12, fontSize: '0.75rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 4, backdropFilter: 'blur(4px)' }}>
-                    <Lock size={12} /> Privada
+                  <span className={styles.etiquetaPrivada}>
+                    Privada
                   </span>
                 )}
               </div>
@@ -228,8 +228,8 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
                   <span className={styles.detalleTipo}>{comunidad.referenciaTipo}</span>
                 )}
                 {comunidad.esPrivada && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(255, 179, 71, 0.15)', color: '#ffb347', padding: '2px 8px', borderRadius: '12px', fontSize: '0.78rem', fontWeight: 600, border: '1px solid rgba(255, 179, 71, 0.3)' }}>
-                    <Lock size={12} /> Privada
+                  <span className={styles.etiquetaPrivadaDetalle}>
+                    Privada
                   </span>
                 )}
                 <span 
