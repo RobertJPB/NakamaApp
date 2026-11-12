@@ -32,27 +32,23 @@
   color: var(--color-texto-suave);
   margin: 0;
 }
+.tituloLista { font-size: var(--text-xl); font-weight: 700; margin: 0; color: var(--color-texto); }
 .btnCrearPremium {
-  background: linear-gradient(135deg, var(--color-acento) 0%, #ffdf60 100%);
-  color: #000;
-  padding: 10px 24px;
+  background: var(--color-acento);
+  color: #111114;
+  padding: 8px 16px;
   border-radius: 4px;
   font-size: var(--text-sm);
-  font-weight: 800;
+  font-weight: 600;
   border: none;
   cursor: pointer;
-  transition: all var(--transition-base);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  transition: background var(--transition-fast);
 }
-.btnCrearPremium:hover {
-  transform: translateY(-2px) scale(1.02);
-}
+.btnCrearPremium:hover { background: var(--color-acento-hover); }
 
 .filtros { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .filtro {
-  padding: 6px 16px; border-radius: var(--radius-full);
+  padding: 6px 16px; border-radius: 4px;
   font-size: var(--text-sm); font-weight: 600; color: var(--color-texto-suave);
   border: 1px solid transparent; background: transparent; transition: all var(--transition-fast); cursor: pointer;
 }
@@ -215,8 +211,8 @@
 }
 .detalleNombre  { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px; margin: 0; }
 .detalleMeta    { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-texto-muted); flex-wrap: wrap; margin-top: 4px; }
-.detalleTipo    { background: transparent; color: var(--color-texto-muted); border: 1px solid var(--color-borde-suave); font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); text-transform: capitalize; }
-.oficial        { background: transparent; color: #43b581; border: 1px solid #43b581; font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); }
+.detalleTipo    { background: transparent; color: var(--color-texto-muted); border: 1px solid var(--color-borde-suave); font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: capitalize; }
+.oficial        { background: transparent; color: #43b581; border: 1px solid #43b581; font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: 4px; }
 .detalleDesc    { font-size: var(--text-base); color: var(--color-texto); line-height: 1.6; max-width: 700px; margin-top: var(--space-2); }
 
 .btnUnirse {
@@ -243,7 +239,7 @@
 .btnOpciones {
   background: transparent; border: none; color: var(--color-texto-suave);
   display: flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; border-radius: var(--radius-full);
+  width: 36px; height: 36px; border-radius: 4px;
   cursor: pointer; transition: background var(--transition-fast);
 }
 .btnOpciones:hover { background: var(--color-surface-2); color: var(--color-texto); }
@@ -393,13 +389,14 @@
     font-size: var(--text-sm);
   }
 
+  /* Título a la izquierda y botón compacto a la derecha, como en otras apps */
   .premiumHeader {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: nowrap;
+    padding-bottom: var(--space-3);
   }
   .btnCrearPremium {
-    width: 100%;
-    justify-content: center;
+    padding: 7px 12px;
+    font-size: 13px;
   }
   .filtros {
     flex-direction: column-reverse;

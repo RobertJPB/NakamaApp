@@ -7,7 +7,7 @@
 .btnRuleta {
   background: var(--color-acento); color: #1f2124;
   font-weight: 700; font-size: var(--text-sm);
-  padding: var(--space-3) var(--space-5); border-radius: var(--radius-full);
+  padding: var(--space-3) var(--space-5); border-radius: 4px;
   transition: background var(--transition-fast), transform var(--transition-fast);
 }
 .btnRuleta:hover { background: var(--color-acento-hover); transform: rotate(-3deg); }
@@ -97,7 +97,7 @@
   color: var(--color-texto);
   font-size: var(--text-xs);
   padding: 4px 10px;
-  border-radius: var(--radius-full);
+  border-radius: 4px;
 }
 
 .folderBody {

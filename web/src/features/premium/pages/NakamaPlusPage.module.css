@@ -168,7 +168,7 @@
   margin-top: 8px;
   background: rgba(255, 164, 27,0.1);
   padding: 4px 10px;
-  border-radius: var(--radius-full);
+  border-radius: 4px;
 }
 
 .planCheck {
