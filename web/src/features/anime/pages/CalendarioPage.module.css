@@ -148,7 +148,7 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.05);
   color: #fff;
@@ -184,7 +184,7 @@
   position: relative;
   width: 130px;
   height: 185px;
-  border-radius: 0.75rem;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--color-surface);
 }
@@ -207,9 +207,9 @@
   left: 6px;
   background: rgba(0,0,0,0.8);
   color: var(--color-primary);
-  font-size: 0.55rem;
+  font-size: 0.65rem;
   font-weight: 700;
-  padding: 1px 4px;
+  padding: 2px 6px;
   border-radius: 4px;
   backdrop-filter: blur(4px);
   letter-spacing: 0.5px;
@@ -223,7 +223,7 @@
   z-index: 10;
   background: rgba(0,0,0,0.65);
   border: none;
-  border-radius: 50%;
+  border-radius: 6px;
   width: 28px;
   height: 28px;
   display: flex;
@@ -269,7 +269,7 @@
   display: flex;
   background: rgba(10, 10, 15, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 14px;
+  border-radius: 8px;
   padding: 6px;
   margin-bottom: 2rem;
   overflow-x: auto;
@@ -289,7 +289,7 @@
   font-weight: 600;
   font-size: 0.85rem;
   border: none;
-  border-radius: 10px;
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   white-space: nowrap;
@@ -515,7 +515,7 @@
   .estrenoCard { 
     width: 100%;
     position: relative;
-    border-radius: 12px;
+    border-radius: 8px;
     overflow: hidden;
   }
   

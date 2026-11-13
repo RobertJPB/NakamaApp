@@ -258,28 +258,24 @@ export const HomePage: React.FC = () => {
               <p style={{ color: 'var(--color-texto-muted)', fontSize: 'var(--text-sm)' }}>No hay reseñas aún.</p>
             ) : (
               (window.innerWidth <= 768 ? resenasRecientes.slice(0, 3) : resenasRecientes.slice(0, 6)).map(r => (
-                <article 
-                  key={r.id} 
-                  className={styles.resenaCard} 
+                <article
+                  key={r.id}
+                  className={styles.resenaCard}
                   onClick={() => navigate(`/anime/${r.anime.externalId}#resenas`)}
-                  style={{ cursor: 'pointer' }}
                 >
+                  <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaAvatar} aria-label={`Perfil de @${r.usuario.username}`} onClick={(e) => e.stopPropagation()}>
+                    {r.usuario.avatarUrl ? <img src={r.usuario.avatarUrl} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : r.usuario.username.charAt(0).toUpperCase()}
+                  </Link>
                   <div className={styles.resenaContent}>
-                    <div className={styles.resenaHeader}>
-                      <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaAvatar} style={{ textDecoration: 'none' }} onClick={(e) => e.stopPropagation()}>
-                        {r.usuario.avatarUrl ? <img src={r.usuario.avatarUrl} alt="" loading="lazy" decoding="async" style={{width:'100%', height:'100%', objectFit:'cover', borderRadius:'50%'}} /> : r.usuario.username.charAt(0).toUpperCase()}
-                      </Link>
-                      <div className={styles.resenaUserInfo}>
-                        <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaUsuario} style={{ textDecoration: 'none' }} onClick={(e) => e.stopPropagation()}>{r.usuario.username}</Link>
-                        <Link to={`/anime/${r.anime.externalId}`} className={styles.resenaAnime} style={{ textDecoration: 'none' }} onClick={(e) => e.stopPropagation()}>{r.anime.titulo}</Link>
-                      </div>
-                    </div>
-                    <div className={styles.resenaStarsTop}>
-                      <span style={{ color: '#ffa41b', fontSize: '12px', letterSpacing: '1px' }}>
-                        {'★'.repeat(Math.round(((r.calificacion ?? 0) / 10) * 5))}{'☆'.repeat(5 - Math.round(((r.calificacion ?? 0) / 10) * 5))}
-                      </span>
-                    </div>
-                    <p className={styles.resenaTexto}>{recortarResena(r.contenido)}</p>
+                    <p className={styles.resenaLinea}>
+                      <Link to={`/perfil/${r.usuario.username}`} className={styles.resenaUsuario} onClick={(e) => e.stopPropagation()}>{r.usuario.username}</Link>
+                      {' reseñó '}
+                      <Link to={`/anime/${r.anime.externalId}`} className={styles.resenaAnime} onClick={(e) => e.stopPropagation()}>{r.anime.titulo}</Link>
+                    </p>
+                    <span className={styles.resenaStars} aria-label={`${Math.round(((r.calificacion ?? 0) / 10) * 5)} de 5 estrellas`}>
+                      {'★'.repeat(Math.round(((r.calificacion ?? 0) / 10) * 5))}{'☆'.repeat(5 - Math.round(((r.calificacion ?? 0) / 10) * 5))}
+                    </span>
+                    <p className={styles.resenaTexto}>{recortarResena(r.contenido, 140)}</p>
                     <span className={styles.resenaHace}>{getTimeAgo(r.creadoEn)}</span>
                   </div>
                   {r.anime?.imagenUrl && (
