@@ -109,16 +109,28 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
         .slice(0, 3)
     }
 
-    // 3. Mejores puntuados y peores puntuados (basado en Reseñas)
+    // 3. Mejores y peores puntuados: reseñas escritas en el periodo, vistas en el periodo
+    //    o de animes que el usuario movió en su lista ese periodo (aunque la reseña sea de otra fecha)
+    const whereValoraciones = periodo
+      ? {
+          usuarioId,
+          OR: [
+            { creadoEn: { gte: fechaInicio, lte: fechaFin } },
+            { fechaVisto: { gte: fechaInicio, lte: fechaFin } },
+            ...(listas.length > 0 ? [{ animeId: { in: listas.map((l: { animeId: string }) => l.animeId) } }] : []),
+          ],
+        }
+      : { usuarioId }
+
     const mejoresPuntuados = await this.prisma.resena.findMany({
-      where: whereResena,
+      where: whereValoraciones,
       orderBy: { calificacion: 'desc' },
       take: 5,
       include: { anime: { select: { id: true, titulo: true, imagenUrl: true, externalId: true } } },
     })
 
     const peoresPuntuados = await this.prisma.resena.findMany({
-      where: whereResena,
+      where: whereValoraciones,
       orderBy: { calificacion: 'asc' },
       take: 5,
       include: { anime: { select: { id: true, titulo: true, imagenUrl: true, externalId: true } } },
@@ -126,7 +138,7 @@ export class PrismaEstadisticasRepository implements IEstadisticasRepository {
 
     // 4. Nota Media
     const avgData = await this.prisma.resena.aggregate({
-      where: whereResena,
+      where: whereValoraciones,
       _avg: { calificacion: true },
     })
 

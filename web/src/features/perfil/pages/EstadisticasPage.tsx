@@ -137,7 +137,9 @@ export const EstadisticasPage: React.FC = () => {
             {estadisticasMensuales.map((item) => {
               const estadisticas = item.data;
               const mejorPuntuado = aAnime(estadisticas?.mejoresPuntuados?.[0]);
-              const peorPuntuado = aAnime(estadisticas?.peoresPuntuados?.[0]);
+              const peorCandidato = aAnime(estadisticas?.peoresPuntuados?.[0]);
+              // Con una sola valoración no tiene sentido repetir el mismo anime como menos favorito
+              const peorPuntuado = peorCandidato && peorCandidato.id !== mejorPuntuado?.id ? peorCandidato : null;
               const inventedGenres = ['Action', 'Comedy', 'Drama', 'Romance', 'Fantasy', 'Sci-Fi'];
               const charSum = username ? username.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) : 0;
               const inventedGenre = inventedGenres[charSum % inventedGenres.length];
@@ -170,7 +172,7 @@ export const EstadisticasPage: React.FC = () => {
                           <img src={mejorPuntuado.imagenUrl} className={styles.cardImageSquare} alt={mejorPuntuado.titulo} />
                         </div>
                       ) : (
-                        <div className={styles.cardEmptyStateSquare}></div>
+                        <p className={styles.cardVacio}>Sin valoraciones este mes</p>
                       )}
                     </div>
 
@@ -239,7 +241,7 @@ export const EstadisticasPage: React.FC = () => {
                           <img src={peorPuntuado.imagenUrl} className={styles.cardImageCircle} alt={peorPuntuado.titulo} />
                         </div>
                       ) : (
-                        <div className={styles.cardEmptyStateCircle}></div>
+                        <p className={styles.cardVacio}>{mejorPuntuado ? 'Solo hay una valoración este mes' : 'Sin valoraciones este mes'}</p>
                       )}
                     </div>
                   </div>
