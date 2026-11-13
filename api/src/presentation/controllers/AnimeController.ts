@@ -12,6 +12,7 @@ import { IAnimeExternalService } from '../../application/interfaces/IAnimeExtern
 import { ICache } from '../../domain/cache/ICache'
 import { jikanBreaker } from '../../infrastructure/resilience/CircuitBreaker'
 import { obtenerListasMood } from '../../infrastructure/external/kitsu/KitsuMoodFetcher'
+import { obtenerHorarioKitsu } from '../../infrastructure/external/kitsu/KitsuScheduleFetcher'
 
 // Último horario real obtenido por día; sobrevive a que caduque la caché
 const ultimoHorarioBueno = new Map<string, unknown[]>()
@@ -211,12 +212,18 @@ export class AnimeController {
   }
 
   /**
-   * Si Jikan falla (límite de peticiones, arranque en frío...) se sirve el último
-   * horario real conocido. Nunca una lista inventada: antes salían animes ya terminados con imágenes rotas.
+   * Si Jikan falla (caída, límite de peticiones...) se sirve el último horario real
+   * conocido y, si no hay ninguno, el de Kitsu. Nunca una lista inventada.
    */
-  private responderHorarioNoDisponible(res: Response, day: string) {
+  private async responderHorarioNoDisponible(res: Response, day: string) {
     const ultimo = ultimoHorarioBueno.get(day)
     if (ultimo) return res.json({ data: ultimo, source: 'stale' })
+    try {
+      const kitsu = await obtenerHorarioKitsu(day)
+      if (kitsu.length > 0) return res.json({ data: kitsu, source: 'kitsu' })
+    } catch {
+      // sin respaldo disponible
+    }
     return res.status(503).json({ data: [], error: 'El horario no está disponible ahora mismo' })
   }
 
