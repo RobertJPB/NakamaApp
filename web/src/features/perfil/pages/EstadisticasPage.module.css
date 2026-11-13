@@ -451,3 +451,9 @@
     align-self: flex-end;
   }
 }
+
+.cardVacio {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-texto-muted);
+}
