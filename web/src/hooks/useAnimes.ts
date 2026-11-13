@@ -33,7 +33,7 @@ export function useAnimes(): UseAnimesResult {
   const { data, isLoading, error } = useQuery({
     queryKey: ['animes-populares', pagina],
     queryFn: async () => {
-      const res = await animeApi.populares(`?page=${pagina}&perPage=24`)
+      const res = await animeApi.populares(`?page=${pagina}&limit=32`) // de sobra: luego se quitan las temporadas repetidas
       return res.data
     },
     staleTime: 5 * 60 * 1000 // 5 minutes cache

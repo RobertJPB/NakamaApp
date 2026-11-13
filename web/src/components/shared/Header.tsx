@@ -192,7 +192,7 @@ export const Header: React.FC = () => {
                             </div>
                             <div className={styles.searchResultInfo}>
                               <div className={styles.searchResultTitle}>{user.nombreDisplay || user.username}</div>
-                              <div className={styles.searchResultYear}>@{user.username} · {user._count?.seguidores ?? 0} seguidores</div>
+                              <div className={styles.searchResultYear}>@{user.username} · {user._count?.seguidores ?? 0} {user._count?.seguidores === 1 ? 'seguidor' : 'seguidores'}</div>
                             </div>
                           </div>
                         ))}

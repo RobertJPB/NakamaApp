@@ -167,7 +167,7 @@ export const SearchPage: React.FC = () => {
             <div className={styles.cardBody}>
               <div className={styles.comName}>{com.nombre}</div>
               <div className={styles.comDesc}>{com.descripcion}</div>
-              <div className={styles.comMeta}>{com._count?.miembros ?? 0} miembros</div>
+              <div className={styles.comMeta}>{com._count?.miembros ?? 0} {com._count?.miembros === 1 ? 'miembro' : 'miembros'}</div>
             </div>
           </div>
         ))}

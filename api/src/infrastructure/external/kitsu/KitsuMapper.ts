@@ -48,7 +48,7 @@ export function mapKitsuToAnime(kitsuData: KitsuResource): Partial<Anime> {
       'Sin título',
     tituloJapones: attrs.titles?.ja_jp || undefined,
     tituloRomaji: attrs.titles?.en_jp || undefined,
-    imagenUrl: attrs.posterImage?.original || attrs.posterImage?.large || undefined,
+    imagenUrl: attrs.posterImage?.large || attrs.posterImage?.original || undefined,
     bannerUrl: attrs.coverImage?.original || attrs.coverImage?.large || undefined,
     sinopsis: limpiarSinopsis(attrs.synopsis || attrs.description),
     estadoEmision:
@@ -87,7 +87,7 @@ export function mapKitsuToManga(
       'Sin título',
     tituloJapones: attrs.titles?.ja_jp || undefined,
     tituloRomaji: attrs.titles?.en_jp || undefined,
-    imagenUrl: attrs.posterImage?.original || attrs.posterImage?.large || undefined,
+    imagenUrl: attrs.posterImage?.large || attrs.posterImage?.original || undefined,
     bannerUrl: attrs.coverImage?.original || attrs.coverImage?.large || undefined,
     sinopsis: limpiarSinopsis(attrs.synopsis || attrs.description),
     estadoPublicacion:

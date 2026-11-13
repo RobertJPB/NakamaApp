@@ -117,7 +117,7 @@ const ListaComunidades: React.FC = () => {
                     )}
                   </div>
                   <span className={styles.cardMiembros}>
-                    {c.totalMiembros} miembros
+                    {c.totalMiembros} {c.totalMiembros === 1 ? 'miembro' : 'miembros'}
                   </span>
                 </div>
                 {c.descripcion && (
@@ -237,7 +237,7 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
                   onClick={() => setModalMiembrosAbierto(true)}
                   title="Ver miembros"
                 >
-                  <Users size={14} style={{marginRight: 6}} /> {Math.max(0, comunidad.totalMiembros)} miembros
+                  <Users size={14} style={{marginRight: 6}} /> {Math.max(0, comunidad.totalMiembros)} {comunidad.totalMiembros === 1 ? 'miembro' : 'miembros'}
                 </span>
               </div>
             </div>

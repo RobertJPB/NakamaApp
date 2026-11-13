@@ -20,6 +20,32 @@ const recortarResena = (texto: string, max = 85) => {
   return (ultimoEspacio > 0 ? cortado.slice(0, ultimoEspacio) : cortado) + '…'
 }
 
+// "Attack on Titan Season 3 Part 2", "My Hero Academia 4" o "Hunter x Hunter (2011)" → misma franquicia
+const claveFranquicia = (titulo: string) => {
+  const t = titulo.toLowerCase()
+  // Se corta en los dos puntos solo si lo de antes es un nombre (no "Re:ZERO")
+  const antes = t.split(/[:：]/)[0]
+  return (antes.trim().length >= 4 ? antes : t)
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/(season|part|cour|temporada)\s*\d+/g, ' ')
+    .replace(/\d+(st|nd|rd|th)\s+(season|part)/g, ' ')
+    .replace(/(final|movie|ova|ona|specials?)/g, ' ')
+    .replace(/\s(ii|iii|iv|v|\d)\s*$/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+// Una sola entrada por franquicia: la primera, que es la más vista
+const unaPorFranquicia = <T extends { titulo: string }>(items: T[]) => {
+  const vistas = new Set<string>()
+  return items.filter(item => {
+    const clave = claveFranquicia(item.titulo) || item.titulo
+    if (vistas.has(clave)) return false
+    vistas.add(clave)
+    return true
+  })
+}
+
 // Columnas de .animeGrid según los breakpoints de HomePage.module.css
 const columnasAnimeGrid = (ancho: number) => {
   if (ancho > 1800) return 8
@@ -54,7 +80,7 @@ export const HomePage: React.FC = () => {
   const navigate = useNavigate()
   const refForCard = usePrefetchAnimeDetalleOnView(12)
   const animesMostrados = React.useMemo(() => {
-    if (tabActivo === 'hoy') return animes
+    if (tabActivo === 'hoy') return unaPorFranquicia(animes)
     if (tabActivo === 'semana') return [...animes].reverse()
     if (tabActivo === 'mes') {
       const mitad = Math.floor(animes.length / 2)

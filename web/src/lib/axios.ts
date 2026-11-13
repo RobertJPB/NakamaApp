@@ -72,8 +72,29 @@ api.interceptors.request.use(async (config) => {
   return config
 })
 
+// La portada "original" de Kitsu pesa ~300 KB; la "large" (550px de ancho, siempre .jpg)
+// pesa ~70 KB y basta para cualquier tarjeta. Se cambia en todas las respuestas.
+const POSTER_ORIGINAL = /(media\.kitsu\.(?:app|io)\/anime\/poster_images\/\d+)\/original\.[a-z]+/i
+const aligerarPortadas = (valor: unknown, profundidad = 0): unknown => {
+  if (profundidad > 8 || valor === null) return valor
+  if (typeof valor === 'string') {
+    return POSTER_ORIGINAL.test(valor) ? valor.replace(POSTER_ORIGINAL, '$1/large.jpg') : valor
+  }
+  if (Array.isArray(valor)) {
+    for (let i = 0; i < valor.length; i++) valor[i] = aligerarPortadas(valor[i], profundidad + 1)
+    return valor
+  }
+  if (typeof valor === 'object') {
+    const obj = valor as Record<string, unknown>
+    for (const k of Object.keys(obj)) obj[k] = aligerarPortadas(obj[k], profundidad + 1)
+  }
+  return valor
+}
+
 api.interceptors.response.use(
   (res) => {
+    res.data = aligerarPortadas(res.data)
+
     // ─── Verificación global de logros desbloqueados ───
     if (res.data && res.data.logrosDesbloqueados && Array.isArray(res.data.logrosDesbloqueados)) {
       res.data.logrosDesbloqueados.forEach((logro: { titulo: string, icono?: string }) => {
