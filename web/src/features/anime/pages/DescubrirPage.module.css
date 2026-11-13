@@ -44,6 +44,8 @@
   transition: all var(--transition-fast);
   font-family: var(--font-base);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 
 .searchGrande::placeholder {

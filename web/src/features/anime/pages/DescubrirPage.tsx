@@ -231,6 +231,13 @@ export const DescubrirPage: React.FC = () => {
   const cargando = cargandoFiltros
 
   const [mostrarFiltros, setMostrarFiltros] = useState(false)
+  // En móvil el texto largo no cabe junto al botón de Filtros
+  const [buscadorEstrecho, setBuscadorEstrecho] = useState(() => window.innerWidth <= 768)
+  useEffect(() => {
+    const alRedimensionar = () => setBuscadorEstrecho(window.innerWidth <= 768)
+    window.addEventListener('resize', alRedimensionar)
+    return () => window.removeEventListener('resize', alRedimensionar)
+  }, [])
 
   const handleSetGenero = (v: string) => { setGenero(v); setPage(1); setVerTodos(false); }
   const handleSetTipo = (v: string) => { setTipo(v); setPage(1); setVerTodos(false); }
@@ -252,7 +259,7 @@ export const DescubrirPage: React.FC = () => {
             <input 
               className={styles.searchGrande}
               type="text" 
-              placeholder="¿Qué tipo de anime quieres buscar?" 
+              placeholder={buscadorEstrecho ? 'Busca un anime…' : '¿Qué tipo de anime quieres buscar?'}
               value={query}
               onChange={e => setQuery(e.target.value)}
             />
