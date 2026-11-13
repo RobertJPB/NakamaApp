@@ -152,7 +152,7 @@ export const FeaturedCarousel: React.FC = () => {
                 <div className={styles.cardContent}>
                   <span className={styles.cardBadge}>{item.badge}</span>
                   <h2 className={styles.cardTitle}>{item.titulo}</h2>
-                  <p className={styles.cardSub}>{item.subtitulo}</p>
+                  {item.subtitulo !== item.titulo && <p className={styles.cardSub}>{item.subtitulo}</p>}
 
                   <div className={styles.cardMeta}>
                     <span className={styles.metaItem}>
