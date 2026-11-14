@@ -36,8 +36,8 @@ export const ComposerTrigger: React.FC<ComposerTriggerProps> = ({ onClick }) => 
       </div>
       {/* Accesos decorativos, igual que en las comunidades: todo el bloque abre el editor */}
       <div className={styles.acciones} aria-hidden="true">
-        <ImageIcon size={22} />
-        <BarChart2 size={22} />
+        <ImageIcon size={24} />
+        <BarChart2 size={24} />
       </div>
     </div>
   )

@@ -8,6 +8,8 @@ export interface SearchAnimeResult {
   titulo?: string
   temporadaAnio?: string
   estadoEmision?: string
+  anio?: number
+  tipo?: string
 }
 
 export interface SearchUsuarioResult {

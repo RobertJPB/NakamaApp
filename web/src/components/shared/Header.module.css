@@ -95,8 +95,8 @@
 }
 
 .searchResultImg {
-  width: 35px;
-  height: 50px;
+  width: 40px;
+  height: 60px;
   object-fit: cover;
   border-radius: 4px;
   flex-shrink: 0;
@@ -121,6 +121,12 @@
 .searchResultYear {
   font-size: 12px;
   color: var(--color-texto-suave);
+}
+
+.searchResultAnio {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--color-texto-muted);
 }
 
 .searchVerTodos {

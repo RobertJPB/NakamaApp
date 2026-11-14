@@ -7,6 +7,7 @@ import DOMPurify from 'dompurify'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotificaciones } from '../../hooks/useNotificaciones'
 import { useGlobalSearch } from '../../hooks/useGlobalSearch'
+import { tipoAnimeLabel } from '../../lib/animeLabels'
 import styles from './Header.module.css'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -211,8 +212,11 @@ export const Header: React.FC = () => {
                           >
                             <img src={anime.imagenUrl} alt={anime.titulo} className={styles.searchResultImg} />
                             <div className={styles.searchResultInfo}>
-                               <div className={styles.searchResultTitle}>{anime.titulo}</div>
-                               <div className={styles.searchResultYear}>{anime.temporadaAnio || anime.estadoEmision}</div>
+                               <div className={styles.searchResultTitle}>
+                                 {anime.titulo}
+                                 {(anime.anio || anime.temporadaAnio) && <span className={styles.searchResultAnio}>{anime.anio || anime.temporadaAnio}</span>}
+                               </div>
+                               <div className={styles.searchResultYear}>{[tipoAnimeLabel(anime.tipo), anime.estadoEmision].filter(Boolean).join(' · ')}</div>
                             </div>
                           </div>
                         ))}

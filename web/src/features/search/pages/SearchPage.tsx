@@ -1,34 +1,58 @@
 import React, { useState } from 'react'
-import { useSearchParams, useNavigate } from 'react-router-dom'
+import { useSearchParams, Link } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
 import { searchApi } from '../api'
-import { Search, Tv, User, MessageSquare, Users, Library } from 'lucide-react'
+import { tipoAnimeLabel } from '../../../lib/animeLabels'
 import styles from './SearchPage.module.css'
-
-// Reutilizamos componentes donde sea posible. Si no los tenemos importados aquí, crearemos unas vistas sencillas o importaremos los reales.
-import { AnimeCard } from '../../../components/ui/AnimeCard'
 
 type Tab = 'todo' | 'animes' | 'usuarios' | 'resenas' | 'comunidades' | 'listas'
 
-const TAB_CONFIG: Record<Tab, { label: string; icon: React.ReactNode }> = {
-  todo:        { label: 'Todo',        icon: <Search size={14} /> },
-  animes:      { label: 'Contenido',   icon: <Tv size={14} /> },
-  usuarios:    { label: 'Usuarios',    icon: <User size={14} /> },
-  resenas:     { label: 'Reseñas',     icon: <MessageSquare size={14} /> },
-  comunidades: { label: 'Comunidades', icon: <Users size={14} /> },
-  listas:      { label: 'Listas',      icon: <Library size={14} /> },
+const TAB_LABELS: Record<Tab, string> = {
+  todo:        'Todo',
+  animes:      'Animes',
+  usuarios:    'Usuarios',
+  resenas:     'Reseñas',
+  comunidades: 'Comunidades',
+  listas:      'Listas',
+}
+
+interface AnimeResultado {
+  externalId: string
+  titulo: string
+  tituloRomaji?: string
+  tituloJapones?: string
+  imagenUrl?: string
+  tipo?: string
+  anio?: number
+  episodios?: number
+  estadoEmision?: string
+  calificacionPromedio?: number | string
+}
+interface UsuarioResultado { id: string, username: string, nombreDisplay?: string, avatarUrl?: string, _count?: { seguidores?: number } }
+interface ResenaResultado { id: string, contenido: string, calificacion: number, usuario?: { username: string }, anime?: { externalId: string, titulo: string, imagenUrl?: string } }
+interface ComunidadResultado { id: string, nombre: string, descripcion?: string, _count?: { miembros: number } }
+interface ListaResultado { id: string, titulo: string, descripcion?: string, usuario?: { username: string } }
+
+// Límite de filas por tipo en la vista "Todo"
+const LIMITE_TODO: Record<Exclude<Tab, 'todo'>, number> = { animes: 6, usuarios: 4, resenas: 3, comunidades: 3, listas: 3 }
+
+const titulosAlternativos = (a: AnimeResultado) => {
+  const vistos = new Set([a.titulo.toLowerCase()])
+  return [a.tituloRomaji, a.tituloJapones].filter((t): t is string => {
+    if (!t || vistos.has(t.toLowerCase())) return false
+    vistos.add(t.toLowerCase())
+    return true
+  })
 }
 
 export const SearchPage: React.FC = () => {
   const [searchParams] = useSearchParams()
   const q = searchParams.get('q') || ''
-  const navigate = useNavigate()
-
   const [tab, setTab] = useState<Tab>('todo')
-  
+
   const query = encodeURIComponent(q)
-  const isSearchValid = q.length >= 2
+  const isSearchValid = q.trim().length >= 2
 
   const queries = useQueries({
     queries: [
@@ -75,222 +99,193 @@ export const SearchPage: React.FC = () => {
     ]
   })
 
-  const cargando = isSearchValid && queries.some(q => q.isLoading)
-  
-  const resultados = {
-    animes: queries[0].data ?? [],
-    usuarios: queries[1].data ?? [],
-    resenas: queries[2].data ?? [],
-    comunidades: queries[3].data ?? [],
-    listas: queries[4].data ?? [],
-  }
+  const cargando = isSearchValid && queries.some(r => r.isLoading)
 
-  const renderEmpty = (mensaje = 'No se encontraron resultados') => (
-    <div className={styles.emptyState}>{mensaje}</div>
+  const resultados = {
+    animes: (queries[0].data ?? []) as AnimeResultado[],
+    usuarios: (queries[1].data ?? []) as UsuarioResultado[],
+    resenas: (queries[2].data ?? []) as ResenaResultado[],
+    comunidades: (queries[3].data ?? []) as ComunidadResultado[],
+    listas: (queries[4].data ?? []) as ListaResultado[],
+  }
+  const total = Object.values(resultados).reduce((n, l) => n + l.length, 0)
+  const contador = (t: Tab) => (t === 'todo' ? total : resultados[t].length)
+
+  const vacio = (mensaje: string) => <p className={styles.emptyState}>{mensaje}</p>
+
+  const filasAnimes = (lista: AnimeResultado[]) => (
+    <ul className={styles.lista}>
+      {lista.map(anime => {
+        const alternativos = titulosAlternativos(anime)
+        const etiquetas = [
+          tipoAnimeLabel(anime.tipo),
+          anime.episodios ? `${anime.episodios} ${anime.episodios === 1 ? 'episodio' : 'episodios'}` : '',
+          anime.estadoEmision ?? '',
+        ].filter(Boolean)
+        const nota = Number(anime.calificacionPromedio)
+        return (
+          <li key={anime.externalId}>
+            <Link to={`/anime/${anime.externalId}`} className={styles.fila}>
+              <img
+                src={anime.imagenUrl ?? '/hero-kimetsu.jpg'}
+                alt=""
+                className={styles.poster}
+                loading="lazy"
+                decoding="async"
+              />
+              <div className={styles.filaInfo}>
+                <h3 className={styles.filaTitulo}>
+                  {anime.titulo}
+                  {anime.anio ? <span className={styles.anio}>{anime.anio}</span> : null}
+                </h3>
+                {alternativos.length > 0 && (
+                  <p className={styles.alternativos}><span>Otros títulos:</span> {alternativos.join(', ')}</p>
+                )}
+                {(etiquetas.length > 0 || nota > 0) && (
+                  <div className={styles.etiquetas}>
+                    {etiquetas.map(e => <span key={e} className={styles.etiqueta}>{e}</span>)}
+                    {nota > 0 && <span className={styles.nota}>★ {nota.toFixed(1)}</span>}
+                  </div>
+                )}
+              </div>
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
   )
 
-  const renderAnimes = (limit?: number) => {
-    const list = limit ? resultados.animes.slice(0, limit) : resultados.animes
-    if (list.length === 0) return renderEmpty('No se encontraron animes')
-    return (
-      <div className={styles.animeGrid}>
-        {list.map((anime: { externalId: string, titulo: string, imagenUrl: string, tipo?: string, anio?: number, calificacionPromedio?: number }) => (
-          <AnimeCard 
-            key={anime.externalId} 
-            externalId={anime.externalId}
-            titulo={anime.titulo}
-            imagenUrl={anime.imagenUrl}
-            tipo={anime.tipo}
-            anio={anime.anio}
-            calificacion={anime.calificacionPromedio}
-            onClick={() => navigate(`/anime/${anime.externalId}`)}
-          />
-        ))}
-      </div>
-    )
-  }
-
-  const renderUsuarios = (limit?: number) => {
-    const list = limit ? resultados.usuarios.slice(0, limit) : resultados.usuarios
-    if (list.length === 0) return renderEmpty('No se encontraron usuarios')
-    return (
-      <div className={styles.listContainer}>
-        {list.map((user: { id: string, username: string, nombreDisplay?: string, avatarUrl?: string }) => (
-          <div role="button" tabIndex={0} key={user.id} className={styles.userRow} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => navigate(`/perfil/${user.username}`)}>
-            <div className={styles.avatarWrap}>
-              {user.avatarUrl ? (
-                <img src={user.avatarUrl} alt={user.username} className={styles.userAvatar} />
-              ) : (
-                <div className={styles.userAvatarFallback}>{user.nombreDisplay?.[0] || user.username[0]}</div>
-              )}
-              <span className={styles.tipoCorner}><User size={10} /></span>
+  const filasUsuarios = (lista: UsuarioResultado[]) => (
+    <ul className={styles.lista}>
+      {lista.map(user => (
+        <li key={user.id}>
+          <Link to={`/perfil/${user.username}`} className={styles.fila}>
+            {user.avatarUrl
+              ? <img src={user.avatarUrl} alt="" className={styles.avatar} loading="lazy" />
+              : <span className={styles.avatarFallback}>{(user.nombreDisplay?.[0] || user.username[0]).toUpperCase()}</span>}
+            <div className={styles.filaInfo}>
+              <h3 className={styles.filaTitulo}>{user.nombreDisplay || user.username}</h3>
+              <p className={styles.meta}>
+                @{user.username}
+                {user._count?.seguidores !== undefined && ` · ${user._count.seguidores} ${user._count.seguidores === 1 ? 'seguidor' : 'seguidores'}`}
+              </p>
             </div>
-            <div className={styles.userInfo}>
-              <div className={styles.userName}>{user.nombreDisplay || user.username}</div>
-              <div className={styles.userHandle}>@{user.username}</div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+
+  const filasResenas = (lista: ResenaResultado[]) => (
+    <ul className={styles.lista}>
+      {lista.map(resena => (
+        <li key={resena.id}>
+          <Link to={`/anime/${resena.anime?.externalId}#resenas`} className={styles.fila}>
+            {resena.anime?.imagenUrl && <img src={resena.anime.imagenUrl} alt="" className={styles.poster} loading="lazy" />}
+            <div className={styles.filaInfo}>
+              <h3 className={styles.filaTitulo}>{resena.anime?.titulo}</h3>
+              <p className={styles.meta}>
+                Reseña de <strong>{resena.usuario?.username}</strong>
+                <span className={styles.nota}> ★ {resena.calificacion}</span>
+              </p>
+              <p className={styles.descripcion}>{resena.contenido}</p>
             </div>
-          </div>
-        ))}
-      </div>
-    )
-  }
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
 
-  const renderResenas = (limit?: number) => {
-    const list = limit ? resultados.resenas.slice(0, limit) : resultados.resenas
-    if (list.length === 0) return renderEmpty('No se encontraron reseñas')
-    return (
-      <div className={styles.listContainer}>
-        {list.map((resena: { id: string, contenido: string, calificacion: number, usuario?: { username: string }, anime?: { externalId: string, titulo: string } }) => (
-          <div role="button" tabIndex={0} key={resena.id} className={`${styles.resenaCard} ${styles.rowCard}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => navigate(`/anime/${resena.anime?.externalId}`)}>
-            <div className={styles.tipoBadge}><MessageSquare size={15} /></div>
-            <div className={styles.cardBody}>
-              <div className={styles.resenaHeader}>
-                <span>{resena.usuario?.username} sobre <strong>{resena.anime?.titulo}</strong></span>
-                <span style={{ color: 'var(--color-acento)' }}>★ {resena.calificacion}</span>
-              </div>
-              <p className={styles.resenaContent}>{resena.contenido}</p>
+  const filasComunidades = (lista: ComunidadResultado[]) => (
+    <ul className={styles.lista}>
+      {lista.map(com => (
+        <li key={com.id}>
+          <Link to={`/comunidades/${com.id}`} className={styles.fila}>
+            <div className={styles.filaInfo}>
+              <h3 className={styles.filaTitulo}>{com.nombre}</h3>
+              {com.descripcion && <p className={styles.descripcion}>{com.descripcion}</p>}
+              <p className={styles.meta}>{com._count?.miembros ?? 0} {com._count?.miembros === 1 ? 'miembro' : 'miembros'}</p>
             </div>
-          </div>
-        ))}
-      </div>
-    )
-  }
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
 
-  const renderComunidades = (limit?: number) => {
-    const list = limit ? resultados.comunidades.slice(0, limit) : resultados.comunidades
-    if (list.length === 0) return renderEmpty('No se encontraron comunidades')
-    return (
-      <div className={styles.listContainer}>
-        {list.map((com: { id: string, nombre: string, descripcion?: string, _count?: { miembros: number } }) => (
-          <div role="button" tabIndex={0} key={com.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => navigate(`/comunidades/${com.id}`)}>
-            <div className={styles.tipoBadge}><Users size={15} /></div>
-            <div className={styles.cardBody}>
-              <div className={styles.comName}>{com.nombre}</div>
-              <div className={styles.comDesc}>{com.descripcion}</div>
-              <div className={styles.comMeta}>{com._count?.miembros ?? 0} {com._count?.miembros === 1 ? 'miembro' : 'miembros'}</div>
+  const filasListas = (lista: ListaResultado[]) => (
+    <ul className={styles.lista}>
+      {lista.map(l => (
+        <li key={l.id}>
+          <Link to={`/listas/${l.id}`} className={styles.fila}>
+            <div className={styles.filaInfo}>
+              <h3 className={styles.filaTitulo}>{l.titulo}</h3>
+              {l.descripcion && <p className={styles.descripcion}>{l.descripcion}</p>}
+              {l.usuario?.username && <p className={styles.meta}>Por <strong>{l.usuario.username}</strong></p>}
             </div>
-          </div>
-        ))}
-      </div>
-    )
-  }
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
 
-  const renderListas = (limit?: number) => {
-    const list = limit ? resultados.listas.slice(0, limit) : resultados.listas
-    if (list.length === 0) return renderEmpty('No se encontraron listas')
-    return (
-      <div className={styles.listContainer}>
-        {list.map((lista: { id: string, titulo: string, descripcion?: string, usuario?: { username: string } }) => (
-          <div role="button" tabIndex={0} key={lista.id} className={`${styles.comunidadCard} ${styles.rowCard}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }} onClick={() => navigate(`/listas/${lista.id}`)}>
-            <div className={styles.tipoBadge}><Library size={15} /></div>
-            <div className={styles.cardBody}>
-              <div className={styles.comName}>{lista.titulo}</div>
-              <div className={styles.comDesc}>{lista.descripcion}</div>
-              <div className={styles.comMeta}>Por {lista.usuario?.username}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  const renderTodo = () => {
-    const totalResults = resultados.animes.length + resultados.usuarios.length + 
-                         resultados.resenas.length + resultados.comunidades.length + 
-                         resultados.listas.length
-
-    if (totalResults === 0) {
-      return renderEmpty('No se encontraron resultados para tu búsqueda')
+  const renderTipo = (t: Exclude<Tab, 'todo'>, limite?: number) => {
+    switch (t) {
+      case 'animes':      return filasAnimes(resultados.animes.slice(0, limite))
+      case 'usuarios':    return filasUsuarios(resultados.usuarios.slice(0, limite))
+      case 'resenas':     return filasResenas(resultados.resenas.slice(0, limite))
+      case 'comunidades': return filasComunidades(resultados.comunidades.slice(0, limite))
+      case 'listas':      return filasListas(resultados.listas.slice(0, limite))
     }
+  }
 
-    return (
-      <div className={styles.todoContainer}>
-        {resultados.animes.length > 0 && (
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <h3><Tv size={16} /> Animes</h3>
-            </div>
-            {renderAnimes()}
-          </section>
-        )}
-
-        {resultados.usuarios.length > 0 && (
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <h3><User size={16} /> Usuarios</h3>
-              {resultados.usuarios.length > 4 && <button onClick={() => setTab('usuarios')}>Ver más</button>}
-            </div>
-            {renderUsuarios(4)}
-          </section>
-        )}
-
-        {resultados.resenas.length > 0 && (
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <h3><MessageSquare size={16} /> Reseñas</h3>
-              {resultados.resenas.length > 3 && <button onClick={() => setTab('resenas')}>Ver más</button>}
-            </div>
-            {renderResenas(3)}
-          </section>
-        )}
-
-        {resultados.comunidades.length > 0 && (
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <h3><Users size={16} /> Comunidades</h3>
-              {resultados.comunidades.length > 3 && <button onClick={() => setTab('comunidades')}>Ver más</button>}
-            </div>
-            {renderComunidades(3)}
-          </section>
-        )}
-
-        {resultados.listas.length > 0 && (
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <h3><Library size={16} /> Listas</h3>
-              {resultados.listas.length > 3 && <button onClick={() => setTab('listas')}>Ver más</button>}
-            </div>
-            {renderListas(3)}
-          </section>
-        )}
-      </div>
-    )
+  const renderContenido = () => {
+    if (!isSearchValid) return vacio('Escribe al menos 2 caracteres para buscar.')
+    if (cargando) return <p className={styles.loading}>Buscando…</p>
+    if (tab !== 'todo') {
+      return resultados[tab].length > 0 ? renderTipo(tab) : vacio(`No hay ${TAB_LABELS[tab].toLowerCase()} que coincidan con tu búsqueda.`)
+    }
+    if (total === 0) return vacio('No se encontraron resultados para tu búsqueda.')
+    return (Object.keys(LIMITE_TODO) as Exclude<Tab, 'todo'>[])
+      .filter(t => resultados[t].length > 0)
+      .map(t => (
+        <section key={t} className={styles.seccion}>
+          <div className={styles.seccionHeader}>
+            <h2 className={styles.seccionTitulo}>{TAB_LABELS[t]}</h2>
+            {resultados[t].length > LIMITE_TODO[t] && (
+              <button className={styles.verTodos} onClick={() => setTab(t)}>Ver los {resultados[t].length}</button>
+            )}
+          </div>
+          {renderTipo(t, LIMITE_TODO[t])}
+        </section>
+      ))
   }
 
   return (
     <Layout>
       <div className={styles.wrap}>
-        <div className={styles.header}>
-          <h1 className={styles.titulo}>Resultados para "{q}"</h1>
+        <div className={styles.resultados}>
+          <h1 className={styles.titulo}>
+            {isSearchValid ? <>Resultados para <span>“{q}”</span></> : 'Buscar'}
+          </h1>
+          {renderContenido()}
         </div>
 
-        <div className={styles.toggles}>
-          {(Object.entries(TAB_CONFIG) as [Tab, { label: string, icon: React.ReactNode }][]).map(([key, c]) => (
-            <button
-              key={key}
-              className={`${styles.toggle} ${tab === key ? styles.toggleActivo : ''}`}
-              onClick={() => setTab(key)}
-            >
-              <span className={styles.tabIcon}>{c.icon}</span>
-              {c.label}
-            </button>
-          ))}
-        </div>
-
-        {cargando ? (
-          <div className={styles.loading}>Buscando...</div>
-        ) : !isSearchValid ? (
-          <div className={styles.emptyState}>Ingresa al menos 2 caracteres para buscar.</div>
-        ) : (
-          <div className={styles.content}>
-            {tab === 'todo' && renderTodo()}
-            {tab === 'animes' && renderAnimes()}
-            {tab === 'usuarios' && renderUsuarios()}
-            {tab === 'resenas' && renderResenas()}
-            {tab === 'comunidades' && renderComunidades()}
-            {tab === 'listas' && renderListas()}
-          </div>
-        )}
+        <aside className={styles.filtros} aria-label="Tipo de resultado">
+          <h2 className={styles.filtrosTitulo}>Mostrar resultados de</h2>
+          <nav className={styles.filtrosLista}>
+            {(Object.keys(TAB_LABELS) as Tab[]).map(t => (
+              <button
+                key={t}
+                className={`${styles.filtro} ${tab === t ? styles.filtroActivo : ''}`}
+                aria-pressed={tab === t}
+                onClick={() => setTab(t)}
+              >
+                {TAB_LABELS[t]}
+                {isSearchValid && !cargando && <span className={styles.filtroCount}>{contador(t)}</span>}
+              </button>
+            ))}
+          </nav>
+        </aside>
       </div>
     </Layout>
   )
