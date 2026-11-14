@@ -97,7 +97,7 @@
   color: var(--color-texto);
   font-size: var(--text-xs);
   padding: 4px 10px;
-  border-radius: 4px;
+  border-radius: var(--radius-full);
 }
 
 .folderBody {

@@ -1180,101 +1180,46 @@
 .resenasSection {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 16px;
   padding-bottom: 40px;
   grid-column: 1 / -1;
 }
 
 .resenasGrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  column-gap: 32px;
-}
-
-/* Filas planas, igual que las entradas del feed */
-.resenaCard {
-  display: flex;
-  align-items: flex-start;
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  cursor: pointer;
-  min-width: 0;
 }
 
-.resenaCard:hover .resenaTexto {
-  color: #ffffff;
-}
-
-.resenaAvatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: linear-gradient(135deg, #ffa41b, #ff8000);
+.resenaCard {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 16px;
-  color: #0d0d0d;
-  flex-shrink: 0;
-  text-decoration: none;
+  flex-direction: row;
+  justify-content: space-between;
+  min-height: 140px;
+  overflow: hidden;
+  transition: border-color 0.2s, background 0.2s;
+  padding: 16px;
 }
 
 .resenaContent {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   flex: 1;
-  min-width: 0;
-}
-
-.resenaLinea {
-  font-size: 15px;
-  line-height: 1.4;
-  color: var(--color-texto-muted);
-  margin: 0;
-}
-
-.resenaUsuario {
-  font-weight: 700;
-  color: #ffffff;
-  text-decoration: none;
-}
-
-.resenaAnime {
-  color: #ffa41b;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.resenaStars {
-  color: #ffa41b;
-  font-size: 14px;
-  letter-spacing: 1px;
-}
-
-.resenaTexto {
-  font-size: 15px;
-  color: #ced6e0;
-  line-height: 1.5;
-  margin: 0;
-  transition: color 0.2s;
-}
-
-.resenaHace {
-  font-size: 12px;
-  color: #747d8c;
+  padding: 0;
+  padding-right: 16px;
 }
 
 .resenaPoster {
-  width: 56px;
-  height: 80px;
+  width: 72px;
   flex-shrink: 0;
   border-radius: 4px;
   overflow: hidden;
   display: block;
+  height: 105px;
 }
 
 .resenaPoster img {
@@ -1282,6 +1227,72 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.resenaStarsTop {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.resenaCard:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.resenaHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.resenaAvatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffa41b, #ff8000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  color: #0d0d0d;
+  flex-shrink: 0;
+}
+
+.resenaUserInfo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.resenaUsuario {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.resenaAnime {
+  font-size: 11px;
+  color: #ffa41b;
+}
+
+.resenaStars {
+  display: none;
+}
+
+.resenaTexto {
+  font-size: 13px;
+  color: #ced6e0;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.resenaHace {
+  font-size: 11px;
+  color: #747d8c;
+  margin-top: auto;
 }
 
 /* ══════════════════════════════════════════
@@ -1454,19 +1465,19 @@
   .cardName { font-size: 12px; }
   .ratingText { font-size: 11px; }
 
-  /* ── Actividad: una columna ── */
+  /* ── Reseñas Recientes (Stack vertical) ── */
   .resenasGrid {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
   }
-
+  
   .resenaCard {
-    gap: 12px;
-    padding: 14px 0;
-  }
-
-  .resenaLinea,
-  .resenaTexto {
-    font-size: 14px;
+    width: 100%;
+    min-width: unset;
+    max-width: unset;
   }
 }
 
