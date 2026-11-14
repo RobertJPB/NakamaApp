@@ -99,7 +99,6 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
     <section className={styles.seccion}>
       <div className={styles.cabecera}>
         <h2 className={styles.titulo}>¿Qué te apetece ver hoy?</h2>
-        <p className={styles.subtitulo}>Listas hechas a mano según tu mood. Guárdalas en tus listas con un clic.</p>
       </div>
 
       <div className={styles.fila}>

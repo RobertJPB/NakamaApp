@@ -16,6 +16,7 @@ import DOMPurify from 'dompurify'
 import { MangaSidebar } from '../components/MangaSidebar'
 import { mangaApi } from '../api'
 import { conImagenReal } from '../../../lib/personajes'
+import { NoEncontrado } from '../../../components/shared/NoEncontrado'
 export const MangaPage: React.FC = () => {
   const { id }                    = useParams<{ id: string }>()
   const location                  = useLocation()
@@ -223,7 +224,7 @@ export const MangaPage: React.FC = () => {
       </Layout>
     )
   }
-  if (!detalle) return <Layout><div className={styles.cargando}>Anime no encontrado</div></Layout>
+  if (!detalle) return <Layout><NoEncontrado titulo="Este manga no existe" mensaje="No encontramos este manga. Puede que el enlace esté mal o que ya no esté disponible." /></Layout>
 
   const { anime, personajes } = detalle
 

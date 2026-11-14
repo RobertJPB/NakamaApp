@@ -7,6 +7,7 @@ import { useColeccionesEditoriales, useColeccionDetalle, useColeccionesUsuario }
 import { useAuth }            from '../../../hooks/useAuth'
 import { useAuthStore }       from '../../../store/authStore'
 import styles                 from './ColeccionesPage.module.css'
+import { NoEncontrado } from '../../../components/shared/NoEncontrado'
 
 // Vista: listado de colecciones
 const ListaColecciones: React.FC = () => {
@@ -132,7 +133,7 @@ const DetalleColeccion: React.FC<{ id: string }> = ({ id }) => {
   const { coleccion, cargando } = useColeccionDetalle(id)
 
   if (cargando) return <div className={styles.cargando}>Cargando colección...</div>
-  if (!coleccion) return <div className={styles.cargando}>Colección no encontrada.</div>
+  if (!coleccion) return <NoEncontrado titulo="Esta lista no existe" mensaje="Puede que se haya eliminado o que sea privada." />
 
   return (
     <div className={styles.detalleWrap}>
