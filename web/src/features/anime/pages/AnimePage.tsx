@@ -17,6 +17,7 @@ import { DondeVerPanel }        from '../components/DondeVerPanel'
 import { MerchandisingSection } from '../components/MerchandisingSection'
 import { AnimeSidebar } from '../components/AnimeSidebar'
 import { SEO } from '../../../components/shared/SEO'
+import { conImagenReal } from '../../../lib/personajes'
 
 export const AnimePage: React.FC = () => {
   const { id }                    = useParams<{ id: string }>()
@@ -60,7 +61,7 @@ export const AnimePage: React.FC = () => {
 
   // Si el backend devuelve menos de 20 personajes, buscar más desde el navegador
   useEffect(() => {
-    const chars = detalle?.personajes ?? []
+    const chars = conImagenReal(detalle?.personajes)
     const externalId = detalle?.anime?.externalId ?? id
     if (!externalId || chars.length >= 20) { setPersonajesExtra([]); return }
     setPersonajesExtra([])
@@ -89,7 +90,7 @@ export const AnimePage: React.FC = () => {
             nombre: r.character.name ?? 'Desconocido',
             imagenUrl: `https://shikimori.one${r.character.image.original}`
           }))
-        if (nuevos.length > chars.length) setPersonajesExtra(nuevos)
+        if (conImagenReal(nuevos).length > chars.length) setPersonajesExtra(nuevos)
       } catch {
         // silently fail
       }
@@ -366,7 +367,9 @@ export const AnimePage: React.FC = () => {
                     </div>
                   ) : (() => {
                     // Usar personajes extra (Shikimori via browser) si el backend devolvió pocos
-                    const listaFinal = personajesExtra.length > (personajes?.length ?? 0) ? personajesExtra : (personajes ?? [])
+                    const propios = conImagenReal<{ id: string, nombre: string, imagenUrl?: string }>(personajes)
+                    const extra = conImagenReal(personajesExtra)
+                    const listaFinal = extra.length > propios.length ? extra : propios
                     return listaFinal.length > 0 ? (
                     <>
                       {showLeftScroll && (
