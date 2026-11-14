@@ -66,8 +66,23 @@ describe('ObtenerDetalleAnime', () => {
 
     const result = await useCase.execute('ext-1')
 
-    expect(result).toBe(cachedData)
+    expect(result).toEqual(cachedData)
     expect(mockAnimeService.obtenerDetalle).not.toHaveBeenCalled()
+  })
+
+  it('quita de la caché los personajes con imagen de relleno', async () => {
+    const cachedData = {
+      anime: { id: 'a1', titulo: 'Cached Anime' },
+      personajes: [
+        { nombre: 'Fern', imagenUrl: 'https://shikimori.one/system/characters/original/1.jpg' },
+        { nombre: 'Bartender', imagenUrl: 'https://shikimori.one/assets/globals/missing_original.jpg' },
+      ],
+    }
+    mockCache.get.mockResolvedValueOnce(cachedData)
+
+    const result = await useCase.execute('ext-1')
+
+    expect(result.personajes.map((p) => p.nombre)).toEqual(['Fern'])
   })
 
   it('lanza DomainError 404 si el servicio externo no encuentra el anime', async () => {

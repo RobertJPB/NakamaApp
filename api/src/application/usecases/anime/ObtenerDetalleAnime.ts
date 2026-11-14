@@ -5,6 +5,7 @@ import { DomainError } from '../../../domain/errors/DomainError'
 import { ICache } from '../../../domain/cache/ICache'
 import { IListaRepository } from '../../../domain/repositories/IListaRepository'
 import { AnimeDetalleDTO, AnimeDetalleCompletoDTO } from '../../dto/anime/AnimeDetalleDTO'
+import { sinImagenesDeRelleno } from '../../services/imagenPersonaje'
 
 export class ObtenerDetalleAnime {
   constructor(
@@ -20,7 +21,7 @@ export class ObtenerDetalleAnime {
     const cacheKey = `detalle_exec_${externalId}`
     const cached = await this.cache.get(cacheKey)
     if (cached !== undefined) {
-      return cached
+      return { ...cached, personajes: sinImagenesDeRelleno(cached.personajes) }
     }
 
     // Siempre hacemos el ciclo completo con Kitsu para obtener géneros y personajes actualizados
@@ -87,7 +88,7 @@ export class ObtenerDetalleAnime {
       stats: { viendo, porVer, favoritos },
     }
 
-    const result = { anime, personajes }
+    const result = { anime, personajes: sinImagenesDeRelleno(personajes) }
     this.cache.set(cacheKey, result)
     return result
   }
