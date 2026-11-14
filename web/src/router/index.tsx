@@ -31,6 +31,7 @@ const TerminosPage     = lazy(() => import('../features/legal/pages/TerminosPage
 const PrivacidadPage   = lazy(() => import('../features/legal/pages/PrivacidadPage').then(m => ({ default: m.PrivacidadPage })))
 const CookiesPage      = lazy(() => import('../features/legal/pages/CookiesPage').then(m => ({ default: m.CookiesPage })))
 const ReembolsoPage    = lazy(() => import('../features/legal/pages/ReembolsoPage').then(m => ({ default: m.ReembolsoPage })))
+const NotFoundPage     = lazy(() => import('../features/errores/pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })))
 const SoportePage      = lazy(() => import('../features/legal/pages/SoportePage').then(m => ({ default: m.SoportePage })))
 
 const PageSkeleton = () => (
@@ -131,7 +132,7 @@ export const AppRouter: React.FC = () => (
           <Route path="/admin/moderacion" element={<RutaAdmin><AdminModeracionPage /></RutaAdmin>} />
 
             {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </RequireProfile>
       </Suspense>

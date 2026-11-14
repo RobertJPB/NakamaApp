@@ -98,7 +98,6 @@ export const ListasComunidad: React.FC<Props> = ({ usuarioId }) => {
     <section className={styles.seccion}>
       <div className={styles.cabecera}>
         <h2 className={styles.titulo}>Listas de la comunidad</h2>
-        <p className={styles.subtitulo}>Listas públicas de otros usuarios. Guarda las que te gusten.</p>
       </div>
 
       <div className={styles.fila}>

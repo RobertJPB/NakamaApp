@@ -9,6 +9,7 @@ import { useComunidades, useComunidadDetalle } from '../../../hooks/useComunidad
 import { useAuth }             from '../../../hooks/useAuth'
 import { Users, Calendar, MoreVertical, Search, Lock, Share2 }     from 'lucide-react'
 import styles                  from './ComunidadPage.module.css'
+import { NoEncontrado } from '../../../components/shared/NoEncontrado'
 
 const TIPOS = [
   { valor: '',         label: 'Todas' },
@@ -189,7 +190,7 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
     </div>
   )
   if (!comunidad) return (
-    <div className={styles.cargando}>Comunidad no encontrada.</div>
+    <NoEncontrado titulo="Esta comunidad no existe" mensaje="Puede que se haya eliminado o que el enlace esté mal." />
   )
 
   return (

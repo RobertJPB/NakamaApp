@@ -1,0 +1,183 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-4) var(--space-20, 80px);
+  min-height: 60vh;
+  justify-content: center;
+}
+
+/* "4 🐱 4": el gato de Nakama hace de cero */
+.codigo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: clamp(4.5rem, 14vw, 8rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -2px;
+  color: var(--color-acento);
+  margin-bottom: var(--space-2);
+}
+
+.gato {
+  width: 0.9em;
+  height: 0.9em;
+  object-fit: contain;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+}
+
+.titulo {
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  color: var(--color-texto);
+  line-height: 1.2;
+}
+
+.mensaje {
+  font-size: var(--text-base);
+  color: var(--color-texto-suave);
+  line-height: 1.6;
+  max-width: 440px;
+}
+
+.buscador {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-4);
+  padding: 6px 6px 6px 44px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  transition: border-color var(--transition-fast);
+}
+
+.buscador:focus-within {
+  border-color: var(--color-acento);
+}
+
+.buscadorIcono {
+  position: absolute;
+  left: 14px;
+  color: var(--color-texto-muted);
+  pointer-events: none;
+}
+
+.buscadorInput {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--color-texto);
+  font-size: var(--text-base);
+  font-family: inherit;
+  padding: 8px 0;
+  text-overflow: ellipsis;
+}
+
+.buscadorInput::placeholder {
+  color: var(--color-texto-muted);
+}
+
+.buscadorBtn {
+  flex-shrink: 0;
+  background: var(--color-surface-2);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast), opacity var(--transition-fast);
+}
+
+.buscadorBtn:not(:disabled):hover {
+  background: var(--color-surface-3);
+}
+
+.buscadorBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.btnPrimario,
+.btnSecundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: var(--text-base);
+  text-decoration: none;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.btnPrimario {
+  background: var(--color-acento);
+  color: #1f2124;
+}
+
+.btnPrimario:hover {
+  background: var(--color-acento-hover);
+}
+
+.btnSecundario {
+  background: transparent;
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+}
+
+.btnSecundario:hover {
+  background: var(--color-surface-2);
+}
+
+.btnPrimario:focus-visible,
+.btnSecundario:focus-visible,
+.buscadorBtn:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .wrap {
+    padding-top: var(--space-10);
+    gap: var(--space-3);
+  }
+
+  .titulo {
+    font-size: var(--text-2xl);
+  }
+
+  .mensaje {
+    font-size: var(--text-sm);
+  }
+
+  .acciones {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btnPrimario,
+  .btnSecundario {
+    width: 100%;
+  }
+}

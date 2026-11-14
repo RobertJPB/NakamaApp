@@ -15,6 +15,7 @@ import { PerfilTabListas } from '../components/PerfilTabListas'
 import { PerfilTabActividad } from '../components/PerfilTabActividad'
 import { PerfilTabMedallas } from '../components/PerfilTabMedallas'
 import { usePerfil, useBibliotecaPerfil, useSeguirToggle, useEquiparLogro, useBloquearUsuario } from '../queries'
+import { NoEncontrado } from '../../../components/shared/NoEncontrado'
 
 type Tab = 'resenas' | 'listas' | 'actividad' | 'medallas'
 
@@ -84,7 +85,7 @@ export const PerfilPage: React.FC = () => {
   }
 
   // --- Rendering ---
-  if (isError) return <Layout><div className={styles.cargando}>Usuario no encontrado</div></Layout>
+  if (isError) return <Layout><NoEncontrado titulo="Este usuario no existe" mensaje="Puede que haya cambiado de nombre o que la cuenta ya no exista." /></Layout>
   
   if (cargandoPerfil || !perfil) return (
     <Layout>

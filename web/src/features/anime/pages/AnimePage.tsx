@@ -18,6 +18,7 @@ import { MerchandisingSection } from '../components/MerchandisingSection'
 import { AnimeSidebar } from '../components/AnimeSidebar'
 import { SEO } from '../../../components/shared/SEO'
 import { conImagenReal } from '../../../lib/personajes'
+import { NoEncontrado } from '../../../components/shared/NoEncontrado'
 
 export const AnimePage: React.FC = () => {
   const { id }                    = useParams<{ id: string }>()
@@ -232,7 +233,7 @@ export const AnimePage: React.FC = () => {
       </Layout>
     )
   }
-  if (!detalle) return <Layout><div className={styles.cargando}>Anime no encontrado</div></Layout>
+  if (!detalle) return <Layout><NoEncontrado titulo="Este anime no existe" mensaje="No encontramos este anime. Puede que el enlace esté mal o que ya no esté disponible." /></Layout>
 
   const { anime, personajes } = detalle
 
