@@ -6,6 +6,13 @@ const TIPO_LABELS: Record<string, string> = {
   OVA:      'OVA',
   ONA:      'ONA',
   MUSIC:    'Música',
+  MANGA:    'Manga',
+  NOVEL:    'Novela',
+  MANHWA:   'Manhwa',
+  MANHUA:   'Manhua',
+  ONESHOT:  'One-shot',
+  ONE_SHOT: 'One-shot',
+  OEL:      'OEL',
 }
 
 export function tipoAnimeLabel(tipo?: string | null): string {
