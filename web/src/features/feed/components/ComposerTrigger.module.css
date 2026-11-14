@@ -2,8 +2,9 @@
 .container {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  min-height: 84px;
   background: #1c1e26;
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 4px;
@@ -23,8 +24,8 @@
 }
 
 .avatar {
-  width: 32px;
-  height: 32px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   overflow: hidden;
   background-color: var(--color-acento);
@@ -33,7 +34,7 @@
   align-items: center;
   justify-content: center;
   font-weight: bold;
-  font-size: var(--text-sm);
+  font-size: var(--text-lg);
 }
 .avatar img {
   width: 100%;
@@ -44,8 +45,8 @@
   position: absolute;
   top: -4px;
   right: -4px;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   pointer-events: none;
   z-index: 2;
   object-fit: contain;
@@ -55,7 +56,7 @@
   flex: 1;
   padding: var(--space-2) var(--space-3);
   color: var(--color-texto-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-lg);
 }
 
 .acciones {
@@ -69,5 +70,18 @@
   /* Dentro del margen de la página, con esquinas algo redondeadas */
   .container {
     border-radius: 8px;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    min-height: 68px;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .inputBox {
+    font-size: var(--text-base);
+    padding: var(--space-2) 0;
   }
 }

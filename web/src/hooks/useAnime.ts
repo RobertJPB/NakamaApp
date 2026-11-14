@@ -27,7 +27,9 @@ export function useAnimeDetalle(externalId: string | null, initialData?: Record<
       return data
     },
     enabled: !!externalId,
-    initialData: initialData ? { anime: initialData, personajes: [], generos: [], stats: {} } : undefined
+    // placeholderData y no initialData: con initialData y el staleTime global de 5 min la ficha
+    // se quedaba con los datos parciales de la lista (sin sinopsis, géneros ni personajes) y no se pedía el detalle
+    placeholderData: initialData ? { anime: initialData, personajes: [], generos: [], stats: {} } : undefined
   })
 
   return { 
@@ -112,7 +114,7 @@ export function useMangaDetalle(externalId: string | null, initialData?: Record<
       return res.data
     },
     enabled: !!externalId,
-    initialData: initialData ? { manga: initialData, generos: [], personajes: [] } : undefined
+    placeholderData: initialData ? { manga: initialData, generos: [], personajes: [] } : undefined
   })
 
   return { 
