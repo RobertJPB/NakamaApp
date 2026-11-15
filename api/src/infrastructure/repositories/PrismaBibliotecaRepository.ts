@@ -32,47 +32,48 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
   async obtenerLista(
     targetUserId: string
   ): Promise<{ usuarioId: string; lista: BibliotecaListaItemDTO[] }> {
-    const listaPropia = await prisma.listaUsuario.findMany({
-      where: { usuarioId: targetUserId },
-      include: { anime: true },
-    })
-    const colaboraciones = await prisma.colaboradorLista.findMany({
-      where: { usuarioId: targetUserId },
-      include: { columna: true },
-    })
+    // Las tres consultas base no dependen entre sí: van en paralelo
+    const [listaPropia, colaboraciones, guardadas] = await Promise.all([
+      prisma.listaUsuario.findMany({
+        where: { usuarioId: targetUserId },
+        include: { anime: true },
+      }),
+      prisma.colaboradorLista.findMany({
+        where: { usuarioId: targetUserId },
+        include: { columna: true },
+      }),
+      prisma.listaGuardada.findMany({
+        where: { usuarioId: targetUserId },
+        include: { columna: true },
+      }),
+    ])
 
-    // Una sola consulta para todas las colaboraciones (evita N+1).
-    let listasAjenas: BibliotecaListaItemDTO[] = []
-    if (colaboraciones.length > 0) {
-      const condiciones = colaboraciones.map(
-        (colab: { columna: { usuarioId: string; nombre: string } }) => ({
-          usuarioId: colab.columna.usuarioId,
-          estados: { has: colab.columna.nombre },
-        })
-      )
-      listasAjenas = await prisma.listaUsuario.findMany({
-        where: { OR: condiciones },
-        include: { anime: true },
-      })
-    }
-    // Animes públicos de las listas de otros usuarios que se guardaron
-    const guardadas = await prisma.listaGuardada.findMany({
-      where: { usuarioId: targetUserId },
-      include: { columna: true },
-    })
-    let listasGuardadas: BibliotecaListaItemDTO[] = []
-    if (guardadas.length > 0) {
-      listasGuardadas = await prisma.listaUsuario.findMany({
-        where: {
-          esPrivada: false,
-          OR: guardadas.map((g) => ({
-            usuarioId: g.columna.usuarioId,
-            estados: { has: g.columna.nombre },
-          })),
-        },
-        include: { anime: true },
-      })
-    }
+    // Animes de las listas colaborativas y de las listas públicas guardadas (una consulta por grupo, en paralelo)
+    const [listasAjenas, listasGuardadas]: BibliotecaListaItemDTO[][] = await Promise.all([
+      colaboraciones.length > 0
+        ? prisma.listaUsuario.findMany({
+            where: {
+              OR: colaboraciones.map((c) => ({
+                usuarioId: c.columna.usuarioId,
+                estados: { has: c.columna.nombre },
+              })),
+            },
+            include: { anime: true },
+          })
+        : Promise.resolve([]),
+      guardadas.length > 0
+        ? prisma.listaUsuario.findMany({
+            where: {
+              esPrivada: false,
+              OR: guardadas.map((g) => ({
+                usuarioId: g.columna.usuarioId,
+                estados: { has: g.columna.nombre },
+              })),
+            },
+            include: { anime: true },
+          })
+        : Promise.resolve([]),
+    ])
     return {
       usuarioId: targetUserId,
       lista: [...listaPropia, ...listasAjenas, ...listasGuardadas],
@@ -82,10 +83,22 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
   async obtenerColumnas(
     targetUserId: string
   ): Promise<{ usuarioId: string; columnas: ColumnaDTO[] }> {
-    let columnas = await prisma.columnaKanban.findMany({
-      where: { usuarioId: targetUserId },
-      orderBy: { orden: 'asc' },
-    })
+    const propietario = { select: { id: true, username: true, nombreDisplay: true, avatarUrl: true } }
+    const [columnasIniciales, colaboraciones, guardadas] = await Promise.all([
+      prisma.columnaKanban.findMany({
+        where: { usuarioId: targetUserId },
+        orderBy: { orden: 'asc' },
+      }),
+      prisma.colaboradorLista.findMany({
+        where: { usuarioId: targetUserId },
+        include: { columna: { include: { usuario: propietario } } },
+      }),
+      prisma.listaGuardada.findMany({
+        where: { usuarioId: targetUserId },
+        include: { columna: { include: { usuario: propietario } } },
+      }),
+    ])
+    let columnas = columnasIniciales
     if (columnas.length === 0) {
       const defaultNames = ['Me gusta', 'Por ver', 'Viendo', 'Terminado']
       const inserts = defaultNames.map((nombre, idx) => ({
@@ -99,20 +112,12 @@ export class PrismaBibliotecaRepository implements IBibliotecaRepository {
         orderBy: { orden: 'asc' },
       })
     }
-    const colaboraciones = await prisma.colaboradorLista.findMany({
-      where: { usuarioId: targetUserId },
-      include: { columna: { include: { usuario: true } } },
-    })
     const columnasColaboradas = colaboraciones.map((c) => ({
       ...c.columna,
       esColaborativa: true,
       propietario: c.columna.usuario,
     }))
 
-    const guardadas = await prisma.listaGuardada.findMany({
-      where: { usuarioId: targetUserId },
-      include: { columna: { include: { usuario: true } } },
-    })
     const columnasGuardadas = guardadas.map((g) => ({
       ...g.columna,
       esGuardada: true,
