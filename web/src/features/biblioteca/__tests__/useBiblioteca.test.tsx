@@ -46,12 +46,9 @@ describe('Flujo de Biblioteca: useBiblioteca hook', () => {
     vi.clearAllMocks()
   })
 
-  it('carga la lista, estadísticas y columnas del usuario autenticado', async () => {
+  it('carga la lista y las columnas del usuario sin pedir estadísticas', async () => {
     vi.mocked(bibliotecaApi.getLista).mockResolvedValueOnce(
       mockAxiosResponse({ lista: [{ animeId: 'a1', titulo: 'Naruto', estado: 'VIENDO' }] })
-    )
-    vi.mocked(bibliotecaApi.getStats).mockResolvedValueOnce(
-      mockAxiosResponse({ stats: { total: 10, viendo: 2 } })
     )
     vi.mocked(bibliotecaApi.getColumnas).mockResolvedValueOnce(
       mockAxiosResponse({ columnas: [{ id: 'col1', nombre: 'Favoritos de Acción' }] })
@@ -66,7 +63,7 @@ describe('Flujo de Biblioteca: useBiblioteca hook', () => {
     })
 
     expect(result.current.lista[0].titulo).toBe('Naruto')
-    expect(result.current.stats).toEqual({ total: 10, viendo: 2 })
+    expect(bibliotecaApi.getStats).not.toHaveBeenCalled()
     expect(result.current.columnas).toHaveLength(1)
   })
 

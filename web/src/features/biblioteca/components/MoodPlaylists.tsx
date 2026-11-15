@@ -85,7 +85,6 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
     setProgreso(null)
 
     queryClient.invalidateQueries({ queryKey: ['biblioteca', usuarioId] })
-    queryClient.invalidateQueries({ queryKey: ['biblioteca-stats', usuarioId] })
     queryClient.invalidateQueries({ queryKey: ['biblioteca-columnas', usuarioId] })
 
     if (fallidos === 0) toast.success(`"${mood.nombre}" guardada en tus listas`)

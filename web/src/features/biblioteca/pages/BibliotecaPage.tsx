@@ -3,7 +3,6 @@ import { useMutation } from '@tanstack/react-query'
 import { Layout }          from '../../../components/shared/Layout'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useBiblioteca }   from '../../../hooks/useBiblioteca'
-import { useBibliotecaManga } from '../../../hooks/useBibliotecaManga'
 import { useAuthStore }    from '../../../store/authStore'
 import { bibliotecaApi } from '../api'
 import styles              from './BibliotecaPage.module.css'
@@ -35,12 +34,9 @@ const getIconForList = (nombre: string) => {
 export const BibliotecaPage: React.FC = () => {
   const navigate = useNavigate()
   const usuario = useAuthStore(s => s.usuario)
-  const tipoBiblioteca = 'anime'
-  const animeBib = useBiblioteca(usuario?.id ?? null)
-  const mangaBib = useBibliotecaManga(usuario?.id ?? null)
-  
-  const { lista, columnas, cargando, eliminar, crearLista, editarLista, agregar, eliminarLista } = 
-    tipoBiblioteca === 'anime' ? animeBib : mangaBib
+  const tipoBiblioteca = 'anime' as const
+  const { lista, columnas, cargando, eliminar, crearLista, editarLista, agregar, eliminarLista } =
+    useBiblioteca(usuario?.id ?? null)
   
   const [showCrearModal, setShowCrearModal] = useState(false)
   const [showEditarModal, setShowEditarModal] = useState(false)

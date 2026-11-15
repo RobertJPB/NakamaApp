@@ -14,14 +14,6 @@ export function useBibliotecaManga(usuarioId: string | null) {
     enabled
   })
 
-  const { data: stats = null, isLoading: cargandoStats } = useQuery({
-    queryKey: ['biblioteca-manga-stats', usuarioId],
-    queryFn: async () => {
-      const res = await bibliotecaApi.getStatsManga(usuarioId!)
-      return res.data.stats ?? null
-    },
-    enabled
-  })
 
   const { data: columnas = [], isLoading: cargandoColumnas } = useQuery({
     queryKey: ['biblioteca-manga-columnas', usuarioId],
@@ -32,11 +24,10 @@ export function useBibliotecaManga(usuarioId: string | null) {
     enabled
   })
 
-  const cargando = cargandoLista || cargandoStats || cargandoColumnas
+  const cargando = cargandoLista || cargandoColumnas
 
   const cargar = () => {
     queryClient.invalidateQueries({ queryKey: ['biblioteca-manga', usuarioId] })
-    queryClient.invalidateQueries({ queryKey: ['biblioteca-manga-stats', usuarioId] })
     queryClient.invalidateQueries({ queryKey: ['biblioteca-manga-columnas', usuarioId] })
   }
 
@@ -76,5 +67,5 @@ export function useBibliotecaManga(usuarioId: string | null) {
     cargar()
   }
 
-  return { lista, columnas, stats, cargando, agregar, actualizar, eliminar, toggleFavorito, crearLista, editarLista, eliminarLista }
+  return { lista, columnas, cargando, agregar, actualizar, eliminar, toggleFavorito, crearLista, editarLista, eliminarLista }
 }

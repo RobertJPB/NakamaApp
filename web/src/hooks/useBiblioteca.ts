@@ -14,14 +14,6 @@ export function useBiblioteca(usuarioId: string | null) {
     enabled
   })
 
-  const { data: stats = null, isLoading: cargandoStats } = useQuery({
-    queryKey: ['biblioteca-stats', usuarioId],
-    queryFn: async () => {
-      const res = await bibliotecaApi.getStats(usuarioId!)
-      return res.data.stats ?? null
-    },
-    enabled
-  })
 
   const { data: columnas = [], isLoading: cargandoColumnas } = useQuery({
     queryKey: ['biblioteca-columnas', usuarioId],
@@ -32,11 +24,10 @@ export function useBiblioteca(usuarioId: string | null) {
     enabled
   })
 
-  const cargando = cargandoLista || cargandoStats || cargandoColumnas
+  const cargando = cargandoLista || cargandoColumnas
 
   const cargar = () => {
     queryClient.invalidateQueries({ queryKey: ['biblioteca', usuarioId] })
-    queryClient.invalidateQueries({ queryKey: ['biblioteca-stats', usuarioId] })
     queryClient.invalidateQueries({ queryKey: ['biblioteca-columnas', usuarioId] })
   }
 
@@ -76,5 +67,5 @@ export function useBiblioteca(usuarioId: string | null) {
     cargar()
   }
 
-  return { lista, columnas, stats, cargando, agregar, actualizar, eliminar, toggleFavorito, crearLista, editarLista, eliminarLista }
+  return { lista, columnas, cargando, agregar, actualizar, eliminar, toggleFavorito, crearLista, editarLista, eliminarLista }
 }
