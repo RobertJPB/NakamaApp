@@ -310,7 +310,8 @@
 
   /* El formulario ocupa su columna sin tarjeta flotante */
   .hero {
-    background: var(--color-surface);
+    /* Un poco más oscuro que las tarjetas: mezcla de superficie y fondo (vale también en tema claro) */
+    background: color-mix(in srgb, var(--color-surface) 60%, var(--color-bg));
     border-left: 1px solid var(--color-borde-suave, rgba(255, 255, 255, 0.06));
     padding: 48px;
   }
@@ -347,7 +348,7 @@
   .btn,
   .toggle,
   .toggleBtn {
-    border-radius: 8px;
+    border-radius: 4px;
   }
 
   .btn {
