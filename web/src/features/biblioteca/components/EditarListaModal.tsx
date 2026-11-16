@@ -36,7 +36,8 @@ export const EditarListaModal: React.FC<EditarListaModalProps> = ({ lista, onClo
     if (!nombre.trim()) return
     setSubiendo(true)
     try {
-      let imagenUrl: string | undefined = lista.imagenUrl
+      // Solo se envía la portada si se ha subido una nueva; si no, la API conserva la actual
+      let imagenUrl: string | undefined
       if (imagenFile && userId) {
         const path = buildStoragePath(userId, 'lista', imagenFile)
         imagenUrl = await uploadToStorage('publicaciones', path, imagenFile)
