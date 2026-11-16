@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { useAuth } from '../hooks/useAuth'
 import { ErrorBoundary } from '../components/shared/ErrorBoundary'
 
+import { BienvenidaApp, TutorialApp } from '../features/onboarding/components/BienvenidaApp'
+
 const HomePage         = lazy(() => import('../features/anime/pages/HomePage').then(m => ({ default: m.HomePage })))
 const AnimePage        = lazy(() => import('../features/anime/pages/AnimePage').then(m => ({ default: m.AnimePage })))
 const MangaPage        = lazy(() => import('../features/manga/pages/MangaPage').then(m => ({ default: m.MangaPage })))
@@ -93,6 +95,8 @@ export const AppRouter: React.FC = () => (
     <ErrorBoundary>
       <Suspense fallback={<PageSkeleton />}>
         <RequireProfile>
+          <BienvenidaApp />
+          <TutorialApp />
           <Routes>
             {/* Públicas */}
           <Route path="/"                    element={<HomePage />} />

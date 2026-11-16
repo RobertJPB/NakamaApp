@@ -246,3 +246,111 @@
     transform: translateY(0);
   }
 }
+
+/* ── Dos columnas: presentación + formulario ── */
+.lado,
+.panelTitulo {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(440px, 40%);
+    align-items: start;
+    min-height: 100vh;
+  }
+
+  /* La columna izquierda ocupa justo la pantalla; el muro se recorta dentro */
+  .lado {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding: 56px 64px 0;
+    overflow: hidden;
+    background: var(--color-bg);
+  }
+
+  .ladoMarca {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-2xl);
+    font-weight: 900;
+    color: var(--color-acento);
+  }
+
+  .ladoGato {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+  }
+
+  .ladoTitulo {
+    max-width: 560px;
+    font-size: clamp(2rem, 3.2vw, 3rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    color: var(--color-texto);
+  }
+
+  .ladoTitulo span {
+    color: var(--color-acento);
+  }
+
+  .ladoMuro {
+    flex: 1;
+    min-height: 0;
+    margin: 0 -40px;
+  }
+
+  /* El formulario ocupa su columna sin tarjeta flotante */
+  .hero {
+    background: var(--color-surface);
+    border-left: 1px solid var(--color-borde-suave, rgba(255, 255, 255, 0.06));
+    padding: 48px;
+  }
+
+  .hero::after {
+    display: none;
+  }
+
+  .heroPanel {
+    max-width: 420px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    gap: var(--space-4);
+  }
+
+  /* La marca ya está a la izquierda: en el panel solo queda el título */
+  .brand {
+    display: none;
+  }
+
+  .panelTitulo {
+    display: block;
+    font-size: var(--text-2xl);
+    font-weight: 800;
+    color: var(--color-texto);
+    margin-bottom: var(--space-2);
+  }
+
+  .googleBtn,
+  .input,
+  .btn,
+  .toggle,
+  .toggleBtn {
+    border-radius: 8px;
+  }
+
+  .btn {
+    padding: var(--space-4);
+  }
+}

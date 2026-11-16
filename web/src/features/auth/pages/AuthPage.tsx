@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { useLocation, useNavigate, Link } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth }         from '../../../hooks/useAuth'
 import { isIOS }           from '../../../lib/capacitor'
 import styles              from './AuthPage.module.css'
 import toast from 'react-hot-toast'
 import { showAuthRequiredToast } from '../../../lib/authToast'
 import { TurnstileWidget } from '../../../components/shared/TurnstileWidget'
+import { MuroPortadas } from '../../../components/shared/MuroPortadas'
 
 export const AuthPage: React.FC = () => {
   const { signIn, signUp, signInWithGoogle, signInWithApple, estaAutenticado, usuario } = useAuth()
@@ -23,7 +24,9 @@ export const AuthPage: React.FC = () => {
   const location = useLocation()
   const navigate = useNavigate()
   const messageFromState = location.state?.message
-  const [modo,     setModo]          = useState<'login' | 'registro'>('login')
+  const [searchParams] = useSearchParams()
+  // /auth?modo=registro abre directamente el formulario de crear cuenta (desde la bienvenida)
+  const [modo,     setModo]          = useState<'login' | 'registro'>(searchParams.get('modo') === 'registro' ? 'registro' : 'login')
 
   useEffect(() => {
     // Clear flag so it doesn't affect subsequent navigations
@@ -118,8 +121,20 @@ export const AuthPage: React.FC = () => {
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.hero}>
+    <div className={`${styles.page} ${styles.split}`}>
+      {/* Escritorio: presentación de Nakama a la izquierda y el formulario a la derecha */}
+      <aside className={styles.lado}>
+        <div className={styles.ladoMarca}>
+          <img src="/nakama-cat.png" alt="" className={styles.ladoGato} />
+          <span>Nakama</span>
+        </div>
+        <h1 className={styles.ladoTitulo}>
+          Lleva la cuenta de tu anime y compártelo con tus <span>nakamas</span>.
+        </h1>
+        <MuroPortadas columnas={4} className={styles.ladoMuro} />
+      </aside>
+
+      <main className={styles.hero}>
         <div className={styles.heroPanel}>
           {messageFromState && (
             <p className={styles.authNoticeBanner}>{messageFromState}</p>
@@ -128,6 +143,7 @@ export const AuthPage: React.FC = () => {
             <span className={styles.logoTexto}>Nakama</span>
             <p className={styles.tagline}>Tu plataforma social de anime, manga y más</p>
           </div>
+          <h2 className={styles.panelTitulo}>{modo === 'login' ? 'Entra en Nakama' : 'Crea tu cuenta'}</h2>
 
           <div className={styles.oauthSection} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <button
@@ -245,7 +261,7 @@ export const AuthPage: React.FC = () => {
             {cargando ? (modo === 'login' ? 'Iniciando sesión...' : 'Creando cuenta...') : modo === 'login' ? 'Entrar' : 'Crear cuenta'}
           </button>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

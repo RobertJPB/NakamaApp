@@ -9,6 +9,7 @@ import { useAnimes } from '../../../hooks/useAnimes'
 import { prefetchAnimeDetalle, usePrefetchAnimeDetalleOnView } from '../../../hooks/useAnime'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
+import { BienvenidaBanner } from '../components/BienvenidaBanner'
 import { showAuthRequiredToast } from '../../../lib/authToast'
 import { animeApi } from '../api'
 import { tipoAnimeLabel } from '../../../lib/animeLabels'
@@ -112,6 +113,8 @@ export const HomePage: React.FC = () => {
 
   return (
     <Layout>
+
+      <BienvenidaBanner />
 
       {/* 3D CAROUSEL BANNERS */}
       <FeaturedCarousel />
