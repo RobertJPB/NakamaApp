@@ -225,10 +225,18 @@ export const paramsFeedComentarioSchema = z.object({
   id: z.string().uuid('El ID debe ser un UUID válido'),
   comentarioId: z.string().uuid('El ID del comentario debe ser un UUID válido'),
 })
+export const actualizarColumnaSchema = z.object({
+  nombre: z.string().min(1).max(100).optional(),
+  descripcion: z.string().max(500).nullable().optional(),
+  imagenUrl: safeUrl.max(2048).nullable().optional(),
+  esPrivada: z.boolean().optional(),
+})
+
 export const crearColumnaSchema = z.object({
   nombre: z.string().min(1).max(100),
   descripcion: z.string().max(500).optional(),
-  imagenUrl: z.string().url().optional(),
+  // Solo enlaces http(s): las portadas se suben a Storage, no se guardan como data URI
+  imagenUrl: safeUrl.max(2048).optional(),
   esPrivada: z.boolean().optional(),
   filtro: z
     .record(

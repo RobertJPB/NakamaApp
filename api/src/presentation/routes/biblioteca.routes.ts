@@ -14,6 +14,7 @@ import {
   paramsColumnaIdSchema,
   paramsAnimeIdSchema,
   crearColumnaSchema,
+  actualizarColumnaSchema,
   aceptarInviteSchema,
 } from '../validations/schemas'
 
@@ -69,6 +70,7 @@ router.put(
   requireTermsAccepted,
   limiterWrite,
   validateParams(paramsColumnaIdSchema),
+  validate(actualizarColumnaSchema),
   columnaCtrl.actualizarColumna
 )
 router.delete(
