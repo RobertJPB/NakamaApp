@@ -210,13 +210,13 @@ export const AuthPage: React.FC = () => {
           <div className={styles.toggle}>
             <button
               className={`${styles.toggleBtn} ${modo === 'login' ? styles.toggleActivo : ''}`}
-              onClick={() => setModo('login')}
+              onClick={() => { setModo('login'); setError('') }}
             >
               Iniciar sesión
             </button>
             <button
               className={`${styles.toggleBtn} ${modo === 'registro' ? styles.toggleActivo : ''}`}
-              onClick={() => setModo('registro')}
+              onClick={() => { setModo('registro'); setError('') }}
             >
               Registrarse
             </button>
@@ -232,7 +232,7 @@ export const AuthPage: React.FC = () => {
                 />
                 <input
                   className={styles.input} type="text"
-                  placeholder="Username (ej: naruto_fan)"
+                  placeholder="Username"
                   value={username} onChange={e => setUsername(e.target.value)}
                 />
               </>
