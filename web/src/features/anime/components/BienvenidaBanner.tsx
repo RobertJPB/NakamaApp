@@ -28,7 +28,7 @@ export const BienvenidaBanner: React.FC = () => {
       <img src="/nakama-cat.png" alt="" className={styles.gato} />
       <div className={styles.texto}>
         <h2 id="bienvenida-titulo" className={styles.titulo}>
-          Lleva la cuenta de tu anime y compártelo con tus <span>nakamas</span>
+          Lleva la cuenta de tus animes y compártelos con tus <span>nakamas</span>
         </h2>
         <p className={styles.sub}>Guarda lo que ves, puntúa, escribe reseñas y crea listas.</p>
       </div>

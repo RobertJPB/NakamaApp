@@ -310,8 +310,8 @@
 
   /* El formulario ocupa su columna sin tarjeta flotante */
   .hero {
-    /* Un poco más oscuro que las tarjetas: mezcla de superficie y fondo (vale también en tema claro) */
-    background: color-mix(in srgb, var(--color-surface) 60%, var(--color-bg));
+    /* Más oscuro que las tarjetas: mezcla de superficie y fondo */
+    background: color-mix(in srgb, var(--color-surface) 40%, var(--color-bg));
     border-left: 1px solid var(--color-borde-suave, rgba(255, 255, 255, 0.06));
     padding: 48px;
   }
@@ -353,5 +353,58 @@
 
   .btn {
     padding: var(--space-4);
+  }
+}
+
+/* ── Pantalla de carga al iniciar sesión ── */
+.cargandoPantalla {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  background: var(--color-bg);
+}
+
+.cargandoMarca {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cargandoGato {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+/* Aro que gira alrededor del gato */
+.cargandoAro {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 164, 27, 0.15);
+  border-top-color: var(--color-acento);
+  animation: girar 0.9s linear infinite;
+}
+
+.cargandoTexto {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cargandoAro {
+    animation-duration: 2.4s;
   }
 }

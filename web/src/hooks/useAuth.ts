@@ -1,13 +1,14 @@
 import { useAuthStore } from '../store/authStore'
 import { supabase }     from '../lib/supabase'
 import { openOAuthUrl, isNativePlatform } from '../lib/capacitor'
+import { ErrorAuth } from '../lib/erroresAuth'
 
 export function useAuth() {
   const { usuario, cargando, signOut } = useAuthStore()
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) throw new Error(error.message)
+    if (error) throw new ErrorAuth(error, 'No se pudo iniciar sesión. Inténtalo de nuevo.')
   }
 
   const signUp = async (
@@ -19,7 +20,7 @@ export function useAuth() {
     captchaToken?: string
   ) => {
     if (!edadConfirmada) {
-      throw new Error('Debes confirmar que cumples con la edad mínima requerida para crear una cuenta')
+      throw new ErrorAuth(null, 'Debes confirmar que cumples con la edad mínima requerida para crear una cuenta')
     }
     const { error } = await supabase.auth.signUp({
       email,
@@ -33,7 +34,7 @@ export function useAuth() {
         },
       },
     })
-    if (error) throw new Error(error.message)
+    if (error) throw new ErrorAuth(error, 'No se pudo crear la cuenta. Inténtalo de nuevo.')
   }
 
   const getRedirectUrl = () => {
@@ -57,7 +58,7 @@ export function useAuth() {
     })
 
     if (error) {
-      throw new Error(error.message || 'No se pudo iniciar sesión con Google')
+      throw new ErrorAuth(error, 'No se pudo iniciar sesión con Google')
     }
 
     if (data?.url) {
@@ -79,7 +80,7 @@ export function useAuth() {
     })
 
     if (error) {
-      throw new Error(error.message || 'No se pudo iniciar sesión con Apple')
+      throw new ErrorAuth(error, 'No se pudo iniciar sesión con Apple')
     }
 
     if (data?.url) {
