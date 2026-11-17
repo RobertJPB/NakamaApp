@@ -1,428 +1,214 @@
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { User, Shield, FileText, ChevronRight, type LucideIcon } from 'lucide-react'
 import { Layout } from '../../../components/shared/Layout'
-import { Lock } from 'lucide-react'
 import { configuracionApi } from '../api'
 import { useAuth } from '../../../hooks/useAuth'
-import { Bell, Shield, User, Palette, Moon, Sun, UserX } from 'lucide-react'
 import { AjustesCuenta } from '../components/AjustesCuenta'
-import { supabase } from '../../../lib/supabase'
-import { useTheme } from '../../../hooks/useTheme'
+import { Grupo, Fila, Interruptor, Aviso, type MensajeAjuste } from '../components/ElementosAjustes'
 import styles from './AjustesPage.module.css'
+
+type Seccion = 'cuenta' | 'privacidad' | 'legal'
+
+const SECCIONES: { id: Seccion; etiqueta: string; icono: LucideIcon }[] = [
+  { id: 'cuenta', etiqueta: 'Mi cuenta', icono: User },
+  { id: 'privacidad', etiqueta: 'Privacidad', icono: Shield },
+  { id: 'legal', etiqueta: 'Legal', icono: FileText },
+]
+
+const esSeccion = (v: string | null): v is Seccion => SECCIONES.some(s => s.id === v)
 
 export const AjustesPage: React.FC = () => {
   const { usuario } = useAuth()
-  const [activeTab, setActiveTab] = useState<'cuenta' | 'privacidad' | 'notificaciones' | 'apariencia' | 'legal'>('cuenta')
+  // La sección va en la URL (?seccion=privacidad) para poder enlazarla y volver con el botón atrás
+  const [searchParams, setSearchParams] = useSearchParams()
+  const param = searchParams.get('seccion')
+  const seccion: Seccion = esSeccion(param) ? param : 'cuenta'
 
-
+  const irA = (s: Seccion) => setSearchParams(s === 'cuenta' ? {} : { seccion: s }, { replace: true })
 
   return (
     <Layout>
       <div className={styles.page}>
-        <div className={styles.container}>
-          
-          <div className={styles.pageHeader}>
-            <h1 className={styles.pageTitle}>Configuración</h1>
-            <p className={styles.pageSubtitle}>Administra tu cuenta, privacidad y preferencias</p>
+        <header className={styles.cabecera}>
+          <h1 className={styles.titulo}>Configuración</h1>
+          <p className={styles.subtitulo}>Tu cuenta, tu privacidad y lo legal.</p>
+        </header>
+
+        <div className={styles.cuerpo}>
+          <nav className={styles.menu} aria-label="Secciones de configuración">
+            {SECCIONES.map(({ id, etiqueta, icono: Icono }) => (
+              <button
+                key={id}
+                type="button"
+                className={`${styles.menuItem} ${seccion === id ? styles.menuItemActivo : ''}`}
+                aria-current={seccion === id ? 'page' : undefined}
+                onClick={() => irA(id)}
+              >
+                <Icono size={18} /> {etiqueta}
+              </button>
+            ))}
+          </nav>
+
+          <div className={styles.contenido}>
+            {seccion === 'cuenta' && <AjustesCuenta correo={usuario?.email ?? ''} />}
+            {seccion === 'privacidad' && <AjustesPrivacidad />}
+            {seccion === 'legal' && <AjustesLegal />}
           </div>
-
-          <aside className={styles.sidebar}>
-            <button 
-              className={`${styles.tab} ${activeTab === 'cuenta' ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab('cuenta')}
-            >
-              <User size={18} /> Mi Cuenta
-            </button>
-            <button 
-              className={`${styles.tab} ${activeTab === 'privacidad' ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab('privacidad')}
-            >
-              <Shield size={18} /> Privacidad
-            </button>
-            <button 
-              className={`${styles.tab} ${activeTab === 'notificaciones' ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab('notificaciones')}
-            >
-              <Bell size={18} /> Notificaciones
-            </button>
-            <button 
-              className={`${styles.tab} ${activeTab === 'apariencia' ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab('apariencia')}
-            >
-              <Palette size={18} /> Apariencia
-            </button>
-            <button 
-              className={`${styles.tab} ${activeTab === 'legal' ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab('legal')}
-            >
-              <Shield size={18} /> Legal
-            </button>
-          </aside>
-
-          <main className={styles.content}>
-            {activeTab === 'cuenta' && <AjustesCuenta correo={usuario?.email || 'usuario@ejemplo.com'} />}
-            {activeTab === 'privacidad' && <AjustesPrivacidad />}
-            {activeTab === 'notificaciones' && <AjustesNotificaciones />}
-            {activeTab === 'apariencia' && <AjustesApariencia />}
-            {activeTab === 'legal' && <AjustesLegal />}
-          </main>
-
         </div>
       </div>
     </Layout>
   )
 }
-// --- Sub-componentes para cada pestaña ---
+
+// ── Privacidad ──────────────────────────────────────────────
+
+interface Privacidad {
+  perfilPrivado: boolean
+  resenasPublicas: boolean
+  listasPublicas: boolean
+}
+
+const PRIVACIDAD_INICIAL: Privacidad = { perfilPrivado: false, resenasPublicas: true, listasPublicas: true }
 
 const AjustesPrivacidad = () => {
-  const [form, setForm] = useState({
-    perfilPrivado: false,
-    resenasPublicas: true,
-    listasPublicas: true
-  })
-  const [msg, setMsg] = useState('')
+  const queryClient = useQueryClient()
+  const [form, setForm] = useState<Privacidad>(PRIVACIDAD_INICIAL)
+  const [guardado, setGuardado] = useState<Privacidad>(PRIVACIDAD_INICIAL)
+  const [mensaje, setMensaje] = useState<MensajeAjuste | null>(null)
 
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['me'],
-    queryFn: async () => {
-      const res = await configuracionApi.getMe()
-      return res.data
-    },
-    staleTime: 5 * 60 * 1000
+    queryFn: async () => (await configuracionApi.getMe()).data,
+    staleTime: 5 * 60 * 1000,
   })
 
   useEffect(() => {
-    if (data) {
-      setForm({
-        perfilPrivado: data.perfilPrivado ?? false,
-        resenasPublicas: data.resenasPublicas ?? true,
-        listasPublicas: data.listasPublicas ?? true,
-      })
+    if (!data) return
+    const actual = {
+      perfilPrivado: data.perfilPrivado ?? false,
+      resenasPublicas: data.resenasPublicas ?? true,
+      listasPublicas: data.listasPublicas ?? true,
     }
+    setForm(actual)
+    setGuardado(actual)
   }, [data])
 
   const guardarMutation = useMutation({
-    mutationFn: async () => {
-      await configuracionApi.actualizarMe(form)
-    },
+    mutationFn: async () => { await configuracionApi.actualizarMe(form) },
     onSuccess: () => {
-      setMsg('Cambios de privacidad guardados.')
-      setTimeout(() => setMsg(''), 3000)
+      setGuardado(form)
+      queryClient.invalidateQueries({ queryKey: ['me'] })
+      setMensaje({ tipo: 'exito', texto: 'Cambios guardados.' })
+      setTimeout(() => setMensaje(null), 3000)
     },
-    onError: () => {
-      setMsg('Error al guardar cambios.')
-    }
+    onError: () => setMensaje({ tipo: 'error', texto: 'No se pudieron guardar los cambios. Inténtalo de nuevo.' }),
   })
 
-  const guardar = () => {
-    setMsg('')
-    guardarMutation.mutate()
-  }
+  const hayCambios = (Object.keys(form) as (keyof Privacidad)[]).some(k => form[k] !== guardado[k])
+  const alternar = (k: keyof Privacidad) => { setMensaje(null); setForm(f => ({ ...f, [k]: !f[k] })) }
 
   return (
-    <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>Visibilidad y Privacidad</h2>
-      <p style={{ fontSize: '14px', color: 'var(--color-texto-suave)', marginBottom: '16px' }}>
-        Controla quién puede ver tus contenidos e interactuar contigo en Nakama.
-      </p>
-
-      <div className={styles.toggleList}>
-        <div className={styles.toggleItem}>
-          <div>
-            <p className={styles.toggleLabel}>Perfil Privado</p>
-            <p className={styles.toggleDesc}>Si se activa, solo tus seguidores aprobados podrán ver tu perfil y publicaciones.</p>
-          </div>
+    <>
+      <Grupo titulo="Visibilidad">
+        <Fila titulo="Perfil privado" descripcion="Solo tus seguidores aprobados pueden ver tu perfil y tus publicaciones.">
+          <Interruptor etiqueta="Perfil privado" activo={form.perfilPrivado} onCambiar={() => alternar('perfilPrivado')} deshabilitado={isLoading} />
+        </Fila>
+        <Fila titulo="Reseñas públicas" descripcion="Tus reseñas aparecen en las fichas de cada anime.">
+          <Interruptor etiqueta="Reseñas públicas" activo={form.resenasPublicas} onCambiar={() => alternar('resenasPublicas')} deshabilitado={isLoading} />
+        </Fila>
+        <Fila titulo="Listas públicas" descripcion="Otras personas pueden ver tu biblioteca y tus listas.">
+          <Interruptor etiqueta="Listas públicas" activo={form.listasPublicas} onCambiar={() => alternar('listasPublicas')} deshabilitado={isLoading} />
+        </Fila>
+        <div className={styles.pieGrupo}>
+          <Aviso mensaje={mensaje} />
           <button
             type="button"
-            className={`${styles.toggle} ${form.perfilPrivado ? styles.toggleOn : ''}`}
-            onClick={() => setForm(f => ({ ...f, perfilPrivado: !f.perfilPrivado }))}
+            className={styles.btnPrimario}
+            onClick={() => guardarMutation.mutate()}
+            disabled={!hayCambios || guardarMutation.isPending}
           >
-            <span className={styles.toggleThumb} />
+            {guardarMutation.isPending ? 'Guardando…' : 'Guardar cambios'}
           </button>
         </div>
-
-        <div className={styles.toggleItem}>
-          <div>
-            <p className={styles.toggleLabel}>Reseñas Públicas</p>
-            <p className={styles.toggleDesc}>Si se desactiva, tus reseñas de anime estarán ocultas de las páginas de las series.</p>
-          </div>
-          <button
-            type="button"
-            className={`${styles.toggle} ${form.resenasPublicas ? styles.toggleOn : ''}`}
-            onClick={() => setForm(f => ({ ...f, resenasPublicas: !f.resenasPublicas }))}
-          >
-            <span className={styles.toggleThumb} />
-          </button>
-        </div>
-
-        <div className={styles.toggleItem}>
-          <div>
-            <p className={styles.toggleLabel}>Listas Públicas</p>
-            <p className={styles.toggleDesc}>Permite que otras personas visiten tu biblioteca de animes.</p>
-          </div>
-          <button
-            type="button"
-            className={`${styles.toggle} ${form.listasPublicas ? styles.toggleOn : ''}`}
-            onClick={() => setForm(f => ({ ...f, listasPublicas: !f.listasPublicas }))}
-          >
-            <span className={styles.toggleThumb} />
-          </button>
-        </div>
-      </div>
-
-      <div style={{ marginTop: '24px' }}>
-        <button className={styles.btnSave} onClick={guardar} disabled={guardarMutation.isPending}>
-          {guardarMutation.isPending ? 'Guardando...' : 'Guardar Privacidad'}
-        </button>
-        {msg && <p className={msg.includes('Error') ? styles.msgError : styles.msgExito}>{msg}</p>}
-      </div>
+      </Grupo>
 
       <AjustesBloqueados />
-    </section>
+    </>
   )
 }
+
+interface UsuarioBloqueado { id: string; username: string; nombreDisplay?: string; avatarUrl?: string }
 
 const AjustesBloqueados = () => {
   const queryClient = useQueryClient()
 
-  const { data: bloqueados = [], isLoading } = useQuery({
+  const { data: bloqueados = [], isLoading, isError } = useQuery({
     queryKey: ['bloqueados'],
     queryFn: async () => {
       const res = await configuracionApi.getBloqueados()
-      return Array.isArray(res.data) ? res.data : []
-    }
+      return (Array.isArray(res.data) ? res.data : []) as UsuarioBloqueado[]
+    },
   })
 
   const desbloquearMutation = useMutation({
-    mutationFn: async (id: string) => {
-      await configuracionApi.desbloquear(id)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['bloqueados'] })
-    }
+    mutationFn: async (id: string) => { await configuracionApi.desbloquear(id) },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bloqueados'] }),
   })
 
   return (
-    <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--color-borde)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-        <UserX size={18} style={{ color: '#ff4b4b' }} />
-        <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-texto)', margin: 0 }}>
-          Usuarios Bloqueados
-        </h3>
-      </div>
-      <p style={{ fontSize: '13px', color: 'var(--color-texto-suave)', marginBottom: '16px' }}>
-        Los usuarios bloqueados no pueden ver tu perfil, seguirte ni enviarte comentarios.
-      </p>
-
+    <Grupo titulo="Usuarios bloqueados">
       {isLoading ? (
-        <p style={{ fontSize: '13px', color: 'var(--color-texto-muted)' }}>Cargando lista de bloqueados...</p>
+        <Fila titulo="Cargando…" />
+      ) : isError ? (
+        <Fila titulo="No se pudo cargar la lista" descripcion="Vuelve a intentarlo en unos minutos." />
       ) : bloqueados.length === 0 ? (
-        <p style={{ fontSize: '13px', color: 'var(--color-texto-muted)', fontStyle: 'italic' }}>
-          No has bloqueado a ningún usuario.
-        </p>
+        <Fila titulo="No has bloqueado a nadie" descripcion="Quien bloquees no podrá ver tu perfil, seguirte ni comentarte." />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {bloqueados.map((u: { id: string; username: string; nombreDisplay?: string; avatarUrl?: string }) => (
-            <div
-              key={u.id}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '10px 14px',
-                background: 'var(--color-surface-2)',
-                borderRadius: '8px',
-                border: '1px solid var(--color-borde)'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ width: 36, height: 36, borderRadius: '50%', overflow: 'hidden', background: 'var(--color-surface-3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
-                  {u.avatarUrl ? (
-                    <img src={u.avatarUrl} alt={u.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  ) : (
-                    <span>{(u.nombreDisplay?.[0] || u.username[0]).toUpperCase()}</span>
-                  )}
-                </div>
-                <div>
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-texto)' }}>
-                    {u.nombreDisplay || u.username}
-                  </div>
-                  <div style={{ fontSize: '12px', color: 'var(--color-texto-muted)' }}>@{u.username}</div>
-                </div>
+        bloqueados.map(u => (
+          <div key={u.id} className={styles.fila}>
+            <div className={styles.usuario}>
+              {u.avatarUrl
+                ? <img src={u.avatarUrl} alt="" className={styles.avatar} />
+                : <span className={styles.avatar}>{(u.nombreDisplay?.[0] || u.username[0]).toUpperCase()}</span>}
+              <div className={styles.filaTexto}>
+                <p className={styles.filaTitulo}>{u.nombreDisplay || u.username}</p>
+                <p className={styles.filaDesc}>@{u.username}</p>
               </div>
-              <button
-                className={styles.btnDanger}
-                style={{ padding: '6px 12px', fontSize: '12px', margin: 0 }}
-                onClick={() => desbloquearMutation.mutate(u.id)}
-                disabled={desbloquearMutation.isPending}
-              >
-                Desbloquear
-              </button>
             </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
-const AjustesNotificaciones = () => {
-  const [notifs, setNotifs] = useState({
-    nuevosSeguidores: true,
-    menciones: true,
-    novedades: false
-  })
-  const [guardando, setGuardando] = useState(false)
-  const [msg, setMsg] = useState('')
-
-  const guardar = () => {
-    setGuardando(true)
-    setMsg('')
-    setTimeout(() => {
-      setMsg('Preferencias guardadas exitosamente.')
-      setGuardando(false)
-      setTimeout(() => setMsg(''), 3000)
-    }, 1000)
-  }
-
-  return (
-    <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>Notificaciones por Correo</h2>
-      <p style={{ fontSize: '14px', color: 'var(--color-texto-suave)', marginBottom: '16px' }}>
-        Elige qué tipo de correos deseas recibir de nosotros.
-      </p>
-
-      <div className={styles.toggleList}>
-        <div className={styles.toggleItem}>
-          <div>
-            <p className={styles.toggleLabel}>Nuevos Seguidores</p>
-            <p className={styles.toggleDesc}>Recibe un email cuando alguien comience a seguirte.</p>
-          </div>
-          <button
-            type="button"
-            className={`${styles.toggle} ${notifs.nuevosSeguidores ? styles.toggleOn : ''}`}
-            onClick={() => setNotifs(n => ({ ...n, nuevosSeguidores: !n.nuevosSeguidores }))}
-          >
-            <span className={styles.toggleThumb} />
-          </button>
-        </div>
-
-        <div className={styles.toggleItem}>
-          <div>
-            <p className={styles.toggleLabel}>Menciones y Comentarios</p>
-            <p className={styles.toggleDesc}>Notificarme cuando alguien responda a mi publicación.</p>
-          </div>
-          <button
-            type="button"
-            className={`${styles.toggle} ${notifs.menciones ? styles.toggleOn : ''}`}
-            onClick={() => setNotifs(n => ({ ...n, menciones: !n.menciones }))}
-          >
-            <span className={styles.toggleThumb} />
-          </button>
-        </div>
-
-        <div className={styles.toggleItem}>
-          <div>
-            <p className={styles.toggleLabel}>Novedades de Nakama</p>
-            <p className={styles.toggleDesc}>Boletines ocasionales sobre nuevas características (max 1 al mes).</p>
-          </div>
-          <button
-            type="button"
-            className={`${styles.toggle} ${notifs.novedades ? styles.toggleOn : ''}`}
-            onClick={() => setNotifs(n => ({ ...n, novedades: !n.novedades }))}
-          >
-            <span className={styles.toggleThumb} />
-          </button>
-        </div>
-      </div>
-
-      <div style={{ marginTop: '24px' }}>
-        <button className={styles.btnSave} onClick={guardar} disabled={guardando}>
-          {guardando ? 'Guardando...' : 'Guardar Preferencias'}
-        </button>
-        {msg && <p className={msg.includes('Error') ? styles.msgError : styles.msgExito}>{msg}</p>}
-      </div>
-    </section>
-  )
-}
-
-const AjustesApariencia = () => {
-  const { theme, toggleTheme } = useTheme()
-
-  return (
-    <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>Apariencia</h2>
-      <p style={{ fontSize: '14px', color: 'var(--color-texto-suave)', marginBottom: '16px' }}>
-        Personaliza el aspecto de Nakama en tu dispositivo.
-      </p>
-
-      <div className={styles.toggleList}>
-        <div className={styles.toggleItem}>
-          <div>
-            <p className={styles.toggleLabel}>Modo Claro / Oscuro</p>
-            <p className={styles.toggleDesc}>Alternar entre el tema claro u oscuro para la interfaz de Nakama.</p>
-          </div>
-          <button
-            type="button"
-            className={`${styles.toggle} ${theme === 'light' ? styles.toggleOn : ''}`}
-            onClick={toggleTheme}
-            style={{ width: '56px', position: 'relative' }}
-          >
-            <div 
-              style={{
-                position: 'absolute',
-                top: '50%',
-                left: theme === 'light' ? 'calc(100% - 24px)' : '4px',
-                transform: 'translateY(-50%)',
-                width: '20px',
-                height: '20px',
-                borderRadius: '50%',
-                background: 'white',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'left 0.2s ease',
-                color: theme === 'light' ? '#e0a300' : '#40444b',
-                zIndex: 2,
-                boxShadow: '0 1px 3px rgba(0,0,0,0.3)'
-              }}
+            <button
+              type="button"
+              className={styles.btn}
+              onClick={() => desbloquearMutation.mutate(u.id)}
+              disabled={desbloquearMutation.isPending}
             >
-              {theme === 'light' ? <Sun size={12} strokeWidth={3} /> : <Moon size={12} strokeWidth={3} />}
-            </div>
-            <span className={styles.toggleThumb} style={{ opacity: 0 }} />
-          </button>
-        </div>
-      </div>
-    </section>
+              Desbloquear
+            </button>
+          </div>
+        ))
+      )}
+    </Grupo>
   )
 }
 
-const AjustesLegal = () => {
-  return (
-    <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>Acuerdos y Políticas</h2>
-      <p style={{ fontSize: '14px', color: 'var(--color-texto-suave)', marginBottom: '24px' }}>
-        A continuación, puedes revisar los términos de servicio y políticas de privacidad que rigen el uso de Nakama.
-      </p>
+// ── Legal ───────────────────────────────────────────────────
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <a 
-          href="/terminos" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', background: 'var(--color-surface-2)', borderRadius: '8px', textDecoration: 'none', color: 'var(--color-texto)', fontWeight: 500, border: '1px solid var(--color-borde)' }}
-        >
-          📄 Términos y Condiciones de Uso
-        </a>
-        <a 
-          href="/privacidad" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', background: 'var(--color-surface-2)', borderRadius: '8px', textDecoration: 'none', color: 'var(--color-texto)', fontWeight: 500, border: '1px solid var(--color-borde)' }}
-        >
-          <Lock size={16} /> Política de Privacidad
-        </a>
-      </div>
-    </section>
-  )
-}
+const DOCUMENTOS = [
+  { ruta: '/terminos', titulo: 'Términos y condiciones' },
+  { ruta: '/privacidad', titulo: 'Política de privacidad' },
+  { ruta: '/cookies', titulo: 'Política de cookies' },
+  { ruta: '/reembolso', titulo: 'Política de reembolsos' },
+  { ruta: '/soporte', titulo: 'Soporte y contacto' },
+]
+
+const AjustesLegal = () => (
+  <Grupo titulo="Documentos">
+    {DOCUMENTOS.map(d => (
+      <Link key={d.ruta} to={d.ruta} className={`${styles.fila} ${styles.filaEnlace}`}>
+        <p className={styles.filaTitulo}>{d.titulo}</p>
+        <ChevronRight size={18} className={styles.chevron} />
+      </Link>
+    ))}
+  </Grupo>
+)

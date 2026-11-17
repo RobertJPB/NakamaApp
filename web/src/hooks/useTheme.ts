@@ -1,39 +1,20 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 
-export type Theme = 'dark' | 'light'
+export type Theme = 'dark'
 
+/**
+ * Nakama solo tiene tema oscuro. Este hook deja el documento en oscuro aunque el sistema
+ * del usuario esté en claro o tenga guardado el tema claro de versiones anteriores.
+ */
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      const saved = localStorage.getItem('nakama_theme') as Theme
-      if (saved) return saved
-    } catch {
-      // ignore
-    }
-    // Check system preference
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-      return 'light'
-    }
-    return 'dark'
-  })
-
   useEffect(() => {
+    document.documentElement.removeAttribute('data-theme')
     try {
-      localStorage.setItem('nakama_theme', theme)
+      localStorage.removeItem('nakama_theme')
     } catch {
-      // ignore
+      // sin almacenamiento: no hay nada que limpiar
     }
-    
-    if (theme === 'light') {
-      document.documentElement.setAttribute('data-theme', 'light')
-    } else {
-      document.documentElement.removeAttribute('data-theme')
-    }
-  }, [theme])
+  }, [])
 
-  const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'))
-  }
-
-  return { theme, toggleTheme }
+  return { theme: 'dark' as Theme }
 }

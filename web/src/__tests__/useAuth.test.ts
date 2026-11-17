@@ -86,9 +86,9 @@ describe('useAuth hook', () => {
   })
 
   it('signIn lanza error cuando supabase devuelve error', async () => {
-    mockSignInWithPassword.mockResolvedValue({ error: { message: 'Invalid credentials' } })
+    mockSignInWithPassword.mockResolvedValue({ error: { message: 'Invalid login credentials' } })
     const { signIn } = useAuth()
-    await expect(signIn('bad@test.com', 'wrong')).rejects.toThrow('Invalid credentials')
+    await expect(signIn('bad@test.com', 'wrong')).rejects.toThrow('El correo o la contraseña no son correctos.')
   })
 
   it('signUp lanza error si edadConfirmada es false', async () => {
@@ -139,7 +139,7 @@ describe('useAuth hook', () => {
   it('signInWithGoogle lanza error si supabase devuelve error', async () => {
     mockSignInWithOAuth.mockResolvedValue({ data: null, error: { message: 'OAuth error' } })
     const { signInWithGoogle } = useAuth()
-    await expect(signInWithGoogle()).rejects.toThrow('OAuth error')
+    await expect(signInWithGoogle()).rejects.toThrow('No se pudo iniciar sesión con Google')
   })
 
   it('signOut delega en el store', async () => {

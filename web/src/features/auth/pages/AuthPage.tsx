@@ -7,6 +7,12 @@ import toast from 'react-hot-toast'
 import { showAuthRequiredToast } from '../../../lib/authToast'
 import { TurnstileWidget } from '../../../components/shared/TurnstileWidget'
 import { MuroPortadas } from '../../../components/shared/MuroPortadas'
+import { ErrorAuth, mensajeErrorAuth } from '../../../lib/erroresAuth'
+
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+// Los errores de useAuth ya vienen en español (ErrorAuth); cualquier otro se traduce aquí
+const textoError = (error: unknown) => (error instanceof ErrorAuth ? error.message : mensajeErrorAuth(error))
 
 export const AuthPage: React.FC = () => {
   const { signIn, signUp, signInWithGoogle, signInWithApple, estaAutenticado, usuario } = useAuth()
@@ -16,8 +22,7 @@ export const AuthPage: React.FC = () => {
     try {
       await signInWithApple()
     } catch (error: unknown) {
-      const e = error as { message: string }
-      setError(e.message)
+      setError(textoError(error))
       setCargando(false)
     }
   }
@@ -57,12 +62,29 @@ export const AuthPage: React.FC = () => {
   const [edadConfirmada, setEdadConfirmada] = useState(false)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
 
+  // Comprueba los campos antes de llamar a Supabase, para no mostrar sus errores en inglés
+  const validar = (): string => {
+    const correo = email.trim()
+    if (modo === 'registro') {
+      if (!nombre.trim()) return 'Escribe tu nombre.'
+      if (username.trim().length < 3) return 'El username debe tener al menos 3 caracteres.'
+      if (username.trim().length > 20) return 'El username no puede tener más de 20 caracteres.'
+    }
+    if (!correo) return 'Escribe tu correo electrónico.'
+    if (!EMAIL_VALIDO.test(correo)) return 'Ese correo no es válido.'
+    if (!password) return 'Escribe tu contraseña.'
+    if (modo === 'registro' && password.length < 6) return 'La contraseña debe tener al menos 6 caracteres.'
+    return ''
+  }
+
   const enviar = async () => {
+    const problema = validar()
+    if (problema) { setError(problema); return }
     setError(''); setCargando(true)
     let exitoso = false
     try {
       if (modo === 'login') {
-        await signIn(email, password)
+        await signIn(email.trim(), password)
         // No navegamos manualmente aquí para evitar race conditions.
         // El useEffect se encargará de redirigir cuando 'estaAutenticado' cambie.
         exitoso = true
@@ -82,14 +104,13 @@ export const AuthPage: React.FC = () => {
           setCargando(false)
           return
         }
-        await signUp(email, password, username, nombre, edadConfirmada, captchaToken || undefined)
+        await signUp(email.trim(), password, username.trim(), nombre.trim(), edadConfirmada, captchaToken || undefined)
         toast.success('¡Cuenta creada! Por favor revisa tu correo electrónico para verificar tu cuenta y luego inicia sesión.', { duration: 6000 })
         setModo('login')
         exitoso = true
       }
     } catch (error: unknown) {
-      const e = error as { message: string }
-      setError(e.message)
+      setError(textoError(error))
     } finally {
       if (!exitoso) {
         setCargando(false)
@@ -104,18 +125,21 @@ export const AuthPage: React.FC = () => {
     try {
       await signInWithGoogle()
     } catch (error: unknown) {
-      const e = error as { message: string }
-      setError(e.message)
+      setError(textoError(error))
       setCargando(false)
     }
   }
 
   if (estaAutenticado || cargando) {
     return (
-      <div className={styles.page}>
-        <div className={styles.hero} style={{ color: 'var(--color-texto)', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-          <h2>Iniciando sesión...</h2>
+      <div className={styles.cargandoPantalla} role="status" aria-live="polite">
+        <div className={styles.cargandoMarca}>
+          <img src="/nakama-cat.png" alt="" className={styles.cargandoGato} />
+          <span className={styles.cargandoAro} aria-hidden="true" />
         </div>
+        <p className={styles.cargandoTexto}>
+          {modo === 'registro' && !estaAutenticado ? 'Creando tu cuenta…' : 'Iniciando sesión…'}
+        </p>
       </div>
     )
   }
@@ -129,7 +153,7 @@ export const AuthPage: React.FC = () => {
           <span>Nakama</span>
         </div>
         <h1 className={styles.ladoTitulo}>
-          Lleva la cuenta de tu anime y compártelo con tus <span>nakamas</span>.
+          Lleva la cuenta de tus animes y compártelos con tus <span>nakamas</span>.
         </h1>
         <MuroPortadas columnas={4} className={styles.ladoMuro} />
       </aside>

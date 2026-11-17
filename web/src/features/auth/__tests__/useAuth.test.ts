@@ -80,14 +80,14 @@ describe('Flujo de Auth: useAuth hook', () => {
   it('lanza error cuando signInWithPassword falla', async () => {
     vi.mocked(supabase.auth.signInWithPassword).mockResolvedValueOnce({
       data: { user: null, session: null },
-      error: mockAuthError('Credenciales inválidas'),
+      error: mockAuthError('Invalid login credentials'),
     })
 
     const { result } = renderHook(() => useAuth())
 
     await expect(
       result.current.signIn('wrong@nakama.com', 'wrong')
-    ).rejects.toThrow('Credenciales inválidas')
+    ).rejects.toThrow('El correo o la contraseña no son correctos.')
   })
 
   it('registra usuario con metadatos de username, nombre y confirmación de edad', async () => {
