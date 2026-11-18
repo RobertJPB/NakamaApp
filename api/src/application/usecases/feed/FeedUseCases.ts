@@ -111,9 +111,14 @@ export class CrearComentario {
 }
 
 export class EliminarComentario {
-  constructor(private readonly feedRepo: IFeedRepository) {}
+  constructor(
+    private readonly feedRepo: IFeedRepository,
+    private readonly feedCache?: IFeedCache
+  ) {}
   async execute(tipo: string, id: string, comentarioId: string, usuarioId: string) {
     await this.feedRepo.eliminarComentario(tipo, id, comentarioId, usuarioId)
+    // El feed cacheado incluye los primeros comentarios: sin esto el borrado tarda en verse
+    await this.feedCache?.invalidate(usuarioId)
   }
 }
 
