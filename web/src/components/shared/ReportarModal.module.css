@@ -14,8 +14,8 @@
 }
 
 .modal {
-  background: var(--color-surface);
-  border: 1px solid var(--color-borde-suave);
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
   border-radius: var(--radius-lg);
   width: 100%;
   max-width: 440px;
@@ -60,7 +60,7 @@
 }
 
 .closeBtn:hover {
-  background: var(--color-surface-2);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--color-texto);
 }
 
@@ -92,7 +92,7 @@
 .field select, .field textarea {
   width: 100%;
   padding: 10px 12px;
-  background: var(--color-surface-2);
+  background: var(--color-bg);
   border: 1px solid var(--color-borde);
   border-radius: var(--radius-md);
   color: var(--color-texto);
@@ -128,7 +128,7 @@
   transition: background 0.2s;
 }
 .btnCancel:hover {
-  background: var(--color-surface-2);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .btnSubmit {
