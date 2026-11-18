@@ -10,6 +10,7 @@ import { useAuth }             from '../../../hooks/useAuth'
 import { Users, Calendar, MoreVertical, Search, Lock, Share2 }     from 'lucide-react'
 import styles                  from './ComunidadPage.module.css'
 import { NoEncontrado } from '../../../components/shared/NoEncontrado'
+import toast from 'react-hot-toast'
 
 const TIPOS = [
   { valor: '',         label: 'Todas' },
@@ -154,7 +155,18 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
   }
 
   const handleSalir = async () => {
-    await salir()
+    if (!comunidad) return
+    const aviso = comunidad.esPrivada
+      ? `¿Seguro que quieres salir de ${comunidad.nombre}? Es privada: para volver tendrás que pedir unirte otra vez.`
+      : `¿Seguro que quieres salir de ${comunidad.nombre}?`
+    if (!window.confirm(aviso)) return
+    try {
+      await salir()
+      toast.success(`Saliste de ${comunidad.nombre}`)
+    } catch (err) {
+      const mensaje = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
+      toast.error(mensaje || 'No se pudo salir de la comunidad. Inténtalo de nuevo.')
+    }
   }
 
   const handleCompartirInvitacion = () => {
@@ -287,8 +299,9 @@ const DetalleComunidad: React.FC<{ id: string }> = ({ id }) => {
                           Editar comunidad
                         </button>
                       )}
-                      {esMiembro && (
-                        <button onClick={() => { handleSalir(); setMenuOpcionesAbierto(false); }} style={{ color: '#ff4757' }}>
+                      {/* El creador no puede salir (el servidor lo rechaza), así que no se le ofrece */}
+                      {esMiembro && comunidad.creadoPor !== usuario?.id && (
+                        <button onClick={() => { setMenuOpcionesAbierto(false); handleSalir(); }} style={{ color: '#ff4757' }}>
                           Salir de la comunidad
                         </button>
                       )}
