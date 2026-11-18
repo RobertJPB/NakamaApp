@@ -61,6 +61,8 @@ type OptimisticFeedItem = FeedItemDTO & {
   animeImagen?: string
   hasMoreComments?: boolean
   calificacion?: number
+  contieneSpoiler?: boolean
+  etiquetas?: string[]
   referencia?: {
     tema?: string
     contenido?: string
@@ -284,11 +286,18 @@ export const FeedPage: React.FC = () => {
                             opciones?: FeedOpcionEncuesta[]
                             imagenUrl?: string
                             animeId?: string
+                            calificacion?: number
+                            contieneSpoiler?: boolean
+                            etiquetas?: string[]
+                            esPublica?: boolean
                             anime?: {
                               titulo?: string
                               imagenUrl?: string
+                              externalId?: string
                             }
                           };
+                          // Una reseña privada no sale en el feed
+                          if (resData.esResena && resData.esPublica === false) return old
                           const isResena = resData.esResena
                           const actorFields = {
                             actorUsername: usuario?.username || (usuario as { user_metadata?: { username?: string } })?.user_metadata?.username,
@@ -304,8 +313,13 @@ export const FeedPage: React.FC = () => {
                                 totalComentarios: 0,
                                 creadoEn: new Date().toISOString(),
                                 animeTitulo: resData.anime?.titulo,
-                                externalId: resData.animeId,
+                                externalId: resData.anime?.externalId ?? resData.animeId,
                                 animeImagen: resData.anime?.imagenUrl,
+                                // Sin esto la reseña recién publicada salía sin texto ni estrellas
+                                contenido: resData.contenido,
+                                calificacion: resData.calificacion,
+                                contieneSpoiler: resData.contieneSpoiler,
+                                etiquetas: resData.etiquetas,
                                 ...actorFields,
                               }
                             : {
