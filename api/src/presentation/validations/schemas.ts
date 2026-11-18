@@ -1,19 +1,14 @@
 import { z } from 'zod'
+import { BANNER_PRESET, MARCO_PRESET } from '../../domain/value-objects/PresetsPerfil'
 
 const safeUrl = z
   .string()
   .url()
   .refine((u) => /^https?:\/\//.test(u), 'La URL debe usar http o https')
 
-// Presets del editor de perfil. El banner se inserta tal cual en el CSS del perfil,
-// así que solo se aceptan estos formatos exactos (nada de url(...) ni texto libre).
-const bannerPreset = z
-  .string()
-  .regex(
-    /^(linear-gradient\(\d{1,3}deg, #[0-9a-fA-F]{6} 0%, #[0-9a-fA-F]{6} 100%\)|\/banners\/[a-z0-9_-]+\.png)$/,
-    'Banner no válido'
-  )
-const marcoPreset = z.string().regex(/^\/marcos\/marco\d{1,3}\.png$/, 'Marco no válido')
+// Presets del editor de perfil (ver PresetsPerfil: formatos exactos, nada de texto libre)
+const bannerPreset = z.string().regex(BANNER_PRESET, 'Banner no válido')
+const marcoPreset = z.string().regex(MARCO_PRESET, 'Marco no válido')
 
 export const registrarUsuarioSchema = z.object({
   id: z.string().min(1, 'El ID de Supabase es requerido'),

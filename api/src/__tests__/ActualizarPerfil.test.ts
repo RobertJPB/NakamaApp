@@ -119,4 +119,26 @@ describe('ActualizarPerfil', () => {
     const [, campos] = update.mock.calls[0]
     expect(campos).not.toHaveProperty('usuarioId')
   })
+
+  it('acepta los banners y marcos predefinidos del editor', async () => {
+    const update = vi.fn().mockResolvedValue({ ...USUARIO_MOCK })
+    const uc = new ActualizarPerfil(makeRepo({ update }))
+    for (const bannerUrl of [
+      'linear-gradient(135deg, #09203f 0%, #537895 100%)',
+      '/banners/anime2.png',
+      'https://cdn.ejemplo.com/banner.png',
+    ]) {
+      await expect(
+        uc.execute({ usuarioId: 'u1', bannerUrl, marcoUrl: '/marcos/marco3.png' })
+      ).resolves.toBeDefined()
+    }
+    expect(update).toHaveBeenCalledTimes(3)
+  })
+
+  it('rechaza un banner que no es preset ni URL https', async () => {
+    const uc = new ActualizarPerfil(makeRepo())
+    await expect(
+      uc.execute({ usuarioId: 'u1', bannerUrl: 'url(https://evil.com/x)' })
+    ).rejects.toMatchObject({ statusCode: 400 })
+  })
 })
