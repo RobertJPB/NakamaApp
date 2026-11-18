@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Check, Flag, Link2, MoreHorizontal, UserPlus, Ban } from 'lucide-react'
+import { Flag, Link2, MoreHorizontal, UserPlus, Ban } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { ReportarModal } from '../../../components/shared/ReportarModal'
 import styles from './AccionesPerfil.module.css'
@@ -65,7 +65,7 @@ export const AccionesPerfil: React.FC<Props> = ({
       >
         {esSeguido ? (
           <>
-            <span className={styles.textoNormal}><Check size={16} strokeWidth={2.5} /> Siguiendo</span>
+            <span className={styles.textoNormal}>Siguiendo</span>
             {/* Al pasar el ratón se ve qué pasará al pulsar */}
             <span className={styles.textoHover}>Dejar de seguir</span>
           </>
