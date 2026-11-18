@@ -81,12 +81,14 @@ export const comentarioSchema = z.object({
   padreId: z.string().nullish(),
 })
 
+// Debe coincidir con lo que guarda ReporteController/CrearReporte (tabla sistema.reportes).
+// Antes pedía `razon` y descartaba tipoContenido/motivo, así que todos los reportes fallaban.
 export const reporteSchema = z.object({
-  reportadoId: z.string().optional(),
-  publicacionId: z.string().optional(),
-  comentarioId: z.string().optional(),
-  resenaId: z.string().optional(),
-  razon: z.string().min(1).max(1000),
+  tipoContenido: z.enum(['USUARIO', 'RESENA', 'PUBLICACION', 'COMENTARIO']),
+  contenidoId: z.string().min(1).max(100).optional(),
+  reportadoId: z.string().min(1).max(100).optional(),
+  motivo: z.string().trim().min(1).max(200),
+  descripcion: z.string().trim().max(1000).optional(),
 })
 
 export const bibliotecaSchema = z.object({

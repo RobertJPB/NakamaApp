@@ -8,6 +8,7 @@ import { FeedItemInteractions } from '../../feed/components/FeedItemInteractions
 import { getPixelSvgForLogro, sanitizeLogroSvg } from '../../../lib/achievements'
 import DOMPurify from 'dompurify'
 import styles from './PublicacionCard.module.css'
+import { ReportarModal } from '../../../components/shared/ReportarModal'
 
 import { FeedItemDTO } from '@nakama/shared'
 
@@ -58,22 +59,8 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
     editarMutation.mutate({ contenido: editTexto })
   }
 
-  const reportarMutation = useMutation({
-    mutationFn: async (payload: { tipo: 'publicacion' | 'comentario', referenciaId: string }) => {
-      await comunidadApi.reportar(payload)
-    },
-    onSuccess: () => {
-      alert('Reporte enviado a los moderadores. Gracias por mantener la comunidad segura.')
-    },
-    onError: () => {
-      alert('Ocurrió un error al enviar el reporte.')
-    }
-  })
-
-  const reportar = (tipo: 'publicacion' | 'comentario', id: string) => {
-    if (!window.confirm(`¿Estás seguro de reportar este ${tipo} como inapropiado?`)) return
-    reportarMutation.mutate({ tipo, referenciaId: id })
-  }
+  // Denuncia: pantalla de reportes compartida (antes mandaba un formato que el servidor rechazaba)
+  const [denunciando, setDenunciando] = useState(false)
 
   const eliminarMutation = useMutation({
     mutationFn: async () => {
@@ -197,7 +184,7 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
                   </>
                 )}
                 {publicacion.usuario?.id !== usuario?.id && (
-                  <button className={`${styles.dropdownItem} ${styles.dropdownDanger}`} onClick={() => { setMenuAbierto(false); reportar('publicacion', publicacion.id) }}>
+                  <button className={`${styles.dropdownItem} ${styles.dropdownDanger}`} onClick={() => { setMenuAbierto(false); setDenunciando(true) }}>
                     <Flag size={14} /> Denunciar
                   </button>
                 )}
@@ -279,6 +266,14 @@ export const PublicacionCard: React.FC<Props> = ({ publicacion, onVotar, miRol, 
         initialHasLiked={publicacion.hasLiked ?? false}
         isOwner={publicacion.usuario?.id === usuario?.id || miRol === 'admin' || miRol === 'moderador'}
         onDeleted={onEliminar || (() => {})}
+      />
+
+      <ReportarModal
+        isOpen={denunciando}
+        onClose={() => setDenunciando(false)}
+        tipoContenido="PUBLICACION"
+        contenidoId={publicacion.id}
+        reportadoId={publicacion.usuario?.id}
       />
 
       {confirmDelete && (

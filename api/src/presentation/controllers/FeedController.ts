@@ -12,7 +12,7 @@ import { ToggleLikePublicacion } from '../../application/usecases/feed/FeedUseCa
 import { ObtenerComentarios } from '../../application/usecases/feed/FeedUseCases'
 import { ObtenerComentariosPaginados } from '../../application/usecases/feed/FeedUseCases'
 import { CrearComentario } from '../../application/usecases/feed/FeedUseCases'
-import { EliminarComentario } from '../../application/usecases/feed/FeedUseCases'
+import { EliminarComentario, ToggleLikeComentario } from '../../application/usecases/feed/FeedUseCases'
 
 export class FeedController {
   constructor(
@@ -26,7 +26,8 @@ export class FeedController {
     private obtenerComentarios: ObtenerComentarios,
     private obtenerComentariosPaginados: ObtenerComentariosPaginados,
     private crearComentario: CrearComentario,
-    private eliminarComentario: EliminarComentario
+    private eliminarComentario: EliminarComentario,
+    private toggleLikeComentario: ToggleLikeComentario
   ) {}
 
   getFeed = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -144,6 +145,17 @@ export class FeedController {
         padreId,
       })
       res.status(201).json(nuevo)
+    } catch (err) {
+      next(err)
+    }
+  }
+
+  likeComment = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.userId) throw new DomainError('No autenticado', 401)
+      const { tipo, id, comentarioId } = req.params
+      const resultado = await this.toggleLikeComentario.execute(tipo, id, comentarioId, req.userId)
+      res.json(resultado)
     } catch (err) {
       next(err)
     }

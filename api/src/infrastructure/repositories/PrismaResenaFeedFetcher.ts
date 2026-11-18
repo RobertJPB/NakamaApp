@@ -80,6 +80,7 @@ export class PrismaResenaFeedFetcher {
               usuario: {
                 select: { id: true, nombreDisplay: true, username: true, avatarUrl: true },
               },
+              reacciones: { where: { usuarioId }, select: { usuarioId: true } },
             },
             orderBy: { creadoEn: 'asc' },
           },
@@ -128,6 +129,7 @@ export class PrismaResenaFeedFetcher {
                   logroDestacado: true,
                 },
               },
+              reacciones: { where: { usuarioId }, select: { usuarioId: true } },
             },
             orderBy: { creadoEn: 'asc' },
           },
@@ -155,8 +157,9 @@ export class PrismaResenaFeedFetcher {
       totalComentarios: r.totalComentarios,
       hasLiked: r.reacciones.length > 0,
       hasMoreComments: r.totalComentarios > 3,
-      comentarios: r.comentarios?.map((c) => ({
+      comentarios: r.comentarios?.map(({ reacciones, ...c }) => ({
         ...c,
+        hasLiked: reacciones.length > 0,
         creadoEn: c.creadoEn.toISOString(),
         usuario: { ...c.usuario, avatarUrl: c.usuario.avatarUrl ?? undefined },
       })),
@@ -211,7 +214,7 @@ export class PrismaResenaFeedFetcher {
       totalComentarios: p.totalComentarios,
       hasLiked: p.reacciones.length > 0,
       hasMoreComments: p.totalComentarios > 3,
-      comentarios: p.comentarios,
+      comentarios: p.comentarios.map(({ reacciones, ...c }) => ({ ...c, hasLiked: reacciones.length > 0 })),
     }))
 
     const feed = [...mappedResenas, ...mappedPublicaciones]

@@ -190,6 +190,43 @@ export class PrismaFeedRepository implements IFeedRepository {
     }
   }
 
+  async toggleLikeComentario(
+    tipo: string,
+    id: string,
+    comentarioId: string,
+    usuarioId: string
+  ): Promise<{ accion: 'liked' | 'unliked'; totalLikes: number }> {
+    const comentario = await prisma.comentario.findUnique({
+      where: { id: comentarioId },
+      select: { usuarioId: true, resenaId: true, publicacionId: true },
+    })
+    const perteneceAlElemento =
+      comentario && (tipo === 'resena' ? comentario.resenaId === id : comentario.publicacionId === id)
+    if (!comentario || !perteneceAlElemento) throw new DomainError('Comentario no encontrado', 404)
+    await asegurarSinBloqueo(usuarioId, comentario.usuarioId)
+
+    return prisma.$transaction(async (tx) => {
+      const clave = { usuarioId_comentarioId: { usuarioId, comentarioId } }
+      const existente = await tx.reaccionComentario.findUnique({ where: clave })
+      if (existente) {
+        await tx.reaccionComentario.delete({ where: clave })
+        const c = await tx.comentario.update({
+          where: { id: comentarioId },
+          data: { totalLikes: { decrement: 1 } },
+          select: { totalLikes: true },
+        })
+        return { accion: 'unliked' as const, totalLikes: Math.max(0, c.totalLikes) }
+      }
+      await tx.reaccionComentario.create({ data: { usuarioId, comentarioId } })
+      const c = await tx.comentario.update({
+        where: { id: comentarioId },
+        data: { totalLikes: { increment: 1 } },
+        select: { totalLikes: true },
+      })
+      return { accion: 'liked' as const, totalLikes: c.totalLikes }
+    })
+  }
+
   async obtenerComentariosPaginados(
     tipo: string,
     id: string,

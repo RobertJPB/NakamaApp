@@ -20,7 +20,7 @@ export const comunidadApi = {
   salir: (id: string) => api.post(`/api/comunidades/${id}/salir`),
   expulsar: (id: string, usuarioId: string, data: unknown) => api.delete(`/api/comunidades/${id}/miembros/${usuarioId}`, { data }),
   cambiarRol: (id: string, usuarioId: string, payload: unknown) => api.patch(`/api/comunidades/${id}/miembros/${usuarioId}/rol`, payload),
-  editarPublicacion: (id: string, payload: unknown) => api.put(`/comunidades/publicaciones/${id}`, payload),
+  editarPublicacion: (id: string, payload: unknown) => api.put(`/api/comunidades/publicaciones/${id}`, payload),
   eliminarPublicacionComunidad: (pubId: string) => api.delete(`/api/comunidades/publicaciones/${pubId}`),
   // ── Misc ───────────────────────────────────────────────
   reportar: (payload: unknown) => api.post('/api/reportes', payload),

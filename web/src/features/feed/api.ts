@@ -21,10 +21,6 @@ export const feedApi = {
     const { data } = await api.delete(`/api/feed/${tipo === 'resena' ? 'resena' : 'publicacion'}/${id}`)
     return data
   },
-  reportarItem: async (entidadId: string, tipoEntidad: string, razon: string) => {
-    const { data } = await api.post('/api/reportes', { entidadId, tipoEntidad, razon })
-    return data
-  },
   toggleLike: async (tipo: string, itemId: string) => {
     const { data } = await api.post(`/api/feed/${tipo}/${itemId}/like`)
     return data
@@ -37,6 +33,10 @@ export const feedApi = {
     const payload = padreId ? { contenido, padreId } : { contenido }
     const { data } = await api.post(`/api/feed/${tipo}/${itemId}/comentarios`, payload)
     return data.comentario
+  },
+  toggleLikeComentario: async (tipo: string, itemId: string, commentId: string): Promise<{ accion: 'liked' | 'unliked', totalLikes: number }> => {
+    const { data } = await api.post(`/api/feed/${tipo}/${itemId}/comentarios/${commentId}/like`)
+    return data
   },
   eliminarComentario: async (tipo: string, itemId: string, commentId: string) => {
     const { data } = await api.delete(`/api/feed/${tipo}/${itemId}/comentarios/${commentId}`)

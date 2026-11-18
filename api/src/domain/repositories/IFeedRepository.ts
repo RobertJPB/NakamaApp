@@ -32,6 +32,13 @@ export interface IFeedRepository {
     comentarioId: string,
     usuarioId: string
   ): Promise<void>
+  /** Da o quita "me gusta" a un comentario del elemento `tipo`/`id`. */
+  toggleLikeComentario(
+    tipo: string,
+    id: string,
+    comentarioId: string,
+    usuarioId: string
+  ): Promise<{ accion: 'liked' | 'unliked'; totalLikes: number }>
   obtenerComentariosPaginados(
     tipo: string,
     id: string,
