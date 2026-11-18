@@ -28,9 +28,9 @@ const claveFranquicia = (titulo: string) => {
   const antes = t.split(/[:：]/)[0]
   return (antes.trim().length >= 4 ? antes : t)
     .replace(/\(.*?\)/g, ' ')
-    .replace(/(season|part|cour|temporada)\s*\d+/g, ' ')
-    .replace(/\d+(st|nd|rd|th)\s+(season|part)/g, ' ')
-    .replace(/(final|movie|ova|ona|specials?)/g, ' ')
+    .replace(/\b(season|part|cour|temporada)\s*\d+\b/g, ' ')
+    .replace(/\b\d+(st|nd|rd|th)\s+(season|part)\b/g, ' ')
+    .replace(/\b(final|movie|ova|ona|specials?)\b/g, ' ')
     .replace(/\s(ii|iii|iv|v|\d)\s*$/g, ' ')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
