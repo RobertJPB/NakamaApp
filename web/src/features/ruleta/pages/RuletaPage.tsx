@@ -109,14 +109,16 @@ export const RuletaPage: React.FC = () => {
     }
   }, [animesDisponibles, girando, resultado])
 
-  // Resetear la ruleta cuando el usuario cambia explícitamente algún filtro
+  // Resetear la ruleta solo cuando el usuario cambia algún filtro.
+  // No debe depender de `girando`: al terminar el giro (girando → false) borraba el resultado
+  // y la ruleta volvía al inicio justo cuando iba a caer. El preview lo repone el efecto de arriba.
+  const girandoRef = React.useRef(girando)
+  girandoRef.current = girando
   React.useEffect(() => {
-    if (!girando) {
-      setResultado(null)
-      setItemsCarrusel(animesDisponibles.slice(0, 5))
-      setOffset(0)
-    }
-  }, [modo, listaSeleccionada, generoSeleccionado, generoAbierto, animesDisponibles, girando])
+    if (girandoRef.current) return
+    setResultado(null)
+    setOffset(0)
+  }, [modo, listaSeleccionada, generoSeleccionado, generoAbierto])
 
   const prepararRuleta = () => {
     if (animesDisponibles.length === 0) return
