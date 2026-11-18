@@ -1,0 +1,168 @@
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ── Seguir / Siguiendo ── */
+.btnSeguir {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: var(--color-acento);
+  color: #1f2124;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.btnSeguir:hover:not(:disabled) {
+  background: var(--color-acento-hover);
+}
+
+.textoNormal,
+.textoHover {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.textoHover {
+  display: none;
+}
+
+/* Siguiendo: discreto, y al pasar el ratón avisa de que se dejará de seguir */
+.siguiendo {
+  background: var(--color-surface-2);
+  border-color: var(--color-borde);
+  color: var(--color-texto);
+}
+
+.siguiendo:hover:not(:disabled) {
+  background: rgba(240, 71, 71, 0.1);
+  border-color: rgba(240, 71, 71, 0.5);
+  color: var(--color-error);
+}
+
+@media (hover: hover) {
+  .siguiendo:hover:not(:disabled) .textoNormal {
+    display: none;
+  }
+
+  .siguiendo:hover:not(:disabled) .textoHover {
+    display: inline-flex;
+  }
+}
+
+.btnSeguir:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ── Menú "⋯" ── */
+.menuWrap {
+  position: relative;
+}
+
+.btnMas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  border: 1px solid var(--color-borde);
+  background: var(--color-surface-2);
+  color: var(--color-texto);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.btnMas:hover,
+.btnMas[aria-expanded='true'] {
+  background: var(--color-surface-3);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  /* Alineado al borde derecho del botón ⋯ para no salirse de la pantalla */
+  right: 0;
+  z-index: 50;
+  min-width: 240px;
+  padding: 6px;
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  animation: aparecer 0.12s ease-out;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-texto);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.opcion:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.opcion:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.opcionPeligro {
+  color: var(--color-error);
+}
+
+.opcionPeligro:hover:not(:disabled) {
+  background: rgba(240, 71, 71, 0.1);
+}
+
+.separador {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--color-borde-suave);
+}
+
+.btnSeguir:focus-visible,
+.btnMas:focus-visible,
+.opcion:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Móvil: Seguir ocupa el ancho */
+@media (max-width: 768px) {
+  .acciones {
+    width: 100%;
+  }
+
+  .btnSeguir {
+    flex: 1;
+  }
+}

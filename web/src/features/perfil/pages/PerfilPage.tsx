@@ -16,6 +16,7 @@ import { PerfilTabActividad } from '../components/PerfilTabActividad'
 import { PerfilTabMedallas } from '../components/PerfilTabMedallas'
 import { usePerfil, useBibliotecaPerfil, useSeguirToggle, useEquiparLogro, useBloquearUsuario } from '../queries'
 import { NoEncontrado } from '../../../components/shared/NoEncontrado'
+import { AccionesPerfil } from '../components/AccionesPerfil'
 
 type Tab = 'resenas' | 'listas' | 'actividad' | 'medallas'
 
@@ -178,23 +179,15 @@ export const PerfilPage: React.FC = () => {
 
           <div className={styles.actionsRow}>
             {!esMiPerfil && yo && (
-              <>
-                <button
-                  className={`${styles.btnAction} ${perfil.esSeguido ? styles.btnActionOutlined : styles.btnActionSolid}`}
-                  onClick={() => toggleSeguirMutation.mutate()}
-                >
-                  {perfil.esSeguido ? 'Siguiendo' : 'Seguir'}
-                </button>
-                <button
-                  className={`${styles.btnAction} ${styles.btnActionOutlined}`}
-                  style={{ color: '#ff4b4b', borderColor: 'rgba(255, 75, 75, 0.4)' }}
-                  onClick={handleBloquear}
-                  disabled={bloquearMutation.isPending}
-                  title="Bloquear usuario"
-                >
-                  Bloquear
-                </button>
-              </>
+              <AccionesPerfil
+                usuarioId={perfil.id}
+                username={perfil.username}
+                esSeguido={!!perfil.esSeguido}
+                onSeguir={() => toggleSeguirMutation.mutate()}
+                siguiendoPendiente={toggleSeguirMutation.isPending}
+                onBloquear={handleBloquear}
+                bloqueoPendiente={bloquearMutation.isPending}
+              />
             )}
           </div>
         </div>
