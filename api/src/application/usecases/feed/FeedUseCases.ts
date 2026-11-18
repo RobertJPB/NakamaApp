@@ -122,6 +122,13 @@ export class EliminarComentario {
   }
 }
 
+export class ToggleLikeComentario {
+  constructor(private readonly feedRepo: IFeedRepository) {}
+  async execute(tipo: string, id: string, comentarioId: string, usuarioId: string) {
+    return this.feedRepo.toggleLikeComentario(tipo, id, comentarioId, usuarioId)
+  }
+}
+
 export class ObtenerComentariosPaginados {
   constructor(
     private readonly feedRepo: IFeedRepository,

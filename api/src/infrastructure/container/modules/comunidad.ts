@@ -47,6 +47,7 @@ import {
   ObtenerComentarios,
   CrearComentario,
   EliminarComentario,
+  ToggleLikeComentario,
   ObtenerComentariosPaginados,
 } from '../../../application/usecases/feed/FeedUseCases'
 
@@ -107,6 +108,7 @@ export const obtenerComentarios = new ObtenerComentarios(feedRepo, usuarioRepo)
 export const obtenerComentariosPaginados = new ObtenerComentariosPaginados(feedRepo, usuarioRepo)
 export const crearComentario = new CrearComentario(feedRepo, eventBus)
 export const eliminarComentario = new EliminarComentario(feedRepo, feedCache)
+export const toggleLikeComentario = new ToggleLikeComentario(feedRepo)
 
 // Reseñas
 export const crearResena = new CrearResena(resenaRepo, eventBus, animeRepo, obtenerDetalleAnime)
@@ -168,6 +170,7 @@ export const comunidadModule = {
   obtenerComentariosPaginados,
   crearComentario,
   eliminarComentario,
+  toggleLikeComentario,
   crearResena,
   editarResena,
   eliminarResena,

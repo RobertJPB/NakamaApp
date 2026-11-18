@@ -3,7 +3,8 @@ import { Layout }   from '../../../components/shared/Layout'
 import { feedApi } from '../api'
 import { useAuthStore } from '../../../store/authStore'
 import { ComposerTrigger } from '../components/ComposerTrigger'
-import { ReviewModal } from '../../anime/components/ReviewModal'
+import { ReviewModal, type ReviewModalResenaToEdit } from '../../anime/components/ReviewModal'
+import { ReportarModal } from '../../../components/shared/ReportarModal'
 
 import { NewsSection } from '../components/NewsSection'
 import { SuggestedUsers } from '../components/SuggestedUsers'
@@ -108,7 +109,7 @@ export const FeedPage: React.FC = () => {
   // Edit State
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [editContenido, setEditContenido] = useState('')
-  const [editingResena, setEditingResena] = useState<{ id: string } | null>(null)
+  const [editingResena, setEditingResena] = useState<ReviewModalResenaToEdit | null>(null)
   
   // Custom modal state for deleting
   const [itemToDelete, setItemToDelete] = useState<{ id: string, tipo: string } | null>(null)
@@ -239,19 +240,13 @@ export const FeedPage: React.FC = () => {
     setItemToDelete(null)
   }
 
-  const reportarMutation = useMutation({
-    mutationFn: async ({ id, tipoEntidad, r }: { id: string, tipoEntidad: string, r: string }) => {
-      await feedApi.reportarItem(id, tipoEntidad, r)
-    },
-    onSuccess: () => alert('Denuncia enviada. Gracias por ayudar a mantener la comunidad segura.'),
-    onError: () => alert('Error al enviar la denuncia.')
-  })
+  // Denuncia: abre la pantalla de reportes en vez de un prompt del navegador
+  const [denunciando, setDenunciando] = useState<{ id: string, tipo: 'RESENA' | 'PUBLICACION' } | null>(null)
 
-  const reportar = (id: string) => {
-    const r = window.prompt('Razón de la denuncia (spam, ofensivo, etc):')
-    if (r) {
-      reportarMutation.mutate({ id, tipoEntidad: 'publicacion', r })
-    }
+  const reportar = (entrada: { id: string, tipo: string, resena?: unknown }) => {
+    // Las reseñas que vienen directas del feed usan el id de la reseña; el resto son publicaciones
+    const esResena = entrada.tipo === 'resena' && !entrada.resena
+    setDenunciando({ id: entrada.id, tipo: esResena ? 'RESENA' : 'PUBLICACION' })
   }
 
   return (
@@ -400,6 +395,13 @@ export const FeedPage: React.FC = () => {
         </div>
       </ErrorBoundary>
       
+      <ReportarModal
+        isOpen={!!denunciando}
+        onClose={() => setDenunciando(null)}
+        tipoContenido={denunciando?.tipo ?? 'PUBLICACION'}
+        contenidoId={denunciando?.id}
+      />
+
       {editingResena && (
         <ReviewModal
           resenaToEdit={editingResena}

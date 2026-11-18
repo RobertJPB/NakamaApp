@@ -4,6 +4,7 @@ import { Heart, MessageSquare, Trash2, Flag, MoreHorizontal } from 'lucide-react
 import styles from './FeedItemInteractions.module.css'
 import { feedApi } from '../api'
 import { useAuth } from '../../../hooks/useAuth'
+import { ReportarModal } from '../../../components/shared/ReportarModal'
 
 interface Comentario {
   id: string
@@ -11,6 +12,7 @@ interface Comentario {
   padreId?: string | null
   creadoEn: string
   totalLikes?: number
+  hasLiked?: boolean
   usuario?: {
     id: string
     username: string
@@ -135,10 +137,8 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
 
   const handleDelete = () => deleteMutation.mutate()
 
-  const handleReportar = () => {
-    if (!window.confirm('¿Estás seguro de reportar esto como inapropiado?')) return
-    alert('Reporte enviado correctamente. Un moderador lo revisará pronto.')
-  }
+  // Antes solo mostraba "Reporte enviado" sin mandar nada; ahora abre la pantalla de denuncia
+  const [comentarioDenunciado, setComentarioDenunciado] = useState<{ id: string, autorId?: string } | null>(null)
 
   const toggleComments = () => {
     setShowComments(!showComments)
@@ -217,6 +217,29 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
     }
   })
 
+  // "Me gusta" en comentarios: se marca al instante y se corrige con lo que diga el servidor
+  const cambiarLikeLocal = (commentId: string, cambio: (c: Comentario) => Partial<Comentario>) =>
+    setComments(prev => prev.map(c => c.id === commentId ? { ...c, ...cambio(c) } : c))
+
+  const likeComentarioMutation = useMutation({
+    mutationFn: (commentId: string) => feedApi.toggleLikeComentario(tipo, itemId, commentId),
+    onMutate: (commentId) => {
+      const previo = comments.find(c => c.id === commentId)
+      cambiarLikeLocal(commentId, c => ({
+        hasLiked: !c.hasLiked,
+        totalLikes: Math.max(0, (c.totalLikes || 0) + (c.hasLiked ? -1 : 1)),
+      }))
+      return { previo }
+    },
+    onSuccess: (res, commentId) => {
+      cambiarLikeLocal(commentId, () => ({ hasLiked: res.accion === 'liked', totalLikes: res.totalLikes }))
+    },
+    onError: (_err, commentId, ctx) => {
+      const previo = ctx?.previo
+      if (previo) cambiarLikeLocal(commentId, () => ({ hasLiked: previo.hasLiked, totalLikes: previo.totalLikes }))
+    },
+  })
+
   const handleDeleteComment = (commentId: string) => {
     deleteCommentMutation.mutate(commentId)
   }
@@ -273,7 +296,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
                         </button>
                       )}
                       {c.usuario?.id !== usuario.id && (
-                        <button className={`${styles.dropdownItem} ${styles.dropdownDanger}`} onClick={() => { setOpenMenuId(null); handleReportar(); }}>
+                        <button className={`${styles.dropdownItem} ${styles.dropdownDanger}`} onClick={() => { setOpenMenuId(null); setComentarioDenunciado({ id: c.id, autorId: c.usuario?.id }); }}>
                           <Flag size={14} /> Denunciar
                         </button>
                       )}
@@ -285,8 +308,17 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
             <div className={styles.commentText}>{c.contenido}</div>
             
             <div className={styles.commentActionsGroup}>
-              <button className={styles.commentActionBtn} title="Me gusta" onClick={() => alert('Próximamente')}>
-                <Heart size={14} /> <span>{c.totalLikes || 0}</span>
+              <button
+                className={styles.commentActionBtn}
+                title={c.hasLiked ? 'Quitar me gusta' : 'Me gusta'}
+                aria-pressed={!!c.hasLiked}
+                onClick={() => {
+                  if (!usuario || c.id.startsWith('temp-') || likeComentarioMutation.isPending) return
+                  likeComentarioMutation.mutate(c.id)
+                }}
+                style={c.hasLiked ? { color: '#f04747' } : undefined}
+              >
+                <Heart size={14} fill={c.hasLiked ? 'currentColor' : 'none'} /> <span>{c.totalLikes || 0}</span>
               </button>
               <button className={styles.commentActionBtn} title="Responder" onClick={() => {
                 setReplyingTo(isReplying ? null : c.id)
@@ -330,6 +362,13 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
 
   return (
     <div className={`${styles.container} feedItemInteractions`}>
+      <ReportarModal
+        isOpen={!!comentarioDenunciado}
+        onClose={() => setComentarioDenunciado(null)}
+        tipoContenido="COMENTARIO"
+        contenidoId={comentarioDenunciado?.id}
+        reportadoId={comentarioDenunciado?.autorId}
+      />
       <div className={styles.actionBar}>
         <button 
           className={`${styles.actionBtn} ${hasLiked ? styles.liked : ''}`} 

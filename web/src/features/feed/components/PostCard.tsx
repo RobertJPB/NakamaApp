@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { MoreHorizontal, Pencil, Trash2, Flag, Lock, Star, StarHalf } from 'lucide-react'
 import { FeedItemInteractions } from './FeedItemInteractions'
+import type { ReviewModalResenaToEdit } from '../../anime/components/ReviewModal'
 import styles from '../pages/FeedPage.module.css'
 
 const TIPO_LABEL: Record<string, { emoji: string; texto: string }> = {
@@ -24,8 +25,8 @@ interface PostCardProps {
   menuAbiertoId: string | null
   setMenuAbiertoId: (id: string | null) => void
   setItemToDelete: (val: { id: string, tipo: string }) => void
-  reportar: (id: string) => void
-  setEditingResena: React.Dispatch<React.SetStateAction<{ id: string; } | null>>
+  reportar: (entrada: { id: string, tipo: string, resena?: unknown }) => void
+  setEditingResena: React.Dispatch<React.SetStateAction<ReviewModalResenaToEdit | null>>
   handleVote: (pubId: string, opId: string) => void
   queryClient: { setQueryData: (key: string[], updater: (old: { pages: { id: string }[][] } | undefined) => unknown) => void }
   SpoilerText: React.FC<{ contenido?: string, contieneSpoiler?: boolean }>
@@ -256,7 +257,18 @@ export const PostCard: React.FC<PostCardProps> = ({
                   <button className={styles.dropdownItem} onClick={() => { 
                     setMenuAbiertoId(null); 
                     if (entrada.tipo === 'resena') {
-                      setEditingResena({ id: (entrada.referencia as { id?: string })?.id ?? entrada.id })
+                      // El formulario necesita el anime y los datos de la reseña; solo con el id salía vacío
+                      setEditingResena({
+                        id: (entrada.referencia as { id?: string })?.id ?? entrada.id,
+                        animeTitulo: entrada.animeTitulo,
+                        externalId: entrada.externalId,
+                        animeImagen: entrada.animeImagen,
+                        calificacion: entrada.calificacion,
+                        contenido: entrada.contenido,
+                        fechaVisto: entrada.fechaVisto,
+                        etiquetas: entrada.etiquetas,
+                        contieneSpoiler: entrada.contieneSpoiler,
+                      })
                     } else {
                       setEditandoId(entrada.id)
                       setEditContenido(entrada.referencia?.contenido || entrada.contenido || '')
@@ -273,7 +285,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                   <div className={styles.dropdownSeparator} />
                 </>
               )}
-              <button className={`${styles.dropdownItem} ${styles.dropdownDanger}`} onClick={() => { setMenuAbiertoId(null); reportar(entrada.id) }}>
+              <button className={`${styles.dropdownItem} ${styles.dropdownDanger}`} onClick={() => { setMenuAbiertoId(null); reportar(entrada) }}>
                 <Flag size={14} /> Denunciar
               </button>
             </div>

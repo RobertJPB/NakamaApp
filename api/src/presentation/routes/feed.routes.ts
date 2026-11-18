@@ -25,7 +25,8 @@ const ctrl = new FeedController(
   container.obtenerComentarios,
   container.obtenerComentariosPaginados,
   container.crearComentario,
-  container.eliminarComentario
+  container.eliminarComentario,
+  container.toggleLikeComentario
 )
 
 router.get('/', authMiddleware, feedConcurrencyLimiter, ctrl.getFeed)
@@ -74,6 +75,14 @@ router.delete(
   limiterWrite,
   validateParams(paramsFeedComentarioSchema),
   ctrl.deleteComment
+)
+router.post(
+  '/:tipo/:id/comentarios/:comentarioId/like',
+  authMiddleware,
+  requireTermsAccepted,
+  limiterWrite,
+  validateParams(paramsFeedComentarioSchema),
+  ctrl.likeComment
 )
 
 export default router

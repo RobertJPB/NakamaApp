@@ -50,12 +50,6 @@ export const useEliminarItemFeed = () => {
   })
 }
 
-export const useReportarItem = () => {
-  return useMutation({
-    mutationFn: ({ entidadId, tipoEntidad, razon }: { entidadId: string, tipoEntidad: string, razon: string }) => feedApi.reportarItem(entidadId, tipoEntidad, razon)
-  })
-}
-
 export const useToggleLikeItem = () => {
   return useMutation({
     mutationFn: ({ tipo, id }: { tipo: 'resena' | 'publicacion', id: string }) => feedApi.toggleLike(tipo, id)
