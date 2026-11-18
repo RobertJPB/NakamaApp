@@ -143,6 +143,6 @@ describe.skipIf(skip)('Integración: PrismaUsuarioRepository', () => {
     const datos = await repo.exportarDatos(USER_A_ID)
     expect(datos).toHaveProperty('biblioteca')
     expect(datos).toHaveProperty('resenas')
-    expect(datos).toHaveProperty('listas')
+    expect(datos).toHaveProperty('colecciones')
   })
 })
