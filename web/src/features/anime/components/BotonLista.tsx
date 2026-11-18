@@ -22,8 +22,14 @@ export const BotonLista: React.FC<{ animeId: string, isManga?: boolean, onListaC
   const [abierto,   setAbierto]                 = useState(false)
   const navigate                                = useNavigate()
 
-  // Find if this anime is already in any list
-  const entradaActual = lista?.find((e: { animeId: string, estados?: string[] }) => e.animeId === animeId)
+  // animeId llega como externalId (MAL), pero las entradas guardan el id interno del anime:
+  // se compara con ambos. Solo cuentan las entradas propias (la lista también trae las de
+  // listas compartidas o guardadas de otros usuarios).
+  type Entrada = { animeId: string, usuarioId?: string, estados?: string[], anime?: { externalId?: string | number } }
+  const entradaActual = (lista as Entrada[] | undefined)?.find(e =>
+    (!e.usuarioId || e.usuarioId === usuario?.id) &&
+    (e.animeId === animeId || String(e.anime?.externalId ?? '') === String(animeId))
+  )
   const [optimisticEstados, setOptimisticEstados] = useState<string[] | null>(null)
   
   // Usar el estado optimista si existe, de lo contrario la fuente de verdad
