@@ -769,7 +769,7 @@ model Suscripcion {
   externalCustomerId     String?   @unique @map("external_customer_id")
   externalSubscriptionId String?   @unique @map("external_subscription_id")
   creadoEn               DateTime  @default(now()) @map("creado_en")
-  actualizadoEn          DateTime  @updatedAt @map("actualizado_en")
+  actualizadoEn          DateTime  @default(now()) @updatedAt @map("actualizado_en")
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 

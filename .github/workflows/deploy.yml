@@ -91,9 +91,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app
       DIRECT_URL: postgresql://postgres:postgres@localhost:5432/app
-      SHADOW_URL: postgresql://postgres:postgres@localhost:5432/shadow
       SCHEMA: src/infrastructure/database/prisma/schema.prisma
-      MIGRATIONS: src/infrastructure/database/prisma/migrations
     steps:
       - uses: actions/checkout@v4
 
@@ -108,20 +106,18 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Create shadow database
-        run: PGPASSWORD=postgres psql -h localhost -U postgres -c 'CREATE DATABASE shadow;'
-
       - name: Apply migrations on a clean database
         run: cd api && pnpm exec prisma migrate deploy --schema=$SCHEMA
 
       - name: Fail if schema.prisma has changes without a migration
         # Atrapa índices/columnas/constraints en schema.prisma que ninguna migración crea
         # (la verificación por conteo de tablas no los detecta).
+        # Compara la BD recién migrada con schema.prisma: --from-migrations con
+        # multiSchema da todas las tablas como borradas y añadidas en Prisma 5.
         run: >
           cd api && pnpm exec prisma migrate diff
-          --from-migrations $MIGRATIONS
+          --from-schema-datasource $SCHEMA
           --to-schema-datamodel $SCHEMA
-          --shadow-database-url $SHADOW_URL
           --exit-code
 
   # ── Tests de integración con base de datos real ───────────
@@ -163,6 +159,7 @@ jobs:
         run: cd api && pnpm exec prisma migrate deploy --schema=src/infrastructure/database/prisma/schema.prisma
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app_test
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/app_test
 
       - name: Run Repository Integration Tests
         run: cd api && pnpm test:integration
