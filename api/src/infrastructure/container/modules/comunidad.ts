@@ -106,7 +106,7 @@ export const toggleLikePublicacion = new ToggleLikePublicacion(feedRepo, eventBu
 export const obtenerComentarios = new ObtenerComentarios(feedRepo, usuarioRepo)
 export const obtenerComentariosPaginados = new ObtenerComentariosPaginados(feedRepo, usuarioRepo)
 export const crearComentario = new CrearComentario(feedRepo, eventBus)
-export const eliminarComentario = new EliminarComentario(feedRepo)
+export const eliminarComentario = new EliminarComentario(feedRepo, feedCache)
 
 // Reseñas
 export const crearResena = new CrearResena(resenaRepo, eventBus, animeRepo, obtenerDetalleAnime)

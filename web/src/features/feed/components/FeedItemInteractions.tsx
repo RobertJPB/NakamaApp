@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { useQuery, useMutation } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Heart, MessageSquare, Trash2, Flag, MoreHorizontal } from 'lucide-react'
 import styles from './FeedItemInteractions.module.css'
 import { feedApi } from '../api'
@@ -49,6 +49,15 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
   onDeleted
 }) => {
   const { usuario } = useAuth()
+  const queryClient = useQueryClient()
+
+  // Al comentar o borrar, el feed y las comunidades guardan una copia con los comentarios:
+  // se marcan como desactualizadas para que no muestren el comentario viejo al volver.
+  const refrescarListas = () => {
+    queryClient.invalidateQueries({ queryKey: ['feed'] })
+    queryClient.invalidateQueries({ queryKey: ['comunidad-publicaciones'] })
+    queryClient.invalidateQueries({ queryKey: ['comentarios', tipo, itemId] })
+  }
   const [likes, setLikes] = useState(initialLikes || 0)
   const [hasLiked, setHasLiked] = useState(initialHasLiked || false)
   const [commentsCount, setCommentsCount] = useState(initialCommentsCount || (initialComments ? initialComments.length : 0))
@@ -169,6 +178,8 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
       if (context?.tempId) {
         setComments(prev => prev.map(c => c.id === context.tempId ? resData : c))
       }
+
+      refrescarListas()
     },
     onError: (_err, variables, context) => {
       if (context?.tempId) {
@@ -199,6 +210,7 @@ export const FeedItemInteractions: React.FC<FeedItemInteractionsProps> = ({
     onSuccess: (commentId) => {
       setComments(prev => prev.filter(c => c.id !== commentId))
       setCommentsCount(prev => Math.max(0, prev - 1))
+      refrescarListas()
     },
     onError: () => {
       alert('Error al eliminar comentario')
