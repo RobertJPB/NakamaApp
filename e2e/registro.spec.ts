@@ -18,7 +18,7 @@ test.describe('Flujo de Registro de Usuario y Términos', () => {
 
     // Los campos de registro deben estar visibles
     await expect(page.getByPlaceholder('Nombre completo')).toBeVisible()
-    await expect(page.getByPlaceholder('Username (ej: naruto_fan)')).toBeVisible()
+    await expect(page.getByPlaceholder('Username', { exact: true })).toBeVisible()
     await expect(page.getByPlaceholder('Correo electrónico')).toBeVisible()
     await expect(page.getByPlaceholder('Contraseña')).toBeVisible()
 
@@ -34,7 +34,7 @@ test.describe('Flujo de Registro de Usuario y Términos', () => {
     await page.getByRole('button', { name: 'Registrarse' }).click()
 
     await page.getByPlaceholder('Nombre completo').fill('Test User')
-    await page.getByPlaceholder('Username (ej: naruto_fan)').fill('test_user')
+    await page.getByPlaceholder('Username', { exact: true }).fill('test_user')
     await page.getByPlaceholder('Correo electrónico').fill('test@nakama.dev')
     await page.getByPlaceholder('Contraseña').fill('Password123!')
 
@@ -54,7 +54,7 @@ test.describe('Flujo de Registro de Usuario y Términos', () => {
     await page.getByRole('button', { name: 'Registrarse' }).click()
 
     await page.getByPlaceholder('Nombre completo').fill('Test User')
-    await page.getByPlaceholder('Username (ej: naruto_fan)').fill('test_user')
+    await page.getByPlaceholder('Username', { exact: true }).fill('test_user')
     await page.getByPlaceholder('Correo electrónico').fill('test@nakama.dev')
     await page.getByPlaceholder('Contraseña').fill('Password123!')
 
@@ -95,7 +95,7 @@ test.describe('Flujo de Registro de Usuario y Términos', () => {
     await page.getByRole('button', { name: 'Registrarse' }).click()
 
     await page.getByPlaceholder('Nombre completo').fill('Nuevo Nakama')
-    await page.getByPlaceholder('Username (ej: naruto_fan)').fill('nuevo_otaku')
+    await page.getByPlaceholder('Username', { exact: true }).fill('nuevo_otaku')
     await page.getByPlaceholder('Correo electrónico').fill('nuevo@nakama.dev')
     await page.getByPlaceholder('Contraseña').fill('Segura123!')
 

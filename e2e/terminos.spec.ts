@@ -82,7 +82,7 @@ test.describe('Modal de re-aceptación de Términos y Condiciones', () => {
     // Verificar que el modal de reaceptación de términos se renderiza
     const modal = page.getByTestId('reaceptar-terminos-modal')
     await expect(modal).toBeVisible({ timeout: 10000 })
-    await expect(modal).toContainText('Actualización de Términos Legales')
+    await expect(modal).toContainText('Actualización de términos')
 
     // El botón de aceptar debe estar deshabilitado inicialmente
     const botonAceptar = modal.getByRole('button', { name: /Aceptar y continuar/i })
