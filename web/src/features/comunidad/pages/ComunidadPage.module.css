@@ -381,7 +381,12 @@
   
   .detalleTop {
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
+  }
+  /* Unirse y los 3 puntos centrados en la línea del nombre (1.55rem × 1.2),
+     no en todo el bloque de nombre + miembros */
+  .detalleTopRight {
+    height: calc(1.55rem * 1.2);
   }
   .detalleMeta {
     justify-content: flex-start;

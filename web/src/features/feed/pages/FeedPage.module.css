@@ -300,7 +300,7 @@
   }
   .entrada {
     display: grid;
-    grid-template-columns: 40px 1fr 85px;
+    grid-template-columns: 40px 1fr 100px;
     gap: var(--space-2) 10px;
     padding: var(--space-4) 0;
     border: none;
@@ -380,7 +380,7 @@
        empujaba los likes hacia abajo dejando un hueco grande */
     grid-row: 2 / span 3;
     width: 100%;
-    margin: 0;
+    margin: 20px 0 0; /* arriba a la altura del texto de la reseña */
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -388,7 +388,7 @@
     gap: var(--space-2);
   }
   .entradaThumb {
-    width: 85px;
+    width: 100px;
     flex-shrink: 0;
   }
   .entradaRatingBox {
@@ -411,8 +411,8 @@
   .entrada:has(.entradaMedia):has(.expanded) .entradaDetalle::before {
     content: "";
     float: right;
-    width: 95px; /* 85px de la imagen + 10px de gap */
-    height: 180px; /* Suficiente para la imagen y las estrellas */
+    width: 110px; /* 100px de la imagen + 10px de gap */
+    height: 225px; /* Imagen, estrellas y los 20px de margen superior */
   }
 
   .entrada:has(.expanded) .entradaMedia {
