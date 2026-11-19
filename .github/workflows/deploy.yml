@@ -208,17 +208,15 @@ jobs:
           echo "Todos los checks de CI (Typecheck/Lint, Migraciones e Integración en BD real) pasaron exitosamente. Despliegue autorizado."
 
       - name: Smoke test – API health check
-        # Espera hasta 180 s a que el servicio responda y tenga el commit desplegado.
-        # Falla si API_HEALTH_URL no está configurada o si el commit no coincide con github.sha.
+        # Espera hasta 10 min (Render tarda 3-6 en construir) a que la API responda con el commit desplegado.
+        # La URL de /health es pública: el secret API_HEALTH_URL es opcional.
+        env:
+          HEALTH_URL: ${{ secrets.API_HEALTH_URL || 'https://nakamaapp.onrender.com/health' }}
         run: |
-          if [ -z "${{ secrets.API_HEALTH_URL }}" ]; then
-            echo "❌ ERROR: API_HEALTH_URL no configurado como secret en GitHub Actions."
-            exit 1
-          fi
           EXPECTED_SHA="${{ github.sha }}"
-          echo "Esperando a que la API responda en ${{ secrets.API_HEALTH_URL }} con commit ${EXPECTED_SHA}…"
-          for i in $(seq 1 18); do
-            RESPONSE=$(curl -fsS "${{ secrets.API_HEALTH_URL }}" 2>/dev/null || echo "{}")
+          echo "Esperando a que la API responda en ${HEALTH_URL} con commit ${EXPECTED_SHA}…"
+          for i in $(seq 1 60); do
+            RESPONSE=$(curl -fsS "$HEALTH_URL" 2>/dev/null || echo "{}")
             STATUS=$(echo "$RESPONSE" | grep -o '"status":"[^"]*"' | cut -d'"' -f4)
             DEPLOYED_COMMIT=$(echo "$RESPONSE" | grep -o '"commit":"[^"]*"' | cut -d'"' -f4)
             if [ "$STATUS" = "ok" ] || [ "$STATUS" = "degraded" ]; then
@@ -238,5 +236,5 @@ jobs:
             fi
             sleep 10
           done
-          echo "❌ La API no respondió de forma saludable con el commit esperado tras 180 s."
+          echo "❌ La API no respondió de forma saludable con el commit esperado tras 10 min."
           exit 1
