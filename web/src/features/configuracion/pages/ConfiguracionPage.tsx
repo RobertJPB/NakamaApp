@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useQuery, useMutation } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Layout } from '../../../components/shared/Layout'
 import { configuracionApi } from '../api'
 import { useAuth } from '../../../hooks/useAuth'
@@ -42,6 +42,7 @@ export const ConfiguracionPage: React.FC = () => {
   const navigate = useNavigate()
   const { usuario: usuarioAuth, estaAutenticado, signOut } = useAuth()
   const setUsuario = useAuthStore(s => s.setUsuario)
+  const queryClient = useQueryClient()
   const [guardando, setGuardando] = useState(false)
   const [exito, setExito]         = useState(false)
   const [error, setError]         = useState('')
@@ -112,6 +113,9 @@ export const ConfiguracionPage: React.FC = () => {
       if (usuarioAuth) {
         setUsuario({ ...usuarioAuth, ...data })
       }
+      // Avatar, banner, marco y nombre salen en el perfil, el feed, las reseñas…: se marca
+      // toda la caché como desactualizada para que se vean al momento sin recargar la página.
+      queryClient.invalidateQueries()
       navigate(`/perfil/${data.username}`)
     },
     onError: (error: unknown) => {
