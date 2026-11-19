@@ -62,10 +62,22 @@ export class BibliotecaController {
     }
   }
 
+  /**
+   * La web manda el externalId (MAL, solo dígitos) y las entradas de la lista guardan el id
+   * interno del anime (uuid): se traduce antes de tocar la biblioteca.
+   */
+  private async resolverAnimeId(animeId: string): Promise<string> {
+    if (this.obtenerDetalleAnime && animeId && !animeId.includes('-')) {
+      const { anime } = await this.obtenerDetalleAnime.execute(String(animeId))
+      return anime.id
+    }
+    return animeId
+  }
+
   toggleFavorito = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       if (!req.userId) throw new DomainError('No autenticado', 401)
-      const { animeId } = req.params
+      const animeId = await this.resolverAnimeId(req.params.animeId)
       const resultado = await this.toggleFavoritoBiblioteca.execute(animeId, req.userId)
       res.json(resultado)
     } catch (err) {
@@ -84,11 +96,7 @@ export class BibliotecaController {
         targetUserId = propietarioId
       }
 
-      let animeIdEnDb = req.body.animeId
-      if (this.obtenerDetalleAnime && animeIdEnDb && !animeIdEnDb.includes('-')) {
-        const { anime } = await this.obtenerDetalleAnime.execute(String(animeIdEnDb))
-        animeIdEnDb = anime.id
-      }
+      const animeIdEnDb = await this.resolverAnimeId(req.body.animeId)
 
       const entrada = await this.agregarALista.execute({
         usuarioId: targetUserId,
@@ -110,11 +118,7 @@ export class BibliotecaController {
       if (!req.userId) throw new DomainError('No autenticado', 401)
       const targetUserId = req.userId
 
-      let animeIdEnDb = req.params.animeId
-      if (this.obtenerDetalleAnime && animeIdEnDb && !animeIdEnDb.includes('-')) {
-        const { anime } = await this.obtenerDetalleAnime.execute(String(animeIdEnDb))
-        animeIdEnDb = anime.id
-      }
+      const animeIdEnDb = await this.resolverAnimeId(req.params.animeId)
 
       const entrada = await this.agregarALista.execute({
         usuarioId: targetUserId,
@@ -139,11 +143,7 @@ export class BibliotecaController {
         targetUserId = propietarioId
       }
 
-      let animeIdEnDb = req.params.animeId
-      if (this.obtenerDetalleAnime && animeIdEnDb && !animeIdEnDb.includes('-')) {
-        const { anime } = await this.obtenerDetalleAnime.execute(String(animeIdEnDb))
-        animeIdEnDb = anime.id
-      }
+      const animeIdEnDb = await this.resolverAnimeId(req.params.animeId)
 
       await this.eliminarDeLista.execute({ usuarioId: targetUserId, animeId: animeIdEnDb })
       res.json({ mensaje: 'Anime eliminado de la biblioteca' })

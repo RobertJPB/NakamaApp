@@ -104,7 +104,10 @@ export const PerfilPage: React.FC = () => {
   )
 
   const esMiPerfil = !!(yo && yo.id === perfil.id)
-  const favoritos = listaPublica.filter((x: { esFavorito?: boolean }) => x.esFavorito)
+  // La lista trae también entradas de listas compartidas o guardadas de otros usuarios:
+  // en "Favoritos" solo cuentan las del dueño del perfil
+  const favoritos = listaPublica.filter((x: { esFavorito?: boolean, usuarioId?: string }) =>
+    x.esFavorito && (!x.usuarioId || x.usuarioId === perfil.id))
 
   return (
     <Layout>
