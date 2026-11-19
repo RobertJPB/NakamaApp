@@ -358,6 +358,7 @@
   .detalleAvatar {
     width: 80px; height: 80px;
     border-width: 3px;
+    margin-top: 19px; /* centrado con el nombre, que va bajo el banner */
   }
 
   /* El nombre no debe quedar sobre el banner */
