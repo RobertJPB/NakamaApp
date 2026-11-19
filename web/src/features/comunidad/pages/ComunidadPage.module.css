@@ -189,7 +189,7 @@
 
 .detalleHeader {
   display: flex; gap: var(--space-6); align-items: flex-end;
-  margin-top: -44px;
+  margin-top: -24px; /* nombre y logo justo debajo del banner, no encima */
   position: relative; z-index: 10;
 }
 .detalleAvatar {
