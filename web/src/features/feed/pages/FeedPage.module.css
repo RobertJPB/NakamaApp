@@ -346,8 +346,9 @@
     margin-top: 4px;
   }
   .entradaResena {
-    font-size: 15px;
-    line-height: 1.5;
+    /* Mismo tamaño que el texto de las publicaciones en las comunidades */
+    font-size: var(--text-base);
+    line-height: 1.6;
   }
   .entrada:has(.entradaMedia) .entradaDetalle {
     grid-column: 1 / 3;
