@@ -93,6 +93,20 @@ export interface IComunidadSolicitudesRepository {
   actualizarSolicitud(solicitudId: string, estado: string): Promise<void>
 }
 
+export interface CrearPublicacionComunidadDTO {
+  comunidadId: string
+  usuarioId: string
+  tipo?: string
+  /** Pestaña de la comunidad (Debate, Teoría, Fanart): se guarda en `tema` */
+  seccion?: string
+  titulo?: string
+  contenido?: string
+  imagenUrl?: string
+  resenaId?: string
+  /** Solo para encuestas: el texto de cada opción */
+  opciones?: string[]
+}
+
 export interface IComunidadPublicacionesRepository {
   listarPublicaciones(
     comunidadId: string,
@@ -102,7 +116,7 @@ export interface IComunidadPublicacionesRepository {
     usuarioId?: string,
     blockedIds?: string[]
   ): Promise<PublicacionDTO[]>
-  crearPublicacion(dto: Record<string, unknown>): Promise<PublicacionDTO>
+  crearPublicacion(dto: CrearPublicacionComunidadDTO): Promise<PublicacionDTO>
   obtenerPublicacion(pubId: string): Promise<PublicacionDTO | null>
   eliminarPublicacionById(pubId: string): Promise<void>
   editarPublicacionById(pubId: string, contenido?: string | null): Promise<void>

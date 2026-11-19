@@ -1,4 +1,5 @@
 import {
+  CrearPublicacionComunidadDTO,
   IComunidadCrudRepository,
   IComunidadEncuestasRepository,
   IComunidadMembresiaRepository,
@@ -277,18 +278,8 @@ export class ListarPublicacionesComunidadDirecto {
 export class CrearPublicacionComunidad {
   constructor(private readonly comunidadRepo: IComunidadPublicacionesRepository) {}
 
-  async execute(dto: {
-    comunidadId: string
-    usuarioId: string
-    tipo: string
-    seccion?: string
-    titulo?: string
-    contenido?: string
-    imagenUrl?: string
-    resenaId?: string
-    opciones?: unknown
-  }) {
-    return this.comunidadRepo.crearPublicacion(dto as Record<string, unknown>)
+  async execute(dto: CrearPublicacionComunidadDTO) {
+    return this.comunidadRepo.crearPublicacion(dto)
   }
 }
 

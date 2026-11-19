@@ -1,9 +1,10 @@
 import { prisma } from '../database/prisma/client'
 import { IComunidadRepository } from '../../domain/repositories/IComunidadRepository'
 import { Comunidad } from '../../domain/entities/Comunidad'
-import { Comunidad as PrismaComunidad, RolMiembro, TipoComunidad } from '@prisma/client'
+import { Comunidad as PrismaComunidad, RolMiembro, TipoComunidad, TipoPublicacion } from '@prisma/client'
 
 import {
+  CrearPublicacionComunidadDTO,
   MiembroDTO,
   PublicacionDTO,
   SolicitudDTO,
@@ -285,10 +286,27 @@ export class PrismaComunidadRepository implements IComunidadRepository {
     })) as PublicacionDTO[]
   }
 
-  async crearPublicacion(dto: Record<string, unknown>): Promise<PublicacionDTO> {
+  async crearPublicacion(dto: CrearPublicacionComunidadDTO): Promise<PublicacionDTO> {
+    // Campo a campo: el modelo no tiene `seccion` (la pestaña va en `tema`, que es lo que
+    // filtra listarPublicaciones) y `opciones` es una relación, no una lista de textos.
+    const tipo = (dto.tipo || 'texto') as TipoPublicacion
+    const opciones = (dto.opciones ?? []).map((o) => o.trim()).filter(Boolean)
     return prisma.publicacion.create({
-      include: { usuario: true },
-      data: dto as Parameters<typeof prisma.publicacion.create>[0]['data'],
+      include: { usuario: true, opciones: true },
+      data: {
+        comunidadId: dto.comunidadId,
+        usuarioId: dto.usuarioId,
+        tipo,
+        tema: dto.seccion || undefined,
+        titulo: dto.titulo || undefined,
+        contenido: dto.contenido || undefined,
+        imagenUrl: dto.imagenUrl || undefined,
+        resenaId: dto.resenaId || undefined,
+        opciones:
+          tipo === 'encuesta' && opciones.length > 0
+            ? { create: opciones.map((texto) => ({ texto })) }
+            : undefined,
+      },
     })
   }
 
