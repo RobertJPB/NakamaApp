@@ -86,6 +86,7 @@ export class UsuarioEntity {
     avatarUrl?: string
     bannerUrl?: string
     marcoUrl?: string
+    marcoPerfil?: string
     perfilPrivado?: boolean
     resenasPublicas?: boolean
     listasPublicas?: boolean
@@ -117,6 +118,7 @@ export class UsuarioEntity {
     if (cambios.avatarUrl !== undefined) this.props.avatarUrl = cambios.avatarUrl
     if (cambios.bannerUrl !== undefined) this.props.bannerUrl = cambios.bannerUrl
     if (cambios.marcoUrl !== undefined) this.props.marcoUrl = cambios.marcoUrl
+    if (cambios.marcoPerfil !== undefined) this.props.marcoPerfil = cambios.marcoPerfil
     if (cambios.perfilPrivado !== undefined) this.props.perfilPrivado = cambios.perfilPrivado
     if (cambios.resenasPublicas !== undefined) this.props.resenasPublicas = cambios.resenasPublicas
     if (cambios.listasPublicas !== undefined) this.props.listasPublicas = cambios.listasPublicas

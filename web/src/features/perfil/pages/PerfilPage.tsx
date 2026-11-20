@@ -17,6 +17,8 @@ import { PerfilTabMedallas } from '../components/PerfilTabMedallas'
 import { usePerfil, useBibliotecaPerfil, useSeguirToggle, useEquiparLogro, useBloquearUsuario } from '../queries'
 import { NoEncontrado } from '../../../components/shared/NoEncontrado'
 import { AccionesPerfil } from '../components/AccionesPerfil'
+import { FondoPerfil } from '../../cosmeticos/FondoPerfil'
+import { MarcoPerfil } from '../../cosmeticos/MarcoPerfil'
 
 type Tab = 'resenas' | 'listas' | 'actividad' | 'medallas'
 
@@ -118,20 +120,10 @@ export const PerfilPage: React.FC = () => {
         type="profile"
       />
       
-      {/* Banner */}
+      {/* Banner + cabecera, dentro del marco del perfil si tiene uno */}
+      <MarcoPerfil id={perfil.marcoPerfil} className={styles.tarjetaConMarco}>
       <div className={styles.bannerWrap}>
-        {perfil.bannerUrl ? (
-          <div 
-            className={styles.bannerDefault} 
-            style={{ 
-              background: (perfil.bannerUrl.startsWith('/') || perfil.bannerUrl.startsWith('http')) 
-                ? `url('${perfil.bannerUrl}') center 20% / cover no-repeat` 
-                : perfil.bannerUrl 
-            }} 
-          />
-        ) : (
-          <div className={styles.bannerDefault} />
-        )}
+        <FondoPerfil valor={perfil.bannerUrl} className={styles.bannerDefault} posicion="center 20%" />
       </div>
 
       {/* Header del perfil */}
@@ -211,6 +203,7 @@ export const PerfilPage: React.FC = () => {
           </div>
         )}
       </div>
+      </MarcoPerfil>
 
       {/* Tabs */}
       <div className={styles.tabs}>

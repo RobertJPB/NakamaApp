@@ -1,0 +1,262 @@
+/* ══════════════════════════════════════════
+   Fondos y marcos del perfil
+   ══════════════════════════════════════════ */
+
+/* ─── Fondos ──────────────────────────────── */
+.fondo {
+  position: relative;
+  overflow: hidden;
+}
+.escena {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ─── Marco ───────────────────────────────── */
+.marco {
+  position: relative;
+  isolation: isolate;
+  border-radius: calc(var(--escala) * 1);
+  background: var(--marco-tinte, transparent);
+  box-shadow: 0 0 calc(var(--escala) * 1.6) var(--marco-brillo, transparent);
+}
+.interior {
+  position: relative;
+  border-radius: inherit;
+  z-index: 1;
+}
+.borde {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: var(--marco-grosor, 3px);
+  background: var(--marco-borde);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.adornos {
+  position: absolute;
+  inset: 0;
+  font-size: var(--escala);
+  z-index: 3;
+  pointer-events: none;
+}
+.adorno {
+  position: absolute;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+.marco_neon {
+  --marco-borde: linear-gradient(90deg, #00f0ff, #ff2bd6, #7a5cff, #00f0ff);
+  --marco-brillo: rgba(0, 240, 255, 0.35);
+  --marco-tinte: linear-gradient(180deg, rgba(0, 240, 255, 0.05), rgba(255, 43, 214, 0.06));
+}
+.marco_neon .borde {
+  background-size: 300% 100%;
+  animation: fluye 6s linear infinite;
+}
+.puntoNeon {
+  position: absolute;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0.5em #00f0ff, 0 0 1.2em #ff2bd6;
+  animation: late 2.4s ease-in-out infinite;
+}
+
+.marco_dorado {
+  --marco-borde: linear-gradient(135deg, #fff2b0, #e3b048 30%, #9a6a12 50%, #e3b048 70%, #fff2b0);
+  --marco-grosor: 4px;
+  --marco-brillo: rgba(227, 176, 72, 0.22);
+  --marco-tinte: linear-gradient(180deg, rgba(227, 176, 72, 0.08), transparent 60%);
+}
+.marco_estrellas {
+  --marco-borde: linear-gradient(135deg, #b9a6ff, #ffffff, #8fd3ff, #b9a6ff);
+  --marco-brillo: rgba(185, 166, 255, 0.3);
+  --marco-tinte: linear-gradient(180deg, rgba(140, 120, 255, 0.08), transparent 70%);
+}
+.marco_sakura {
+  --marco-borde: linear-gradient(135deg, #ffb7d0, #ffe3ec, #f48fb1);
+  --marco-brillo: rgba(255, 150, 190, 0.3);
+  --marco-tinte: linear-gradient(180deg, rgba(255, 183, 208, 0.12), rgba(255, 183, 208, 0.03));
+}
+.marco_neko {
+  --marco-borde: linear-gradient(135deg, #fff4ea, #ffc1d6, #fff4ea);
+  --marco-grosor: 4px;
+  --marco-brillo: rgba(255, 193, 214, 0.25);
+  --marco-tinte: linear-gradient(180deg, rgba(255, 193, 214, 0.1), rgba(255, 193, 214, 0.03));
+}
+.marco_cristales {
+  --marco-borde: linear-gradient(135deg, #c79bff, #7b3fd6, #e6d1ff, #7b3fd6);
+  --marco-brillo: rgba(150, 90, 255, 0.4);
+  --marco-tinte: linear-gradient(180deg, rgba(123, 63, 214, 0.16), rgba(123, 63, 214, 0.04));
+}
+.marco_llamas {
+  --marco-borde: linear-gradient(180deg, #3fd0ff, #5b3cff, #a63cff);
+  --marco-brillo: rgba(80, 120, 255, 0.45);
+  --marco-tinte: linear-gradient(0deg, rgba(91, 60, 255, 0.14), transparent 70%);
+}
+.marco_oni {
+  --marco-borde: linear-gradient(135deg, #c81d2a, #2a0508 50%, #c81d2a);
+  --marco-grosor: 4px;
+  --marco-brillo: rgba(200, 29, 42, 0.35);
+  --marco-tinte: linear-gradient(180deg, rgba(200, 29, 42, 0.12), transparent 60%);
+}
+.marco_olas {
+  --marco-borde: linear-gradient(135deg, #f7f3e6, #1d4f8c 40%, #8fc3ec 70%, #f7f3e6);
+  --marco-brillo: rgba(29, 79, 140, 0.4);
+  --marco-tinte: linear-gradient(0deg, rgba(29, 79, 140, 0.16), transparent 60%);
+}
+.marco_rayo {
+  --marco-borde: linear-gradient(90deg, #fff59a, #3fd0ff, #fff59a, #3fd0ff, #fff59a);
+  --marco-brillo: rgba(255, 245, 154, 0.3);
+  --marco-tinte: linear-gradient(180deg, rgba(63, 208, 255, 0.07), transparent 70%);
+}
+.marco_rayo .borde {
+  background-size: 300% 100%;
+  animation: fluye 3s linear infinite;
+}
+
+/* Cuerda sagrada del marco Oni */
+.cuerda {
+  position: absolute;
+  top: -0.45em;
+  left: 10%;
+  right: 10%;
+  height: 0.9em;
+  border-radius: 1em;
+  background: repeating-linear-gradient(-55deg, #e2c27a 0 0.35em, #a77d34 0.35em 0.6em);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* ─── Animaciones ─────────────────────────── */
+.titila {
+  animation: titila 3s ease-in-out infinite;
+}
+.late {
+  animation: late 4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.flotaLento,
+.espuma {
+  animation: flota 7s ease-in-out infinite;
+}
+.pajaros {
+  animation: pajaros 18s ease-in-out infinite alternate;
+}
+.nubes {
+  animation: nubes 28s ease-in-out infinite alternate;
+}
+.fugaz {
+  animation: fugaz 7s ease-in infinite;
+  opacity: 0;
+}
+.petaloCae {
+  animation: cae 10s linear infinite;
+}
+.parpadea {
+  animation: parpadea 5s steps(1) infinite;
+}
+.rejilla {
+  animation: titila 4s ease-in-out infinite;
+}
+.aurora1 {
+  animation: aurora 14s ease-in-out infinite alternate;
+}
+.aurora2 {
+  animation: aurora 19s ease-in-out infinite alternate-reverse;
+}
+.oreja > * {
+  animation: oreja 7s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 50% 100%;
+}
+.brillaCristal {
+  animation: brillaCristal 3.5s ease-in-out infinite;
+}
+.llama > g {
+  animation: llama 1.3s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.mece > * {
+  animation: mece 3.5s ease-in-out infinite alternate;
+  transform-box: view-box;
+  transform-origin: 50% 0;
+}
+.rayo > path {
+  animation: rayo 3.4s steps(1) infinite;
+}
+.chispa > polyline {
+  stroke-dasharray: 10 6;
+  animation: chispa 0.7s linear infinite, rayo 2.6s steps(1) infinite;
+}
+.petaloMarco > path {
+  animation: petaloMarco 8s linear infinite;
+  opacity: 0;
+}
+
+@keyframes fluye { to { background-position: 300% 0; } }
+@keyframes titila { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes late { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.8; } }
+@keyframes flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@keyframes pajaros { from { transform: translate(0, 0); } to { transform: translate(90px, -12px); } }
+@keyframes nubes { from { transform: translateX(-40px); } to { transform: translateX(120px); } }
+@keyframes fugaz {
+  0%, 62% { transform: translate(180px, 20px) rotate(20deg); opacity: 0; }
+  66% { opacity: 1; }
+  80%, 100% { transform: translate(760px, 230px) rotate(20deg); opacity: 0; }
+}
+@keyframes cae {
+  from { transform: translate(0, -30px) rotate(var(--giro)) scale(var(--tam)); }
+  to { transform: translate(140px, 360px) rotate(calc(var(--giro) + 540deg)) scale(var(--tam)); }
+}
+@keyframes parpadea { 0%, 100% { opacity: 1; } 40% { opacity: 0.15; } 55% { opacity: 1; } 70% { opacity: 0.3; } }
+@keyframes aurora { from { transform: translateX(-90px) scaleY(0.9); } to { transform: translateX(90px) scaleY(1.15); } }
+@keyframes oreja { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(-9deg); } 94% { transform: rotate(5deg); } }
+@keyframes brillaCristal {
+  0%, 100% { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 2px rgba(199, 155, 255, 0.4)); }
+  50% { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 10px rgba(199, 155, 255, 0.95)); }
+}
+@keyframes llama { from { transform: scale(0.92, 0.86) skewX(-4deg); } to { transform: scale(1.04, 1.1) skewX(4deg); } }
+@keyframes mece { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes rayo { 0%, 100% { opacity: 1; } 8% { opacity: 0.2; } 10% { opacity: 1; } 13% { opacity: 0.3; } 15% { opacity: 1; } 60% { opacity: 0.85; } }
+@keyframes chispa { to { stroke-dashoffset: -32; } }
+@keyframes petaloMarco {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  80% { opacity: 0.9; }
+  100% { transform: translate(-40px, 120px) rotate(420deg); opacity: 0; }
+}
+
+/* Miniaturas: quietas hasta que se pasa el ratón por encima */
+.quieto *,
+.quieto.marco .borde {
+  animation-play-state: paused !important;
+}
+.animarAlPasar:hover .quieto *,
+.animarAlPasar:focus-visible .quieto *,
+.animarAlPasar:hover .quieto.marco .borde {
+  animation-play-state: running !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escena *,
+  .adornos *,
+  .marco .borde {
+    animation: none !important;
+  }
+  .fugaz,
+  .petaloMarco > path {
+    display: none;
+  }
+}

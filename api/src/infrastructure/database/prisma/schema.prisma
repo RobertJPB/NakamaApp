@@ -273,6 +273,7 @@ model Usuario {
   avatarUrl       String?   @map("avatar_url")
   bannerUrl       String?   @map("banner_url")
   marcoUrl        String?   @map("marco_url")
+  marcoPerfil     String?   @map("marco_perfil") @db.VarChar(40)
   bio             String?   @db.VarChar(500)
   sitioWeb        String?   @map("sitio_web") @db.VarChar(255)
   perfilPrivado   Boolean   @default(false) @map("perfil_privado")
