@@ -84,6 +84,230 @@
   transform: scale(1.04);
 }
 
+/* ─── Apariencia: fondos y marcos ───────── */
+.aparienciaCabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.aparienciaCabecera .sectionDesc {
+  margin: 6px 0 0;
+}
+.avisoBeta {
+  font-size: var(--text-xs);
+  color: var(--color-texto-suave);
+  background: rgba(150, 90, 255, 0.12);
+  border: 1px solid rgba(150, 90, 255, 0.35);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+.avisoBeta strong {
+  color: #d3b6ff;
+}
+
+.vistaPrevia {
+  display: flex;
+  justify-content: center;
+  padding: 44px 16px 28px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05), transparent 70%),
+    var(--color-bg);
+}
+.vistaPrevia > * {
+  width: 100%;
+  max-width: 340px;
+}
+.previaTarjeta {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #16181c;
+}
+.previaBanner {
+  height: 96px;
+  background: var(--color-surface-2);
+}
+.previaCuerpo {
+  padding: 0 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.previaAvatar {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin-top: -38px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  border: 5px solid #16181c;
+  background: linear-gradient(135deg, var(--color-acento), #ff8f00);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #1a1a1a;
+}
+.previaAvatar > img:first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.previaPegatina {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+.previaNombre {
+  font-size: var(--text-lg);
+  color: var(--color-texto);
+}
+.previaUsername {
+  font-size: var(--text-sm);
+  color: var(--color-texto-muted);
+}
+.previaBio {
+  margin: 10px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-texto-suave);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.subTitulo {
+  margin: 8px 0 -6px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-texto-suave);
+}
+.subTituloSuave {
+  margin: 0 0 -16px;
+  font-size: var(--text-xs);
+  color: var(--color-texto-muted);
+}
+
+.fondosGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.marcosPerfilGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+.opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--radius-lg);
+  border: 2px solid transparent;
+  background: var(--color-surface-2);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.opcion:hover {
+  background: var(--color-surface-3);
+  transform: translateY(-2px);
+}
+.opcion:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+.opcionSeleccionada {
+  border-color: var(--color-acento);
+  background: rgba(255, 164, 27, 0.1);
+}
+.opcionBloqueada {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.opcionBloqueada:hover {
+  transform: none;
+}
+.opcionNombre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+.etiquetaPlus {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #1a0f2e;
+  background: linear-gradient(135deg, #e0c3ff, #a974ff);
+}
+
+.fondoMiniatura {
+  height: 64px;
+  border-radius: var(--radius-md);
+}
+
+/* Zona con aire para que los adornos del marco quepan sin cortarse */
+.marcoMiniaturaZona {
+  display: flex;
+  justify-content: center;
+  padding: 26px 16px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  overflow: hidden;
+}
+.marcoMiniaturaZona > * {
+  width: 100%;
+}
+.esqueleto {
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1d1f24;
+  padding-bottom: 10px;
+}
+.esqueletoBanner {
+  height: 30px;
+  background: #2a2d34;
+}
+.esqueletoAvatar {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 6px 8px;
+  border-radius: 50%;
+  background: #3a3e47;
+  border: 3px solid #1d1f24;
+}
+.esqueletoLinea {
+  height: 5px;
+  margin: 4px 8px 0;
+  border-radius: 3px;
+  background: #33363e;
+}
+
 /* ─── Avatar ─────────────────────────────── */
 .avatarRow {
   display: flex;

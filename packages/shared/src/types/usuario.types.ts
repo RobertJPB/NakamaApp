@@ -6,6 +6,8 @@ export interface Usuario {
   avatarUrl?: string | null
   bannerUrl?: string | null
   marcoUrl?: string | null
+  /** Marco de la tarjeta del perfil (id del catálogo de cosméticos) */
+  marcoPerfil?: string | null
   bio?: string | null
   sitioWeb?: string | null
   perfilPrivado: boolean
@@ -50,6 +52,7 @@ export interface UsuarioPerfil {
   totalAnimesLista: number
   totalResenas:    number
   marcoUrl?: string | null
+  marcoPerfil?: string | null
   logroDestacado?: {
     id: string
     nombre: string

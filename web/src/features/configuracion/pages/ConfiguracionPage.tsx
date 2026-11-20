@@ -7,6 +7,12 @@ import { useAuth } from '../../../hooks/useAuth'
 import { useAuthStore } from '../../../store/authStore'
 import styles from './ConfiguracionPage.module.css'
 import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
+import {
+  FONDOS_PERFIL, MARCOS_PERFIL, PREFIJO_FONDO, COSMETICOS_PLUS_GRATIS_EN_BETA, cosmeticoBloqueado, type Cosmetico,
+} from '@nakama/shared'
+import { FondoPerfil } from '../../cosmeticos/FondoPerfil'
+import { MarcoPerfil } from '../../cosmeticos/MarcoPerfil'
+import cosmeticos from '../../cosmeticos/cosmeticos.module.css'
 
 const COLORES_BANNER = [
   // Oscuros
@@ -38,6 +44,56 @@ const COLORES_BANNER = [
   '/banners/anime4.png', // Countryside
 ]
 
+/** Etiqueta de los cosméticos de Nakama Plus (en beta se pueden usar igualmente) */
+const EtiquetaPlus: React.FC<{ bloqueado: boolean }> = ({ bloqueado }) => (
+  <span className={styles.etiquetaPlus} title={bloqueado ? 'Exclusivo de Nakama Plus' : 'De Nakama Plus · gratis durante la beta'}>
+    {bloqueado && (
+      <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M6 10V7a6 6 0 1 1 12 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1Zm2 0h8V7a4 4 0 1 0-8 0v3Z" /></svg>
+    )}
+    PLUS
+  </span>
+)
+
+/** Las pegatinas antiguas son imágenes; cualquier otra cosa no se pinta como <img> */
+const esPegatina = (url: string) => url.startsWith('/') || url.startsWith('http')
+
+/** Silueta de tarjeta de perfil para enseñar los marcos (como en una tienda) */
+const TarjetaEsqueleto: React.FC = () => (
+  <div className={styles.esqueleto}>
+    <div className={styles.esqueletoBanner} />
+    <div className={styles.esqueletoAvatar} />
+    <div className={styles.esqueletoLinea} style={{ width: '60%' }} />
+    <div className={styles.esqueletoLinea} style={{ width: '40%' }} />
+    <div className={styles.esqueletoLinea} style={{ width: '75%', marginTop: 10 }} />
+  </div>
+)
+
+const OpcionCosmetico: React.FC<{
+  cosmetico: Cosmetico
+  esPremium: boolean
+  seleccionado: boolean
+  onElegir: () => void
+  children: React.ReactNode
+}> = ({ cosmetico, esPremium, seleccionado, onElegir, children }) => {
+  const bloqueado = cosmeticoBloqueado(cosmetico, esPremium)
+  return (
+    <button
+      type="button"
+      className={`${styles.opcion} ${cosmeticos.animarAlPasar} ${seleccionado ? styles.opcionSeleccionada : ''} ${bloqueado ? styles.opcionBloqueada : ''}`}
+      onClick={bloqueado ? undefined : onElegir}
+      aria-disabled={bloqueado}
+      aria-pressed={seleccionado}
+      title={cosmetico.descripcion}
+    >
+      {children}
+      <span className={styles.opcionNombre}>
+        {cosmetico.nombre}
+        {cosmetico.premium && <EtiquetaPlus bloqueado={bloqueado} />}
+      </span>
+    </button>
+  )
+}
+
 export const ConfiguracionPage: React.FC = () => {
   const navigate = useNavigate()
   const { usuario: usuarioAuth, estaAutenticado, signOut } = useAuth()
@@ -55,6 +111,7 @@ export const ConfiguracionPage: React.FC = () => {
     avatarUrl:     usuarioAuth?.avatarUrl || '',
     bannerUrl:     usuarioAuth?.bannerUrl || '',
     marcoUrl:      usuarioAuth?.marcoUrl || '',
+    marcoPerfil:   usuarioAuth?.marcoPerfil || '',
     perfilPrivado:    usuarioAuth?.perfilPrivado ?? false,
     resenasPublicas:  usuarioAuth?.resenasPublicas ?? true,
     listasPublicas:   usuarioAuth?.listasPublicas ?? true,
@@ -84,6 +141,7 @@ export const ConfiguracionPage: React.FC = () => {
         avatarUrl:       data.avatarUrl     ?? '',
         bannerUrl:       data.bannerUrl     ?? '',
         marcoUrl:        data.marcoUrl      ?? '',
+        marcoPerfil:     data.marcoPerfil   ?? '',
         perfilPrivado:   data.perfilPrivado  ?? false,
         resenasPublicas: data.resenasPublicas ?? true,
         listasPublicas:  data.listasPublicas  ?? true,
@@ -269,17 +327,63 @@ export const ConfiguracionPage: React.FC = () => {
               </div>
             </section>
 
-            {/* === BANNER === */}
+            {/* === APARIENCIA: vista previa, fondos y marcos === */}
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>Banner de perfil</h2>
-              <p className={styles.sectionDesc}>Elige un color para la cabecera de tu perfil</p>
-              
+              <div className={styles.aparienciaCabecera}>
+                <div>
+                  <h2 className={styles.sectionTitle}>Apariencia del perfil</h2>
+                  <p className={styles.sectionDesc}>Elige un fondo para la cabecera y un marco para tu tarjeta</p>
+                </div>
+                {COSMETICOS_PLUS_GRATIS_EN_BETA && (
+                  <span className={styles.avisoBeta}>Beta: los diseños <strong>Plus</strong> son gratis</span>
+                )}
+              </div>
+
+              {/* Vista previa en vivo */}
+              <div className={styles.vistaPrevia}>
+                <MarcoPerfil id={form.marcoPerfil} escala={12}>
+                  <div className={styles.previaTarjeta}>
+                    <FondoPerfil valor={form.bannerUrl} className={styles.previaBanner} />
+                    <div className={styles.previaCuerpo}>
+                      <div className={styles.previaAvatar}>
+                        {previewAvatar
+                          ? <img src={previewAvatar} alt="" />
+                          : <span>{(form.nombreDisplay?.[0] || form.username?.[0] || 'U').toUpperCase()}</span>}
+                        {esPegatina(form.marcoUrl) && <img src={form.marcoUrl} alt="" className={styles.previaPegatina} />}
+                      </div>
+                      <strong className={styles.previaNombre}>{form.nombreDisplay || 'Tu nombre'}</strong>
+                      <span className={styles.previaUsername}>@{form.username || 'username'}</span>
+                      {form.bio && <p className={styles.previaBio}>{form.bio}</p>}
+                    </div>
+                  </div>
+                </MarcoPerfil>
+              </div>
+
+              <h3 className={styles.subTitulo}>Fondos</h3>
+              <div className={styles.fondosGrid}>
+                {FONDOS_PERFIL.map(f => {
+                  const valor = PREFIJO_FONDO + f.id
+                  return (
+                    <OpcionCosmetico
+                      key={f.id} cosmetico={f} esPremium={!!usuarioAuth?.esPremium}
+                      seleccionado={form.bannerUrl === valor}
+                      onElegir={() => setForm(prev => ({ ...prev, bannerUrl: valor }))}
+                    >
+                      <FondoPerfil valor={valor} className={styles.fondoMiniatura} quieto />
+                    </OpcionCosmetico>
+                  )
+                })}
+              </div>
+
+              <p className={styles.subTituloSuave}>O un color liso, degradado o ilustración</p>
               <div className={styles.bannerRow}>
                 {COLORES_BANNER.map(color => (
                   <div role="button" tabIndex={0}
                     key={color}
+                    aria-label="Elegir este color de banner"
                     className={styles.bannerSwatch}
                     onClick={() => setForm(f => ({ ...f, bannerUrl: color }))}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setForm(f => ({ ...f, bannerUrl: color })) } }}
                     style={{
                       background: (color.startsWith('/') || color.startsWith('http')) ? `url('${color}') center / cover no-repeat` : color,
                       border: form.bannerUrl === color ? '3px solid var(--color-acento)' : '1px solid var(--color-borde)',
@@ -288,19 +392,45 @@ export const ConfiguracionPage: React.FC = () => {
                   />
                 ))}
               </div>
+
+              <h3 className={styles.subTitulo}>Marcos</h3>
+              <div className={styles.marcosPerfilGrid}>
+                <button type="button"
+                  className={`${styles.opcion} ${form.marcoPerfil === '' ? styles.opcionSeleccionada : ''}`}
+                  onClick={() => setForm(f => ({ ...f, marcoPerfil: '' }))}
+                >
+                  <div className={styles.marcoMiniaturaZona}>
+                    <TarjetaEsqueleto />
+                  </div>
+                  <span className={styles.opcionNombre}>Sin marco</span>
+                </button>
+                {MARCOS_PERFIL.map(m => (
+                  <OpcionCosmetico
+                    key={m.id} cosmetico={m} esPremium={!!usuarioAuth?.esPremium}
+                    seleccionado={form.marcoPerfil === m.id}
+                    onElegir={() => setForm(f => ({ ...f, marcoPerfil: m.id }))}
+                  >
+                    <div className={styles.marcoMiniaturaZona}>
+                      <MarcoPerfil id={m.id} escala={8} quieto>
+                        <TarjetaEsqueleto />
+                      </MarcoPerfil>
+                    </div>
+                  </OpcionCosmetico>
+                ))}
+              </div>
             </section>
 
-            {/* === MARCO DE PERFIL === */}
+            {/* === PEGATINA DEL AVATAR === */}
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>Marco de perfil</h2>
-              <p className={styles.sectionDesc}>Dale un toque único a tu avatar con un marco</p>
+              <h2 className={styles.sectionTitle}>Pegatina del avatar</h2>
+              <p className={styles.sectionDesc}>Un detalle en la esquina de tu foto que se ve en el feed y en las reseñas</p>
 
               <div className={styles.marcosGrid}>
                 <div role="button" tabIndex={0} 
                   className={`${styles.marcoItem} ${form.marcoUrl === '' ? styles.marcoSeleccionado : ''}`}
                   onClick={() => setForm(f => ({ ...f, marcoUrl: '' }))}
                 >
-                  <div className={styles.marcoNone}>Sin marco</div>
+                  <div className={styles.marcoNone}>Ninguna</div>
                 </div>
                 {Array.from({length: 13}, (_, i) => i + 1).map(i => {
                   const url = `/marcos/marco${i}.png`
@@ -310,7 +440,7 @@ export const ConfiguracionPage: React.FC = () => {
                       className={`${styles.marcoItem} ${form.marcoUrl === url ? styles.marcoSeleccionado : ''}`}
                       onClick={() => setForm(f => ({ ...f, marcoUrl: url }))}
                     >
-                      <img src={url} alt={`Marco ${i}`} className={styles.marcoImg} />
+                      <img src={url} alt={`Pegatina ${i}`} className={styles.marcoImg} />
                     </div>
                   )
                 })}

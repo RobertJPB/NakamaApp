@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { BANNER_PRESET, MARCO_PRESET } from '../../domain/value-objects/PresetsPerfil'
+import { IDS_MARCOS_PERFIL } from '../../domain/value-objects/CosmeticosPerfil'
 
 const safeUrl = z
   .string()
@@ -27,6 +28,7 @@ export const actualizarPerfilSchema = z.object({
   avatarUrl: safeUrl.optional().or(z.literal('')),
   bannerUrl: z.union([safeUrl, bannerPreset, z.literal('')]).optional(),
   marcoUrl: z.union([safeUrl, marcoPreset, z.literal('')]).optional(),
+  marcoPerfil: z.union([z.enum(IDS_MARCOS_PERFIL), z.literal('')]).optional(),
   bio: z.string().max(500).optional(),
   sitioWeb: safeUrl.optional().or(z.literal('')),
   perfilPrivado: z.boolean().optional(),

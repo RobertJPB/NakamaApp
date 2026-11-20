@@ -125,14 +125,37 @@ describe('ActualizarPerfil', () => {
     const uc = new ActualizarPerfil(makeRepo({ update }))
     for (const bannerUrl of [
       'linear-gradient(135deg, #09203f 0%, #537895 100%)',
+      '#1d3557',
       '/banners/anime2.png',
       'https://cdn.ejemplo.com/banner.png',
+      'fondo:atardecer',
     ]) {
       await expect(
         uc.execute({ usuarioId: 'u1', bannerUrl, marcoUrl: '/marcos/marco3.png' })
       ).resolves.toBeDefined()
     }
-    expect(update).toHaveBeenCalledTimes(3)
+    expect(update).toHaveBeenCalledTimes(5)
+  })
+
+  it('rechaza un fondo o marco que no está en el catálogo', async () => {
+    const uc = new ActualizarPerfil(makeRepo())
+    await expect(uc.execute({ usuarioId: 'u1', bannerUrl: 'fondo:no-existe' })).rejects.toMatchObject({
+      statusCode: 400,
+    })
+    await expect(uc.execute({ usuarioId: 'u1', marcoPerfil: 'no-existe' })).rejects.toMatchObject({
+      statusCode: 400,
+    })
+  })
+
+  it('guarda el marco de perfil y deja usar los de Plus mientras dure la beta', async () => {
+    const update = vi.fn().mockResolvedValue({ ...USUARIO_MOCK })
+    const uc = new ActualizarPerfil(makeRepo({ update }))
+    // USUARIO_MOCK no es premium: en beta los cosméticos de Plus son gratis
+    await uc.execute({ usuarioId: 'u1', marcoPerfil: 'sakura', bannerUrl: 'fondo:noche' })
+    expect(update).toHaveBeenCalledWith(
+      'u1',
+      expect.objectContaining({ marcoPerfil: 'sakura', bannerUrl: 'fondo:noche' })
+    )
   })
 
   it('rechaza un banner que no es preset ni URL https', async () => {
