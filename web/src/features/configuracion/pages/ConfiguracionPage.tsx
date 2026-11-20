@@ -8,7 +8,7 @@ import { useAuthStore } from '../../../store/authStore'
 import styles from './ConfiguracionPage.module.css'
 import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
 import {
-  FONDOS_PERFIL, MARCOS_PERFIL, PREFIJO_FONDO, COSMETICOS_PLUS_GRATIS_EN_BETA, cosmeticoBloqueado, type Cosmetico,
+  FONDOS_PERFIL, MARCOS_PERFIL, PREFIJO_FONDO, cosmeticoBloqueado, type Cosmetico,
 } from '@nakama/shared'
 import { FondoPerfil } from '../../cosmeticos/FondoPerfil'
 import { MarcoPerfil } from '../../cosmeticos/MarcoPerfil'
@@ -44,12 +44,10 @@ const COLORES_BANNER = [
   '/banners/anime4.png', // Countryside
 ]
 
-/** Etiqueta de los cosméticos de Nakama Plus (en beta se pueden usar igualmente) */
-const EtiquetaPlus: React.FC<{ bloqueado: boolean }> = ({ bloqueado }) => (
-  <span className={styles.etiquetaPlus} title={bloqueado ? 'Exclusivo de Nakama Plus' : 'De Nakama Plus · gratis durante la beta'}>
-    {bloqueado && (
-      <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M6 10V7a6 6 0 1 1 12 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1Zm2 0h8V7a4 4 0 1 0-8 0v3Z" /></svg>
-    )}
+/** Candado de los cosméticos de Nakama Plus; solo sale cuando están bloqueados (nunca en la beta) */
+const EtiquetaPlus: React.FC = () => (
+  <span className={styles.etiquetaPlus} title="Exclusivo de Nakama Plus">
+    <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M6 10V7a6 6 0 1 1 12 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1Zm2 0h8V7a4 4 0 1 0-8 0v3Z" /></svg>
     PLUS
   </span>
 )
@@ -88,7 +86,8 @@ const OpcionCosmetico: React.FC<{
       {children}
       <span className={styles.opcionNombre}>
         {cosmetico.nombre}
-        {cosmetico.premium && <EtiquetaPlus bloqueado={bloqueado} />}
+        {/* Mientras dure la beta no hay nada bloqueado y no se marca ninguno */}
+        {bloqueado && <EtiquetaPlus />}
       </span>
     </button>
   )
@@ -334,16 +333,13 @@ export const ConfiguracionPage: React.FC = () => {
                   <h2 className={styles.sectionTitle}>Apariencia del perfil</h2>
                   <p className={styles.sectionDesc}>Elige un fondo para la cabecera y un marco para tu tarjeta</p>
                 </div>
-                {COSMETICOS_PLUS_GRATIS_EN_BETA && (
-                  <span className={styles.avisoBeta}>Beta: los diseños <strong>Plus</strong> son gratis</span>
-                )}
               </div>
 
               {/* Vista previa en vivo */}
               <div className={styles.vistaPrevia}>
-                <MarcoPerfil id={form.marcoPerfil} escala={12}>
+                <MarcoPerfil id={form.marcoPerfil} escala={12} discreto>
                   <div className={styles.previaTarjeta}>
-                    <FondoPerfil valor={form.bannerUrl} className={styles.previaBanner} />
+                    <FondoPerfil valor={form.bannerUrl} className={styles.previaBanner} posicion="center 20%" />
                     <div className={styles.previaCuerpo}>
                       <div className={styles.previaAvatar}>
                         {previewAvatar

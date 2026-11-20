@@ -12,6 +12,9 @@ import styles from './cosmeticos.module.css'
 
 type Pos = React.CSSProperties
 
+/** `discreto`: solo el adorno principal (cabecera grande del perfil) */
+type PropsAdornos = { uid: string; discreto?: boolean }
+
 const Adorno: React.FC<{ style: Pos; viewBox: string; className?: string; children: React.ReactNode }> = ({
   style, viewBox, className, children,
 }) => (
@@ -22,12 +25,14 @@ const Adorno: React.FC<{ style: Pos; viewBox: string; className?: string; childr
 
 /* ── Polvo de estrellas ─────────────────────────────────────────── */
 const DESTELLO = 'M0 -10 C1 -2 2 -1 10 0 C2 1 1 2 0 10 C-1 2 -2 1 -10 0 C-2 -1 -1 -2 0 -10Z'
-const Destellos: React.FC = () => {
+const Destellos: React.FC<PropsAdornos> = ({ discreto }) => {
   const grupos: [Pos, number][] = [
     [{ top: '-1.1em', left: '-1.1em' }, 0],
     [{ top: '-1.1em', right: '-1.1em' }, 1],
-    [{ bottom: '-1.1em', left: '-1.1em' }, 2],
-    [{ bottom: '-1.1em', right: '-1.1em' }, 3],
+    ...(discreto ? [] : [
+      [{ bottom: '-1.1em', left: '-1.1em' }, 2],
+      [{ bottom: '-1.1em', right: '-1.1em' }, 3],
+    ] as [Pos, number][]),
   ]
   return (
     <>
@@ -38,7 +43,7 @@ const Destellos: React.FC = () => {
           <path d={DESTELLO} transform={`translate(${i % 2 ? 6 : -6} ${i < 2 ? 22 : -22}) scale(0.5)`} fill="#ffe9a8" className={styles.titila} style={{ animationDelay: `${i * 0.7 + 1.6}s` }} />
         </Adorno>
       ))}
-      {[['18%', '-0.6em'], ['64%', '-0.5em']].map(([left, top], i) => (
+      {!discreto && [['18%', '-0.6em'], ['64%', '-0.5em']].map(([left, top], i) => (
         <Adorno key={`m${i}`} style={{ left, top, width: '1.4em', height: '1.4em' }} viewBox="-12 -12 24 24">
           <path d={DESTELLO} fill="#fff" className={styles.titila} style={{ animationDelay: `${1 + i}s` }} />
         </Adorno>
@@ -60,7 +65,7 @@ const EsquinaDorada: React.FC<{ uid: string; style: Pos; giro: string }> = ({ ui
     <circle cx={4} cy={4} r={1.8} fill="#fff6d1" />
   </Adorno>
 )
-const Dorado: React.FC<{ uid: string }> = ({ uid }) => (
+const Dorado: React.FC<PropsAdornos> = ({ uid, discreto }) => (
   <>
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
       <defs>
@@ -73,8 +78,10 @@ const Dorado: React.FC<{ uid: string }> = ({ uid }) => (
     </svg>
     <EsquinaDorada uid={uid} style={{ top: '-0.7em', left: '-0.7em' }} giro="none" />
     <EsquinaDorada uid={uid} style={{ top: '-0.7em', right: '-0.7em' }} giro="scaleX(-1)" />
-    <EsquinaDorada uid={uid} style={{ bottom: '-0.7em', left: '-0.7em' }} giro="scaleY(-1)" />
-    <EsquinaDorada uid={uid} style={{ bottom: '-0.7em', right: '-0.7em' }} giro="scale(-1)" />
+    {!discreto && <>
+      <EsquinaDorada uid={uid} style={{ bottom: '-0.7em', left: '-0.7em' }} giro="scaleY(-1)" />
+      <EsquinaDorada uid={uid} style={{ bottom: '-0.7em', right: '-0.7em' }} giro="scale(-1)" />
+    </>}
     <Adorno style={{ top: '-0.95em', left: 'calc(50% - 1.6em)', width: '3.2em', height: '1.9em' }} viewBox="0 0 64 38">
       <path d="M32 2 L40 19 L32 36 L24 19Z" fill={`url(#${uid}oro)`} stroke="#6b4a10" strokeWidth={1} />
       <path d="M22 19 C14 19 10 12 4 14 M42 19 C50 19 54 12 60 14" fill="none" stroke={`url(#${uid}oro)`} strokeWidth={2} strokeLinecap="round" />
@@ -104,11 +111,11 @@ const RamaSakura: React.FC<{ style: Pos }> = ({ style }) => (
     <ellipse cx={30} cy={30} rx={2.6} ry={4} fill="#f48fb1" transform="rotate(20 30 30)" />
   </Adorno>
 )
-const Sakura: React.FC = () => (
+const Sakura: React.FC<PropsAdornos> = ({ discreto }) => (
   <>
     <RamaSakura style={{ top: '-1.6em', left: '-1.4em', width: '11em', height: '6.5em' }} />
-    <RamaSakura style={{ bottom: '-1.6em', right: '-1.4em', width: '9em', height: '5.3em', transform: 'scale(-1)' }} />
-    {[12, 30, 47, 70, 84].map((left, i) => (
+    {!discreto && <RamaSakura style={{ bottom: '-1.6em', right: '-1.4em', width: '9em', height: '5.3em', transform: 'scale(-1)' }} />}
+    {(discreto ? [10, 22, 34] : [12, 30, 47, 70, 84]).map((left, i) => (
       <Adorno key={i} style={{ left: `${left}%`, top: '0.5em', width: '1em', height: '1em', overflow: 'visible' }} viewBox="-8 -16 16 18" className={styles.petaloMarco}>
         <path d={PETALO} fill="#ffc2d8" style={{ animationDelay: `${i * -1.7}s` }} />
       </Adorno>
@@ -133,10 +140,11 @@ const Huella: React.FC<{ x: number; y: number; giro: number }> = ({ x, y, giro }
     <ellipse cx={6.5} cy={-3} rx={2.3} ry={3} />
   </g>
 )
-const Neko: React.FC = () => (
+const Neko: React.FC<PropsAdornos> = ({ discreto }) => (
   <>
     <Oreja style={{ top: '-2.6em', left: '1.2em', width: '4.4em', height: '3.8em', transform: 'rotate(-12deg)' }} />
     <Oreja style={{ top: '-2.6em', left: '7.8em', width: '4.4em', height: '3.8em', transform: 'rotate(12deg) scaleX(-1)' }} />
+    {!discreto && <>
     {[{ left: '-1.8em' }, { right: '-1.8em', transform: 'scaleX(-1)' }].map((pos, i) => (
       <Adorno key={i} style={{ ...pos, top: '35%', width: '2.6em', height: '2em' }} viewBox="0 0 40 30">
         <g stroke="#fff4ea" strokeWidth={1.8} strokeLinecap="round" fill="none" opacity={0.85}>
@@ -152,6 +160,7 @@ const Neko: React.FC = () => (
     <Adorno style={{ top: '-0.9em', right: '1.4em', width: '2em', height: '2em' }} viewBox="-12 -12 24 24">
       <path d="M0 -8 C-4 -14 -12 -10 -9 -3 C-7 2 0 7 0 9 C0 7 7 2 9 -3 C12 -10 4 -14 0 -8Z" fill="#ff8fb5" stroke="#fff4ea" strokeWidth={1.5} className={styles.late} />
     </Adorno>
+    </>}
   </>
 )
 
@@ -181,12 +190,14 @@ const Racimo: React.FC<{ style: Pos; semilla: number }> = ({ style, semilla }) =
     </Adorno>
   )
 }
-const Cristales: React.FC = () => (
+const Cristales: React.FC<PropsAdornos> = ({ discreto }) => (
   <>
     <Racimo semilla={1} style={{ top: '-4.2em', left: 'calc(50% - 4.4em)', width: '8.8em', height: '6.2em' }} />
+    {!discreto && <>
     <Racimo semilla={2} style={{ top: '-2.6em', left: '-1em', width: '5em', height: '3.5em', transform: 'rotate(-18deg)' }} />
     <Racimo semilla={2} style={{ top: '-2.6em', right: '-1em', width: '5em', height: '3.5em', transform: 'rotate(18deg) scaleX(-1)' }} />
     <Racimo semilla={2} style={{ bottom: '-1.4em', left: '-1.2em', width: '4.4em', height: '3em', transform: 'rotate(200deg)' }} />
+    </>}
   </>
 )
 
@@ -201,9 +212,9 @@ const Llama: React.FC<{ style: Pos; retraso: number }> = ({ style, retraso }) =>
     </g>
   </Adorno>
 )
-const Llamas: React.FC = () => (
+const Llamas: React.FC<PropsAdornos> = ({ discreto }) => (
   <>
-    {[8, 24, 42, 60, 78].map((top, i) => (
+    {!discreto && [8, 24, 42, 60, 78].map((top, i) => (
       <React.Fragment key={i}>
         <Llama style={{ top: `${top}%`, left: '-1.1em', width: '1.6em', height: '3.2em' }} retraso={i * -0.37} />
         <Llama style={{ top: `${top + 6}%`, right: '-1.1em', width: '1.6em', height: '3.2em' }} retraso={i * -0.29 - 0.2} />
@@ -229,7 +240,7 @@ const Shide: React.FC<{ left: string }> = ({ left }) => (
     <path d="M2 0 L10 0 L10 8 L4 8 L4 16 L10 16 L10 24 L4 24 L4 34 L0 34 L0 20 L6 20 L6 12 L0 12 L0 4 L2 4Z" fill="#fbf7ee" stroke="#c9bfa8" strokeWidth={0.6} />
   </Adorno>
 )
-const Oni: React.FC<{ uid: string }> = ({ uid }) => (
+const Oni: React.FC<PropsAdornos> = ({ uid, discreto }) => (
   <>
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
       <defs>
@@ -244,13 +255,13 @@ const Oni: React.FC<{ uid: string }> = ({ uid }) => (
     <Cuerno uid={uid} style={{ top: '-3.4em', right: '1.6em', width: '2.4em', height: '3.8em' }} />
     <div className={styles.cuerda} />
     {['16%', '34%', '52%', '70%'].map((l) => <Shide key={l} left={l} />)}
-    <Adorno style={{ right: '-1em', top: '38%', width: '2.2em', height: '5.4em', transform: 'rotate(8deg)' }} viewBox="0 0 30 74" className={styles.mece}>
+    {!discreto && <Adorno style={{ right: '-1em', top: '38%', width: '2.2em', height: '5.4em', transform: 'rotate(8deg)' }} viewBox="0 0 30 74" className={styles.mece}>
       <rect x={2} y={2} width={26} height={70} rx={1.5} fill="#f6ecd2" stroke="#b9a676" strokeWidth={1} />
       <rect x={5} y={5} width={20} height={64} fill="none" stroke="#b3122e" strokeWidth={1.2} />
       <circle cx={15} cy={20} r={6.5} fill="none" stroke="#b3122e" strokeWidth={2} />
       <path d="M15 13.5 V26.5 M8.5 20 H21.5" stroke="#b3122e" strokeWidth={1.6} />
       <path d="M9 34 H21 M15 31 V60 M9 44 L21 40 M10 52 L20 50 M11 60 L19 64" stroke="#3a0408" strokeWidth={1.8} strokeLinecap="round" />
-    </Adorno>
+    </Adorno>}
   </>
 )
 
@@ -271,10 +282,13 @@ const Ola: React.FC<{ style: Pos }> = ({ style }) => (
     </g>
   </Adorno>
 )
-const Olas: React.FC = () => (
+const Olas: React.FC<PropsAdornos> = ({ discreto }) => (
   <>
-    <Ola style={{ bottom: '-0.35em', left: '-1.5em', width: '7.2em', height: '4.5em' }} />
-    <Ola style={{ bottom: '-0.35em', right: '-1.5em', width: '5.6em', height: '3.5em', transform: 'scaleX(-1)' }} />
+    {/* En discreto el borde se pierde hacia abajo: la ola rompe sobre el borde de arriba */}
+    <Ola style={discreto
+      ? { top: '-2.9em', left: '-1.2em', width: '5.4em', height: '3.4em' }
+      : { bottom: '-0.35em', left: '-1.5em', width: '7.2em', height: '4.5em' }} />
+    {!discreto && <Ola style={{ bottom: '-0.35em', right: '-1.5em', width: '5.6em', height: '3.5em', transform: 'scaleX(-1)' }} />}
     <Adorno style={{ top: '-1.3em', right: '1.4em', width: '2.8em', height: '2.8em' }} viewBox="0 0 40 40">
       <circle cx={20} cy={20} r={15} fill="#d9363e" stroke="#f7f3e6" strokeWidth={2.5} />
     </Adorno>
@@ -288,31 +302,35 @@ const Rayo: React.FC<{ style: Pos; retraso: number }> = ({ style, retraso }) => 
     <path d={RAYO} fill="#fff59a" stroke="#ffb300" strokeWidth={1.5} strokeLinejoin="round" style={{ animationDelay: `${retraso}s` }} />
   </Adorno>
 )
-const Tormenta: React.FC = () => (
+const Tormenta: React.FC<PropsAdornos> = ({ discreto }) => (
   <>
     <Rayo style={{ top: '-2em', left: '-0.8em', width: '2em', height: '4.4em', transform: 'rotate(-20deg)' }} retraso={0} />
     <Rayo style={{ top: '-2.2em', right: '18%', width: '1.6em', height: '3.6em', transform: 'rotate(14deg)' }} retraso={0.9} />
+    {!discreto && <>
     <Rayo style={{ bottom: '-1.8em', right: '-0.6em', width: '2em', height: '4.4em', transform: 'rotate(160deg)' }} retraso={1.7} />
     <Rayo style={{ bottom: '28%', left: '-1.2em', width: '1.4em', height: '3em', transform: 'rotate(-70deg)' }} retraso={2.4} />
+    </>}
     <Adorno style={{ top: '-0.9em', left: '10%', width: '35%', height: '1.8em' }} viewBox="0 0 200 20" className={styles.chispa}>
       <polyline points="0,10 18,4 30,14 46,3 60,13 78,6 92,15 110,4 126,12 140,5 158,14 172,6 200,10" fill="none" stroke="#bff3ff" strokeWidth={2} strokeLinejoin="round" />
     </Adorno>
+    {!discreto && (
     <Adorno style={{ bottom: '-0.9em', left: '45%', width: '30%', height: '1.8em' }} viewBox="0 0 200 20" className={styles.chispa}>
       <polyline points="0,10 20,15 34,5 50,14 66,4 82,12 98,6 116,15 132,5 150,13 168,4 200,10" fill="none" stroke="#fff59a" strokeWidth={2} strokeLinejoin="round" style={{ animationDelay: '1.1s' }} />
     </Adorno>
+    )}
   </>
 )
 
 /* ── Neón ───────────────────────────────────────────────────────── */
-const Neon: React.FC = () => (
+const Neon: React.FC<PropsAdornos> = ({ discreto }) => (
   <>
-    {[{ top: '-0.45em', left: '-0.45em' }, { top: '-0.45em', right: '-0.45em' }, { bottom: '-0.45em', left: '-0.45em' }, { bottom: '-0.45em', right: '-0.45em' }].map((pos, i) => (
+    {[{ top: '-0.45em', left: '-0.45em' }, { top: '-0.45em', right: '-0.45em' }, { bottom: '-0.45em', left: '-0.45em' }, { bottom: '-0.45em', right: '-0.45em' }].slice(0, discreto ? 2 : 4).map((pos, i) => (
       <span key={i} className={styles.puntoNeon} style={{ ...pos, animationDelay: `${i * 0.5}s` }} />
     ))}
   </>
 )
 
-const ADORNOS: Record<IdMarcoPerfil, React.FC<{ uid: string }>> = {
+const ADORNOS: Record<IdMarcoPerfil, React.FC<PropsAdornos>> = {
   neon: Neon,
   dorado: Dorado,
   estrellas: Destellos,
@@ -331,24 +349,31 @@ interface Props {
   escala?: number
   /** Para las miniaturas: las animaciones solo corren al pasar el ratón */
   quieto?: boolean
+  /**
+   * Para la cabecera grande del perfil: borde fino que se desvanece hacia abajo, sin
+   * resplandor ni tinte, y solo el adorno principal (el marco completo satura a ese tamaño)
+   */
+  discreto?: boolean
   className?: string
   children: React.ReactNode
 }
 
-export const MarcoPerfil: React.FC<Props> = ({ id, escala = 16, quieto, className, children }) => {
+export const MarcoPerfil: React.FC<Props> = ({ id, escala = 16, quieto, discreto, className, children }) => {
   const uid = useId().replace(/:/g, '')
   const Adornos = id ? ADORNOS[id as IdMarcoPerfil] : undefined
   if (!Adornos) return <>{children}</>
   return (
     <div
-      className={`${styles.marco} ${styles[`marco_${id}`] ?? ''} ${quieto ? styles.quieto : ''} ${className ?? ''}`}
+      className={`${styles.marco} ${styles[`marco_${id}`] ?? ''} ${quieto ? styles.quieto : ''} ${discreto ? styles.discreto : ''} ${className ?? ''}`}
       style={{ ['--escala' as string]: `${escala}px` }}
     >
       <div className={styles.interior}>{children}</div>
-      <div className={styles.borde} aria-hidden />
+      <div className={styles.capaBorde} aria-hidden>
+        <div className={styles.borde} />
+      </div>
       {/* El tamaño de letra solo afecta a los adornos, no al contenido de la tarjeta */}
       <div className={styles.adornos} aria-hidden>
-        <Adornos uid={uid} />
+        <Adornos uid={uid} discreto={discreto} />
       </div>
     </div>
   )

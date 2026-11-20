@@ -28,10 +28,17 @@
   border-radius: inherit;
   z-index: 1;
 }
-.borde {
+/* Capa del borde: en modo discreto se desvanece hacia abajo con una máscara */
+.capaBorde {
   position: absolute;
   inset: 0;
   z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.borde {
+  position: absolute;
+  inset: 0;
   border-radius: inherit;
   padding: var(--marco-grosor, 3px);
   background: var(--marco-borde);
@@ -123,6 +130,17 @@
 .marco_rayo .borde {
   background-size: 300% 100%;
   animation: fluye 3s linear infinite;
+}
+
+/* ─── Modo discreto (cabecera del perfil) ─── */
+.marco.discreto {
+  --marco-grosor: 2px;
+  background: transparent;
+  box-shadow: none;
+}
+.discreto .capaBorde {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 80%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 80%);
 }
 
 /* Cuerda sagrada del marco Oni */

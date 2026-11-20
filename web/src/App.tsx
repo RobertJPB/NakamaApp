@@ -6,22 +6,24 @@ import { supabase }       from './lib/supabase'
 import { configuracionApi } from './features/configuracion/api'
 import { CookieConsent }    from './components/shared/CookieConsent'
 import { ReaceptarTerminosModal } from './components/shared/ReaceptarTerminosModal'
+import { AvisoErrorCuenta } from './components/shared/AvisoErrorCuenta'
 import './styles/variables.css'
 
 
 
 import { useTheme }       from './hooks/useTheme'
-import { UsuarioAutenticado } from './store/authStore'
 import { initCapacitorDeepLinks } from './lib/capacitor'
 
 const App: React.FC = () => {
   const setUsuario = useAuthStore(s => s.setUsuario)
+  const setErrorCuenta = useAuthStore(s => s.setErrorCuenta)
   useTheme() // Inicializa el tema global desde localStorage
 
   useEffect(() => {
     const syncUsuario = async (sessionUser: { id: string, email?: string, created_at?: string, user_metadata?: { username?: string, nombre?: string, full_name?: string, avatar?: string } } | null) => {
       if (!sessionUser) {
         setUsuario(null)
+        setErrorCuenta(false)
         return
       }
 
@@ -61,28 +63,16 @@ const App: React.FC = () => {
 
 
       } catch {
-        // Fallback robusto para evitar que RequireProfile mande al usuario a /perfil/editar por error de conexión
-        const currentState = useAuthStore.getState().usuario;
-        if (sessionUser) {
-          if (currentState) {
-            setUsuario(currentState)
-          } else {
-            const fbName = sessionUser.user_metadata?.nombre || sessionUser.user_metadata?.full_name || null
-            const fallbackUsername = sessionUser.user_metadata?.username || sessionUser.email?.split('@')[0] || `user_${sessionUser.id.substring(0, 6)}`
-            const fallbackUser: UsuarioAutenticado = {
-              id: sessionUser.id,
-              username: fallbackUsername,
-              nombreDisplay: fbName || 'Usuario',
-              avatarUrl: sessionUser.user_metadata?.avatar || null,
-              creadoEn: sessionUser.created_at || new Date().toISOString(),
-              totalSeguidores: 0,
-              totalSiguiendo: 0,
-              totalAnimesLista: 0,
-              totalResenas: 0,
-              email: sessionUser.email,
-            }
-            setUsuario(fallbackUser)
-          }
+        // No se ha podido cargar la cuenta. Si ya teníamos los datos reales (fallo puntual a
+        // mitad de sesión) se conservan; si no, NO se inventa un usuario a partir del email:
+        // eso enseñaba un @nombre que no existe y su perfil daba "Este usuario no existe".
+        // Se avisa con AvisoErrorCuenta y la app se ve como sin sesión hasta reintentar.
+        const currentState = useAuthStore.getState().usuario
+        if (currentState) {
+          setUsuario(currentState)
+        } else {
+          setUsuario(null)
+          setErrorCuenta(true)
         }
       }
     }
@@ -107,12 +97,13 @@ const App: React.FC = () => {
       }
     )
     return () => subscription.unsubscribe()
-  }, [setUsuario])
+  }, [setUsuario, setErrorCuenta])
 
   return (
     <>
       <CookieConsent />
       <ReaceptarTerminosModal />
+      <AvisoErrorCuenta />
       <Toaster />
       <AppRouter />
     </>
