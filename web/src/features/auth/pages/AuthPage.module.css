@@ -176,56 +176,74 @@
 .btn:hover:not(:disabled) { background: linear-gradient(135deg, #f9a700, #e78a35); transform: translateY(-1px); }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* ── MÓVIL ── */
-@media (max-width: 600px) {
-  .hero {
+/* ── MÓVIL y tablet: mismo diseño que en escritorio, apilado ── */
+@media (max-width: 959px) {
+  .split {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  .split .lado {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: 28px 20px 0;
+    overflow: hidden;
+    background: var(--color-bg);
+  }
+  .ladoMarca {
+    display: flex;
     align-items: center;
-    padding: 24px 16px;
-    min-height: 100dvh; /* usa dvh para contar con el teclado virtual */
+    gap: var(--space-2);
+    font-size: var(--text-xl);
+    font-weight: 900;
+    color: var(--color-acento);
   }
-
+  .ladoGato { width: 34px; height: 34px; object-fit: contain; }
+  .ladoTitulo {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-texto);
+  }
+  .ladoTitulo span { color: var(--color-acento); }
+  .ladoMuro {
+    height: 150px;
+    margin: 0 -20px;
+  }
+  .hero {
+    flex: 1;
+    min-height: 0;
+    align-items: flex-start;
+    padding: 24px 20px 32px;
+    background: color-mix(in srgb, var(--color-surface) 40%, var(--color-bg));
+    border-top: 1px solid var(--color-borde-suave, rgba(255, 255, 255, 0.06));
+  }
+  .hero::after { display: none; }
   .heroPanel {
-    padding: 24px 20px 28px;
-    border-radius: 4px;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
     gap: 14px;
-    margin: auto 0; /* centra verticalmente dentro del flex */
   }
-
-  .logoTexto {
-    font-size: 2rem;
+  .brand { display: none; }
+  .heroPanel .panelTitulo {
+    display: block;
+    font-size: var(--text-xl);
+    font-weight: 800;
+    color: var(--color-texto);
   }
-
-  .tagline {
-    font-size: 0.85rem;
-  }
-
-  .googleBtn {
-    padding: 12px;
-    font-size: 0.9rem;
-  }
+  .googleBtn { padding: 12px; font-size: 0.9rem; }
 }
 
-@media (max-height: 700px) and (max-width: 600px) {
-  .hero {
-    padding-top: 16px;
-  }
-
-  .heroPanel {
-    gap: 10px;
-    padding: 20px 18px 24px;
-  }
-
-  .brand {
-    gap: 4px;
-  }
-
-  .logoTexto {
-    font-size: 1.75rem;
-  }
-
-  .tagline {
-    display: none;
-  }
+/* Pantallas bajas: sin muro para dejar sitio al formulario */
+@media (max-width: 959px) and (max-height: 700px) {
+  .ladoMuro { display: none; }
+  .split .lado { padding-bottom: 16px; }
 }
 
 .authNoticeBanner {
