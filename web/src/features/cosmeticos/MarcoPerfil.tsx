@@ -333,13 +333,14 @@ const Oni: React.FC<PropsAdornos> = ({ uid, discreto }) => (
     <Cuerno uid={uid} style={{ top: '-3.4em', right: '1.6em', width: '2.4em', height: '3.8em' }} />
     <div className={styles.cuerda} />
     {['16%', '34%', '52%', '70%'].map((l) => <Shide key={l} left={l} />)}
-    {!discreto && <Adorno style={{ right: '-1em', top: '38%', width: '2.2em', height: '5.4em', transform: 'rotate(8deg)' }} viewBox="0 0 30 74" className={styles.mece}>
+    {/* Ofuda (talismán con sello); en la versión ligera sube para quedar junto al borde visible */}
+    <Adorno style={{ right: '-1em', top: discreto ? '1.6em' : '38%', width: '2.2em', height: '5.4em', transform: 'rotate(8deg)' }} viewBox="0 0 30 74" className={styles.mece}>
       <rect x={2} y={2} width={26} height={70} rx={1.5} fill="#f6ecd2" stroke="#b9a676" strokeWidth={1} />
       <rect x={5} y={5} width={20} height={64} fill="none" stroke="#b3122e" strokeWidth={1.2} />
       <circle cx={15} cy={20} r={6.5} fill="none" stroke="#b3122e" strokeWidth={2} />
       <path d="M15 13.5 V26.5 M8.5 20 H21.5" stroke="#b3122e" strokeWidth={1.6} />
       <path d="M9 34 H21 M15 31 V60 M9 44 L21 40 M10 52 L20 50 M11 60 L19 64" stroke="#3a0408" strokeWidth={1.8} strokeLinecap="round" />
-    </Adorno>}
+    </Adorno>
   </>
 )
 
