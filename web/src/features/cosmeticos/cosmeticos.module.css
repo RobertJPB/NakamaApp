@@ -116,11 +116,12 @@
 }
 
 /* Shimenawa del marco Oni: el contenedor solo marca el tramo; la cuerda es un SVG medido */
+/* Va de cuerno a cuerno: los extremos quedan escondidos detrás de su base */
 .shimenawa {
   position: absolute;
   top: -0.6em;
-  left: 9%;
-  right: 9%;
+  left: 2em;
+  right: 2em;
   height: 4em;
 }
 .cuerdaSvg {
