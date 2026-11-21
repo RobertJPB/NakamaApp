@@ -404,6 +404,16 @@ const ADORNOS: Record<IdMarcoPerfil, React.FC<PropsAdornos>> = {
   olas: Olas,
 }
 
+/** Cuánto sobresale por arriba el adorno más alto de cada marco, en `em` de su escala:
+ *  la cabecera del perfil reserva justo ese hueco en vez del del marco más alto */
+const ALTO_ADORNO: Record<IdMarcoPerfil, number> = {
+  estrellas: 4.2,
+  sakura: 1.6,
+  neko: 2.6,
+  oni: 5.1,
+  olas: 3.8,
+}
+
 interface Props {
   id?: string | null
   /** Tamaño de letra del marco en px: hace de zoom de los adornos (16 en el perfil) */
@@ -426,7 +436,7 @@ export const MarcoPerfil: React.FC<Props> = ({ id, escala = 16, quieto, discreto
   return (
     <div
       className={`${styles.marco} ${styles[`marco_${id}`] ?? ''} ${quieto ? styles.quieto : ''} ${discreto ? styles.discreto : ''} ${className ?? ''}`}
-      style={{ ['--escala' as string]: `${escala}px` }}
+      style={{ ['--escala' as string]: `${escala}px`, ['--alto-adorno' as string]: ALTO_ADORNO[id as IdMarcoPerfil] }}
     >
       <div className={styles.interior}>{children}</div>
       <div className={styles.capaBorde} aria-hidden>
