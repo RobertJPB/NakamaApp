@@ -14,10 +14,8 @@ export const MARCOS_PERFIL: Record<string, { nombre: string; premium: boolean }>
   estrellas: { nombre: 'Polvo de estrellas', premium: false },
   sakura: { nombre: 'Sakura', premium: true },
   neko: { nombre: 'Neko', premium: true },
-  llamas: { nombre: 'Fuego espiritual', premium: true },
   oni: { nombre: 'Oni', premium: true },
   olas: { nombre: 'Gran ola', premium: true },
-  rayo: { nombre: 'Tormenta', premium: true },
 }
 
 export const FONDOS_PERFIL: Record<string, { nombre: string; premium: boolean }> = {

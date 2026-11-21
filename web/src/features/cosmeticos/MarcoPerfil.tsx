@@ -165,85 +165,6 @@ const Neko: React.FC<PropsAdornos> = ({ discreto }) => (
   </>
 )
 
-/* ── Fuego espiritual ───────────────────────────────────────────── */
-/** Lengua de fuego asimétrica (base en y=100), con capas violeta, cian y núcleo blanco */
-const LENGUA = 'M30 100 C10 92 4 74 12 58 C16 50 20 52 20 60 C24 48 18 36 26 22 C30 14 30 8 28 0 C40 12 46 26 42 40 C48 36 50 30 48 22 C58 36 60 58 52 76 C48 88 40 98 30 100Z'
-const LenguaFuego: React.FC<{ x: number; escala: number; retraso: number; espejo?: boolean }> = ({ x, escala, retraso, espejo }) => (
-  <g transform={`translate(${x} ${100 - 100 * escala}) scale(${espejo ? -escala : escala} ${escala})${espejo ? ' translate(-60 0)' : ''}`}>
-    <g className={styles.lengua} style={{ animationDelay: `${retraso}s` }}>
-      <path d={LENGUA} fill="#6a3cff" opacity={0.85} />
-      <path d={LENGUA} fill="#38c8ff" transform="translate(9 28) scale(0.7)" />
-      <path d={LENGUA} fill="#eafcff" transform="translate(17 55) scale(0.42)" />
-    </g>
-  </g>
-)
-/** Una llama suelta (en `em`): la base queda apoyada sobre el borde */
-const Llama: React.FC<{ style: Pos; retraso: number; espejo?: boolean }> = ({ style, retraso, espejo }) => (
-  <Adorno style={style} viewBox="0 0 60 100" className={styles.fogata}>
-    <LenguaFuego x={0} escala={1} retraso={retraso} espejo={espejo} />
-  </Adorno>
-)
-
-/**
- * Fuego asimétrico en forma de "L": una masa densa en la esquina de arriba a la izquierda
- * que cubre el borde superior hasta ~1/5 del ancho y baja por el lateral izquierdo hasta la
- * altura del avatar; a la derecha solo un grupo pequeño en la esquina que baja un poco.
- * El centro queda limpio. Posiciones en `em` desde cada esquina (salvo la franja de arriba,
- * que es un fondo repetido y no deja huecos).
- */
-const ESQUINA_IZQ = Array.from({ length: 10 }, (_, k) => ({
-  desde: k * 0.7,
-  alto: 4.8 - k * 0.32,
-  retraso: -((k * 0.53) % 1.4),
-  espejo: k % 2 === 1,
-}))
-const ESQUINA_DER = Array.from({ length: 4 }, (_, k) => ({
-  desde: k * 0.7,
-  alto: 2.8 - k * 0.45,
-  retraso: -((k * 0.61) % 1.4),
-  espejo: k % 2 === 0,
-}))
-/** Lateral izquierdo: llamas apretadas que se apagan antes de llegar a la mitad */
-const LATERAL_IZQ = [
-  { top: -0.4, alto: 4.4 }, { top: 1.1, alto: 4 }, { top: 2.6, alto: 3.5 },
-  { top: 4, alto: 2.9 }, { top: 5.2, alto: 2.2 }, { top: 6.2, alto: 1.5 },
-]
-const LATERAL_DER = [{ top: 0.2, alto: 2.4 }, { top: 1.7, alto: 1.6 }]
-const BRASAS = [
-  { left: '1%', retraso: 0 }, { left: '5%', retraso: -1.1 }, { left: '9%', retraso: -2.3 },
-  { left: '14%', retraso: -0.6 }, { left: '97%', retraso: -1.7 },
-]
-const Llamas: React.FC<PropsAdornos> = () => (
-  <>
-    {/* Franja densa por el borde de arriba, solo en el primer quinto */}
-    <div className={styles.bandaFuego} aria-hidden>
-      <span className={styles.bandaFuegoAtras} />
-      <span className={styles.bandaFuegoDelante} />
-    </div>
-    {ESQUINA_IZQ.map(({ desde, alto, retraso, espejo }, k) => (
-      <Llama key={`i${k}`} retraso={retraso} espejo={espejo}
-        style={{ left: `${desde - 1.1}em`, top: `${0.4 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
-    ))}
-    {LATERAL_IZQ.map(({ top, alto }, k) => (
-      <Llama key={`l${k}`} retraso={-0.3 - k * 0.37} espejo={k % 2 === 0}
-        style={{ left: `${-0.15 - alto * 0.32}em`, top: `${top}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
-    ))}
-    {ESQUINA_DER.map(({ desde, alto, retraso, espejo }, k) => (
-      <Llama key={`d${k}`} retraso={retraso} espejo={espejo}
-        style={{ right: `${desde - 0.8}em`, top: `${0.4 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
-    ))}
-    {LATERAL_DER.map(({ top, alto }, k) => (
-      <Llama key={`r${k}`} retraso={-0.5 - k * 0.41} espejo={k % 2 === 1}
-        style={{ right: `${-0.15 - alto * 0.32}em`, top: `${top}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
-    ))}
-    {BRASAS.map(({ left, retraso }) => (
-      <Adorno key={left} style={{ left, top: '-2.8em', width: '0.5em', height: '2.4em' }} viewBox="0 0 10 48" className={styles.brasa}>
-        <circle cx={5} cy={44} r={2.2} fill="#9fe6ff" style={{ animationDelay: `${retraso}s` }} />
-      </Adorno>
-    ))}
-  </>
-)
-
 /* ── Oni ────────────────────────────────────────────────────────── */
 const Cuerno: React.FC<{ uid: string; style: Pos }> = ({ uid, style }) => (
   <Adorno style={style} viewBox="0 0 40 62">
@@ -472,70 +393,12 @@ const Olas: React.FC<PropsAdornos> = ({ uid }) => (
   </>
 )
 
-/* ── Tormenta ───────────────────────────────────────────────────── */
-/** Nube de tormenta que se ilumina cuando cae el rayo */
-const NubeTormenta: React.FC<{ uid: string; style: Pos; retraso: number }> = ({ uid, style, retraso }) => (
-  <Adorno style={style} viewBox="0 0 140 76" className={styles.nubeTormenta}>
-    <g style={{ animationDelay: `${retraso}s` }}>
-      {/* Capa de atrás, más oscura, y capa de delante con luz arriba */}
-      <path d="M22 60 C8 60 6 44 18 40 C18 26 34 20 44 28 C52 12 76 12 84 26 C96 16 118 22 118 38 C132 38 138 52 128 60Z" fill="#0e121b" />
-      <path d="M14 70 C0 70 -2 52 12 48 C10 34 26 26 38 34 C44 18 66 14 78 28 C88 16 112 20 114 38 C130 36 140 52 132 64 C128 70 122 70 116 70Z" fill={`url(#${uid}nube)`} />
-      <path d="M26 70 C38 64 54 66 62 70 M74 70 C86 64 102 65 112 70" fill="none" stroke="#0a0d14" strokeWidth={3} strokeLinecap="round" />
-    </g>
-  </Adorno>
-)
-/** Rayo ramificado que cae de la nube; aparece en el mismo instante en que se ilumina */
-const RayoRamificado: React.FC<{ style: Pos; retraso: number }> = ({ style, retraso }) => (
-  <Adorno style={style} viewBox="0 0 40 110" className={styles.relampago}>
-    <g style={{ animationDelay: `${retraso}s` }} fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 0 L14 30 L24 34 L10 70 L20 74 L12 108" stroke="#bff3ff" strokeWidth={6} opacity={0.45} />
-      <path d="M22 0 L14 30 L24 34 L10 70 L20 74 L12 108" stroke="#ffffff" strokeWidth={2.4} />
-      <path d="M24 34 L34 50 L30 62" stroke="#ffffff" strokeWidth={1.4} />
-      <path d="M10 70 L2 84" stroke="#ffffff" strokeWidth={1.2} />
-    </g>
-  </Adorno>
-)
-/** Gotas de lluvia en diagonal bajo las nubes */
-const Lluvia: React.FC<{ style: Pos }> = ({ style }) => (
-  <Adorno style={style} viewBox="0 0 80 40" className={styles.lluvia}>
-    {[[6, 0], [22, 6], [38, 2], [54, 8], [70, 1], [14, 18], [46, 20], [62, 16]].map(([x, y], i) => (
-      <line key={i} x1={x} y1={y} x2={x - 4} y2={y + 12} stroke="#9fc7ff" strokeWidth={1.4} strokeLinecap="round" style={{ animationDelay: `${i * -0.17}s` }} />
-    ))}
-  </Adorno>
-)
-const Tormenta: React.FC<PropsAdornos> = ({ uid, discreto }) => (
-  <>
-    <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
-      <defs>
-        <linearGradient id={`${uid}nube`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3a4358" />
-          <stop offset="0.55" stopColor="#212736" />
-          <stop offset="1" stopColor="#141924" />
-        </linearGradient>
-      </defs>
-    </svg>
-    <RayoRamificado style={{ top: '0.6em', right: '3.6em', width: '2em', height: '5.4em' }} retraso={0} />
-    <NubeTormenta uid={uid} style={{ top: '-3em', right: '-1.6em', width: '9.5em', height: '5.2em' }} retraso={0} />
-    <RayoRamificado style={{ top: '0.4em', left: '2.8em', width: '1.4em', height: '3.8em' }} retraso={-2.3} />
-    <NubeTormenta uid={uid} style={{ top: '-2.4em', left: '-1.3em', width: '7em', height: '3.8em', transform: 'scaleX(-1)' }} retraso={-2.3} />
-    {!discreto && <>
-      <Lluvia style={{ top: '0.4em', right: '0.6em', width: '5em', height: '2.5em' }} />
-      <Lluvia style={{ top: '0.4em', left: '0.4em', width: '3.6em', height: '1.8em' }} />
-      <Adorno style={{ bottom: '-0.8em', left: '30%', width: '40%', height: '1.6em' }} viewBox="0 0 200 20" className={styles.chispa}>
-        <polyline points="0,10 14,6 26,13 40,4 54,12 70,7 84,14 100,5 116,12 130,6 146,13 162,5 178,11 200,9" fill="none" stroke="#bff3ff" strokeWidth={1.6} strokeLinejoin="round" />
-      </Adorno>
-    </>}
-  </>
-)
-
 const ADORNOS: Record<IdMarcoPerfil, React.FC<PropsAdornos>> = {
   estrellas: Destellos,
   sakura: Sakura,
   neko: Neko,
-  llamas: Llamas,
   oni: Oni,
   olas: Olas,
-  rayo: Tormenta,
 }
 
 interface Props {

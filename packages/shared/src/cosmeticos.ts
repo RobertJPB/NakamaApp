@@ -24,10 +24,8 @@ export const MARCOS_PERFIL = [
   { id: 'estrellas', nombre: 'Polvo de estrellas', descripcion: 'Osa Mayor, Orión y las Pléyades sobre la tarjeta', premium: false },
   { id: 'sakura', nombre: 'Sakura', descripcion: 'Ramas de cerezo en flor con pétalos al viento', premium: true },
   { id: 'neko', nombre: 'Neko', descripcion: 'Orejas de gato, bigotes y huellas', premium: true },
-  { id: 'llamas', nombre: 'Fuego espiritual', descripcion: 'Llamas y fuegos fatuos azules', premium: true },
   { id: 'oni', nombre: 'Oni', descripcion: 'Cuernos, cuerda sagrada y ofuda', premium: true },
   { id: 'olas', nombre: 'Gran ola', descripcion: 'Olas japonesas rompiendo en las esquinas', premium: true },
-  { id: 'rayo', nombre: 'Tormenta', descripcion: 'Nubes que descargan rayos sobre la tarjeta', premium: true },
 ] as const satisfies readonly Cosmetico[]
 
 export const FONDOS_PERFIL = [
