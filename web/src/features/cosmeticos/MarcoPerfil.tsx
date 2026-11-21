@@ -168,17 +168,17 @@ const Neko: React.FC<PropsAdornos> = ({ discreto }) => (
 /* ── Oni ────────────────────────────────────────────────────────── */
 /**
  * Cuerno de oni: grueso en la base y curvado hacia fuera hasta una punta afilada,
- * café oscuro que se aclara a bronce en la punta (como las máscaras tradicionales),
+ * rojo sangre oscuro que se aclara un poco hacia la punta,
  * con anillos marcados y una grieta.
  * La punta va hacia la derecha; el de la izquierda se refleja para apuntar hacia fuera.
  */
 const Cuerno: React.FC<{ uid: string; style: Pos }> = ({ uid, style }) => (
   <Adorno style={style} viewBox="0 0 60 100" className={styles.cuernoOni}>
     <path d="M8 100 C2 74 6 46 22 26 C32 13 46 5 58 1 C49 11 43 22 41 34 C38 50 42 72 46 100 Z"
-      fill={`url(#${uid}cuerno)`} stroke="#140904" strokeWidth={1.4} strokeLinejoin="round" />
+      fill={`url(#${uid}cuerno)`} stroke="#160104" strokeWidth={1.4} strokeLinejoin="round" />
     {/* Anillos */}
     <g fill="none" strokeLinecap="round">
-      <g stroke="#1e0e05" strokeWidth={2.2} opacity={0.8}>
+      <g stroke="#1a0204" strokeWidth={2.2} opacity={0.85}>
         <path d="M8 88 Q26 83 44 88" /><path d="M8 75 Q25 69 42 73" /><path d="M11 62 Q26 56 40 60" />
         <path d="M15 50 Q28 44 39 48" /><path d="M21 39 Q31 33 40 37" /><path d="M28 29 Q36 23 43 26" />
       </g>
@@ -191,7 +191,7 @@ const Cuerno: React.FC<{ uid: string; style: Pos }> = ({ uid, style }) => (
  * Shimenawa: cuerda sagrada de paja que cuelga un poco por el centro. Se dibuja en píxeles
  * reales (mide su ancho con ResizeObserver) para que el trenzado no se deforme al estirarse
  * por cabeceras de cualquier ancho. Las vueltas son óvalos en relieve a lo largo de la curva,
- * con fibras, flecos de paja en los extremos y papeles shide plegados colgando.
+ * con fibras y papeles shide plegados colgando.
  */
 const Shimenawa: React.FC<{ uid: string }> = ({ uid }) => {
   const ref = useRef<HTMLDivElement>(null)
@@ -224,17 +224,6 @@ const CuerdaSvg: React.FC<{ uid: string; ancho: number; em: number }> = ({ uid, 
   const paso = 0.36 * em
   const vueltas = Math.max(6, Math.round(w / paso))
   const r = aleatorio(17)
-  const flecos = (lado: 1 | -1) => {
-    const x0 = lado === 1 ? 0 : w
-    return Array.from({ length: 7 }, (_, i) => {
-      const dx = (i - 3) * 0.09 * em - lado * 0.1 * em
-      const largo = (0.9 + r() * 0.6) * em
-      return (
-        <line key={`${lado}${i}`} x1={x0} y1={y0} x2={x0 + dx * 1.6} y2={y0 + largo}
-          stroke={i % 2 ? '#c99e4f' : '#e8cd86'} strokeWidth={Math.max(1, 0.07 * em)} strokeLinecap="round" />
-      )
-    })
-  }
   return (
     <svg className={styles.cuerdaSvg} width={w} height={4 * em} viewBox={`0 0 ${w} ${4 * em}`} aria-hidden>
       <defs>
@@ -251,8 +240,6 @@ const CuerdaSvg: React.FC<{ uid: string; ancho: number; em: number }> = ({ uid, 
       <path d={camino} transform={`translate(0 ${0.3 * em})`} fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth={grosor} strokeLinecap="round" filter={`url(#${uid}sombraCuerda)`} />
       {/* Alma de la cuerda (se ve entre vuelta y vuelta) */}
       <path d={camino} fill="none" stroke="#6e4b17" strokeWidth={grosor * 0.86} strokeLinecap="round" />
-      {flecos(1)}
-      {flecos(-1)}
       {/* Vueltas del trenzado */}
       {Array.from({ length: vueltas + 1 }, (_, i) => {
         const u = i / vueltas
@@ -298,11 +285,11 @@ const Oni: React.FC<PropsAdornos> = ({ uid, discreto }) => (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
       <defs>
         <linearGradient id={`${uid}cuerno`} x1="0.1" y1="1" x2="0.9" y2="0">
-          <stop offset="0" stopColor="#1e0f06" />
-          <stop offset="0.35" stopColor="#4a2610" />
-          <stop offset="0.62" stopColor="#7a431a" />
-          <stop offset="0.82" stopColor="#b06a2c" />
-          <stop offset="1" stopColor="#dca263" />
+          <stop offset="0" stopColor="#1c0206" />
+          <stop offset="0.38" stopColor="#5e0810" />
+          <stop offset="0.62" stopColor="#8a1218" />
+          <stop offset="0.82" stopColor="#bd4636" />
+          <stop offset="1" stopColor="#e08a6e" />
         </linearGradient>
       </defs>
     </svg>
