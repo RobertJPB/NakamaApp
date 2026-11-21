@@ -308,8 +308,8 @@ const Oni: React.FC<PropsAdornos> = ({ uid, discreto }) => (
     </svg>
     <Shimenawa uid={uid} />
     {/* Los cuernos van después: la cuerda pasa por detrás de ellos */}
-    <Cuerno uid={uid} style={{ top: '-4.5em', left: '0.7em', width: '3.5em', height: '5.8em', transform: 'scaleX(-1)' }} />
-    <Cuerno uid={uid} style={{ top: '-4.5em', right: '0.7em', width: '3.5em', height: '5.8em' }} />
+    <Cuerno uid={uid} style={{ top: '-5.1em', left: '0.7em', width: '3.5em', height: '5.8em', transform: 'scaleX(-1)' }} />
+    <Cuerno uid={uid} style={{ top: '-5.1em', right: '0.7em', width: '3.5em', height: '5.8em' }} />
     {/* Ofuda (talismán con sello); en la versión ligera sube para quedar junto al borde visible */}
     <Adorno style={{ right: '-1em', top: discreto ? '1.6em' : '38%', width: '2.2em', height: '5.4em', transform: 'rotate(8deg)' }} viewBox="0 0 30 74" className={styles.mece}>
       <rect x={2} y={2} width={26} height={70} rx={1.5} fill="#f6ecd2" stroke="#b9a676" strokeWidth={1} />
