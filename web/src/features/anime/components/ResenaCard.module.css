@@ -69,7 +69,7 @@
   column-gap: var(--space-6);
   align-items: start;
   /* Ancho acotado para que la portada quede cerca del texto y no pegada al borde derecho */
-  max-width: 760px;
+  max-width: 620px;
 }
 .entradaMid > .entradaTextos { grid-column: 1; grid-row: 1; }
 .entradaMid > .entradaMedia { grid-column: 2; grid-row: 1 / span 2; }
@@ -169,9 +169,9 @@
 .entradaCalificacion { font-size: 13px; font-weight: 600; color: var(--color-texto-suave); }
 
 /* ── Menú 3 puntos ── */
-/* Junto al bloque de la reseña (máx. 760px) en vez de en el borde derecho:
-   relleno 20 + avatar 42 + hueco 16 + 760 + 12 de separación = 850px */
-.menuWrapAbsolute { position: absolute; top: var(--space-4); left: min(850px, calc(100% - 44px)); }
+/* Junto al bloque de la reseña (máx. 620px) en vez de en el borde derecho:
+   relleno 20 + avatar 42 + hueco 16 + 620 + 12 de separación = 710px */
+.menuWrapAbsolute { position: absolute; top: var(--space-4); left: min(710px, calc(100% - 44px)); }
 .btnMore {
   background: transparent; border: none; color: var(--color-texto);
   cursor: pointer; padding: 4px; border-radius: 4px;
@@ -196,7 +196,7 @@
 .dropdownDanger:hover { background: rgba(255, 75, 75, 0.1); }
 
 /* Interacciones fuera del contenido — ocupa el ancho del contenido en desktop */
-.interaccionesWrap { display: block; }
+.interaccionesWrap { display: block; margin-top: var(--space-3); }
 
 /* ══════════════════════════════════════════
    MÓVIL ≤ 768px
