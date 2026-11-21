@@ -28,10 +28,17 @@
   border-radius: inherit;
   z-index: 1;
 }
-.borde {
+/* Capa del borde: en modo discreto se desvanece hacia abajo con una máscara */
+.capaBorde {
   position: absolute;
   inset: 0;
   z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.borde {
+  position: absolute;
+  inset: 0;
   border-radius: inherit;
   padding: var(--marco-grosor, 3px);
   background: var(--marco-borde);
@@ -51,25 +58,6 @@
   position: absolute;
   overflow: visible;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
-}
-
-.marco_neon {
-  --marco-borde: linear-gradient(90deg, #00f0ff, #ff2bd6, #7a5cff, #00f0ff);
-  --marco-brillo: rgba(0, 240, 255, 0.35);
-  --marco-tinte: linear-gradient(180deg, rgba(0, 240, 255, 0.05), rgba(255, 43, 214, 0.06));
-}
-.marco_neon .borde {
-  background-size: 300% 100%;
-  animation: fluye 6s linear infinite;
-}
-.puntoNeon {
-  position: absolute;
-  width: 0.9em;
-  height: 0.9em;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0.5em #00f0ff, 0 0 1.2em #ff2bd6;
-  animation: late 2.4s ease-in-out infinite;
 }
 
 .marco_dorado {
@@ -116,13 +104,24 @@
   --marco-tinte: linear-gradient(0deg, rgba(29, 79, 140, 0.16), transparent 60%);
 }
 .marco_rayo {
-  --marco-borde: linear-gradient(90deg, #fff59a, #3fd0ff, #fff59a, #3fd0ff, #fff59a);
-  --marco-brillo: rgba(255, 245, 154, 0.3);
-  --marco-tinte: linear-gradient(180deg, rgba(63, 208, 255, 0.07), transparent 70%);
+  --marco-borde: linear-gradient(90deg, #4a5878, #bff3ff, #4a5878, #9fc7ff, #4a5878);
+  --marco-brillo: rgba(120, 170, 255, 0.3);
+  --marco-tinte: linear-gradient(180deg, rgba(90, 110, 160, 0.12), transparent 70%);
 }
 .marco_rayo .borde {
   background-size: 300% 100%;
   animation: fluye 3s linear infinite;
+}
+
+/* ─── Modo discreto (cabecera del perfil) ─── */
+.marco.discreto {
+  --marco-grosor: 2px;
+  background: transparent;
+  box-shadow: none;
+}
+.discreto .capaBorde {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 80%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 80%);
 }
 
 /* Cuerda sagrada del marco Oni */
@@ -183,18 +182,44 @@
 .brillaCristal {
   animation: brillaCristal 3.5s ease-in-out infinite;
 }
-.llama > g {
-  animation: llama 1.3s ease-in-out infinite alternate;
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
 .mece > * {
   animation: mece 3.5s ease-in-out infinite alternate;
   transform-box: view-box;
   transform-origin: 50% 0;
 }
-.rayo > path {
-  animation: rayo 3.4s steps(1) infinite;
+/* Fuego espiritual */
+.lengua {
+  animation: lengua 1.4s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.fogata {
+  filter: drop-shadow(0 0 6px rgba(90, 120, 255, 0.55));
+}
+.fatuo > g {
+  animation: fatuo 4.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.fatuo {
+  filter: drop-shadow(0 0 5px rgba(56, 200, 255, 0.8));
+}
+/* Tormenta: la nube se ilumina y el rayo cae a la vez (misma duración y retraso) */
+.nubeTormenta > g {
+  animation: nubeTormenta 5s linear infinite;
+}
+.relampago > g {
+  animation: relampago 5s linear infinite;
+}
+.relampago {
+  filter: drop-shadow(0 0 6px rgba(191, 243, 255, 0.9));
+}
+.lluvia > line {
+  animation: lluvia 0.9s linear infinite;
+}
+/* Dorado */
+.destelloGema {
+  animation: destelloGema 3.5s ease-in-out infinite;
 }
 .chispa > polyline {
   stroke-dasharray: 10 6;
@@ -227,9 +252,40 @@
   0%, 100% { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 2px rgba(199, 155, 255, 0.4)); }
   50% { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 10px rgba(199, 155, 255, 0.95)); }
 }
-@keyframes llama { from { transform: scale(0.92, 0.86) skewX(-4deg); } to { transform: scale(1.04, 1.1) skewX(4deg); } }
 @keyframes mece { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes rayo { 0%, 100% { opacity: 1; } 8% { opacity: 0.2; } 10% { opacity: 1; } 13% { opacity: 0.3; } 15% { opacity: 1; } 60% { opacity: 0.85; } }
+@keyframes lengua {
+  from { transform: scale(0.94, 0.88) skewX(-3deg); }
+  to { transform: scale(1.03, 1.08) skewX(3deg); }
+}
+@keyframes fatuo {
+  0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+  50% { transform: translate(3px, -6px) rotate(4deg); }
+}
+@keyframes nubeTormenta {
+  0%, 84%, 100% { filter: brightness(1); }
+  85% { filter: brightness(2.2); }
+  87% { filter: brightness(1.2); }
+  89% { filter: brightness(2); }
+  93% { filter: brightness(1); }
+}
+/* El rayo se ve siempre (también en las miniaturas quietas) y destella al caer */
+@keyframes relampago {
+  0%, 84%, 100% { opacity: 0.75; }
+  85% { opacity: 1; filter: brightness(1.6); }
+  87% { opacity: 0.3; }
+  89%, 91% { opacity: 1; filter: brightness(1.6); }
+  94% { opacity: 0.75; }
+}
+@keyframes lluvia {
+  from { transform: translate(0, -4px); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translate(-3px, 8px); opacity: 0; }
+}
+@keyframes destelloGema {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.35); }
+}
 @keyframes chispa { to { stroke-dashoffset: -32; } }
 @keyframes petaloMarco {
   0% { transform: translate(0, 0) rotate(0); opacity: 0; }

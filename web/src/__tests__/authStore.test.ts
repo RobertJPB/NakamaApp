@@ -34,7 +34,7 @@ describe('authStore', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     // Resetear el store a su estado inicial entre tests
-    useAuthStore.setState({ usuario: null, cargando: true })
+    useAuthStore.setState({ usuario: null, cargando: true, errorCuenta: false })
   })
 
   it('el estado inicial es usuario null y cargando true', () => {
@@ -98,5 +98,23 @@ describe('authStore', () => {
     useAuthStore.getState().setUsuario(user)
 
     expect(useAuthStore.getState().usuario?.necesitaReaceptarTerminos).toBe(true)
+  })
+
+  it('errorCuenta se activa y se limpia al cargar un usuario o cerrar sesión', async () => {
+    useAuthStore.getState().setErrorCuenta(true)
+    expect(useAuthStore.getState().errorCuenta).toBe(true)
+
+    useAuthStore.getState().setUsuario({ id: 'u1', username: 'real' } as never)
+    expect(useAuthStore.getState().errorCuenta).toBe(false)
+
+    useAuthStore.getState().setErrorCuenta(true)
+    await useAuthStore.getState().signOut()
+    expect(useAuthStore.getState().errorCuenta).toBe(false)
+  })
+
+  it('setUsuario(null) no borra el aviso de error de la cuenta', () => {
+    useAuthStore.getState().setErrorCuenta(true)
+    useAuthStore.getState().setUsuario(null)
+    expect(useAuthStore.getState().errorCuenta).toBe(true)
   })
 })

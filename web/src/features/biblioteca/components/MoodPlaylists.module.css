@@ -142,7 +142,6 @@
 .modalInfo { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; color: #fff; }
 .etiqueta { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
 .modalTitulo { font-size: 1.75rem; font-weight: 900; line-height: 1.1; }
-.modalDescripcion { font-size: var(--text-sm); opacity: 0.9; }
 .modalCuenta { font-size: var(--text-sm); font-weight: 700; opacity: 0.85; }
 
 .cerrar {

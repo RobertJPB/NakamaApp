@@ -95,19 +95,6 @@
 .aparienciaCabecera .sectionDesc {
   margin: 6px 0 0;
 }
-.avisoBeta {
-  font-size: var(--text-xs);
-  color: var(--color-texto-suave);
-  background: rgba(150, 90, 255, 0.12);
-  border: 1px solid rgba(150, 90, 255, 0.35);
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-}
-.avisoBeta strong {
-  color: #d3b6ff;
-}
-
 .vistaPrevia {
   display: flex;
   justify-content: center;
@@ -119,15 +106,17 @@
 }
 .vistaPrevia > * {
   width: 100%;
-  max-width: 340px;
 }
 .previaTarjeta {
   border-radius: 12px;
   overflow: hidden;
   background: #16181c;
 }
+/* Misma proporción que la cabecera real del perfil (ancha y baja), para que la imagen se
+   recorte igual que se verá después */
 .previaBanner {
-  height: 96px;
+  aspect-ratio: 8 / 1;
+  min-height: 64px;
   background: var(--color-surface-2);
 }
 .previaCuerpo {

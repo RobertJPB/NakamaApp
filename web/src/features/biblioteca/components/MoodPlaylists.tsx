@@ -19,7 +19,6 @@ interface AnimeMood {
 interface ListaMood {
   id: string
   nombre: string
-  descripcion: string
   colores: [string, string]
   animes: AnimeMood[]
 }
@@ -62,7 +61,6 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
     try {
       await bibliotecaApi.crearLista({
         nombre: mood.nombre,
-        descripcion: mood.descripcion,
         imagenUrl: mood.animes[0]?.imagenUrl,
       })
     } catch (err) {
@@ -110,7 +108,6 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
                 className={styles.tarjeta}
                 style={{ background: fondoSuave(mood) }}
                 onClick={() => setAbierta(mood)}
-                title={mood.descripcion}
               >
                 <div className={styles.portadas}>
                   {mood.animes[2] && <img src={mood.animes[2].imagenUrl} alt="" className={styles.portadaAtras} loading="lazy" />}
@@ -147,7 +144,6 @@ export const MoodPlaylists: React.FC<Props> = ({ usuarioId, nombresListas }) => 
               <div className={styles.modalInfo}>
                 <span className={styles.etiqueta}>Lista según tu mood</span>
                 <h3 className={styles.modalTitulo}>{abierta.nombre}</h3>
-                <p className={styles.modalDescripcion}>{abierta.descripcion}</p>
                 <span className={styles.modalCuenta}>{abierta.animes.length} animes</span>
               </div>
               <button
