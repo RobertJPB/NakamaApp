@@ -252,38 +252,55 @@ const LenguaFuego: React.FC<{ x: number; escala: number; retraso: number; espejo
     </g>
   </g>
 )
-/** Grupo de llamas que sube desde una esquina del borde: más altas junto a la esquina */
-const FogataEsquina: React.FC<{ style: Pos }> = ({ style }) => (
-  <Adorno style={style} viewBox="0 0 150 100" className={styles.fogata}>
-    <LenguaFuego x={0} escala={1} retraso={0} />
-    <LenguaFuego x={34} escala={0.72} retraso={-0.45} espejo />
-    <LenguaFuego x={62} escala={0.5} retraso={-0.8} />
-    <LenguaFuego x={86} escala={0.34} retraso={-0.25} espejo />
-    <LenguaFuego x={106} escala={0.22} retraso={-0.6} />
+/** Una llama suelta (en `em`): la base queda apoyada sobre el borde */
+const Llama: React.FC<{ style: Pos; retraso: number; espejo?: boolean }> = ({ style, retraso, espejo }) => (
+  <Adorno style={style} viewBox="0 0 60 100" className={styles.fogata}>
+    <LenguaFuego x={0} escala={1} retraso={retraso} espejo={espejo} />
   </Adorno>
 )
-/** Hitodama: fuego fatuo que flota con su cola en espiral */
-const FuegoFatuo: React.FC<{ style: Pos; retraso: number }> = ({ style, retraso }) => (
-  <Adorno style={style} viewBox="0 0 40 50" className={styles.fatuo}>
-    <g style={{ animationDelay: `${retraso}s` }}>
-      <path d="M20 48 C8 48 2 38 6 28 C9 21 16 20 18 12 C19 7 16 4 12 2 C24 2 34 12 34 26 C36 38 30 48 20 48Z" fill="#6a3cff" opacity={0.8} />
-      <path d="M20 46 C12 46 9 39 11 33 C13 27 19 26 21 20 C27 25 30 31 29 37 C28 43 25 46 20 46Z" fill="#38c8ff" />
-      <circle cx={19} cy={38} r={4.5} fill="#eafcff" />
-    </g>
-  </Adorno>
-)
-const Llamas: React.FC<PropsAdornos> = ({ discreto }) => (
+
+/**
+ * El borde de arriba arde entero: grupos densos de llamas en las esquinas (medidos en `em`
+ * desde cada esquina, para que no se separen por ancha que sea la tarjeta), una franja
+ * continua de llamitas que se repite por todo el centro, un par de llamas que rodean la
+ * esquina por los lados y brasas que suben.
+ */
+const GRUPO_ESQUINA = Array.from({ length: 8 }, (_, k) => ({
+  desde: k * 0.85,
+  alto: 4.3 - k * 0.42,
+  retraso: -((k * 0.53) % 1.4),
+  espejo: k % 2 === 1,
+}))
+const BRASAS = [
+  { left: '5%', retraso: 0 }, { left: '12%', retraso: -1.1 }, { left: '31%', retraso: -2.3 },
+  { left: '64%', retraso: -0.6 }, { left: '88%', retraso: -1.7 }, { left: '95%', retraso: -2.8 },
+]
+const Llamas: React.FC<PropsAdornos> = () => (
   <>
-    <FogataEsquina style={{ top: '-3.4em', left: '-1em', width: '9em', height: '6em' }} />
-    <FogataEsquina style={{ top: '-3.4em', right: '-1em', width: '9em', height: '6em', transform: 'scaleX(-1)' }} />
-    <FuegoFatuo style={{ top: '-3.2em', left: '38%', width: '1.6em', height: '2em' }} retraso={0} />
-    <FuegoFatuo style={{ top: '-2.4em', left: '58%', width: '1.1em', height: '1.4em' }} retraso={-1.6} />
-    {!discreto && <>
-      <FogataEsquina style={{ bottom: '-0.5em', left: '-1em', width: '6em', height: '4em' }} />
-      <FogataEsquina style={{ bottom: '-0.5em', right: '-1em', width: '6em', height: '4em', transform: 'scaleX(-1)' }} />
-      <FuegoFatuo style={{ top: '45%', left: '-2em', width: '1.3em', height: '1.6em' }} retraso={-0.8} />
-      <FuegoFatuo style={{ top: '30%', right: '-2em', width: '1.3em', height: '1.6em' }} retraso={-2.2} />
-    </>}
+    <div className={styles.bandaFuego} aria-hidden>
+      <span className={styles.bandaFuegoAtras} />
+      <span className={styles.bandaFuegoDelante} />
+    </div>
+    {GRUPO_ESQUINA.map(({ desde, alto, retraso, espejo }, k) => (
+      <React.Fragment key={k}>
+        <Llama retraso={retraso} espejo={espejo}
+          style={{ left: `${desde - 0.9}em`, top: `${0.35 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
+        <Llama retraso={retraso - 0.3} espejo={!espejo}
+          style={{ right: `${desde - 0.9}em`, top: `${0.35 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
+      </React.Fragment>
+    ))}
+    {/* Llamas que rodean las esquinas bajando un poco por los lados */}
+    {[{ left: '-0.95em' }, { right: '-0.95em' }].map((lado, i) => (
+      <React.Fragment key={i}>
+        <Llama style={{ ...lado, top: '0.2em', width: '1.5em', height: '2.6em' }} retraso={-0.4 - i * 0.3} espejo={i === 1} />
+        <Llama style={{ ...lado, top: '1.9em', width: '1em', height: '1.7em' }} retraso={-0.9 - i * 0.2} espejo={i === 0} />
+      </React.Fragment>
+    ))}
+    {BRASAS.map(({ left, retraso }) => (
+      <Adorno key={left} style={{ left, top: '-2.6em', width: '0.5em', height: '2.4em' }} viewBox="0 0 10 48" className={styles.brasa}>
+        <circle cx={5} cy={44} r={2.2} fill="#9fe6ff" style={{ animationDelay: `${retraso}s` }} />
+      </Adorno>
+    ))}
   </>
 )
 
@@ -297,7 +314,7 @@ const Cuerno: React.FC<{ uid: string; style: Pos }> = ({ uid, style }) => (
   </Adorno>
 )
 const Shide: React.FC<{ left: string }> = ({ left }) => (
-  <Adorno style={{ left, top: '0.2em', width: '0.9em', height: '2.4em' }} viewBox="0 0 12 34" className={styles.mece}>
+  <Adorno style={{ left, top: '0.35em', width: '0.9em', height: '2.4em' }} viewBox="0 0 12 34" className={styles.mece}>
     <path d="M2 0 L10 0 L10 8 L4 8 L4 16 L10 16 L10 24 L4 24 L4 34 L0 34 L0 20 L6 20 L6 12 L0 12 L0 4 L2 4Z" fill="#fbf7ee" stroke="#c9bfa8" strokeWidth={0.6} />
   </Adorno>
 )

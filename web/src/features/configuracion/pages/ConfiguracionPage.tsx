@@ -410,7 +410,7 @@ export const ConfiguracionPage: React.FC = () => {
                     onElegir={() => setForm(f => ({ ...f, marcoPerfil: m.id }))}
                   >
                     <div className={styles.marcoMiniaturaZona}>
-                      <MarcoPerfil id={m.id} escala={8} quieto>
+                      <MarcoPerfil id={m.id} escala={8} quieto discreto>
                         <TarjetaEsqueleto />
                       </MarcoPerfil>
                     </div>
