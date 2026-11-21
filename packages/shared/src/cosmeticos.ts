@@ -25,7 +25,6 @@ export const MARCOS_PERFIL = [
   { id: 'estrellas', nombre: 'Polvo de estrellas', descripcion: 'Destellos que titilan en las esquinas', premium: false },
   { id: 'sakura', nombre: 'Sakura', descripcion: 'Ramas de cerezo en flor con pétalos al viento', premium: true },
   { id: 'neko', nombre: 'Neko', descripcion: 'Orejas de gato, bigotes y huellas', premium: true },
-  { id: 'cristales', nombre: 'Amatista', descripcion: 'Racimo de cristales que brillan', premium: true },
   { id: 'llamas', nombre: 'Fuego espiritual', descripcion: 'Llamas y fuegos fatuos azules', premium: true },
   { id: 'oni', nombre: 'Oni', descripcion: 'Cuernos, cuerda sagrada y ofuda', premium: true },
   { id: 'olas', nombre: 'Gran ola', descripcion: 'Olas japonesas rompiendo en las esquinas', premium: true },

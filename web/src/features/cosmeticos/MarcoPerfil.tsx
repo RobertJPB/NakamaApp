@@ -25,32 +25,55 @@ const Adorno: React.FC<{ style: Pos; viewBox: string; className?: string; childr
 
 /* ── Polvo de estrellas ─────────────────────────────────────────── */
 const DESTELLO = 'M0 -10 C1 -2 2 -1 10 0 C2 1 1 2 0 10 C-1 2 -2 1 -10 0 C-2 -1 -1 -2 0 -10Z'
-const Destellos: React.FC<PropsAdornos> = ({ discreto }) => {
-  const grupos: [Pos, number][] = [
-    [{ top: '-1.1em', left: '-1.1em' }, 0],
-    [{ top: '-1.1em', right: '-1.1em' }, 1],
-    ...(discreto ? [] : [
-      [{ bottom: '-1.1em', left: '-1.1em' }, 2],
-      [{ bottom: '-1.1em', right: '-1.1em' }, 3],
-    ] as [Pos, number][]),
-  ]
-  return (
-    <>
-      {grupos.map(([pos, i]) => (
-        <Adorno key={i} style={{ ...pos, width: '4.2em', height: '4.2em' }} viewBox="-30 -30 60 60">
-          <path d={DESTELLO} transform="scale(1.9)" fill="#fff" className={styles.titila} style={{ animationDelay: `${i * 0.7}s` }} />
-          <path d={DESTELLO} transform={`translate(${i % 2 ? -17 : 17} ${i < 2 ? 15 : -15}) scale(0.8)`} fill="#d8c8ff" className={styles.titila} style={{ animationDelay: `${i * 0.7 + 0.9}s` }} />
-          <path d={DESTELLO} transform={`translate(${i % 2 ? 6 : -6} ${i < 2 ? 22 : -22}) scale(0.5)`} fill="#ffe9a8" className={styles.titila} style={{ animationDelay: `${i * 0.7 + 1.6}s` }} />
-        </Adorno>
-      ))}
-      {!discreto && [['18%', '-0.6em'], ['64%', '-0.5em']].map(([left, top], i) => (
-        <Adorno key={`m${i}`} style={{ left, top, width: '1.4em', height: '1.4em' }} viewBox="-12 -12 24 24">
-          <path d={DESTELLO} fill="#fff" className={styles.titila} style={{ animationDelay: `${1 + i}s` }} />
-        </Adorno>
-      ))}
-    </>
-  )
-}
+const Estrella: React.FC<{ style: Pos; retraso: number; color?: string }> = ({ style, retraso, color = '#fff' }) => (
+  <Adorno style={style} viewBox="-12 -12 24 24" className={styles.estrellaBrillo}>
+    <path d={DESTELLO} fill={color} className={styles.titila} style={{ animationDelay: `${retraso}s` }} />
+  </Adorno>
+)
+/**
+ * Constelación sobre el borde de arriba: una línea punteada que une estrellas, que nace en
+ * la esquina y se va apagando hacia el centro. `x` va de 0 a 100 dentro del tramo y `y`
+ * de 0 (arriba) a 10 (sobre el borde).
+ */
+const PUNTOS_CONSTELACION: [number, number][] = [[0, 9], [16, 3], [34, 6.5], [55, 1.5], [76, 5], [100, 8.5]]
+const Constelacion: React.FC<{ lado: 'left' | 'right'; tramo: number; escala: number }> = ({ lado, tramo, escala }) => (
+  <>
+    <svg className={styles.adorno} viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden
+      style={{ [lado]: '2.2em', width: `${tramo}%`, top: '-3em', height: '3em', transform: lado === 'right' ? 'scaleX(-1)' : undefined, filter: 'drop-shadow(0 0 2px rgba(216, 200, 255, 0.8))' }}>
+      <polyline points={PUNTOS_CONSTELACION.map(([x, y]) => `${x},${y}`).join(' ')} fill="none"
+        stroke="rgba(226, 216, 255, 0.8)" strokeWidth={1.4} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+    </svg>
+    {PUNTOS_CONSTELACION.map(([x, y], i) => {
+      const tam = (i % 2 ? 1.1 : 1.7) * escala
+      return (
+        <Estrella key={`${lado}${i}`} retraso={i * 0.6}
+          color={i % 3 === 1 ? '#d8c8ff' : i % 3 === 2 ? '#ffe9a8' : '#fff'}
+          style={{ [lado]: `calc(2.2em + ${x * tramo / 100}% - ${tam / 2}em)`, top: `${-3 + y * 0.3 - tam / 2}em`, width: `${tam}em`, height: `${tam}em` }} />
+      )
+    })}
+  </>
+)
+/** Polvo brillante pegado al borde junto a las esquinas */
+const POLVO = [
+  { left: '1.5%', top: -0.5, r: 0.35 }, { left: '4%', top: -1.1, r: 0.25 }, { left: '7%', top: -0.4, r: 0.3 },
+  { left: '11%', top: -1.4, r: 0.2 }, { left: '14%', top: -0.7, r: 0.25 }, { left: '19%', top: -0.3, r: 0.2 },
+  { left: '84%', top: -0.6, r: 0.25 }, { left: '89%', top: -1.2, r: 0.2 }, { left: '94%', top: -0.4, r: 0.3 },
+]
+const Destellos: React.FC<PropsAdornos> = () => (
+  <>
+    {/* Estrellas grandes en las dos esquinas de arriba */}
+    <Estrella style={{ top: '-2.4em', left: '-2.4em', width: '4.6em', height: '4.6em' }} retraso={0} />
+    <Estrella style={{ top: '0.9em', left: '-1.1em', width: '1.4em', height: '1.4em' }} retraso={1.3} color="#d8c8ff" />
+    <Estrella style={{ top: '-2em', right: '-2em', width: '3.8em', height: '3.8em' }} retraso={0.8} />
+    <Estrella style={{ top: '0.8em', right: '-0.9em', width: '1.1em', height: '1.1em' }} retraso={2} color="#ffe9a8" />
+    <Constelacion lado="left" tramo={24} escala={1} />
+    <Constelacion lado="right" tramo={14} escala={0.8} />
+    {POLVO.map(({ left, top, r }, i) => (
+      <span key={left} className={styles.polvo}
+        style={{ left, top: `${top}em`, width: `${r}em`, height: `${r}em`, animationDelay: `${i * -0.45}s` }} />
+    ))}
+  </>
+)
 
 /* ── Dorado ─────────────────────────────────────────────────────── */
 /** Degradados del oro y del rubí, compartidos por todas las piezas del marco */
@@ -76,7 +99,7 @@ const DefsOro: React.FC<{ uid: string }> = ({ uid }) => (
 const EsquinaDorada: React.FC<{ uid: string; style: Pos; giro: string }> = ({ uid, style, giro }) => {
   const oro = `url(#${uid}oro)`
   return (
-    <Adorno style={{ ...style, width: '5.6em', height: '5.6em', transform: giro }} viewBox="-8 -8 88 88">
+    <Adorno style={{ width: '5.6em', height: '5.6em', ...style, transform: giro }} viewBox="-8 -8 88 88">
       <g fill="none" stroke={oro} strokeLinecap="round">
         <path d="M2 74 L2 14 Q2 2 14 2 L74 2" strokeWidth={3.2} />
         <path d="M8 60 L8 18 Q8 8 18 8 L60 8" strokeWidth={1.1} />
@@ -100,7 +123,7 @@ const EsquinaDorada: React.FC<{ uid: string; style: Pos; giro: string }> = ({ ui
 const CopeteDorado: React.FC<{ uid: string }> = ({ uid }) => {
   const oro = `url(#${uid}oro)`
   return (
-    <Adorno style={{ top: '-2.2em', left: 'calc(50% - 3.6em)', width: '7.2em', height: '3.2em' }} viewBox="0 0 144 64">
+    <Adorno style={{ top: '-2.8em', left: 'calc(50% - 4.6em)', width: '9.2em', height: '4.1em' }} viewBox="0 0 144 64">
       <g fill="none" stroke={oro} strokeLinecap="round" strokeWidth={2.2}>
         <path d="M54 44 C40 44 34 34 22 36 C14 37 12 46 18 48 C22 49.5 24 45 21 43.5" />
         <path d="M90 44 C104 44 110 34 122 36 C130 37 132 46 126 48 C122 49.5 120 45 123 43.5" />
@@ -116,11 +139,29 @@ const CopeteDorado: React.FC<{ uid: string }> = ({ uid }) => {
     </Adorno>
   )
 }
+/** Motivo pequeño sobre el borde de arriba: rubí entre dos volutas simétricas */
+const MotivoDorado: React.FC<{ uid: string; left: string }> = ({ uid, left }) => {
+  const oro = `url(#${uid}oro)`
+  return (
+    <Adorno style={{ top: '-1.15em', left: `calc(${left} - 3.4em)`, width: '6.8em', height: '2.1em' }} viewBox="0 0 104 32">
+      <g fill="none" stroke={oro} strokeWidth={2} strokeLinecap="round">
+        <path d="M44 16 C34 16 30 6 20 8 C13 9.5 13 18 19 18 C22.5 18 23 14 20.5 13" />
+        <path d="M60 16 C70 16 74 6 84 8 C91 9.5 91 18 85 18 C81.5 18 81 14 83.5 13" />
+        <path d="M20 8 C12 4 6 10 0 16 M84 8 C92 4 98 10 104 16" strokeWidth={1.3} />
+      </g>
+      <circle cx={52} cy={16} r={8} fill={oro} stroke="#6b4a10" strokeWidth={0.8} />
+      <circle cx={52} cy={16} r={5} fill={`url(#${uid}rubi)`} className={styles.destelloGema} />
+      <circle cx={50.5} cy={14.2} r={1.4} fill="#fff" opacity={0.85} />
+    </Adorno>
+  )
+}
 const Dorado: React.FC<PropsAdornos> = ({ uid, discreto }) => (
   <>
     <DefsOro uid={uid} />
-    <EsquinaDorada uid={uid} style={{ top: '-0.9em', left: '-0.9em' }} giro="none" />
-    <EsquinaDorada uid={uid} style={{ top: '-0.9em', right: '-0.9em' }} giro="scaleX(-1)" />
+    <EsquinaDorada uid={uid} style={{ top: '-1em', left: '-1em', width: '6.8em', height: '6.8em' }} giro="none" />
+    <EsquinaDorada uid={uid} style={{ top: '-1em', right: '-1em', width: '6.8em', height: '6.8em' }} giro="scaleX(-1)" />
+    <MotivoDorado uid={uid} left="25%" />
+    <MotivoDorado uid={uid} left="75%" />
     {!discreto && <>
       <EsquinaDorada uid={uid} style={{ bottom: '-0.9em', left: '-0.9em' }} giro="scaleY(-1)" />
       <EsquinaDorada uid={uid} style={{ bottom: '-0.9em', right: '-0.9em' }} giro="scale(-1)" />
@@ -199,43 +240,6 @@ const Neko: React.FC<PropsAdornos> = ({ discreto }) => (
     <Adorno style={{ top: '-0.9em', right: '1.4em', width: '2em', height: '2em' }} viewBox="-12 -12 24 24">
       <path d="M0 -8 C-4 -14 -12 -10 -9 -3 C-7 2 0 7 0 9 C0 7 7 2 9 -3 C12 -10 4 -14 0 -8Z" fill="#ff8fb5" stroke="#fff4ea" strokeWidth={1.5} className={styles.late} />
     </Adorno>
-    </>}
-  </>
-)
-
-/* ── Amatista ───────────────────────────────────────────────────── */
-const cristal = (x: number, base: number, alto: number, ancho: number, giro: number, k: number) => {
-  const punta = base - alto
-  const hombro = punta + ancho * 1.3
-  return (
-    <g key={k} transform={`rotate(${giro} ${x} ${base})`}>
-      <path d={`M${x - ancho} ${base} L${x - ancho} ${hombro} L${x} ${punta} L${x} ${base}Z`} fill="#c79bff" />
-      <path d={`M${x} ${base} L${x} ${punta} L${x + ancho} ${hombro} L${x + ancho} ${base}Z`} fill="#7b3fd6" />
-      <path d={`M${x - ancho * 0.55} ${base - 4} L${x - ancho * 0.55} ${hombro + 4}`} stroke="#f0e2ff" strokeWidth={1.2} opacity={0.8} />
-      <path d={`M${x - ancho} ${hombro} L${x} ${punta} L${x + ancho} ${hombro}`} fill="none" stroke="#efe0ff" strokeWidth={0.8} />
-    </g>
-  )
-}
-const Racimo: React.FC<{ style: Pos; semilla: number }> = ({ style, semilla }) => {
-  const piezas: [number, number, number, number][] = semilla === 1
-    ? [[30, 44, 6, -32], [46, 62, 8, -14], [64, 80, 10, 0], [82, 58, 8, 16], [98, 40, 6, 34], [56, 34, 5, -40], [74, 36, 5, 40]]
-    : [[30, 40, 6, -26], [48, 58, 8, -6], [66, 40, 6, 22]]
-  return (
-    <Adorno style={style} viewBox="0 0 128 90" className={styles.brillaCristal}>
-      <ellipse cx={64} cy={86} rx={52} ry={6} fill="#3a1a66" />
-      {piezas.map(([x, alto, ancho, giro], i) => cristal(x, 88, alto, ancho, giro, i))}
-      <path d={DESTELLO} transform="translate(104 18) scale(0.6)" fill="#fff" className={styles.titila} />
-      <path d={DESTELLO} transform="translate(20 30) scale(0.4)" fill="#fff" className={styles.titila} style={{ animationDelay: '1.2s' }} />
-    </Adorno>
-  )
-}
-const Cristales: React.FC<PropsAdornos> = ({ discreto }) => (
-  <>
-    <Racimo semilla={1} style={{ top: '-4.2em', left: 'calc(50% - 4.4em)', width: '8.8em', height: '6.2em' }} />
-    {!discreto && <>
-    <Racimo semilla={2} style={{ top: '-2.6em', left: '-1em', width: '5em', height: '3.5em', transform: 'rotate(-18deg)' }} />
-    <Racimo semilla={2} style={{ top: '-2.6em', right: '-1em', width: '5em', height: '3.5em', transform: 'rotate(18deg) scaleX(-1)' }} />
-    <Racimo semilla={2} style={{ bottom: '-1.4em', left: '-1.2em', width: '4.4em', height: '3em', transform: 'rotate(200deg)' }} />
     </>}
   </>
 )
@@ -476,16 +480,32 @@ const Ola: React.FC<{ style: Pos }> = ({ style }) => (
     </g>
   </Adorno>
 )
-const Olas: React.FC<PropsAdornos> = ({ discreto }) => (
+/**
+ * Olas que rompen apoyadas sobre el borde de arriba (la base de cada ola queda sobre él):
+ * una serie que crece hacia la esquina izquierda, otra más pequeña en la derecha y el sol
+ * rojo detrás. `top: 0.3 - alto` hace que la base toque el borde.
+ */
+const OLAS_IZQ = [
+  { desde: 11.4, alto: 1.7, ancho: 2.7 },
+  { desde: 8.1, alto: 2.5, ancho: 4 },
+  { desde: 4.2, alto: 3.5, ancho: 5.6 },
+  { desde: -1.1, alto: 4.7, ancho: 7.5 },
+]
+const OLAS_DER = [
+  { desde: 3.2, alto: 2.3, ancho: 3.7 },
+  { desde: -1.1, alto: 3.4, ancho: 5.4 },
+]
+const Olas: React.FC<PropsAdornos> = () => (
   <>
-    {/* En discreto el borde se pierde hacia abajo: la ola rompe sobre el borde de arriba */}
-    <Ola style={discreto
-      ? { top: '-2.9em', left: '-1.2em', width: '5.4em', height: '3.4em' }
-      : { bottom: '-0.35em', left: '-1.5em', width: '7.2em', height: '4.5em' }} />
-    {!discreto && <Ola style={{ bottom: '-0.35em', right: '-1.5em', width: '5.6em', height: '3.5em', transform: 'scaleX(-1)' }} />}
-    <Adorno style={{ top: '-1.3em', right: '1.4em', width: '2.8em', height: '2.8em' }} viewBox="0 0 40 40">
-      <circle cx={20} cy={20} r={15} fill="#d9363e" stroke="#f7f3e6" strokeWidth={2.5} />
+    <Adorno style={{ top: '-4.6em', right: '3.4em', width: '3.2em', height: '3.2em' }} viewBox="0 0 40 40">
+      <circle cx={20} cy={20} r={16} fill="#d9363e" stroke="#f7f3e6" strokeWidth={2.2} />
     </Adorno>
+    {OLAS_IZQ.map(({ desde, alto, ancho }) => (
+      <Ola key={`i${desde}`} style={{ left: `${desde}em`, top: `${0.3 - alto}em`, width: `${ancho}em`, height: `${alto}em` }} />
+    ))}
+    {OLAS_DER.map(({ desde, alto, ancho }) => (
+      <Ola key={`d${desde}`} style={{ right: `${desde}em`, top: `${0.3 - alto}em`, width: `${ancho}em`, height: `${alto}em`, transform: 'scaleX(-1)' }} />
+    ))}
   </>
 )
 
@@ -495,10 +515,9 @@ const NubeTormenta: React.FC<{ uid: string; style: Pos; retraso: number }> = ({ 
   <Adorno style={style} viewBox="0 0 140 76" className={styles.nubeTormenta}>
     <g style={{ animationDelay: `${retraso}s` }}>
       {/* Capa de atrás, más oscura, y capa de delante con luz arriba */}
-      <path d="M22 60 C8 60 6 44 18 40 C18 26 34 20 44 28 C52 12 76 12 84 26 C96 16 118 22 118 38 C132 38 138 52 128 60Z" fill="#1d2433" />
+      <path d="M22 60 C8 60 6 44 18 40 C18 26 34 20 44 28 C52 12 76 12 84 26 C96 16 118 22 118 38 C132 38 138 52 128 60Z" fill="#0e121b" />
       <path d="M14 70 C0 70 -2 52 12 48 C10 34 26 26 38 34 C44 18 66 14 78 28 C88 16 112 20 114 38 C130 36 140 52 132 64 C128 70 122 70 116 70Z" fill={`url(#${uid}nube)`} />
-      <path d="M16 50 C18 42 28 38 36 42 M40 34 C46 24 62 22 72 32 M80 30 C88 22 104 24 108 36 M112 42 C122 40 130 46 130 54" fill="none" stroke="#b9c6e6" strokeWidth={2.2} strokeLinecap="round" opacity={0.75} />
-      <path d="M26 70 C38 64 54 66 62 70 M74 70 C86 64 102 65 112 70" fill="none" stroke="#141a26" strokeWidth={3} strokeLinecap="round" />
+      <path d="M26 70 C38 64 54 66 62 70 M74 70 C86 64 102 65 112 70" fill="none" stroke="#0a0d14" strokeWidth={3} strokeLinecap="round" />
     </g>
   </Adorno>
 )
@@ -526,9 +545,9 @@ const Tormenta: React.FC<PropsAdornos> = ({ uid, discreto }) => (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
       <defs>
         <linearGradient id={`${uid}nube`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7d8bab" />
-          <stop offset="0.55" stopColor="#3b4560" />
-          <stop offset="1" stopColor="#222a3b" />
+          <stop offset="0" stopColor="#3a4358" />
+          <stop offset="0.55" stopColor="#212736" />
+          <stop offset="1" stopColor="#141924" />
         </linearGradient>
       </defs>
     </svg>
@@ -551,7 +570,6 @@ const ADORNOS: Record<IdMarcoPerfil, React.FC<PropsAdornos>> = {
   estrellas: Destellos,
   sakura: Sakura,
   neko: Neko,
-  cristales: Cristales,
   llamas: Llamas,
   oni: Oni,
   olas: Olas,
