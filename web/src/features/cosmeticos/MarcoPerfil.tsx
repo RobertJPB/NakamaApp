@@ -260,54 +260,59 @@ const Llama: React.FC<{ style: Pos; retraso: number; espejo?: boolean }> = ({ st
 )
 
 /**
- * Fuego asimétrico: el incendio nace en la esquina de arriba a la izquierda y baja por el
- * lateral izquierdo; por el borde de arriba se va apagando antes de la mitad, y a la
- * derecha solo queda un grupo pequeño en la esquina y alguna llama suelta.
- * Las posiciones van en `em` desde cada esquina para que no se separen en tarjetas anchas.
+ * Fuego asimétrico en forma de "L": una masa densa en la esquina de arriba a la izquierda
+ * que cubre el borde superior hasta ~1/5 del ancho y baja por el lateral izquierdo hasta la
+ * altura del avatar; a la derecha solo un grupo pequeño en la esquina que baja un poco.
+ * El centro queda limpio. Posiciones en `em` desde cada esquina (salvo la franja de arriba,
+ * que es un fondo repetido y no deja huecos).
  */
-const ESQUINA_IZQ = Array.from({ length: 9 }, (_, k) => ({
-  desde: k * 0.8,
-  alto: 4.6 - k * 0.4,
+const ESQUINA_IZQ = Array.from({ length: 10 }, (_, k) => ({
+  desde: k * 0.7,
+  alto: 4.8 - k * 0.32,
   retraso: -((k * 0.53) % 1.4),
   espejo: k % 2 === 1,
 }))
 const ESQUINA_DER = Array.from({ length: 4 }, (_, k) => ({
-  desde: k * 0.75,
-  alto: 2.6 - k * 0.45,
+  desde: k * 0.7,
+  alto: 2.8 - k * 0.45,
   retraso: -((k * 0.61) % 1.4),
   espejo: k % 2 === 0,
 }))
-/** Llamas por el lateral izquierdo: más grandes arriba y apagándose hacia abajo */
+/** Lateral izquierdo: llamas apretadas que se apagan antes de llegar a la mitad */
 const LATERAL_IZQ = [
-  { top: '-0.6em', alto: 4.2 }, { top: '2em', alto: 3.6 }, { top: '4.4em', alto: 3 },
-  { top: '6.6em', alto: 2.4 }, { top: '8.5em', alto: 1.8 }, { top: '10em', alto: 1.3 },
+  { top: -0.4, alto: 4.4 }, { top: 1.1, alto: 4 }, { top: 2.6, alto: 3.5 },
+  { top: 4, alto: 2.9 }, { top: 5.2, alto: 2.2 }, { top: 6.2, alto: 1.5 },
 ]
+const LATERAL_DER = [{ top: 0.2, alto: 2.4 }, { top: 1.7, alto: 1.6 }]
 const BRASAS = [
-  { left: '2%', retraso: 0 }, { left: '6%', retraso: -1.1 }, { left: '10%', retraso: -2.3 },
-  { left: '15%', retraso: -0.6 }, { left: '96%', retraso: -1.7 },
+  { left: '1%', retraso: 0 }, { left: '5%', retraso: -1.1 }, { left: '9%', retraso: -2.3 },
+  { left: '14%', retraso: -0.6 }, { left: '97%', retraso: -1.7 },
 ]
 const Llamas: React.FC<PropsAdornos> = () => (
   <>
-    {/* Franja de llamitas por el borde de arriba, que se apaga hacia la mitad */}
+    {/* Franja densa por el borde de arriba, solo en el primer quinto */}
     <div className={styles.bandaFuego} aria-hidden>
       <span className={styles.bandaFuegoAtras} />
       <span className={styles.bandaFuegoDelante} />
     </div>
     {ESQUINA_IZQ.map(({ desde, alto, retraso, espejo }, k) => (
       <Llama key={`i${k}`} retraso={retraso} espejo={espejo}
-        style={{ left: `${desde - 1}em`, top: `${0.35 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
-    ))}
-    {ESQUINA_DER.map(({ desde, alto, retraso, espejo }, k) => (
-      <Llama key={`d${k}`} retraso={retraso} espejo={espejo}
-        style={{ right: `${desde - 0.7}em`, top: `${0.35 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
+        style={{ left: `${desde - 1.1}em`, top: `${0.4 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
     ))}
     {LATERAL_IZQ.map(({ top, alto }, k) => (
       <Llama key={`l${k}`} retraso={-0.3 - k * 0.37} espejo={k % 2 === 0}
-        style={{ left: `${-0.2 - alto * 0.3}em`, top, width: `${alto * 0.6}em`, height: `${alto}em` }} />
+        style={{ left: `${-0.15 - alto * 0.32}em`, top: `${top}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
     ))}
-    <Llama style={{ right: '-0.75em', top: '0.4em', width: '0.9em', height: '1.5em' }} retraso={-0.8} />
+    {ESQUINA_DER.map(({ desde, alto, retraso, espejo }, k) => (
+      <Llama key={`d${k}`} retraso={retraso} espejo={espejo}
+        style={{ right: `${desde - 0.8}em`, top: `${0.4 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
+    ))}
+    {LATERAL_DER.map(({ top, alto }, k) => (
+      <Llama key={`r${k}`} retraso={-0.5 - k * 0.41} espejo={k % 2 === 1}
+        style={{ right: `${-0.15 - alto * 0.32}em`, top: `${top}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
+    ))}
     {BRASAS.map(({ left, retraso }) => (
-      <Adorno key={left} style={{ left, top: '-2.6em', width: '0.5em', height: '2.4em' }} viewBox="0 0 10 48" className={styles.brasa}>
+      <Adorno key={left} style={{ left, top: '-2.8em', width: '0.5em', height: '2.4em' }} viewBox="0 0 10 48" className={styles.brasa}>
         <circle cx={5} cy={44} r={2.2} fill="#9fe6ff" style={{ animationDelay: `${retraso}s` }} />
       </Adorno>
     ))}
