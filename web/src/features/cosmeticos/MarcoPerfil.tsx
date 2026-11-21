@@ -166,12 +166,29 @@ const Neko: React.FC<PropsAdornos> = ({ discreto }) => (
 )
 
 /* ── Oni ────────────────────────────────────────────────────────── */
+/**
+ * Cuerno de oni: grueso en la base y curvado hacia fuera hasta una punta afilada de hueso,
+ * color sangre oscuro, con anillos marcados, una grieta y un resplandor rojo.
+ * La punta va hacia la derecha; el de la izquierda se refleja.
+ */
 const Cuerno: React.FC<{ uid: string; style: Pos }> = ({ uid, style }) => (
-  <Adorno style={style} viewBox="0 0 40 62">
-    <path d="M6 62 C4 40 10 18 32 2 C26 24 27 42 32 62Z" fill={`url(#${uid}cuerno)`} stroke="#3a0408" strokeWidth={1.2} />
-    <g stroke="#7a0f18" strokeWidth={1.4} fill="none" opacity={0.7}>
-      <path d="M7 50 Q18 47 30 50" /><path d="M8 38 Q18 34 28 37" /><path d="M11 26 Q19 22 27 24" />
+  <Adorno style={style} viewBox="0 0 60 100" className={styles.cuernoOni}>
+    <path d="M8 100 C2 74 6 46 22 26 C32 13 46 5 58 1 C49 11 43 22 41 34 C38 50 42 72 46 100 Z"
+      fill={`url(#${uid}cuerno)`} stroke="#160104" strokeWidth={1.4} strokeLinejoin="round" />
+    {/* Filo claro en el lomo del cuerno */}
+    <path d="M12 94 C8 72 12 50 25 32 C33 21 43 13 52 7" fill="none" stroke="#ff8a6a" strokeWidth={1.4} opacity={0.35} strokeLinecap="round" />
+    {/* Anillos */}
+    <g fill="none" strokeLinecap="round">
+      <g stroke="#1a0204" strokeWidth={2.2} opacity={0.85}>
+        <path d="M8 88 Q26 83 44 88" /><path d="M8 75 Q25 69 42 73" /><path d="M11 62 Q26 56 40 60" />
+        <path d="M15 50 Q28 44 39 48" /><path d="M21 39 Q31 33 40 37" /><path d="M28 29 Q36 23 43 26" />
+      </g>
+      <g stroke="#ff7a5a" strokeWidth={1} opacity={0.4}>
+        <path d="M9 85 Q26 80 43 85" /><path d="M9 72 Q25 66 41 70" /><path d="M12 59 Q26 53 40 57" /><path d="M16 47 Q28 41 39 45" />
+      </g>
     </g>
+    {/* Grieta */}
+    <path d="M30 64 l3 5 l-2.5 4 l3.5 5 l-2 4" fill="none" stroke="#0a0102" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
   </Adorno>
 )
 /**
@@ -200,15 +217,15 @@ const Shimenawa: React.FC<{ uid: string }> = ({ uid }) => {
 }
 
 const CuerdaSvg: React.FC<{ uid: string; ancho: number; em: number }> = ({ uid, ancho: w, em }) => {
-  const grosor = 1.45 * em
-  const y0 = 0.85 * em
-  const caida = 0.75 * em
+  const grosor = 0.85 * em
+  const y0 = 0.6 * em
+  const caida = 0.55 * em
   // Curva cuadrática de un extremo a otro, con el punto medio `caida` más abajo
   const punto = (u: number) => ({ x: w * u, y: y0 + 4 * caida * u * (1 - u) })
   const angulo = (u: number) => (Math.atan2(4 * caida * (1 - 2 * u), w) * 180) / Math.PI
   const grosorEn = (u: number) => grosor * (0.72 + 0.33 * Math.sin(Math.PI * u))
   const camino = `M0 ${y0} Q${w / 2} ${y0 + 2 * caida} ${w} ${y0}`
-  const paso = 0.55 * em
+  const paso = 0.36 * em
   const vueltas = Math.max(6, Math.round(w / paso))
   const r = aleatorio(17)
   const flecos = (lado: 1 | -1) => {
@@ -284,15 +301,16 @@ const Oni: React.FC<PropsAdornos> = ({ uid, discreto }) => (
   <>
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
       <defs>
-        <linearGradient id={`${uid}cuerno`} x1="0" y1="1" x2="0.6" y2="0">
-          <stop offset="0" stopColor="#c81d2a" />
-          <stop offset="0.7" stopColor="#ff6a4d" />
-          <stop offset="1" stopColor="#ffe6c9" />
+        <linearGradient id={`${uid}cuerno`} x1="0.1" y1="1" x2="0.9" y2="0">
+          <stop offset="0" stopColor="#24030a" />
+          <stop offset="0.4" stopColor="#6d0a12" />
+          <stop offset="0.75" stopColor="#b8423a" />
+          <stop offset="1" stopColor="#f2e2c4" />
         </linearGradient>
       </defs>
     </svg>
-    <Cuerno uid={uid} style={{ top: '-3.4em', left: '1.6em', width: '2.4em', height: '3.8em', transform: 'scaleX(-1)' }} />
-    <Cuerno uid={uid} style={{ top: '-3.4em', right: '1.6em', width: '2.4em', height: '3.8em' }} />
+    <Cuerno uid={uid} style={{ top: '-5.2em', left: '0.7em', width: '3.5em', height: '5.8em', transform: 'scaleX(-1)' }} />
+    <Cuerno uid={uid} style={{ top: '-5.2em', right: '0.7em', width: '3.5em', height: '5.8em' }} />
     <Shimenawa uid={uid} />
     {/* Ofuda (talismán con sello); en la versión ligera sube para quedar junto al borde visible */}
     <Adorno style={{ right: '-1em', top: discreto ? '1.6em' : '38%', width: '2.2em', height: '5.4em', transform: 'rotate(8deg)' }} viewBox="0 0 30 74" className={styles.mece}>
