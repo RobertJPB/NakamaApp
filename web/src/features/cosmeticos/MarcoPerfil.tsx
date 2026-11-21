@@ -31,43 +31,59 @@ const Estrella: React.FC<{ style: Pos; retraso: number; color?: string }> = ({ s
   </Adorno>
 )
 /**
- * Constelación sobre el borde de arriba: una línea punteada que une estrellas, que nace en
- * la esquina y se va apagando hacia el centro. `x` va de 0 a 100 dentro del tramo y `y`
- * de 0 (arriba) a 10 (sobre el borde).
+ * Constelaciones reales dibujadas sobre el borde. Coordenadas en `em` dentro de su caja
+ * (x a la derecha, y hacia abajo); `brillo` es el tamaño del destello de cada estrella.
  */
-const PUNTOS_CONSTELACION: [number, number][] = [[0, 9], [16, 3], [34, 6.5], [55, 1.5], [76, 5], [100, 8.5]]
-const Constelacion: React.FC<{ lado: 'left' | 'right'; tramo: number; escala: number }> = ({ lado, tramo, escala }) => (
-  <>
-    <svg className={styles.adorno} viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden
-      style={{ [lado]: '2.2em', width: `${tramo}%`, top: '-3em', height: '3em', transform: lado === 'right' ? 'scaleX(-1)' : undefined, filter: 'drop-shadow(0 0 2px rgba(216, 200, 255, 0.8))' }}>
-      <polyline points={PUNTOS_CONSTELACION.map(([x, y]) => `${x},${y}`).join(' ')} fill="none"
-        stroke="rgba(226, 216, 255, 0.8)" strokeWidth={1.4} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
-    </svg>
-    {PUNTOS_CONSTELACION.map(([x, y], i) => {
-      const tam = (i % 2 ? 1.1 : 1.7) * escala
-      return (
-        <Estrella key={`${lado}${i}`} retraso={i * 0.6}
-          color={i % 3 === 1 ? '#d8c8ff' : i % 3 === 2 ? '#ffe9a8' : '#fff'}
-          style={{ [lado]: `calc(2.2em + ${x * tramo / 100}% - ${tam / 2}em)`, top: `${-3 + y * 0.3 - tam / 2}em`, width: `${tam}em`, height: `${tam}em` }} />
-      )
-    })}
-  </>
+interface Constelacion { estrellas: { x: number; y: number; brillo: number; color?: string }[]; lineas: [number, number][] }
+const OSA_MAYOR: Constelacion = {
+  // Alkaid, Mizar, Alioth, Megrez, Phecda, Merak, Dubhe
+  estrellas: [
+    { x: 0.3, y: 0.5, brillo: 0.9 }, { x: 1.9, y: 1, brillo: 1, color: '#d8c8ff' }, { x: 3.3, y: 1.3, brillo: 1.05 },
+    { x: 4.7, y: 1.5, brillo: 0.7 }, { x: 5, y: 2.75, brillo: 0.85 }, { x: 7, y: 3, brillo: 0.95, color: '#ffe9a8' },
+    { x: 7.5, y: 1.55, brillo: 1.1 },
+  ],
+  lineas: [[0, 1], [1, 2], [2, 3], [3, 6], [6, 5], [5, 4], [4, 3]],
+}
+const ORION: Constelacion = {
+  // Meissa, Betelgeuse, Bellatrix, Alnitak, Alnilam, Mintaka, Saiph, Rigel
+  estrellas: [
+    { x: 1.5, y: 0.2, brillo: 0.6 }, { x: 0.3, y: 1, brillo: 1.15, color: '#ffc9a8' }, { x: 2.7, y: 1.2, brillo: 0.85 },
+    { x: 1.05, y: 2.35, brillo: 0.8 }, { x: 1.5, y: 2.25, brillo: 0.85 }, { x: 1.95, y: 2.15, brillo: 0.8 },
+    { x: 0.6, y: 3.7, brillo: 0.8 }, { x: 3, y: 3.5, brillo: 1.15, color: '#cfe3ff' },
+  ],
+  lineas: [[0, 1], [0, 2], [1, 3], [2, 5], [3, 4], [4, 5], [3, 6], [5, 7]],
+}
+const PLEYADES: Constelacion = {
+  estrellas: [
+    { x: 0.2, y: 0.4, brillo: 0.5 }, { x: 0.7, y: 0.1, brillo: 0.6 }, { x: 1.1, y: 0.5, brillo: 0.45 },
+    { x: 0.6, y: 0.8, brillo: 0.55 }, { x: 1.3, y: 0.95, brillo: 0.4 }, { x: 0.15, y: 1, brillo: 0.4 },
+  ],
+  lineas: [],
+}
+const DibujoConstelacion: React.FC<{ c: Constelacion; style: Pos; ancho: number; alto: number; retraso: number }> = ({ c, style, ancho, alto, retraso }) => (
+  <Adorno style={{ ...style, width: `${ancho}em`, height: `${alto}em` }} viewBox={`0 0 ${ancho * 10} ${alto * 10}`} className={styles.estrellaBrillo}>
+    {c.lineas.map(([a, b]) => (
+      <line key={`${a}-${b}`} x1={c.estrellas[a].x * 10} y1={c.estrellas[a].y * 10} x2={c.estrellas[b].x * 10} y2={c.estrellas[b].y * 10}
+        stroke="rgba(226, 216, 255, 0.5)" strokeWidth={0.7} />
+    ))}
+    {c.estrellas.map(({ x, y, brillo, color }, i) => (
+      <path key={i} d={DESTELLO} transform={`translate(${x * 10} ${y * 10}) scale(${brillo * 0.55})`} fill={color ?? '#fff'}
+        className={styles.titila} style={{ animationDelay: `${retraso + i * 0.55}s` }} />
+    ))}
+  </Adorno>
 )
 /** Polvo brillante pegado al borde junto a las esquinas */
 const POLVO = [
-  { left: '1.5%', top: -0.5, r: 0.35 }, { left: '4%', top: -1.1, r: 0.25 }, { left: '7%', top: -0.4, r: 0.3 },
-  { left: '11%', top: -1.4, r: 0.2 }, { left: '14%', top: -0.7, r: 0.25 }, { left: '19%', top: -0.3, r: 0.2 },
-  { left: '84%', top: -0.6, r: 0.25 }, { left: '89%', top: -1.2, r: 0.2 }, { left: '94%', top: -0.4, r: 0.3 },
+  { left: '1.5%', top: -0.5, r: 0.3 }, { left: '5%', top: -0.9, r: 0.2 }, { left: '12%', top: -0.4, r: 0.25 },
+  { left: '18%', top: -0.7, r: 0.2 }, { left: '86%', top: -0.5, r: 0.25 }, { left: '93%', top: -0.9, r: 0.2 },
 ]
 const Destellos: React.FC<PropsAdornos> = () => (
   <>
-    {/* Estrellas grandes en las dos esquinas de arriba */}
-    <Estrella style={{ top: '-2.4em', left: '-2.4em', width: '4.6em', height: '4.6em' }} retraso={0} />
-    <Estrella style={{ top: '0.9em', left: '-1.1em', width: '1.4em', height: '1.4em' }} retraso={1.3} color="#d8c8ff" />
-    <Estrella style={{ top: '-2em', right: '-2em', width: '3.8em', height: '3.8em' }} retraso={0.8} />
-    <Estrella style={{ top: '0.8em', right: '-0.9em', width: '1.1em', height: '1.1em' }} retraso={2} color="#ffe9a8" />
-    <Constelacion lado="left" tramo={24} escala={1} />
-    <Constelacion lado="right" tramo={14} escala={0.8} />
+    <Estrella style={{ top: '-2.2em', left: '-2.2em', width: '4.2em', height: '4.2em' }} retraso={0} />
+    <Estrella style={{ top: '-1.8em', right: '-1.8em', width: '3.4em', height: '3.4em' }} retraso={0.8} />
+    <DibujoConstelacion c={OSA_MAYOR} style={{ left: '2.6em', top: '-3.7em' }} ancho={7.9} alto={3.4} retraso={0.2} />
+    <DibujoConstelacion c={PLEYADES} style={{ left: '12em', top: '-2.4em' }} ancho={1.6} alto={1.3} retraso={1.1} />
+    <DibujoConstelacion c={ORION} style={{ right: '2.4em', top: '-4.2em' }} ancho={3.4} alto={4} retraso={0.5} />
     {POLVO.map(({ left, top, r }, i) => (
       <span key={left} className={styles.polvo}
         style={{ left, top: `${top}em`, width: `${r}em`, height: `${r}em`, animationDelay: `${i * -0.45}s` }} />
@@ -75,98 +91,94 @@ const Destellos: React.FC<PropsAdornos> = () => (
   </>
 )
 
-/* ── Dorado ─────────────────────────────────────────────────────── */
-/** Degradados del oro y del rubí, compartidos por todas las piezas del marco */
+/* ── Dorado: pan de oro japonés ─────────────────────────────────── */
+/**
+ * Estilo de los biombos japoneses: nubes doradas (kumo) que nacen del borde, un abanico
+ * sensu abierto en la esquina derecha con su borla y láminas de pan de oro que brillan.
+ */
 const DefsOro: React.FC<{ uid: string }> = ({ uid }) => (
   <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
     <defs>
       <linearGradient id={`${uid}oro`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#fff6c8" />
-        <stop offset="0.25" stopColor="#f3c65a" />
-        <stop offset="0.5" stopColor="#a8741a" />
-        <stop offset="0.75" stopColor="#f0c04f" />
-        <stop offset="1" stopColor="#7a520c" />
+        <stop offset="0" stopColor="#fff3c4" />
+        <stop offset="0.35" stopColor="#f0c75a" />
+        <stop offset="0.7" stopColor="#c9952e" />
+        <stop offset="1" stopColor="#f6d77c" />
       </linearGradient>
-      <radialGradient id={`${uid}rubi`} cx="0.35" cy="0.3" r="0.75">
-        <stop offset="0" stopColor="#ffd0d6" />
-        <stop offset="0.35" stopColor="#e8283f" />
-        <stop offset="1" stopColor="#6d0614" />
-      </radialGradient>
+      <linearGradient id={`${uid}oroOscuro`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#e8b94a" />
+        <stop offset="1" stopColor="#a8741a" />
+      </linearGradient>
     </defs>
   </svg>
 )
-/** Esquina barroca: doble filo, volutas que se enrollan por los dos lados, hoja y rubí */
-const EsquinaDorada: React.FC<{ uid: string; style: Pos; giro: string }> = ({ uid, style, giro }) => {
-  const oro = `url(#${uid}oro)`
+/** Nube japonesa: banda con el borde de arriba festoneado y espirales dentro */
+const NubeOro: React.FC<{ uid: string; style: Pos }> = ({ uid, style }) => (
+  <Adorno style={style} viewBox="0 0 200 44">
+    <path
+      d="M10 44 Q0 44 0 33 Q0 22 13 22 A14 14 0 0 1 39 15 A17 17 0 0 1 73 12 A12 12 0 0 1 97 17 A19 19 0 0 1 135 12 A13 13 0 0 1 161 17 A12 12 0 0 1 184 22 Q200 22 200 33 Q200 44 190 44 Z"
+      fill={`url(#${uid}oro)`} stroke="#8a5a12" strokeWidth={1.3} strokeLinejoin="round"
+    />
+    <g fill="none" stroke="#a8741a" strokeWidth={1.4} strokeLinecap="round" opacity={0.85}>
+      <path d="M26 30 c0 -6 8 -8 11 -3 c2 3 -1 6 -4 5" />
+      <path d="M62 26 c0 -7 10 -9 13 -3 c2 4 -2 7 -5 5" />
+      <path d="M112 26 c0 -7 10 -9 13 -3 c2 4 -2 7 -5 5" />
+      <path d="M156 30 c0 -6 8 -8 11 -3 c2 3 -1 6 -4 5" />
+      <path d="M8 38 H192" strokeWidth={1} opacity={0.6} />
+    </g>
+    <path d="M18 24 A14 14 0 0 1 38 17 M76 14 A12 12 0 0 1 95 19 M138 14 A13 13 0 0 1 158 19" fill="none" stroke="#fffbe6" strokeWidth={1.6} strokeLinecap="round" opacity={0.75} />
+  </Adorno>
+)
+/** Abanico sensu abierto, con varillas, filo carmesí y borla colgando */
+const AbanicoOro: React.FC<{ uid: string; style: Pos }> = ({ uid, style }) => {
+  const R = 56
+  const r = 13
+  const p = (radio: number, grados: number) => {
+    const a = (grados * Math.PI) / 180
+    return `${(Math.cos(a) * radio).toFixed(2)} ${(-Math.sin(a) * radio).toFixed(2)}`
+  }
+  const pliegues = Array.from({ length: 8 }, (_, i) => 20 + i * 17.5)
   return (
-    <Adorno style={{ width: '5.6em', height: '5.6em', ...style, transform: giro }} viewBox="-8 -8 88 88">
-      <g fill="none" stroke={oro} strokeLinecap="round">
-        <path d="M2 74 L2 14 Q2 2 14 2 L74 2" strokeWidth={3.2} />
-        <path d="M8 60 L8 18 Q8 8 18 8 L60 8" strokeWidth={1.1} />
-        {/* Volutas sobre el borde de arriba y el de la izquierda (simétricas en la diagonal) */}
-        <path d="M14 2 C30 2 40 8 44 18 C47 26 42 31 37 28 C33 25.5 35 20.5 39 22" strokeWidth={2} />
-        <path d="M2 14 C2 30 8 40 18 44 C26 47 31 42 28 37 C25.5 33 20.5 35 22 39" strokeWidth={2} />
-        <path d="M44 18 C52 12 60 13 66 8" strokeWidth={1.4} />
-        <path d="M18 44 C12 52 13 60 8 66" strokeWidth={1.4} />
-      </g>
-      {/* Hoja de acanto en la diagonal */}
-      <path d="M12 12 C20 6 30 10 30 20 C24 16 18 18 20 26 C10 24 8 16 12 12Z" fill={oro} stroke="#6b4a10" strokeWidth={0.6} />
-      <circle cx={66} cy={8} r={2.2} fill={oro} />
-      <circle cx={8} cy={66} r={2.2} fill={oro} />
-      <circle cx={2} cy={2} r={7.5} fill={oro} stroke="#6b4a10" strokeWidth={0.8} />
-      <circle cx={2} cy={2} r={4.6} fill={`url(#${uid}rubi)`} className={styles.destelloGema} />
-      <circle cx={0.6} cy={0.4} r={1.3} fill="#fff" opacity={0.85} />
-    </Adorno>
-  )
-}
-/** Copete central: rubí ovalado engastado, flor de lis y volutas a los lados */
-const CopeteDorado: React.FC<{ uid: string }> = ({ uid }) => {
-  const oro = `url(#${uid}oro)`
-  return (
-    <Adorno style={{ top: '-2.8em', left: 'calc(50% - 4.6em)', width: '9.2em', height: '4.1em' }} viewBox="0 0 144 64">
-      <g fill="none" stroke={oro} strokeLinecap="round" strokeWidth={2.2}>
-        <path d="M54 44 C40 44 34 34 22 36 C14 37 12 46 18 48 C22 49.5 24 45 21 43.5" />
-        <path d="M90 44 C104 44 110 34 122 36 C130 37 132 46 126 48 C122 49.5 120 45 123 43.5" />
-        <path d="M22 36 C14 30 6 34 0 40 M122 36 C130 30 138 34 144 40" strokeWidth={1.3} />
-      </g>
-      <path d="M72 2 C76 10 82 12 80 20 C78 16 75 16 74 20 L72 26 L70 20 C69 16 66 16 64 20 C62 12 68 10 72 2Z" fill={oro} stroke="#6b4a10" strokeWidth={0.7} />
-      <ellipse cx={72} cy={42} rx={19} ry={15} fill={oro} stroke="#6b4a10" strokeWidth={0.9} />
-      <ellipse cx={72} cy={42} rx={13} ry={10} fill={`url(#${uid}rubi)`} className={styles.destelloGema} />
-      <ellipse cx={68} cy={38} rx={4} ry={2.4} fill="#fff" opacity={0.75} />
-      {[0, 60, 120, 180, 240, 300].map((a) => (
-        <circle key={a} cx={72 + Math.cos((a * Math.PI) / 180) * 16.5} cy={42 + Math.sin((a * Math.PI) / 180) * 12.5} r={1.4} fill="#fff6c8" />
+    <Adorno style={style} viewBox="-62 -62 124 96">
+      {pliegues.map((a, i) => (
+        <path key={a}
+          d={`M${p(r, a)} L${p(R, a)} A${R} ${R} 0 0 0 ${p(R, a + 17.5)} L${p(r, a + 17.5)} A${r} ${r} 0 0 1 ${p(r, a)} Z`}
+          fill={i % 2 ? `url(#${uid}oroOscuro)` : `url(#${uid}oro)`} stroke="#8a5a12" strokeWidth={0.8} />
       ))}
+      <path d={`M${p(R - 5, 20)} A${R - 5} ${R - 5} 0 0 0 ${p(R - 5, 160)}`} fill="none" stroke="#b3122e" strokeWidth={4} />
+      <path d={`M${p(R - 5, 20)} A${R - 5} ${R - 5} 0 0 0 ${p(R - 5, 160)}`} fill="none" stroke="#ff8a7a" strokeWidth={1} opacity={0.6} />
+      {/* Ola dorada pintada sobre el papel */}
+      <path d={`M${p(30, 40)} Q${p(40, 70)} ${p(32, 90)} T${p(30, 140)}`} fill="none" stroke="#fff3c4" strokeWidth={2} strokeLinecap="round" opacity={0.8} />
+      {[20, 37.5, 55, 72.5, 90, 107.5, 125, 142.5, 160].map((a) => (
+        <path key={a} d={`M0 0 L${p(r, a)}`} stroke="#5a3a0e" strokeWidth={1.6} />
+      ))}
+      <circle r={4} fill="#5a3a0e" />
+      <circle r={1.8} fill="#f0c75a" />
+      {/* Borla */}
+      <path d="M0 4 C2 12 -2 18 0 24" fill="none" stroke="#b3122e" strokeWidth={1.8} />
+      <circle cy={25} r={2.6} fill="#b3122e" />
+      <path d="M-3 27 L-4.5 33 M-1.5 27.5 L-2 34 M0 28 L0 34.5 M1.5 27.5 L2 34 M3 27 L4.5 33" stroke="#d3283f" strokeWidth={1.2} strokeLinecap="round" />
     </Adorno>
   )
 }
-/** Motivo pequeño sobre el borde de arriba: rubí entre dos volutas simétricas */
-const MotivoDorado: React.FC<{ uid: string; left: string }> = ({ uid, left }) => {
-  const oro = `url(#${uid}oro)`
-  return (
-    <Adorno style={{ top: '-1.15em', left: `calc(${left} - 3.4em)`, width: '6.8em', height: '2.1em' }} viewBox="0 0 104 32">
-      <g fill="none" stroke={oro} strokeWidth={2} strokeLinecap="round">
-        <path d="M44 16 C34 16 30 6 20 8 C13 9.5 13 18 19 18 C22.5 18 23 14 20.5 13" />
-        <path d="M60 16 C70 16 74 6 84 8 C91 9.5 91 18 85 18 C81.5 18 81 14 83.5 13" />
-        <path d="M20 8 C12 4 6 10 0 16 M84 8 C92 4 98 10 104 16" strokeWidth={1.3} />
-      </g>
-      <circle cx={52} cy={16} r={8} fill={oro} stroke="#6b4a10" strokeWidth={0.8} />
-      <circle cx={52} cy={16} r={5} fill={`url(#${uid}rubi)`} className={styles.destelloGema} />
-      <circle cx={50.5} cy={14.2} r={1.4} fill="#fff" opacity={0.85} />
-    </Adorno>
-  )
-}
-const Dorado: React.FC<PropsAdornos> = ({ uid, discreto }) => (
+/** Láminas de pan de oro (cuadriláteros irregulares) que destellan */
+const LAMINAS_ORO = [
+  { left: '3%', top: -2.6, tam: 0.7, giro: 12 }, { left: '9%', top: -3.3, tam: 0.5, giro: -20 },
+  { left: '15%', top: -1.9, tam: 0.6, giro: 35 }, { left: '21%', top: -2.8, tam: 0.4, giro: 5 },
+  { left: '78%', top: -2.2, tam: 0.5, giro: -15 }, { left: '72%', top: -1.4, tam: 0.35, giro: 25 },
+]
+const Dorado: React.FC<PropsAdornos> = ({ uid }) => (
   <>
     <DefsOro uid={uid} />
-    <EsquinaDorada uid={uid} style={{ top: '-1em', left: '-1em', width: '6.8em', height: '6.8em' }} giro="none" />
-    <EsquinaDorada uid={uid} style={{ top: '-1em', right: '-1em', width: '6.8em', height: '6.8em' }} giro="scaleX(-1)" />
-    <MotivoDorado uid={uid} left="25%" />
-    <MotivoDorado uid={uid} left="75%" />
-    {!discreto && <>
-      <EsquinaDorada uid={uid} style={{ bottom: '-0.9em', left: '-0.9em' }} giro="scaleY(-1)" />
-      <EsquinaDorada uid={uid} style={{ bottom: '-0.9em', right: '-0.9em' }} giro="scale(-1)" />
-    </>}
-    <CopeteDorado uid={uid} />
+    <NubeOro uid={uid} style={{ left: '3.4em', top: '-2.75em', width: '8em', height: '1.76em' }} />
+    <NubeOro uid={uid} style={{ left: '-1.1em', top: '-1.8em', width: '11em', height: '2.42em' }} />
+    <NubeOro uid={uid} style={{ right: '5.6em', top: '-1.25em', width: '6em', height: '1.32em' }} />
+    <AbanicoOro uid={uid} style={{ right: '-1.4em', top: '-3.6em', width: '6.6em', height: '5.1em', transform: 'rotate(14deg)' }} />
+    {LAMINAS_ORO.map(({ left, top, tam, giro }, i) => (
+      <Adorno key={left} style={{ left, top: `${top}em`, width: `${tam}em`, height: `${tam}em`, transform: `rotate(${giro}deg)` }} viewBox="0 0 10 10" className={styles.laminaOro}>
+        <path d="M1 2 L8 0.5 L9.5 7 L2.5 9.5 Z" fill={`url(#${uid}oro)`} style={{ animationDelay: `${i * -0.6}s` }} />
+      </Adorno>
+    ))}
   </>
 )
 

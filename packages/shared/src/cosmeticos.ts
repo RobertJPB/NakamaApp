@@ -21,8 +21,8 @@ export interface Cosmetico {
 }
 
 export const MARCOS_PERFIL = [
-  { id: 'dorado', nombre: 'Dorado', descripcion: 'Oro barroco con volutas y rubíes', premium: false },
-  { id: 'estrellas', nombre: 'Polvo de estrellas', descripcion: 'Destellos que titilan en las esquinas', premium: false },
+  { id: 'dorado', nombre: 'Dorado', descripcion: 'Nubes de pan de oro y abanico japonés', premium: false },
+  { id: 'estrellas', nombre: 'Polvo de estrellas', descripcion: 'Osa Mayor, Orión y las Pléyades sobre la tarjeta', premium: false },
   { id: 'sakura', nombre: 'Sakura', descripcion: 'Ramas de cerezo en flor con pétalos al viento', premium: true },
   { id: 'neko', nombre: 'Neko', descripcion: 'Orejas de gato, bigotes y huellas', premium: true },
   { id: 'llamas', nombre: 'Fuego espiritual', descripcion: 'Llamas y fuegos fatuos azules', premium: true },

@@ -130,22 +130,11 @@
   box-shadow: 0 0 0.4em rgba(216, 200, 255, 0.95);
   animation: titila 2.6s ease-in-out infinite;
 }
-/* Dorado: en la versión ligera el borde de oro es algo más grueso que el resto */
-.marco.discreto.marco_dorado {
-  --marco-grosor: 3px;
+.laminaOro > path {
+  animation: destelloGema 2.8s ease-in-out infinite;
 }
-/* Segundo filete de oro por dentro, como un marco clásico (se desvanece con el borde) */
-.marco_dorado .capaBorde::after {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border-radius: calc(var(--escala) * 0.7);
-  padding: 1px;
-  background: linear-gradient(135deg, #fff2b0, #c9952e 50%, #fff2b0);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0.8;
+.laminaOro {
+  filter: drop-shadow(0 0 3px rgba(255, 215, 120, 0.8));
 }
 
 /* Shimenawa del marco Oni: el contenedor solo marca el tramo; la cuerda es un SVG medido */
