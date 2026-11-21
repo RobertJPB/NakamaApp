@@ -167,9 +167,9 @@ const Neko: React.FC<PropsAdornos> = ({ discreto }) => (
 
 /* ── Oni ────────────────────────────────────────────────────────── */
 /**
- * Cuerno de oni: grueso en la base y curvado hacia dentro hasta una punta afilada,
+ * Cuerno de oni: grueso en la base y curvado hacia fuera hasta una punta afilada,
  * color sangre oscuro casi negro, con anillos marcados y una grieta.
- * La punta va hacia la derecha; el de la derecha se refleja para apuntar al centro.
+ * La punta va hacia la derecha; el de la izquierda se refleja para apuntar hacia fuera.
  */
 const Cuerno: React.FC<{ uid: string; style: Pos }> = ({ uid, style }) => (
   <Adorno style={style} viewBox="0 0 60 100" className={styles.cuernoOni}>
@@ -304,8 +304,8 @@ const Oni: React.FC<PropsAdornos> = ({ uid, discreto }) => (
         </linearGradient>
       </defs>
     </svg>
-    <Cuerno uid={uid} style={{ top: '-4.5em', left: '0.7em', width: '3.5em', height: '5.8em' }} />
-    <Cuerno uid={uid} style={{ top: '-4.5em', right: '0.7em', width: '3.5em', height: '5.8em', transform: 'scaleX(-1)' }} />
+    <Cuerno uid={uid} style={{ top: '-4.5em', left: '0.7em', width: '3.5em', height: '5.8em', transform: 'scaleX(-1)' }} />
+    <Cuerno uid={uid} style={{ top: '-4.5em', right: '0.7em', width: '3.5em', height: '5.8em' }} />
     <Shimenawa uid={uid} />
     {/* Ofuda (talismán con sello); en la versión ligera sube para quedar junto al borde visible */}
     <Adorno style={{ right: '-1em', top: discreto ? '1.6em' : '38%', width: '2.2em', height: '5.4em', transform: 'rotate(8deg)' }} viewBox="0 0 30 74" className={styles.mece}>
