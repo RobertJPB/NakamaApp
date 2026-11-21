@@ -60,12 +60,6 @@
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
 }
 
-.marco_dorado {
-  --marco-borde: linear-gradient(135deg, #fff2b0, #e3b048 30%, #9a6a12 50%, #e3b048 70%, #fff2b0);
-  --marco-grosor: 4px;
-  --marco-brillo: rgba(227, 176, 72, 0.22);
-  --marco-tinte: linear-gradient(180deg, rgba(227, 176, 72, 0.08), transparent 60%);
-}
 .marco_estrellas {
   --marco-borde: linear-gradient(135deg, #b9a6ff, #ffffff, #8fd3ff, #b9a6ff);
   --marco-brillo: rgba(185, 166, 255, 0.3);
@@ -130,13 +124,6 @@
   box-shadow: 0 0 0.4em rgba(216, 200, 255, 0.95);
   animation: titila 2.6s ease-in-out infinite;
 }
-.laminaOro > path {
-  animation: destelloGema 2.8s ease-in-out infinite;
-}
-.laminaOro {
-  filter: drop-shadow(0 0 3px rgba(255, 215, 120, 0.8));
-}
-
 /* Espuma del marco Gran ola: se mece suavemente */
 .espumaMar {
   animation: flota 3.5s ease-in-out infinite;
@@ -274,10 +261,6 @@
 .lluvia > line {
   animation: lluvia 0.9s linear infinite;
 }
-/* Dorado */
-.destelloGema {
-  animation: destelloGema 3.5s ease-in-out infinite;
-}
 .chispa > polyline {
   stroke-dasharray: 10 6;
   animation: chispa 0.7s linear infinite, rayo 2.6s steps(1) infinite;
@@ -335,10 +318,6 @@
   from { transform: translate(0, -4px); opacity: 0; }
   30% { opacity: 1; }
   to { transform: translate(-3px, 8px); opacity: 0; }
-}
-@keyframes destelloGema {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.35); }
 }
 @keyframes chispa { to { stroke-dashoffset: -32; } }
 @keyframes petaloMarco {

@@ -91,97 +91,6 @@ const Destellos: React.FC<PropsAdornos> = () => (
   </>
 )
 
-/* ── Dorado: pan de oro japonés ─────────────────────────────────── */
-/**
- * Estilo de los biombos japoneses: nubes doradas (kumo) que nacen del borde, un abanico
- * sensu abierto en la esquina derecha con su borla y láminas de pan de oro que brillan.
- */
-const DefsOro: React.FC<{ uid: string }> = ({ uid }) => (
-  <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
-    <defs>
-      <linearGradient id={`${uid}oro`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#fff3c4" />
-        <stop offset="0.35" stopColor="#f0c75a" />
-        <stop offset="0.7" stopColor="#c9952e" />
-        <stop offset="1" stopColor="#f6d77c" />
-      </linearGradient>
-      <linearGradient id={`${uid}oroOscuro`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#e8b94a" />
-        <stop offset="1" stopColor="#a8741a" />
-      </linearGradient>
-    </defs>
-  </svg>
-)
-/** Nube japonesa: banda con el borde de arriba festoneado y espirales dentro */
-const NubeOro: React.FC<{ uid: string; style: Pos }> = ({ uid, style }) => (
-  <Adorno style={style} viewBox="0 0 200 44">
-    <path
-      d="M10 44 Q0 44 0 33 Q0 22 13 22 A14 14 0 0 1 39 15 A17 17 0 0 1 73 12 A12 12 0 0 1 97 17 A19 19 0 0 1 135 12 A13 13 0 0 1 161 17 A12 12 0 0 1 184 22 Q200 22 200 33 Q200 44 190 44 Z"
-      fill={`url(#${uid}oro)`} stroke="#8a5a12" strokeWidth={1.3} strokeLinejoin="round"
-    />
-    <g fill="none" stroke="#a8741a" strokeWidth={1.4} strokeLinecap="round" opacity={0.85}>
-      <path d="M26 30 c0 -6 8 -8 11 -3 c2 3 -1 6 -4 5" />
-      <path d="M62 26 c0 -7 10 -9 13 -3 c2 4 -2 7 -5 5" />
-      <path d="M112 26 c0 -7 10 -9 13 -3 c2 4 -2 7 -5 5" />
-      <path d="M156 30 c0 -6 8 -8 11 -3 c2 3 -1 6 -4 5" />
-      <path d="M8 38 H192" strokeWidth={1} opacity={0.6} />
-    </g>
-    <path d="M18 24 A14 14 0 0 1 38 17 M76 14 A12 12 0 0 1 95 19 M138 14 A13 13 0 0 1 158 19" fill="none" stroke="#fffbe6" strokeWidth={1.6} strokeLinecap="round" opacity={0.75} />
-  </Adorno>
-)
-/** Abanico sensu abierto, con varillas, filo carmesí y borla colgando */
-const AbanicoOro: React.FC<{ uid: string; style: Pos }> = ({ uid, style }) => {
-  const R = 56
-  const r = 13
-  const p = (radio: number, grados: number) => {
-    const a = (grados * Math.PI) / 180
-    return `${(Math.cos(a) * radio).toFixed(2)} ${(-Math.sin(a) * radio).toFixed(2)}`
-  }
-  const pliegues = Array.from({ length: 8 }, (_, i) => 20 + i * 17.5)
-  return (
-    <Adorno style={style} viewBox="-62 -62 124 96">
-      {pliegues.map((a, i) => (
-        <path key={a}
-          d={`M${p(r, a)} L${p(R, a)} A${R} ${R} 0 0 0 ${p(R, a + 17.5)} L${p(r, a + 17.5)} A${r} ${r} 0 0 1 ${p(r, a)} Z`}
-          fill={i % 2 ? `url(#${uid}oroOscuro)` : `url(#${uid}oro)`} stroke="#8a5a12" strokeWidth={0.8} />
-      ))}
-      <path d={`M${p(R - 5, 20)} A${R - 5} ${R - 5} 0 0 0 ${p(R - 5, 160)}`} fill="none" stroke="#b3122e" strokeWidth={4} />
-      <path d={`M${p(R - 5, 20)} A${R - 5} ${R - 5} 0 0 0 ${p(R - 5, 160)}`} fill="none" stroke="#ff8a7a" strokeWidth={1} opacity={0.6} />
-      {/* Ola dorada pintada sobre el papel */}
-      <path d={`M${p(30, 40)} Q${p(40, 70)} ${p(32, 90)} T${p(30, 140)}`} fill="none" stroke="#fff3c4" strokeWidth={2} strokeLinecap="round" opacity={0.8} />
-      {[20, 37.5, 55, 72.5, 90, 107.5, 125, 142.5, 160].map((a) => (
-        <path key={a} d={`M0 0 L${p(r, a)}`} stroke="#5a3a0e" strokeWidth={1.6} />
-      ))}
-      <circle r={4} fill="#5a3a0e" />
-      <circle r={1.8} fill="#f0c75a" />
-      {/* Borla */}
-      <path d="M0 4 C2 12 -2 18 0 24" fill="none" stroke="#b3122e" strokeWidth={1.8} />
-      <circle cy={25} r={2.6} fill="#b3122e" />
-      <path d="M-3 27 L-4.5 33 M-1.5 27.5 L-2 34 M0 28 L0 34.5 M1.5 27.5 L2 34 M3 27 L4.5 33" stroke="#d3283f" strokeWidth={1.2} strokeLinecap="round" />
-    </Adorno>
-  )
-}
-/** Láminas de pan de oro (cuadriláteros irregulares) que destellan */
-const LAMINAS_ORO = [
-  { left: '3%', top: -2.6, tam: 0.7, giro: 12 }, { left: '9%', top: -3.3, tam: 0.5, giro: -20 },
-  { left: '15%', top: -1.9, tam: 0.6, giro: 35 }, { left: '21%', top: -2.8, tam: 0.4, giro: 5 },
-  { left: '78%', top: -2.2, tam: 0.5, giro: -15 }, { left: '72%', top: -1.4, tam: 0.35, giro: 25 },
-]
-const Dorado: React.FC<PropsAdornos> = ({ uid }) => (
-  <>
-    <DefsOro uid={uid} />
-    <NubeOro uid={uid} style={{ left: '3.4em', top: '-2.75em', width: '8em', height: '1.76em' }} />
-    <NubeOro uid={uid} style={{ left: '-1.1em', top: '-1.8em', width: '11em', height: '2.42em' }} />
-    <NubeOro uid={uid} style={{ right: '5.6em', top: '-1.25em', width: '6em', height: '1.32em' }} />
-    <AbanicoOro uid={uid} style={{ right: '-1.4em', top: '-3.6em', width: '6.6em', height: '5.1em', transform: 'rotate(14deg)' }} />
-    {LAMINAS_ORO.map(({ left, top, tam, giro }, i) => (
-      <Adorno key={left} style={{ left, top: `${top}em`, width: `${tam}em`, height: `${tam}em`, transform: `rotate(${giro}deg)` }} viewBox="0 0 10 10" className={styles.laminaOro}>
-        <path d="M1 2 L8 0.5 L9.5 7 L2.5 9.5 Z" fill={`url(#${uid}oro)`} style={{ animationDelay: `${i * -0.6}s` }} />
-      </Adorno>
-    ))}
-  </>
-)
-
 /* ── Sakura ─────────────────────────────────────────────────────── */
 const RamaSakura: React.FC<{ style: Pos }> = ({ style }) => (
   <Adorno style={style} viewBox="0 0 170 100">
@@ -477,20 +386,26 @@ const Oni: React.FC<PropsAdornos> = ({ uid, discreto }) => (
 
 /* ── Gran ola ───────────────────────────────────────────────────── */
 /**
- * Mar continuo apoyado en el borde de arriba: un único cuerpo de agua con varias crestas
- * unidas (de mayor a menor alejándose de la esquina) y una franja de espuma blanca abajo,
- * justo donde el agua toca el borde. El SVG mide 15×5em; su base queda sobre el borde.
+ * Mar continuo apoyado en el borde de arriba, al estilo de la gran ola japonesa: una cresta
+ * grande que se enrosca hacia delante (con el hueco oscuro del tubo), dos crestas menores
+ * unidas por el mismo cuerpo de agua, garras de espuma en los filos y una franja de espuma
+ * abajo, donde el agua toca el borde. El borde izquierdo del SVG coincide con la esquina.
  */
 const CUERPO_MAR =
-  'M0 100 L0 55 C8 28 34 8 64 8 C86 8 100 22 96 36 C93 44 82 44 82 36 C82 30 88 28 92 31 ' +
-  'C100 50 112 68 128 70 C138 56 152 40 168 40 C184 40 194 50 190 60 C188 66 180 66 180 60 ' +
-  'C186 72 196 80 210 80 C218 70 228 62 238 62 C250 62 256 70 252 76 C250 80 246 80 246 77 ' +
-  'C252 86 262 90 272 90 C280 86 286 84 292 86 L300 100 Z'
-/** Garras de espuma en el filo de cada cresta */
-const GARRAS: [number, number][] = [
-  [40, 14], [52, 9], [64, 7], [76, 9], [86, 15], [93, 24],
-  [150, 44], [161, 40], [172, 41], [182, 46],
-  [226, 65], [236, 62], [245, 65],
+  'M0 100 L0 62 C6 34 30 10 62 6 C92 2 116 14 122 32 C126 44 118 54 108 52 C100 50 98 42 104 38 ' +
+  'C108 36 112 40 110 44 C102 48 96 52 96 60 C96 70 108 76 124 78 ' +
+  'C134 70 146 56 162 54 C178 52 188 60 186 70 C185 75 180 76 178 73 C178 70 181 69 183 70 C186 80 196 86 210 87 ' +
+  'C218 82 228 76 238 76 C248 76 252 82 250 86 C249 88 246 88 246 86 C250 92 262 94 276 94 C286 94 294 96 300 100 Z'
+/** Hueco del tubo bajo la cresta grande */
+const HUECO_TUBO = 'M97 60 C97 50 103 45 110 45 C116 47 117 53 112 58 C107 64 99 66 97 60Z'
+/** Garra de espuma (se gira según el filo de la ola) */
+const GARRA = 'M0 0 c2 -6 7 -7 9 -3 c-3 0 -4 2 -3 4 c3 -2 6 -1 6 2 c-4 0 -6 2 -6 4 z'
+const GARRAS: [number, number, number, number][] = [
+  // x, y, giro, escala
+  [48, 10, -25, 0.9], [60, 5, -5, 1], [73, 4, 8, 1.05], [86, 6, 22, 1.05], [98, 11, 38, 1], [108, 17, 52, 1],
+  [116, 25, 70, 0.95], [121, 34, 92, 0.9], [119, 43, 125, 0.8],
+  [154, 56, -8, 0.7], [165, 54, 12, 0.75], [175, 57, 40, 0.7], [182, 64, 80, 0.6],
+  [233, 77, 0, 0.5], [242, 78, 35, 0.5],
 ]
 const espuma = () => {
   const r = aleatorio(41)
@@ -511,36 +426,49 @@ const espuma = () => {
 const Mar: React.FC<{ uid: string; style: Pos; espejo?: boolean }> = ({ uid, style, espejo }) => (
   <Adorno style={{ ...style, transform: espejo ? 'scaleX(-1)' : undefined }} viewBox="0 0 300 100">
     <defs>
-      <linearGradient id={`${uid}agua`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#2e6fb5" />
-        <stop offset="0.6" stopColor="#1b4f8c" />
-        <stop offset="1" stopColor="#123a68" />
+      <linearGradient id={`${uid}agua`} x1="0" y1="0" x2="0.3" y2="1">
+        <stop offset="0" stopColor="#3a7cc2" />
+        <stop offset="0.45" stopColor="#1d5596" />
+        <stop offset="1" stopColor="#0f3463" />
       </linearGradient>
+      <clipPath id={`${uid}clip`}><path d={CUERPO_MAR} /></clipPath>
     </defs>
     <path d={CUERPO_MAR} fill={`url(#${uid}agua)`} />
-    {/* Vetas claras que siguen la forma de las olas */}
-    <g fill="none" stroke="#8fc3ec" strokeWidth={2} strokeLinecap="round" opacity={0.85}>
-      <path d="M8 74 C18 44 38 24 62 20" />
-      <path d="M16 88 C28 64 44 48 70 42" />
-      <path d="M140 78 C150 62 160 54 174 52" />
-      <path d="M222 84 C230 74 236 70 244 70" />
+    <path d={HUECO_TUBO} fill="#0b2546" />
+    {/* Bandas claras y blancas que siguen la curva de la ola (recortadas al agua) */}
+    <g clipPath={`url(#${uid}clip)`} fill="none" strokeLinecap="round">
+      <g stroke="#8fc3ec" strokeWidth={2.6} opacity={0.9}>
+        <path d="M5 82 C13 52 35 27 63 20 C86 15 104 23 111 34" />
+        <path d="M13 95 C23 68 42 48 70 41 C87 37 98 42 102 50" />
+        <path d="M140 80 C148 66 158 60 172 60" />
+        <path d="M226 88 C232 82 238 80 244 81" />
+      </g>
+      <g stroke="#e9f4ff" strokeWidth={1.2} opacity={0.75}>
+        <path d="M9 88 C18 60 38 38 66 31 C84 27 100 33 106 42" />
+        <path d="M24 100 C32 82 48 66 74 61" />
+      </g>
     </g>
-    <g fill="#f7f3e6">
-      {GARRAS.map(([x, y], i) => (
-        <path key={i} d={`M${x} ${y} q3 -7 7 -3 q-2 1 -2 4 q4 -3 6 1 q-6 2 -11 -2z`} />
+    <path d={CUERPO_MAR} fill="none" stroke="#0b2546" strokeWidth={1.2} strokeLinejoin="round" />
+    <g fill="#f7f3e6" stroke="#c9d8e8" strokeWidth={0.4}>
+      {GARRAS.map(([x, y, giro, esc], i) => (
+        <path key={i} d={GARRA} transform={`translate(${x} ${y}) rotate(${giro}) scale(${esc})`} />
       ))}
-      <circle cx={84} cy={37} r={2.2} /><circle cx={182} cy={61} r={1.8} /><circle cx={248} cy={77} r={1.5} />
+    </g>
+    {/* Salpicaduras delante del tubo */}
+    <g fill="#ffffff">
+      <circle cx={128} cy={30} r={1.8} /><circle cx={133} cy={38} r={1.3} /><circle cx={130} cy={46} r={1} /><circle cx={126} cy={22} r={1.2} />
     </g>
     {espuma()}
   </Adorno>
 )
 const Olas: React.FC<PropsAdornos> = ({ uid }) => (
   <>
-    <Adorno style={{ top: '-4.4em', right: '2.6em', width: '2.8em', height: '2.8em' }} viewBox="0 0 40 40">
+    <Adorno style={{ top: '-3.6em', right: '3.4em', width: '2.3em', height: '2.3em' }} viewBox="0 0 40 40">
       <circle cx={20} cy={20} r={16} fill="#d9363e" stroke="#f7f3e6" strokeWidth={2.2} />
     </Adorno>
-    <Mar uid={`${uid}i`} style={{ left: '-1.2em', top: '-4.6em', width: '15em', height: '5em' }} />
-    <Mar uid={`${uid}d`} style={{ right: '-1.2em', top: '-2.6em', width: '9em', height: '3em' }} espejo />
+    {/* Empiezan justo en la esquina de la tarjeta (sin salirse) y la base toca el borde */}
+    <Mar uid={`${uid}i`} style={{ left: 0, top: '-3.8em', width: '12em', height: '4em' }} />
+    <Mar uid={`${uid}d`} style={{ right: 0, top: '-1.75em', width: '5.7em', height: '1.9em' }} espejo />
   </>
 )
 
@@ -601,7 +529,6 @@ const Tormenta: React.FC<PropsAdornos> = ({ uid, discreto }) => (
 )
 
 const ADORNOS: Record<IdMarcoPerfil, React.FC<PropsAdornos>> = {
-  dorado: Dorado,
   estrellas: Destellos,
   sakura: Sakura,
   neko: Neko,

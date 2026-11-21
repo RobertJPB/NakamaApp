@@ -261,10 +261,11 @@
 }
 
 /* Zona con aire para que los adornos del marco quepan sin cortarse */
+/* Arriba hay aire de sobra para los adornos que suben (constelaciones, olas, cuernos…) */
 .marcoMiniaturaZona {
   display: flex;
   justify-content: center;
-  padding: 26px 16px 14px;
+  padding: 40px 20px 12px;
   border-radius: var(--radius-md);
   background: var(--color-bg);
   overflow: hidden;
