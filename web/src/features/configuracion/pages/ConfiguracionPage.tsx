@@ -8,7 +8,7 @@ import { useAuthStore } from '../../../store/authStore'
 import styles from './ConfiguracionPage.module.css'
 import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
 import {
-  FONDOS_PERFIL, MARCOS_PERFIL, PREFIJO_FONDO, cosmeticoBloqueado, type Cosmetico,
+  FONDOS_PERFIL, MARCOS_PERFIL, PREFIJO_FONDO, buscarMarcoPerfil, cosmeticoBloqueado, type Cosmetico,
 } from '@nakama/shared'
 import { FondoPerfil } from '../../cosmeticos/FondoPerfil'
 import { MarcoPerfil } from '../../cosmeticos/MarcoPerfil'
@@ -51,6 +51,9 @@ const EtiquetaPlus: React.FC = () => (
     PLUS
   </span>
 )
+
+/** Un marco retirado del catálogo (p. ej. Neón) pasa a "Sin marco": la API ya no lo acepta al guardar */
+const marcoVigente = (id?: string | null) => (buscarMarcoPerfil(id) ? id! : '')
 
 /** Las pegatinas antiguas son imágenes; cualquier otra cosa no se pinta como <img> */
 const esPegatina = (url: string) => url.startsWith('/') || url.startsWith('http')
@@ -110,7 +113,7 @@ export const ConfiguracionPage: React.FC = () => {
     avatarUrl:     usuarioAuth?.avatarUrl || '',
     bannerUrl:     usuarioAuth?.bannerUrl || '',
     marcoUrl:      usuarioAuth?.marcoUrl || '',
-    marcoPerfil:   usuarioAuth?.marcoPerfil || '',
+    marcoPerfil:   marcoVigente(usuarioAuth?.marcoPerfil),
     perfilPrivado:    usuarioAuth?.perfilPrivado ?? false,
     resenasPublicas:  usuarioAuth?.resenasPublicas ?? true,
     listasPublicas:   usuarioAuth?.listasPublicas ?? true,
@@ -140,7 +143,7 @@ export const ConfiguracionPage: React.FC = () => {
         avatarUrl:       data.avatarUrl     ?? '',
         bannerUrl:       data.bannerUrl     ?? '',
         marcoUrl:        data.marcoUrl      ?? '',
-        marcoPerfil:     data.marcoPerfil   ?? '',
+        marcoPerfil:     marcoVigente(data.marcoPerfil),
         perfilPrivado:   data.perfilPrivado  ?? false,
         resenasPublicas: data.resenasPublicas ?? true,
         listasPublicas:  data.listasPublicas  ?? true,

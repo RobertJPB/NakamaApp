@@ -115,6 +115,10 @@ const Noche: React.FC<{ uid: string }> = ({ uid }) => (
         <stop offset="0" stopColor="#8a7dff" stopOpacity={0.35} />
         <stop offset="1" stopColor="#8a7dff" stopOpacity={0} />
       </radialGradient>
+      <radialGradient id={`${uid}halo`}>
+        <stop offset="0.45" stopColor="#fdf6d8" stopOpacity={0.22} />
+        <stop offset="1" stopColor="#fdf6d8" stopOpacity={0} />
+      </radialGradient>
       <mask id={`${uid}creciente`}>
         <circle cx={1040} cy={90} r={34} fill="#fff" />
         <circle cx={1054} cy={80} r={30} fill="#000" />
@@ -142,7 +146,7 @@ const Noche: React.FC<{ uid: string }> = ({ uid }) => (
       <line x1={0} y1={0} x2={140} y2={0} stroke={`url(#${uid}fugaz)`} strokeWidth={2.5} strokeLinecap="round" />
       <circle cx={140} cy={0} r={2.5} fill="#fff" />
     </g>
-    <circle cx={1040} cy={90} r={46} fill="#fdf6d8" opacity={0.08} />
+    <circle cx={1040} cy={90} r={70} fill={`url(#${uid}halo)`} />
     <circle cx={1040} cy={90} r={34} fill="#fdf6d8" mask={`url(#${uid}creciente)`} />
     <path d="M0 270 C150 230 260 260 380 245 C520 228 600 275 760 255 C900 238 1030 262 1200 240 L1200 320 L0 320Z" fill="#0b1029" />
     <path d="M0 295 C180 275 330 300 520 285 C700 272 880 300 1200 280 L1200 320 L0 320Z" fill="#060918" />

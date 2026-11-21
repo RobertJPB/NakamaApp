@@ -230,7 +230,7 @@ export class AnimeController {
   /** Listas temáticas por estado de ánimo, con los datos de cada anime traídos de Kitsu */
   moods = async (_req: Request, res: Response, _next: NextFunction) => {
     try {
-      const cacheKey = 'moods:v5'
+      const cacheKey = 'moods:v6' // v6: sin descripciones
       const cached = await this.animeCache.get(cacheKey)
       if (cached) return res.json({ moods: cached })
 

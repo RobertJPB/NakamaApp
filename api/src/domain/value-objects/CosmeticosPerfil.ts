@@ -11,7 +11,6 @@ export const PREFIJO_FONDO = 'fondo:'
 
 /** id → nombre y si es de Nakama Plus */
 export const MARCOS_PERFIL: Record<string, { nombre: string; premium: boolean }> = {
-  neon: { nombre: 'Neón', premium: false },
   dorado: { nombre: 'Dorado', premium: false },
   estrellas: { nombre: 'Polvo de estrellas', premium: false },
   sakura: { nombre: 'Sakura', premium: true },
