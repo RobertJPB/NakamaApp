@@ -124,45 +124,24 @@
   mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 80%);
 }
 
-/* Cuerda sagrada (shimenawa) del marco Oni: trenzado con volumen, fibras, rasguños y nudos */
-.cuerda {
+/* Shimenawa del marco Oni: el contenedor solo marca el tramo; la cuerda es un SVG medido */
+.shimenawa {
   position: absolute;
-  top: -0.5em;
-  left: 10%;
-  right: 10%;
-  height: 1em;
-  border-radius: 1em;
-  background:
-    /* volumen: luz arriba y sombra abajo */
-    linear-gradient(180deg, rgba(255, 244, 210, 0.45) 0%, transparent 32%, transparent 58%, rgba(45, 22, 0, 0.55) 100%),
-    /* rasguños irregulares */
-    repeating-linear-gradient(32deg, transparent 0 1.3em, rgba(60, 32, 6, 0.55) 1.3em 1.36em, transparent 1.36em 2.1em, rgba(255, 236, 190, 0.35) 2.1em 2.14em, transparent 2.14em 3.4em),
-    repeating-linear-gradient(-20deg, transparent 0 2.6em, rgba(60, 32, 6, 0.4) 2.6em 2.65em, transparent 2.65em 4.1em),
-    /* fibras finas de cada vuelta */
-    repeating-linear-gradient(-55deg, transparent 0 0.07em, rgba(110, 70, 20, 0.35) 0.07em 0.1em, transparent 0.1em 0.16em),
-    /* el trenzado */
-    repeating-linear-gradient(-55deg, #edd593 0 0.28em, #cfa556 0.28em 0.4em, #7e5820 0.4em 0.48em, #b98d43 0.48em 0.62em);
-  box-shadow:
-    0 0.25em 0.35em rgba(0, 0, 0, 0.55),
-    inset 0 -0.12em 0.18em rgba(60, 30, 0, 0.55),
-    inset 0 0.08em 0.1em rgba(255, 240, 200, 0.4);
+  top: -0.85em;
+  left: 9%;
+  right: 9%;
+  height: 4em;
 }
-/* Nudos en los extremos */
-.cuerda::before,
-.cuerda::after {
-  content: '';
+.cuerdaSvg {
   position: absolute;
-  top: -0.18em;
-  width: 1.2em;
-  height: 1.36em;
-  border-radius: 45%;
-  background:
-    radial-gradient(circle at 35% 30%, rgba(255, 240, 200, 0.55), transparent 55%),
-    repeating-linear-gradient(55deg, #d8b46a 0 0.18em, #8a6224 0.18em 0.26em, #c49a4e 0.26em 0.36em);
-  box-shadow: 0 0.2em 0.3em rgba(0, 0, 0, 0.55), inset 0 -0.1em 0.15em rgba(50, 25, 0, 0.6);
+  inset: 0 auto auto 0;
+  overflow: visible;
 }
-.cuerda::before { left: -0.4em; }
-.cuerda::after { right: -0.4em; }
+.meceShide {
+  animation: mece 3.5s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
 
 /* ─── Animaciones ─────────────────────────── */
 .titila {
@@ -234,10 +213,13 @@
 /* Franja de fuego continua en el centro del borde de arriba (se repite a lo ancho) */
 .bandaFuego {
   position: absolute;
-  left: 5.5em;
-  right: 5.5em;
+  left: 6em;
+  right: 62%;
   top: -1.05em;
   height: 1.4em;
+  /* Se apaga hacia la mitad del borde */
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 25%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 25%, transparent 100%);
   filter: drop-shadow(0 0 4px rgba(90, 120, 255, 0.7));
   pointer-events: none;
 }

@@ -11,7 +11,7 @@ const W = 1200
 const H = 320
 
 /** Números pseudoaleatorios con semilla: las estrellas y ventanas salen siempre igual */
-const aleatorio = (semilla: number) => () => {
+export const aleatorio = (semilla: number) => () => {
   semilla |= 0
   semilla = (semilla + 0x6d2b79f5) | 0
   let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla)

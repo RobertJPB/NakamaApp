@@ -1,6 +1,6 @@
-import React, { useId } from 'react'
+import React, { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { IdMarcoPerfil } from '@nakama/shared'
-import { Flor, PETALO } from './FondosAnimados'
+import { Flor, PETALO, aleatorio } from './FondosAnimados'
 import styles from './cosmeticos.module.css'
 
 /**
@@ -260,42 +260,52 @@ const Llama: React.FC<{ style: Pos; retraso: number; espejo?: boolean }> = ({ st
 )
 
 /**
- * El borde de arriba arde entero: grupos densos de llamas en las esquinas (medidos en `em`
- * desde cada esquina, para que no se separen por ancha que sea la tarjeta), una franja
- * continua de llamitas que se repite por todo el centro, un par de llamas que rodean la
- * esquina por los lados y brasas que suben.
+ * Fuego asimétrico: el incendio nace en la esquina de arriba a la izquierda y baja por el
+ * lateral izquierdo; por el borde de arriba se va apagando antes de la mitad, y a la
+ * derecha solo queda un grupo pequeño en la esquina y alguna llama suelta.
+ * Las posiciones van en `em` desde cada esquina para que no se separen en tarjetas anchas.
  */
-const GRUPO_ESQUINA = Array.from({ length: 8 }, (_, k) => ({
-  desde: k * 0.85,
-  alto: 4.3 - k * 0.42,
+const ESQUINA_IZQ = Array.from({ length: 9 }, (_, k) => ({
+  desde: k * 0.8,
+  alto: 4.6 - k * 0.4,
   retraso: -((k * 0.53) % 1.4),
   espejo: k % 2 === 1,
 }))
+const ESQUINA_DER = Array.from({ length: 4 }, (_, k) => ({
+  desde: k * 0.75,
+  alto: 2.6 - k * 0.45,
+  retraso: -((k * 0.61) % 1.4),
+  espejo: k % 2 === 0,
+}))
+/** Llamas por el lateral izquierdo: más grandes arriba y apagándose hacia abajo */
+const LATERAL_IZQ = [
+  { top: '-0.6em', alto: 4.2 }, { top: '2em', alto: 3.6 }, { top: '4.4em', alto: 3 },
+  { top: '6.6em', alto: 2.4 }, { top: '8.5em', alto: 1.8 }, { top: '10em', alto: 1.3 },
+]
 const BRASAS = [
-  { left: '5%', retraso: 0 }, { left: '12%', retraso: -1.1 }, { left: '31%', retraso: -2.3 },
-  { left: '64%', retraso: -0.6 }, { left: '88%', retraso: -1.7 }, { left: '95%', retraso: -2.8 },
+  { left: '2%', retraso: 0 }, { left: '6%', retraso: -1.1 }, { left: '10%', retraso: -2.3 },
+  { left: '15%', retraso: -0.6 }, { left: '96%', retraso: -1.7 },
 ]
 const Llamas: React.FC<PropsAdornos> = () => (
   <>
+    {/* Franja de llamitas por el borde de arriba, que se apaga hacia la mitad */}
     <div className={styles.bandaFuego} aria-hidden>
       <span className={styles.bandaFuegoAtras} />
       <span className={styles.bandaFuegoDelante} />
     </div>
-    {GRUPO_ESQUINA.map(({ desde, alto, retraso, espejo }, k) => (
-      <React.Fragment key={k}>
-        <Llama retraso={retraso} espejo={espejo}
-          style={{ left: `${desde - 0.9}em`, top: `${0.35 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
-        <Llama retraso={retraso - 0.3} espejo={!espejo}
-          style={{ right: `${desde - 0.9}em`, top: `${0.35 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
-      </React.Fragment>
+    {ESQUINA_IZQ.map(({ desde, alto, retraso, espejo }, k) => (
+      <Llama key={`i${k}`} retraso={retraso} espejo={espejo}
+        style={{ left: `${desde - 1}em`, top: `${0.35 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
     ))}
-    {/* Llamas que rodean las esquinas bajando un poco por los lados */}
-    {[{ left: '-0.95em' }, { right: '-0.95em' }].map((lado, i) => (
-      <React.Fragment key={i}>
-        <Llama style={{ ...lado, top: '0.2em', width: '1.5em', height: '2.6em' }} retraso={-0.4 - i * 0.3} espejo={i === 1} />
-        <Llama style={{ ...lado, top: '1.9em', width: '1em', height: '1.7em' }} retraso={-0.9 - i * 0.2} espejo={i === 0} />
-      </React.Fragment>
+    {ESQUINA_DER.map(({ desde, alto, retraso, espejo }, k) => (
+      <Llama key={`d${k}`} retraso={retraso} espejo={espejo}
+        style={{ right: `${desde - 0.7}em`, top: `${0.35 - alto}em`, width: `${alto * 0.6}em`, height: `${alto}em` }} />
     ))}
+    {LATERAL_IZQ.map(({ top, alto }, k) => (
+      <Llama key={`l${k}`} retraso={-0.3 - k * 0.37} espejo={k % 2 === 0}
+        style={{ left: `${-0.2 - alto * 0.3}em`, top, width: `${alto * 0.6}em`, height: `${alto}em` }} />
+    ))}
+    <Llama style={{ right: '-0.75em', top: '0.4em', width: '0.9em', height: '1.5em' }} retraso={-0.8} />
     {BRASAS.map(({ left, retraso }) => (
       <Adorno key={left} style={{ left, top: '-2.6em', width: '0.5em', height: '2.4em' }} viewBox="0 0 10 48" className={styles.brasa}>
         <circle cx={5} cy={44} r={2.2} fill="#9fe6ff" style={{ animationDelay: `${retraso}s` }} />
@@ -313,11 +323,112 @@ const Cuerno: React.FC<{ uid: string; style: Pos }> = ({ uid, style }) => (
     </g>
   </Adorno>
 )
-const Shide: React.FC<{ left: string }> = ({ left }) => (
-  <Adorno style={{ left, top: '0.35em', width: '0.9em', height: '2.4em' }} viewBox="0 0 12 34" className={styles.mece}>
-    <path d="M2 0 L10 0 L10 8 L4 8 L4 16 L10 16 L10 24 L4 24 L4 34 L0 34 L0 20 L6 20 L6 12 L0 12 L0 4 L2 4Z" fill="#fbf7ee" stroke="#c9bfa8" strokeWidth={0.6} />
-  </Adorno>
-)
+/**
+ * Shimenawa: cuerda sagrada de paja que cuelga un poco por el centro. Se dibuja en píxeles
+ * reales (mide su ancho con ResizeObserver) para que el trenzado no se deforme al estirarse
+ * por cabeceras de cualquier ancho. Las vueltas son óvalos en relieve a lo largo de la curva,
+ * con fibras, flecos de paja en los extremos y papeles shide plegados colgando.
+ */
+const Shimenawa: React.FC<{ uid: string }> = ({ uid }) => {
+  const ref = useRef<HTMLDivElement>(null)
+  const [medida, setMedida] = useState<{ ancho: number; em: number } | null>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const medir = () => setMedida({ ancho: el.clientWidth, em: parseFloat(getComputedStyle(el).fontSize) || 16 })
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return (
+    <div ref={ref} className={styles.shimenawa}>
+      {medida && medida.ancho > 0 && <CuerdaSvg uid={uid} {...medida} />}
+    </div>
+  )
+}
+
+const CuerdaSvg: React.FC<{ uid: string; ancho: number; em: number }> = ({ uid, ancho: w, em }) => {
+  const grosor = 1.45 * em
+  const y0 = 0.85 * em
+  const caida = 0.75 * em
+  // Curva cuadrática de un extremo a otro, con el punto medio `caida` más abajo
+  const punto = (u: number) => ({ x: w * u, y: y0 + 4 * caida * u * (1 - u) })
+  const angulo = (u: number) => (Math.atan2(4 * caida * (1 - 2 * u), w) * 180) / Math.PI
+  const grosorEn = (u: number) => grosor * (0.72 + 0.33 * Math.sin(Math.PI * u))
+  const camino = `M0 ${y0} Q${w / 2} ${y0 + 2 * caida} ${w} ${y0}`
+  const paso = 0.55 * em
+  const vueltas = Math.max(6, Math.round(w / paso))
+  const r = aleatorio(17)
+  const flecos = (lado: 1 | -1) => {
+    const x0 = lado === 1 ? 0 : w
+    return Array.from({ length: 7 }, (_, i) => {
+      const dx = (i - 3) * 0.09 * em - lado * 0.1 * em
+      const largo = (0.9 + r() * 0.6) * em
+      return (
+        <line key={`${lado}${i}`} x1={x0} y1={y0} x2={x0 + dx * 1.6} y2={y0 + largo}
+          stroke={i % 2 ? '#c99e4f' : '#e8cd86'} strokeWidth={Math.max(1, 0.07 * em)} strokeLinecap="round" />
+      )
+    })
+  }
+  return (
+    <svg className={styles.cuerdaSvg} width={w} height={4 * em} viewBox={`0 0 ${w} ${4 * em}`} aria-hidden>
+      <defs>
+        <radialGradient id={`${uid}paja`} cx="0.4" cy="0.3" r="0.75">
+          <stop offset="0" stopColor="#fbe9b4" />
+          <stop offset="0.55" stopColor="#d6ae5e" />
+          <stop offset="1" stopColor="#8f6626" />
+        </radialGradient>
+        <filter id={`${uid}sombraCuerda`} x="-5%" y="-50%" width="110%" height="200%">
+          <feGaussianBlur stdDeviation={0.18 * em} />
+        </filter>
+      </defs>
+      {/* Sombra sobre el banner */}
+      <path d={camino} transform={`translate(0 ${0.3 * em})`} fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth={grosor} strokeLinecap="round" filter={`url(#${uid}sombraCuerda)`} />
+      {/* Alma de la cuerda (se ve entre vuelta y vuelta) */}
+      <path d={camino} fill="none" stroke="#6e4b17" strokeWidth={grosor * 0.86} strokeLinecap="round" />
+      {flecos(1)}
+      {flecos(-1)}
+      {/* Vueltas del trenzado */}
+      {Array.from({ length: vueltas + 1 }, (_, i) => {
+        const u = i / vueltas
+        const { x, y } = punto(u)
+        const g = grosorEn(u)
+        return (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${angulo(u) - 52})`}>
+            <ellipse rx={g * 0.62} ry={g * 0.27} fill={`url(#${uid}paja)`} stroke="#6b4a16" strokeWidth={Math.max(0.6, 0.04 * em)} />
+            <path d={`M${-g * 0.4} ${-g * 0.04} Q0 ${-g * 0.14} ${g * 0.42} ${-g * 0.02}`} fill="none" stroke="#fff3cc" strokeWidth={Math.max(0.5, 0.035 * em)} opacity={0.7} />
+            {r() > 0.45 && (
+              <path d={`M${-g * 0.25} ${g * 0.1} L${g * 0.2} ${g * 0.06}`} stroke="#5a3a0e" strokeWidth={Math.max(0.5, 0.03 * em)} opacity={0.6} />
+            )}
+          </g>
+        )
+      })}
+      {/* Papeles shide plegados en zigzag colgando de la cuerda */}
+      {[0.17, 0.39, 0.61, 0.83].map((u, i) => {
+        const { x, y } = punto(u)
+        const tramo = 0.62 * em
+        const anchoPapel = 0.62 * em
+        return (
+          <g key={u} transform={`translate(${x - anchoPapel / 2} ${y + grosorEn(u) * 0.3})`}>
+            <g className={styles.meceShide} style={{ animationDelay: `${i * -0.7}s` }}>
+              {[0, 1, 2, 3].map((k) => {
+                const dx = (k % 2) * 0.28 * em
+                return (
+                  <g key={k} transform={`translate(${dx} ${k * tramo})`}>
+                    <rect width={anchoPapel} height={tramo * 1.02} fill="#fbf8f0" stroke="#cfc6b2" strokeWidth={Math.max(0.5, 0.03 * em)} />
+                    <rect width={anchoPapel} height={tramo * 0.16} fill="#e2d9c4" />
+                  </g>
+                )
+              })}
+            </g>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
 const Oni: React.FC<PropsAdornos> = ({ uid, discreto }) => (
   <>
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
@@ -331,8 +442,7 @@ const Oni: React.FC<PropsAdornos> = ({ uid, discreto }) => (
     </svg>
     <Cuerno uid={uid} style={{ top: '-3.4em', left: '1.6em', width: '2.4em', height: '3.8em', transform: 'scaleX(-1)' }} />
     <Cuerno uid={uid} style={{ top: '-3.4em', right: '1.6em', width: '2.4em', height: '3.8em' }} />
-    <div className={styles.cuerda} />
-    {['16%', '34%', '52%', '70%'].map((l) => <Shide key={l} left={l} />)}
+    <Shimenawa uid={uid} />
     {/* Ofuda (talismán con sello); en la versión ligera sube para quedar junto al borde visible */}
     <Adorno style={{ right: '-1em', top: discreto ? '1.6em' : '38%', width: '2.2em', height: '5.4em', transform: 'rotate(8deg)' }} viewBox="0 0 30 74" className={styles.mece}>
       <rect x={2} y={2} width={26} height={70} rx={1.5} fill="#f6ecd2" stroke="#b9a676" strokeWidth={1} />
