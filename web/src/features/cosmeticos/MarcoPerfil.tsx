@@ -476,48 +476,71 @@ const Oni: React.FC<PropsAdornos> = ({ uid, discreto }) => (
 )
 
 /* ── Gran ola ───────────────────────────────────────────────────── */
-const Ola: React.FC<{ style: Pos }> = ({ style }) => (
-  <Adorno style={style} viewBox="0 0 160 100">
-    <path d="M0 100 L0 58 C22 28 62 8 104 18 C134 26 146 50 128 64 C116 72 100 64 103 53 C105 45 116 46 117 52 C112 37 89 33 72 46 C52 62 52 86 72 100 Q36 92 0 100Z" fill="#1d4f8c" />
-    <path d="M0 100 L0 72 C24 46 52 34 74 40 C58 50 50 70 60 100 Q30 93 0 100Z" fill="#163c6b" />
-    <path d="M10 64 C34 34 66 22 98 26 M6 78 C28 54 50 44 68 46 M12 92 C26 72 40 62 56 60" stroke="#8fc3ec" strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.85} />
+/**
+ * Mar continuo apoyado en el borde de arriba: un único cuerpo de agua con varias crestas
+ * unidas (de mayor a menor alejándose de la esquina) y una franja de espuma blanca abajo,
+ * justo donde el agua toca el borde. El SVG mide 15×5em; su base queda sobre el borde.
+ */
+const CUERPO_MAR =
+  'M0 100 L0 55 C8 28 34 8 64 8 C86 8 100 22 96 36 C93 44 82 44 82 36 C82 30 88 28 92 31 ' +
+  'C100 50 112 68 128 70 C138 56 152 40 168 40 C184 40 194 50 190 60 C188 66 180 66 180 60 ' +
+  'C186 72 196 80 210 80 C218 70 228 62 238 62 C250 62 256 70 252 76 C250 80 246 80 246 77 ' +
+  'C252 86 262 90 272 90 C280 86 286 84 292 86 L300 100 Z'
+/** Garras de espuma en el filo de cada cresta */
+const GARRAS: [number, number][] = [
+  [40, 14], [52, 9], [64, 7], [76, 9], [86, 15], [93, 24],
+  [150, 44], [161, 40], [172, 41], [182, 46],
+  [226, 65], [236, 62], [245, 65],
+]
+const espuma = () => {
+  const r = aleatorio(41)
+  const fila = (y: number, radio: number, paso: number, color: string, k: string) =>
+    Array.from({ length: Math.ceil(300 / paso) + 1 }, (_, i) => (
+      <circle key={`${k}${i}`} cx={i * paso + (r() - 0.5) * 3} cy={y + (r() - 0.5) * 3} r={radio * (0.75 + r() * 0.5)} fill={color} />
+    ))
+  return (
+    <g className={styles.espumaMar}>
+      {fila(93, 6, 8, '#cfe3f5', 'a')}
+      {fila(97, 5.5, 7, '#ffffff', 'b')}
+      {Array.from({ length: 22 }, (_, i) => (
+        <circle key={`c${i}`} cx={r() * 300} cy={80 + r() * 9} r={0.8 + r() * 1.6} fill="#ffffff" opacity={0.85} />
+      ))}
+    </g>
+  )
+}
+const Mar: React.FC<{ uid: string; style: Pos; espejo?: boolean }> = ({ uid, style, espejo }) => (
+  <Adorno style={{ ...style, transform: espejo ? 'scaleX(-1)' : undefined }} viewBox="0 0 300 100">
+    <defs>
+      <linearGradient id={`${uid}agua`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#2e6fb5" />
+        <stop offset="0.6" stopColor="#1b4f8c" />
+        <stop offset="1" stopColor="#123a68" />
+      </linearGradient>
+    </defs>
+    <path d={CUERPO_MAR} fill={`url(#${uid}agua)`} />
+    {/* Vetas claras que siguen la forma de las olas */}
+    <g fill="none" stroke="#8fc3ec" strokeWidth={2} strokeLinecap="round" opacity={0.85}>
+      <path d="M8 74 C18 44 38 24 62 20" />
+      <path d="M16 88 C28 64 44 48 70 42" />
+      <path d="M140 78 C150 62 160 54 174 52" />
+      <path d="M222 84 C230 74 236 70 244 70" />
+    </g>
     <g fill="#f7f3e6">
-      {[[70, 14], [84, 13], [97, 15], [109, 19], [120, 25], [129, 33], [135, 43]].map(([x, y], i) => (
+      {GARRAS.map(([x, y], i) => (
         <path key={i} d={`M${x} ${y} q3 -7 7 -3 q-2 1 -2 4 q4 -3 6 1 q-6 2 -11 -2z`} />
       ))}
-      <circle cx={140} cy={52} r={3} /><circle cx={133} cy={60} r={2.2} /><circle cx={124} cy={66} r={1.6} />
+      <circle cx={84} cy={37} r={2.2} /><circle cx={182} cy={61} r={1.8} /><circle cx={248} cy={77} r={1.5} />
     </g>
-    <g className={styles.espuma} fill="#f7f3e6">
-      <circle cx={150} cy={30} r={2} /><circle cx={156} cy={42} r={1.5} /><circle cx={146} cy={18} r={1.3} />
-    </g>
+    {espuma()}
   </Adorno>
 )
-/**
- * Olas que rompen apoyadas sobre el borde de arriba (la base de cada ola queda sobre él):
- * una serie que crece hacia la esquina izquierda, otra más pequeña en la derecha y el sol
- * rojo detrás. `top: 0.3 - alto` hace que la base toque el borde.
- */
-const OLAS_IZQ = [
-  { desde: 11.4, alto: 1.7, ancho: 2.7 },
-  { desde: 8.1, alto: 2.5, ancho: 4 },
-  { desde: 4.2, alto: 3.5, ancho: 5.6 },
-  { desde: -1.1, alto: 4.7, ancho: 7.5 },
-]
-const OLAS_DER = [
-  { desde: 3.2, alto: 2.3, ancho: 3.7 },
-  { desde: -1.1, alto: 3.4, ancho: 5.4 },
-]
-const Olas: React.FC<PropsAdornos> = () => (
+const Olas: React.FC<PropsAdornos> = ({ uid }) => (
   <>
-    <Adorno style={{ top: '-4.6em', right: '3.4em', width: '3.2em', height: '3.2em' }} viewBox="0 0 40 40">
+    <Adorno style={{ top: '-4.4em', right: '2.6em', width: '2.8em', height: '2.8em' }} viewBox="0 0 40 40">
       <circle cx={20} cy={20} r={16} fill="#d9363e" stroke="#f7f3e6" strokeWidth={2.2} />
     </Adorno>
-    {OLAS_IZQ.map(({ desde, alto, ancho }) => (
-      <Ola key={`i${desde}`} style={{ left: `${desde}em`, top: `${0.3 - alto}em`, width: `${ancho}em`, height: `${alto}em` }} />
-    ))}
-    {OLAS_DER.map(({ desde, alto, ancho }) => (
-      <Ola key={`d${desde}`} style={{ right: `${desde}em`, top: `${0.3 - alto}em`, width: `${ancho}em`, height: `${alto}em`, transform: 'scaleX(-1)' }} />
-    ))}
+    <Mar uid={`${uid}i`} style={{ left: '-1.2em', top: '-4.6em', width: '15em', height: '5em' }} />
+    <Mar uid={`${uid}d`} style={{ right: '-1.2em', top: '-2.6em', width: '9em', height: '3em' }} espejo />
   </>
 )
 

@@ -137,6 +137,11 @@
   filter: drop-shadow(0 0 3px rgba(255, 215, 120, 0.8));
 }
 
+/* Espuma del marco Gran ola: se mece suavemente */
+.espumaMar {
+  animation: flota 3.5s ease-in-out infinite;
+}
+
 /* Shimenawa del marco Oni: el contenedor solo marca el tramo; la cuerda es un SVG medido */
 .shimenawa {
   position: absolute;
