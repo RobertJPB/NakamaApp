@@ -129,7 +129,7 @@
   overflow: visible;
 }
 .cuernoOni {
-  filter: drop-shadow(0 0 5px rgba(200, 20, 30, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
 }
 .meceShide {
   animation: mece 3.5s ease-in-out infinite alternate;
