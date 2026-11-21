@@ -40,12 +40,12 @@
 /* Con marco de perfil la cabecera deja de ir a sangre y pasa a ser una tarjeta */
 /* Margen justo para el adorno más alto (cuernos del Oni) con la escala del perfil */
 .tarjetaConMarco {
-  margin-top: 70px;
+  margin-top: 58px;
   margin-bottom: var(--space-4);
 }
 .tarjetaConMarco .bannerWrap {
   margin: 0;
-  height: 140px;
+  height: 115px;
   border-radius: 16px 16px 0 0;
 }
 .tarjetaConMarco .header {
@@ -414,12 +414,12 @@
   }
 
   .tarjetaConMarco {
-    margin-top: 56px;
-    --escala: 10px !important; /* adornos más pequeños para que no se salgan de la pantalla */
+    margin-top: 48px;
+    --escala: 9px !important; /* adornos más pequeños para que no se salgan de la pantalla */
   }
   .tarjetaConMarco .bannerWrap {
     margin: 0;
-    height: 100px;
+    height: 90px;
   }
 
   .headerInfo {

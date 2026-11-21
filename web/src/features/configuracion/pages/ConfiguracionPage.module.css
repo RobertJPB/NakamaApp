@@ -115,7 +115,7 @@
 /* Misma proporción que la cabecera real del perfil (ancha y baja), para que la imagen se
    recorte igual que se verá después */
 .previaBanner {
-  aspect-ratio: 10 / 1;
+  aspect-ratio: 13 / 1;
   min-height: 64px;
   background: var(--color-surface-2);
 }
