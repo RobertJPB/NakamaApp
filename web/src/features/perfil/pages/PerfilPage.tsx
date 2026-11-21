@@ -121,7 +121,7 @@ export const PerfilPage: React.FC = () => {
       />
       
       {/* Banner + cabecera, dentro del marco del perfil si tiene uno */}
-      <MarcoPerfil id={perfil.marcoPerfil} discreto className={styles.tarjetaConMarco}>
+      <MarcoPerfil id={perfil.marcoPerfil} escala={13} discreto className={styles.tarjetaConMarco}>
       <div className={styles.bannerWrap}>
         <FondoPerfil valor={perfil.bannerUrl} className={styles.bannerDefault} posicion="center 20%" />
       </div>
