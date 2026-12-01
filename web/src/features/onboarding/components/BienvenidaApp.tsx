@@ -32,7 +32,9 @@ function useBloquearScroll(activo: boolean) {
 }
 
 /* ─────────────────────────────────────────────────────────────
- * 1. Bienvenida: la primera vez que se abre la app, sin sesión
+ * 1. Bienvenida: la primera vez que se abre la app, sin sesión.
+ *    Ahora no se monta (en móvil se entra directo a la app); se
+ *    deja por si vuelve a hacer falta.
  * ───────────────────────────────────────────────────────────── */
 export const BienvenidaApp: React.FC = () => {
   const { estaAutenticado, cargando } = useAuth()
