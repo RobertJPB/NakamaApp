@@ -8,7 +8,7 @@ import { useAuthStore } from '../../../store/authStore'
 import styles from './ConfiguracionPage.module.css'
 import { uploadToStorage, buildStoragePath } from '../../../lib/uploadToStorage'
 import {
-  FONDOS_PERFIL, MARCOS_PERFIL, PREFIJO_FONDO, buscarMarcoPerfil, cosmeticoBloqueado, type Cosmetico,
+  FONDOS_PERFIL, MARCOS_PERFIL, MARCOS_PERFIL_DISPONIBLES, PREFIJO_FONDO, buscarMarcoPerfil, cosmeticoBloqueado, type Cosmetico,
 } from '@nakama/shared'
 import { FondoPerfil } from '../../cosmeticos/FondoPerfil'
 import { MarcoPerfil } from '../../cosmeticos/MarcoPerfil'
@@ -334,7 +334,9 @@ export const ConfiguracionPage: React.FC = () => {
               <div className={styles.aparienciaCabecera}>
                 <div>
                   <h2 className={styles.sectionTitle}>Apariencia del perfil</h2>
-                  <p className={styles.sectionDesc}>Elige un fondo para la cabecera y un marco para tu tarjeta</p>
+                  <p className={styles.sectionDesc}>
+                    {MARCOS_PERFIL_DISPONIBLES ? 'Elige un fondo para la cabecera y un marco para tu tarjeta' : 'Elige un fondo para la cabecera de tu perfil'}
+                  </p>
                 </div>
               </div>
 
@@ -395,7 +397,7 @@ export const ConfiguracionPage: React.FC = () => {
               <h3 className={styles.subTitulo}>Marcos</h3>
               <div className={styles.marcosPerfilGrid}>
                 <button type="button"
-                  className={`${styles.opcion} ${form.marcoPerfil === '' ? styles.opcionSeleccionada : ''}`}
+                  className={`${styles.opcion} ${form.marcoPerfil === '' || !MARCOS_PERFIL_DISPONIBLES ? styles.opcionSeleccionada : ''}`}
                   onClick={() => setForm(f => ({ ...f, marcoPerfil: '' }))}
                 >
                   <div className={styles.marcoMiniaturaZona}>
@@ -403,7 +405,20 @@ export const ConfiguracionPage: React.FC = () => {
                   </div>
                   <span className={styles.opcionNombre}>Sin marco</span>
                 </button>
-                {MARCOS_PERFIL.map(m => (
+                {/* Aún no están listos: candado y sin enseñar el dibujo */}
+                {!MARCOS_PERFIL_DISPONIBLES && MARCOS_PERFIL.map(m => (
+                  <div key={m.id} className={`${styles.opcion} ${styles.opcionBloqueada}`} aria-disabled title="Próximamente">
+                    <div className={`${styles.marcoMiniaturaZona} ${styles.marcoCerrado}`}>
+                      <TarjetaEsqueleto />
+                      <span className={styles.candadoMarco}>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M6 10V7a6 6 0 1 1 12 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1Zm2 0h8V7a4 4 0 1 0-8 0v3Z" /></svg>
+                        Próximamente
+                      </span>
+                    </div>
+                    <span className={styles.opcionNombre}>{m.nombre}</span>
+                  </div>
+                ))}
+                {MARCOS_PERFIL_DISPONIBLES && MARCOS_PERFIL.map(m => (
                   <OpcionCosmetico
                     key={m.id} cosmetico={m} esPremium={!!usuarioAuth?.esPremium}
                     seleccionado={form.marcoPerfil === m.id}

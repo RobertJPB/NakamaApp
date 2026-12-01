@@ -1,5 +1,5 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react'
-import type { IdMarcoPerfil } from '@nakama/shared'
+import { MARCOS_PERFIL_DISPONIBLES, type IdMarcoPerfil } from '@nakama/shared'
 import { Flor, PETALO, aleatorio } from './FondosAnimados'
 import styles from './cosmeticos.module.css'
 
@@ -431,7 +431,7 @@ interface Props {
 
 export const MarcoPerfil: React.FC<Props> = ({ id, escala = 16, quieto, discreto, className, children }) => {
   const uid = useId().replace(/:/g, '')
-  const Adornos = id ? ADORNOS[id as IdMarcoPerfil] : undefined
+  const Adornos = id && MARCOS_PERFIL_DISPONIBLES ? ADORNOS[id as IdMarcoPerfil] : undefined
   if (!Adornos) return <>{children}</>
   return (
     <div

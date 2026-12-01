@@ -12,6 +12,13 @@
  */
 export const COSMETICOS_PLUS_GRATIS_EN_BETA = true
 
+/**
+ * Los marcos aún no están listos: mientras sea false no se dibujan en ningún sitio y en
+ * Configuración salen con candado. El valor guardado de cada usuario no se toca, así que
+ * al ponerlo a true vuelven a aparecer tal cual.
+ */
+export const MARCOS_PERFIL_DISPONIBLES = false
+
 export interface Cosmetico {
   id: string
   nombre: string

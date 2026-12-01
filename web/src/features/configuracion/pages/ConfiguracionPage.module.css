@@ -232,6 +232,28 @@
 .opcionBloqueada:hover {
   transform: none;
 }
+/* Marcos que aún no están listos: tarjeta difuminada con candado encima */
+.marcoCerrado {
+  position: relative;
+}
+.marcoCerrado > :first-child {
+  filter: blur(2px);
+  opacity: 0.5;
+}
+.candadoMarco {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-texto);
+}
 .opcionNombre {
   display: flex;
   align-items: center;
