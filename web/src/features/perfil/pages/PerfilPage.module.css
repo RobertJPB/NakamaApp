@@ -77,11 +77,12 @@
 }
 .marcoOverlay {
   position: absolute;
-  top: -4px;
-  right: -4px;
+  /* Pequeño y pegado a la esquina para no tapar la foto */
+  top: -6px;
+  right: -8px;
   left: auto;
-  width: 36px;
-  height: 36px;
+  width: 26px;
+  height: 26px;
   pointer-events: none; /* Click pasa a traves del marco */
   z-index: 10;
   object-fit: contain;
@@ -408,10 +409,10 @@
   }
   
   .marcoOverlay {
-    width: 30px;
-    height: 30px;
-    top: -2px;
-    right: -2px;
+    width: 20px;
+    height: 20px;
+    top: -4px;
+    right: -6px;
   }
 
   .tarjetaConMarco {
